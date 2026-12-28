@@ -1,0 +1,12 @@
+# Written by copier. Do not edit: `copier update` reads it (toolkit template/README.md).
+_commit: v0.27.0-1308-gcf6b3693
+_src_path: /tmp/claude-0/s/949993718498/scratchpad/r/toolkit
+description: Free tools for files, in the browser.
+engines: []
+kind: app
+look: none
+name: hikite
+own_slices: true
+targets:
+- web
+title: hikite

@@ -1,0 +1,12 @@
+{
+  "id": "chords",
+  "name": "chords",
+  "does": "Slow music that plays itself; you set the chords",
+  "words": [
+    "music",
+    "chords",
+    "ambient",
+    "generative"
+  ],
+  "address": "../rdr/"
+}

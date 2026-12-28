@@ -1,0 +1,53 @@
+## How work runs here (router, from the vault system/pipeline/router.md)
+1. Read `.agent/profile.toml`, then `docs/NEXT.md`. Pedro's `Notes:` line and carried items come first.
+2. Before you start, say in one line where the task should run (`system/pipeline/places.md` in the vault). If it can run cheaper with the same quality, say so and give the line to paste there.
+3. Class the request: type `code`, `text` or `data` (default: the profile's `type`); size `trivial`, `row`, `bundle` or `product`.
+4. Say in one line which stages will run. The list is in the vault's `system/pipeline/manifest.toml`: the type's stages, less the ones its size drops.
+5. Open a stage file (`system/pipeline/stages/<stage>.md` in the vault) only when that stage starts. Do not read them all.
+6. Ask one question only when the type is unclear. Otherwise decide and write one `Ruling:` line.
+7. No "done" without fresh output of the profile's commands. Agents never run `commands.full`.
+8. End each session: write `docs/NEXT.md` in the hand-off shape of `stages/record.md`. Every hand-off names the next step, its place and its model.
+
+The process is defined in the vault, `system/pipeline/`. This repo holds only what is special to it.
+
+# hikite — rules of this repo
+
+Free tools for files, in the browser.
+
+The text above this heading belongs to the shared process (toolkit `template/`). The vault is the private repo with that process: a session that needs a stage file has it attached. Write this product's own rules below; an update keeps them.
+
+## What stands where
+| Folder | What |
+|---|---|
+| `converter/<id>/`, `editor/<id>/` | one tool, whole: page, code, tests, samples |
+| `create/<id>/` | the address of an app in another repo. No code |
+| `kit/` | what all tools share: `tool.json` and its check (`kit/README.md`) |
+| `src/`, `index.html` | the home, which becomes hikiteOS. It knows no tool by name |
+| `lib/` | parts from armory, with a lock. Never edit them |
+| `tools/` | the scripts of the build. Not the tools of people |
+
+**To work on one tool, read three things:** this file, `kit/README.md` and the folder of that tool. No more.
+
+## Add a tool
+1. Make `converter/<id>/` or `editor/<id>/` with `tool.json`, `index.html`, `main.ts` and a test, `<name>.test.ts`, with a small real sample file in `samples/`.
+2. The page has the mark `tdm-reservation` in its head and a link to `../privacy.html`, as `index.html` has.
+3. It imports from its own folder, `kit/` and `lib/` only. An engine comes with the first use (`await import`), never with the page.
+4. Look inside each engine for its licence before it comes in: a package can say MIT and hold LGPL. AGPL never comes into this repo.
+5. A line in `docs/CHANGELOG.md`. You change no other tool and no list.
+
+## Stack
+TypeScript, Vite, no framework. Types only (`erasableSyntaxOnly`): no `enum`, no `namespace`. npm, no workspaces.
+- `tools/site.mjs` builds the home and then each tool by itself into `dist/<id>/`. `tools/build.mjs` of the template is not used.
+- How to take a part of armory: `template/README.md` in `apcanario/toolkit`, "A new app".
+
+## Commands
+- `npm run dev`: the home while you work (its list needs a build: `npm run serve`).
+- `npx vite converter/<id>`: one tool while you work.
+- `npm run check`: types, tests, build, and the rule pack on the built home.
+- `sh scripts/guard/verify.sh`: what the check `gate` runs on a pull request.
+
+## Product rules
+- Files never leave the device. No account, no counter, no call to another address.
+- A tool never writes over the original. It checks its result before it says "done", and says what is lost before the work starts.
+- All names in small letters: hikite converter, hikite editor, hikite create. Only hikiteOS has capitals.
+- No real tool is built before the armory slices are finished (Pedro, 28 December 2026).

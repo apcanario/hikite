@@ -1,0 +1,30 @@
+// The page about privacy has the approved words, and nothing in it is left to fill in. tests/page.spec.mjs looks at the link to it and at the mark.
+// Red after a change of a sentence? The sentence is a promise: it changes only with the yes of the person who gives it, here and in the page.
+// A test cannot know if a sentence is true. Before the app is published a person checks each one (README.md).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'vitest';
+
+const page = readFileSync(new URL('../src/privacy.html', import.meta.url), 'utf8').replace(/<!--[^]*?-->/g, '');
+const words = html => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const parts = [...page.matchAll(/<h2>(.*?)<\/h2>([^]*?)(?=<h2>|<\/main>)/g)].map(m => ({ name: words(m[1]), html: m[2], text: words(m[2]) }));
+const part = name => parts.find(p => p.name === name) ?? { html: '', text: '' };
+
+const APPROVED = {
+  'What I collect': "I will never gather your data. I will never use this app, or anything that you make with it, to train AI or large language models. This holds for everything that I publish.",
+  'Changes': "That promise does not change. If another part of this page changes, the new text comes to this address with a new date.",
+  'Copyright': "All rights reserved. You may not use my work, or any part of it, to train, test or improve AI or machine learning models, and you may not mine it for text and data. This reserves my rights under Article 4(3) of Directive (EU) 2019/790. Parts that come with their own licence keep it.",
+};
+
+test('src/privacy.html has the approved words, in their order', () => {
+  for (const [name, text] of Object.entries(APPROVED)) assert.equal(part(name).text, text, name);
+  const order = ['What I collect', 'What stays on your phone', 'Changes', 'Copyright', 'Contact'];
+  assert.deepEqual(parts.map(p => p.name).filter(n => order.includes(n)), order);
+});
+
+test('nothing in src/privacy.html is left to fill in', () => {
+  assert.deepEqual(page.match(/(TO FILL IN|what the app keeps on the phone, and|where a person can write, as)[^<]*/g) ?? [], []);
+  assert.match(words(page.match(/<p[^>]* id="date">([^]*?)<\/p>/)?.[1] ?? ''), /^\d{1,2}\.? (\p{L}+\.? )+20\d\d$/u, 'the date of the text: 31 January 2027');
+  assert.match(part('What stays on your phone').text, /\w/, 'what the app keeps on the phone');
+  assert.match(part('Contact').html, /<a [^>]*href="(mailto:|https:)[^"]+"[^>]*>\s*\w/, 'a link to write to');
+});

@@ -1,0 +1,69 @@
+// The promise of this repo: a new tool changes no old one. The sample tools are made here and never published.
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, expect, test } from 'vitest';
+import { find } from '../kit/tools.mjs';
+import { buildTools } from '../tools/site.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
+const box = mkdtempSync(join(root, 'node_modules', '.sample-'));
+afterAll(() => rmSync(box, { recursive: true, force: true }));
+
+const files = d => readdirSync(d, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => join(f.parentPath, f.name));
+const prints = d => Object.fromEntries(files(d).map(f => [relative(d, f), createHash('sha256').update(readFileSync(f)).digest('hex')]));
+
+function tool(id, more = {}, part = 'converter') {
+  const dir = join(box, part, id);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'tool.json'), JSON.stringify({ id, name: id, does: `does ${id}`, words: [id], takes: ['image/png'], gives: ['image/jpeg'], load: [], ...more }));
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><title>${id}</title><script type="module" src="./main.ts"></script>`);
+  writeFileSync(join(dir, 'main.ts'), `import { same } from '../../kit/same.ts';\ndocument.title = same('${id}');\n`);
+}
+
+test('a new tool changes no file of an old one', async () => {
+  mkdirSync(join(box, 'kit'));
+  writeFileSync(join(box, 'kit', 'same.ts'), 'export const same = (s: string) => s + new Date(0).toISOString();\n');
+  tool('one'); tool('two');
+  const out = join(box, 'out');
+  await buildTools(box, out);
+  const before = prints(out);
+  expect(Object.keys(before).filter(f => f.startsWith('one')).length, 'the page, its code and its offline shell').toBeGreaterThan(2);
+  tool('three');
+  await buildTools(box, out);
+  const after = prints(out);
+  for (const [file, print] of Object.entries(before)) if (file !== 'tools.json') expect(after[file], file).toBe(print);
+  expect(JSON.parse(readFileSync(join(out, 'tools.json'), 'utf8')).map(t => t.id)).toEqual(['one', 'three', 'two']);
+});
+
+test('a tool.json with a fault stops the build and says what is wrong', () => {
+  tool('bad', { takes: ['png'], words: [] });
+  expect(() => find(box)).toThrow(/takes: a list of file types[^]*|words: what people type/);
+  rmSync(join(box, 'converter', 'bad'), { recursive: true });
+  tool('one', {}, 'editor');
+  expect(() => find(box)).toThrow(/the id "one" is taken/);
+  rmSync(join(box, 'editor'), { recursive: true });
+});
+
+/** The imports of one tool that leave its folder for something else than kit/ and lib/. */
+function leaks(base, dir) {
+  return files(dir).filter(f => /\.(ts|mjs|js|css|html)$/.test(f)).flatMap(f => [...readFileSync(f, 'utf8').matchAll(/(?:from|import|@import|import\()\s*(?:url\()?['"](\.[^'"]+)['"]|(?:src|href)="(\.[^"]+)"/g)]
+    .filter(m => !/\shref="[^"]*(\/|\.html)"/.test(` ${m[0]}`)).map(m => resolve(f, '..', m[1] ?? m[2]))
+    .filter(to => ![dir, join(base, 'kit'), join(base, 'lib')].some(ok => to === ok || to.startsWith(ok + '/')))
+    .map(to => `${relative(base, f)} takes ${relative(base, to)}`));
+}
+
+test('a tool imports from itself, kit/ and lib/ only', () => {
+  tool('four');
+  const dir = join(box, 'converter', 'four');
+  expect(leaks(box, dir)).toEqual([]);
+  writeFileSync(join(dir, 'more.ts'), "import '../one/main.ts';\n");
+  expect(leaks(box, dir)).toEqual(['converter/four/more.ts takes converter/one/main.ts']);
+  for (const t of find(root).filter(t => t.part !== 'create')) expect(leaks(root, join(root, t.part, t.id))).toEqual([]);
+});
+
+test('each folder of a part is a tool, and create/ holds addresses and no code', () => {
+  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['../esc/', '../fnt/', '../groovebox/', '../rdr/', '../rstr/', '../vdo/']);
+  for (const f of files(join(root, 'create'))) expect(f).toMatch(/(tool\.json|README\.md)$/);
+});
