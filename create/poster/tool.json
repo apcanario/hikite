@@ -1,0 +1,12 @@
+{
+  "id": "poster",
+  "name": "poster",
+  "does": "Make a poster from your words and photos",
+  "words": [
+    "poster",
+    "flyer",
+    "print",
+    "design"
+  ],
+  "address": "../rstr/"
+}

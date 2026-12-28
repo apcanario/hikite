@@ -1,0 +1,26 @@
+{
+  "name": "hikite",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Free tools for files, in the browser.",
+  "scripts": {
+    "dev": "vite",
+    "types": "tsc",
+    "test": "node tools/taken.mjs lib && vitest run",
+    "build": "node tools/site.mjs",
+    "page": "npm run build && playwright test && node scripts/release/pwa.mjs dist",
+    "shot": "npm run build && node tools/shot.mjs",
+    "check": "npm run types && npm test && npm run page",
+    "icons": "node tools/icons.mjs",
+    "serve": "npm run build && python3 -m http.server -d dist 8080"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "toolkit": "github:apcanario/toolkit#cf6b3693333a8ff3f7852e1889fe4b4db312785f",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "license": "MIT"
+}

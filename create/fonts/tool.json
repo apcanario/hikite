@@ -1,0 +1,12 @@
+{
+  "id": "fonts",
+  "name": "fonts",
+  "does": "Make your own typeface with sliders",
+  "words": [
+    "font",
+    "typeface",
+    "letters",
+    "ttf"
+  ],
+  "address": "../fnt/"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "video",
+  "name": "video",
+  "does": "Moving pictures that follow a sound, saved as MP4",
+  "words": [
+    "video",
+    "film",
+    "mp4",
+    "animation",
+    "visualizer"
+  ],
+  "address": "../vdo/"
+}

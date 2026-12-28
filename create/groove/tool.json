@@ -1,0 +1,13 @@
+{
+  "id": "groove",
+  "name": "groove",
+  "does": "Make beats and jam, and save it as MP3",
+  "words": [
+    "music",
+    "beat",
+    "jam",
+    "mp3",
+    "drums"
+  ],
+  "address": "../groovebox/"
+}

@@ -1,0 +1,42 @@
+// Finds the tools and checks what each one says of itself. The words of tool.json: kit/README.md.
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+export const PARTS = ['converter', 'editor', 'create'];
+const TYPE = /^[a-z0-9.+-]+\/[a-z0-9.+*-]+$/;
+const list = v => Array.isArray(v) && v.length > 0;
+
+/** What is wrong with one tool.json, in words. An empty list: nothing. */
+export function faults(tool, part, folder) {
+  const bad = [], need = (ok, text) => { if (!ok) bad.push(`${part}/${folder}/tool.json: ${text}`); };
+  need(/^[a-z][a-z0-9-]*$/.test(tool.id ?? ''), 'id: small letters, digits and hyphens');
+  need(tool.id === folder, 'id: the same as the name of the folder');
+  for (const key of ['name', 'does']) need(typeof tool[key] === 'string' && tool[key].trim(), `${key}: a text`);
+  need(list(tool.words), 'words: what people type to find it');
+  if (part === 'create') return need(/^\.\.\/[a-z0-9-]+\/$/.test(tool.address ?? ''), 'address: ../<repo>/'), bad;
+  need(!('address' in tool), 'address: only a tool of create/ has one');
+  for (const key of ['takes', 'gives']) need(list(tool[key]) && tool[key].every(t => TYPE.test(t)), `${key}: a list of file types, as image/jpeg`);
+  need(Array.isArray(tool.load), 'load: the engines that come with the first use, or an empty list');
+  return bad;
+}
+
+/** All tools under `root`, in the order of the parts and then of the ids. Throws one error with every fault. */
+export function find(root) {
+  const tools = [], bad = [];
+  for (const part of PARTS) {
+    const dir = join(root, part);
+    if (!existsSync(dir)) continue;
+    for (const entry of readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).sort((a, b) => a.name < b.name ? -1 : 1)) {
+      const file = join(dir, entry.name, 'tool.json');
+      if (!existsSync(file)) { bad.push(`${part}/${entry.name}: no tool.json`); continue; }
+      let tool;
+      try { tool = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { bad.push(`${part}/${entry.name}/tool.json: ${e.message}`); continue; }
+      bad.push(...faults(tool, part, entry.name));
+      if (part !== 'create' && !existsSync(join(dir, entry.name, 'index.html'))) bad.push(`${part}/${entry.name}: no index.html`);
+      if (tools.some(t => t.id === tool.id)) bad.push(`${part}/${entry.name}: the id "${tool.id}" is taken. The address has no part in it, so an id stands once`);
+      tools.push({ part, ...tool, address: tool.address ?? `${tool.id}/` });
+    }
+  }
+  if (bad.length) throw new Error(bad.join('\n'));
+  return tools;
+}

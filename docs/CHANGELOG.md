@@ -1,0 +1,9 @@
+# Changelog
+
+The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+- The repo from the project template: an installable first page, the guard, the gate, the board and the deploy workflow.
+- The foundation of hikite: a folder for each tool with its `tool.json`, a build of its own for each tool, the home with one search, and the addresses of the six create apps. A test proves that a new tool changes no old one. <!-- foundation · 2026-12-28 · times in the vault -->
