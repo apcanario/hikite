@@ -37,4 +37,4 @@ Not rehearsed: step 6, Android, a larger app.
 ## To be ready, a little at a time
 - Do no move work now. When an app is changed for another reason, do not add a new way of its own: use the shared parts, the shared checks, npm.
 - A new storage name in an app is written in its README on the same day.
-- Before the first real move: rehearse step 6, and the largest app.
+- Before the first real move: rehearse step 6, the largest app, and Android: the same package name and signing key, and an update over the installed app.
