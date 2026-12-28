@@ -133,6 +133,12 @@ Paste: git -C toolkit pull && sh toolkit/guard/ruleset.sh --apply hikite
 You see: the page at apcanario.github.io/hikite, and no line with STOP
 Minutes: about 10
 
+## Inbox
+
+### 27-parts-that-armory-lacks-for-hikite · Parts that armory lacks for hikite (M)
+
+Found while the three looks were drawn on armory: compare, a progress that gives its share to the look, an upload for one file, a result part, a reel. The table: design/directions/README.md. They are made in armory (toolkit), not here. Only what the chosen look needs.
+
 ## Done
 
 ### 04-test-docx-and-pptx-to-pdf-with-ten-public-files · Test DOCX and PPTX to PDF with ten public files (M · closed 2026-12-28)

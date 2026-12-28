@@ -10,3 +10,4 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A plan for the day when a create app moves into this repo, with a rehearsal on a throwaway copy: `docs/plans/move-the-apps.md`.
 - The test of DOCX and PPTX to PDF: DOCX goes, PPTX goes after three repairs (`docs/decisions/0002`). The first backlog, items 07 to 26, and the first notes for the case study.
 - The rules that keep the changelog, the backlog, the ideas and the notes up to date, in `AGENTS.md`.
+- Three proposals for the look, A, B and C, as pages that work, with pictures and a list of what armory lacks: `design/directions/`. Not chosen yet.

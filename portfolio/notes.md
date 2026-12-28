@@ -19,3 +19,4 @@ All of 28 December 2026, UTC:
 - 20:34 "better to have a good foundation than to glue things on, right?" One agent proposes the repo, a second one breaks it: the first check let broken tools through. (docs/decisions/0001)
 - 21:23 A plan for the day when the six apps move in, rehearsed with one app: 43 files, the same byte for byte. (docs/plans/move-the-apps.md)
 - 21:33 The test of DOCX and PPTX: 8 of 10. The count missed a lost diagram, and the eye found it. (docs/decisions/0002)
+- 22:25 Three looks, each from his own words: the ruled sheet, the sliding door of the name, the dial of the kuro apps. Same colours and words in all three, so that the idea is judged. (design/directions/README.md)

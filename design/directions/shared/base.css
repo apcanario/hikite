@@ -1,0 +1,24 @@
+/* What the three proposals have in common, on purpose: the colours and the reset. So one judges the idea, not the palette. */
+:root { color-scheme: light dark;
+  --ground: light-dark(#efece3, #0e0e0f); --field: light-dark(#f7f5ee, #151516); --ink: light-dark(#161614, #f4f3ef);
+  --soft: light-dark(#55534c, #b5b3ac); --rule: light-dark(#8a877d, #64625d); --hot: light-dark(#c42f2f, #ff6b6b); }
+:root[data-theme="light"] { color-scheme: light; } :root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+body { background: var(--ground); color: var(--ink); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+button, select, input { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; }
+button, a, select { cursor: pointer; } a { color: inherit; text-decoration: none; }
+ul { list-style: none; padding: 0; } img { display: block; width: 100%; height: 100%; object-fit: cover; }
+:focus-visible { outline: 2px solid var(--hot); outline-offset: -4px; }
+[data-screen] { display: none; } [data-now="choose"] [data-screen~="choose"], [data-now="working"] [data-screen~="working"], [data-now="result"] [data-screen~="result"] { display: var(--as, block); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The list of the search field (armory: combobox). */
+[data-part="combobox"] [data-el="box"] { margin: 0; padding: 0; border: 1px solid var(--rule); background: var(--field); color: var(--ink); }
+[data-part="combobox"] [data-el="option"] { padding: 12px 16px; min-height: 48px; border-bottom: 1px solid var(--rule); }
+[data-part="combobox"] [data-el="option"]:last-child { border: 0; }
+[data-part="combobox"] [data-el="option"]:is([data-now], [aria-selected="true"], :hover) { color: var(--hot); }
+[data-part="combobox"] [data-el="said"] p { padding: 12px 16px; }
+[data-part="combobox"] input::placeholder { color: var(--soft); opacity: 1; }
+progress { appearance: none; border: 0; background: none; } progress::-webkit-progress-bar { background: none; }
+/* A format that can be changed shows it; after the photo is chosen it is only a word. */
+.pick { position: relative; } .pick::after { content: ""; position: absolute; right: 18px; bottom: 34px; width: 9px; height: 9px; border: solid var(--ink); border-width: 0 1px 1px 0; rotate: 45deg; pointer-events: none; }
+:root:not([data-now="choose"]) .pick { pointer-events: none; } :root:not([data-now="choose"]) .pick::after { display: none; }
