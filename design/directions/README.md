@@ -4,6 +4,15 @@
 
 **See it live:** `python3 -m http.server` in the root of the repo, then `/design/directions/live.html`. `A/index.html#working` and `#result` open one screen.
 
+## B, second version (28 December, 22:40 UTC)
+Pedro chose B, with a change: "always the main action colored [...] Only main action should be filled". So:
+- One filled field on each screen: Choose a photo, Convert to JPEG, Save JPEG. While it works there is no main action, so nothing is filled.
+- **A new screen,** the photo is there and nothing has started: "colored start conversion tile". What gets lost is said here, before the work.
+- Everything else that can be pressed has a lighter ground and a thin coral sign.
+- The line over the photo is light in both modes; black was lost on dark wood.
+
+Pictures: `pictures/B-2.jpg`. The other pictures of B at that size (`B.jpg`, `overview.jpg`) show the first version. Checked again: 24 screens, and the walk with Stop and another format. Not locked yet.
+
 ## The same in all three, on purpose
 Colours and words (`shared/`), so that one judges the idea and not the palette. Coral stands for pictures; another kind of file gets another colour. The search is a field. No box floats.
 

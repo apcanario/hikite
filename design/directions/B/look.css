@@ -1,5 +1,6 @@
 /* B, the door. Made of: one sliding door, a line from top to bottom with its pull, a hikite.
-   Pressed: the pull gives, its point grows. Chosen: the side of the line where it stands.
+   The main action of a screen is the one filled field; whatever else can be pressed has a thin coral sign.
+   Pressed: a filled field turns to ink, another one takes the ground of a field. Chosen: the side of the line where it stands.
    The line runs over the photo as the work goes on, and stays as the handle to compare. */
 @font-face { font-family: "B/DM Sans"; font-weight: 100 1000; src: url(fonts/dm-sans-latin-wght-normal.woff2); }
 body { font: 400 16px/1.5 "B/DM Sans", sans-serif; }
@@ -20,11 +21,26 @@ header { display: grid; grid-template-columns: auto 1fr; border-bottom: 1px soli
 .pct { position: absolute; top: 8px; left: calc(var(--x) * 100%); translate: 12px 0; font-weight: 300; font-size: 80px; line-height: 1; letter-spacing: -.06em; }
 .slide input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; } .slide .pull { left: calc(var(--x) * 100%); width: 52px; height: 52px; margin: -26px; } .slide .pull i { width: 14px; height: 14px; }
 .slide:has(:focus-visible) .pull { outline: 3px solid var(--hot); outline-offset: 3px; }
-.side p { padding: 0 16px 12px; color: var(--soft); max-width: 34em; }
-.main { display: block; width: 100%; padding: 16px 16px 12px; text-align: left; font-weight: 300; font-size: 34px; line-height: 1.15; letter-spacing: -.03em; color: var(--hot); cursor: pointer; } .side p.main { color: var(--ink); padding: 16px 16px 12px; cursor: default; }
-.side button:not(.main), .side nav a { display: block; width: 100%; min-height: 52px; padding: 14px 16px; text-align: left; border-top: 1px solid var(--rule); } .side button:active, .side a:active { color: var(--hot); }
+.half { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); } [data-now="ready"] .have { visibility: hidden; }
+:root[data-now="ready"] .want { pointer-events: auto; } :root[data-now="ready"] .want::after { display: block; }
+:root { --fill: light-dark(#ec4842, #ff6b6b); --on: #161614; }
+.sign { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--hot); stroke-width: 1.5; }
+.search { position: relative; } .search .sign { position: absolute; left: 14px; top: 17px; width: 21px; height: 21px; } .search input[data-el="input"] { padding-left: 46px; }
+/* a format: its own field at the foot of the panel */
+.shut .pick { padding: 0; } .shut .pick label { padding: 14px 16px; } .shut .pick select { height: 84px; padding: 0 16px; border-top: 1px solid var(--rule); background: var(--field); } .pick::after { right: 18px; bottom: 40px; width: 11px; height: 11px; border-color: var(--hot); border-width: 0 1.5px 1.5px 0; }
+.pull { border-color: var(--ink); } .door > .upload .pull i { width: 48px; height: 48px; background: none; border: 1px solid var(--rule); } [data-el="area"]:active .pull i { border-color: var(--hot); scale: 1; }
+.slide .pull { width: 56px; height: 56px; margin: -28px; } .slide .pull .sign { width: 28px; height: 28px; }
+/* light in both modes, with a dark edge: it stands on any photo */
+.line { background: #f4f3ef; box-shadow: 0 0 0 1px rgb(14 14 15 / .55); }
+.side p { padding: 14px 16px; color: var(--soft); max-width: 40em; } .side p b { font-weight: 500; color: var(--ink); }
+.main, .more { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; text-align: left; cursor: pointer; }
+.main { min-height: 80px; padding: 0 18px 0 16px; background: var(--fill); color: var(--on); font-weight: 400; font-size: 28px; letter-spacing: -.02em; } .main .sign { width: 32px; height: 32px; stroke: var(--on); }
+.more { min-height: 52px; padding: 0 20px 0 16px; border-top: 1px solid var(--rule); background: var(--field); }
+.main:active { background: var(--ink); color: var(--ground); } .main:active .sign { stroke: var(--ground); } .more:active { background: var(--ground); color: var(--hot); }
+.main:focus-visible { outline-color: var(--on); }
+@media (hover: hover) { .main:hover { background: color-mix(in srgb, var(--fill) 88%, white); } .more:hover, .shut select:hover { color: var(--hot); } }
 @media (min-width: 900px) {
-  .house { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: 64px 1fr; height: 100dvh; min-height: 640px; } header { grid-column: 1 / -1; } header b { line-height: 63px; padding: 0 24px; } .search input[data-el="input"] { height: 63px; padding: 0 24px; }
-  .door { border: 0; border-right: 1px solid var(--rule); } .side { display: grid; align-content: end; } .side p, .main, .side p.main { padding-left: 24px; padding-right: 24px; } .side button:not(.main), .side nav a { padding: 16px 24px; }
-  .shut .pick { padding: 20px 24px; } .pick select { font-size: 104px; height: 120px; line-height: 120px; } .door > .upload .pull { width: 112px; height: 112px; margin: -56px; } .door > .upload .pull i { width: 30px; height: 30px; } .pct { font-size: 144px; }
+  .house { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: 64px 1fr; height: 100dvh; min-height: 640px; } header { grid-column: 1 / -1; } header b { line-height: 63px; padding: 0 24px; } .search input[data-el="input"] { height: 63px; padding-left: 56px; } .search .sign { left: 22px; top: 21px; }
+  .door { border: 0; border-right: 1px solid var(--rule); } .side { display: grid; align-content: end; } .side p { padding: 20px 24px; } .main { min-height: 112px; padding: 0 24px; } .more { min-height: 60px; padding: 0 28px 0 24px; }
+  .shut .pick label { padding: 20px 24px; } .shut .pick select { font-size: 104px; height: 152px; line-height: 152px; padding: 0 24px; } .pick::after { right: 28px; bottom: 70px; width: 16px; height: 16px; } .door > .upload .pull { width: 112px; height: 112px; margin: -56px; } .door > .upload .pull i { width: 76px; height: 76px; } .pct { font-size: 144px; }
 }

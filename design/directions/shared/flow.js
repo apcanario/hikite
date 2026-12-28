@@ -31,12 +31,12 @@ function go(name, play) {
   dispatchEvent(new Event('screen'));
 }
 let play = false;
-const read = () => { const name = location.hash.slice(1); go(['choose', 'working', 'result'].includes(name) ? name : 'choose', play); play = false; };
+const read = () => { const name = location.hash.slice(1); go(['choose', 'ready', 'working', 'result'].includes(name) ? name : 'choose', play); play = false; };
 addEventListener('hashchange', read);
 // in the proposal a press takes the example photo; in the tool it opens the photos of the phone
 addEventListener('click', e => {
-  if (e.target.closest('input[type="file"], label[data-el="call"]')) { e.preventDefault(); play = true; location.hash = 'working'; }
-  const to = e.target.closest('[data-go]'); if (to) location.hash = to.dataset.go;
+  if (e.target.closest('input[type="file"], label[data-el="call"]')) { e.preventDefault(); const ready = document.querySelector('[data-screen~="ready"]'); play = !ready; location.hash = ready ? 'ready' : 'working'; }
+  const to = e.target.closest('[data-go]'); if (to) { play = to.dataset.go === 'working'; location.hash = to.dataset.go; }
 }, true);
 mount(document);
 read();
