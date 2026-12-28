@@ -12,7 +12,7 @@ Pedro chose B, with a change: "always the main action colored [...] Only main ac
 - The pull is a slot, not a circle with a red point: "The red circle looks like record and not start or convert btw" (Pedro, 22:41 UTC).
 - The line over the photo is light in both modes; black was lost on dark wood.
 
-Pictures: `pictures/B-2.jpg`. The other pictures of B at that size (`B.jpg`, `overview.jpg`) show the first version. Checked again: 24 screens, and the walk with Stop and another format. Not locked yet.
+Pictures: `pictures/B-2.jpg`. The other pictures of B at that size (`B.jpg`, `overview.jpg`) show the first version. Checked again: 24 screens, and the walk with Stop and another format. Locked: `DESIGN.md`.
 
 ## The same in all three, on purpose
 Colours and words (`shared/`), so that one judges the idea and not the palette. Coral stands for pictures; another kind of file gets another colour. The search is a field. No box floats.
