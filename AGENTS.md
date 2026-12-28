@@ -46,6 +46,16 @@ TypeScript, Vite, no framework. Types only (`erasableSyntaxOnly`): no `enum`, no
 - `npm run check`: types, tests, build, and the rule pack on the built home.
 - `sh scripts/guard/verify.sh`: what the check `gate` runs on a pull request.
 
+## Keep it tidy (Pedro, 28 December 2026: "clean, tidy, and up to date with everything on the changelog, backlog, ideas, etc.")
+In the same pull request as the change, each time:
+- **Changelog:** one line in `docs/CHANGELOG.md`.
+- **Backlog:** the item is done or its text is right again; a new find is a new item (`python3 .agent/board.py add`), then `view` and `check`.
+- **An idea,** of Pedro or of an agent: an item with `--state inbox`. It is never lost, and nobody builds it before it is `ready`.
+- **Next:** `docs/NEXT.md` names one next step.
+- **README** of each folder that changed what it does.
+- **Worth telling:** one dated line in `portfolio/notes.md`. The whole story is private, in the vault. This repo becomes public with its history: no raw chat, no employer, no contract.
+- A decision that is costly to undo: a page in `docs/decisions/`.
+
 ## Product rules
 - Files never leave the device. No account, no counter, no call to another address.
 - A tool never writes over the original. It checks its result before it says "done", and says what is lost before the work starts.

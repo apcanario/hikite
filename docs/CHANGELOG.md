@@ -9,3 +9,4 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The foundation of hikite: a folder for each tool with its `tool.json`, a build of its own for each tool, the home with one search, and the addresses of the six create apps. A test proves that a new tool changes no old one. <!-- foundation · 2026-12-28 · times in the vault -->
 - A plan for the day when a create app moves into this repo, with a rehearsal on a throwaway copy: `docs/plans/move-the-apps.md`.
 - The test of DOCX and PPTX to PDF: DOCX goes, PPTX goes after three repairs (`docs/decisions/0002`). The first backlog, items 07 to 26, and the first notes for the case study.
+- The rules that keep the changelog, the backlog, the ideas and the notes up to date, in `AGENTS.md`.
