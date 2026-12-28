@@ -12,7 +12,4 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The rules that keep the changelog, the backlog, the ideas and the notes up to date, in `AGENTS.md`.
 - Three proposals for the look, A, B and C, as pages that work, with pictures and a list of what armory lacks: `design/directions/`.
 - The look is chosen: B, the door. `DESIGN.md` and `design/approved/`.
-<<<<<<< HEAD
 - A try of hikiteOS, the three homes, a text editor and groove in that look, with new icons: `design/tries/os/`. Pedro: "this is the way to go"; the details come later.
-=======
->>>>>>> 3445ea95ee44802c3c70a461213fa5ca9f5a679a
