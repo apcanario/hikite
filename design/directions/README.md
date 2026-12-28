@@ -9,6 +9,7 @@ Pedro chose B, with a change: "always the main action colored [...] Only main ac
 - One filled field on each screen: Choose a photo, Convert to JPEG, Save JPEG. While it works there is no main action, so nothing is filled.
 - **A new screen,** the photo is there and nothing has started: "colored start conversion tile". What gets lost is said here, before the work.
 - Everything else that can be pressed has a lighter ground and a thin coral sign.
+- The pull is a slot, not a circle with a red point: "The red circle looks like record and not start or convert btw" (Pedro, 22:41 UTC).
 - The line over the photo is light in both modes; black was lost on dark wood.
 
 Pictures: `pictures/B-2.jpg`. The other pictures of B at that size (`B.jpg`, `overview.jpg`) show the first version. Checked again: 24 screens, and the walk with Stop and another format. Not locked yet.
