@@ -25,10 +25,6 @@ Paste: Attach the vault (the private repo with the process). Read system/pipelin
 You see: three looks, A, B and C
 Minutes: about 10
 
-### 04-test-docx-and-pptx-to-pdf-with-ten-public-files · Test DOCX and PPTX to PDF with ten public files (M)
-
-The riskiest part (docs/idea.md, 7). Light engines, no LibreOffice. A test, no tool: nothing goes into converter/. Pass: in 8 of 10 all text and all pictures are there, in the right order, and nothing hangs.
-
 ### 05-read-the-page-about-privacy-and-the-licence-befo · Read the page about privacy and the licence before the repo is public (S · needs Pedro)
 
 Two things to look at. The sentence on what stays on the phone is new. The page says 'All rights reserved' and no AI training, and the licence MIT allows every use: one of the two must say what holds for the code.
@@ -41,7 +37,107 @@ Paste: Show me each sentence of src/privacy.html, one by one, and the question a
 You see: a short list of sentences, and one question
 Minutes: about 5
 
+### 07-the-result-page · The result page (M · blocked by 06-first-converter-pictures)
+
+The most important screen: here a person goes on or leaves. It goes into kit/, because every tool needs it. A tool checks its own result before it says "done", and never writes over the original.
+
+### 08-pdf-pages-in-and-out · PDF: pages in and out (M · blocked by 07-the-result-page)
+
+pdf-lib (MIT) and pdf.js (Apache-2.0). Two or three folders in converter/, by the rule "every pair must work".
+
+### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page)
+
+HEIC: libheif, LGPL, as a file of its own that can be replaced. A real iPhone photo is a sample: it has tiles. TIFF and BMP: a small reader before a large engine.
+
+### 10-psd-the-flat-picture-and-each-layer · PSD: the flat picture and each layer (S · blocked by 07-the-result-page)
+
+ag-psd (MIT), tested on 28 December with a made file. A PSD without its flat picture says so.
+
+### 11-svg-to-pictures-and-pdf-pdf-to-svg · SVG to pictures and PDF, PDF to SVG (M · blocked by 07-the-result-page)
+
+svg2pdf.js (MIT). For PDF to SVG try hayro-svg (MIT or Apache) first; it is Rust and needs a build for the browser. If it fails, PDF to SVG goes to the program for EPS.
+
+### 12-eps-and-ai-a-program-of-its-own · EPS and AI: a program of its own (M · blocked by 11-svg-to-pictures-and-pdf-pdf-to-svg)
+
+Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a gradient becomes a picture; SVG to EPS crashes when a picture is inside; AI works only when it was saved with the PDF option. Open: its own page, or behind the same page as the others. Pedro makes the empty repo when this item starts; ask him then.
+
+### 13-docx-out-pdf-html-markdown-txt-epub · DOCX out: PDF, HTML, Markdown, TXT, EPUB (M · blocked by 07-the-result-page)
+
+docs/decisions/0002. mammoth (BSD-2) and pdfmake (MIT). Look for letters that the font does not have before the tool says "done". Headers and footers: say that they are left out, or take them in.
+
+### 14-pptx-out-pdf-html-markdown-txt · PPTX out: PDF, HTML, Markdown, TXT (M · blocked by 13-docx-out-pdf-html-markdown-txt-epub)
+
+docs/decisions/0002 has the three faults and their repairs. Dates, footers and slide numbers are left out.
+
+### 15-markdown-html-and-txt · Markdown, HTML and TXT (S · blocked by 13-docx-out-pdf-html-markdown-txt-epub)
+
+The same PDF writer as DOCX. HTML from a stranger is shown with no script.
+
+### 16-epub-and-mobi · EPUB and MOBI (M · blocked by 15-markdown-html-and-txt)
+
+@prose-reader/mobi-to-epub (MIT), tested on 28 December with an old MOBI and an AZW3 made by calibre. A book with copy protection is refused in plain words. Nothing writes MOBI: say that Kindle takes EPUB.
+
+### 17-pdf-to-text-docx-txt-markdown · PDF to text: DOCX, TXT, Markdown (S · blocked by 08-pdf-pages-in-and-out)
+
+Text only, on purpose. A scan has no text: say so.
+
+### 18-xlsx-and-csv · XLSX and CSV (S · blocked by 07-the-result-page)
+
+SheetJS (Apache-2.0). One CSV for each sheet. Dates and zeros at the start are the known traps.
+
+### 19-zip-7z-and-rar · ZIP, 7z and RAR (M · blocked by 07-the-result-page)
+
+fflate (MIT) for ZIP. 7z-wasm for the rest: LGPL and the unRAR rule, as a file of its own. RAR to ZIP was right in 40 of 40 samples. Never make a RAR. A limit on the size when an archive opens.
+
+### 20-pass-a-file-to-hikite-poster · Pass a file to hikite poster (M · blocked by 07-the-result-page)
+
+The form is in kit/README.md. It needs a change in the repo rstr as well. This is the picture of the case study: convert, make, and back again.
+
+### 21-a-page-for-each-pair · A page for each pair (S · blocked by 07-the-result-page)
+
+People look for the task and not for the suite. No page is written by hand.
+
+### 22-by-hand-a-phone-safari-and-firefox · By hand: a phone, Safari and Firefox (M · blocked by 24-hikite-editor-date-and-sign-a-pdf)
+
+Never done for any test up to now. Memory of large files too.
+
+### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 08-pdf-pages-in-and-out)
+
+"Just that, nothing more." Tested on 28 December: fields, text on top and Portuguese accents work with pdf-lib. It needs a font of its own, for letters such as the Polish ones. A real form from an office is a sample.
+
+### 24-hikite-editor-date-and-sign-a-pdf · hikite editor: date and sign a PDF (S · blocked by 23-hikite-editor-fill-in-a-pdf-form)
+
+The signature is a picture and no certified one, and the page says so. Tested in the research.
+
+### 25-one-person-who-is-not-pedro-signs-a-form · One person who is not Pedro signs a form (S · needs Pedro · blocked by 24-hikite-editor-date-and-sign-a-pdf)
+
+The measure of "done" for the first version (docs/idea.md, 8, proposed).
+
+#### For Pedro
+Device: the phone of another person
+App: the browser
+Button: open the page of the PDF tool
+Paste: nothing
+You see: a signed form, or the place where the person stops
+Minutes: about 5
+
+### 26-go-public · Go public (S · needs Pedro · blocked by 25-one-person-who-is-not-pedro-signs-a-form)
+
+After the items on privacy, on the phone and on the person. His work contract is read before this.
+
+#### For Pedro
+Device: laptop
+App: the browser, github.com/apcanario/hikite
+Button: Settings, General, Change visibility, Public. Then Settings, Pages, Source: GitHub Actions
+Paste: git -C toolkit pull && sh toolkit/guard/ruleset.sh --apply hikite
+You see: the page at apcanario.github.io/hikite, and no line with STOP
+Minutes: about 10
+
 ## Done
+
+### 04-test-docx-and-pptx-to-pdf-with-ten-public-files · Test DOCX and PPTX to PDF with ten public files (M · closed 2026-12-28)
+
+The riskiest part (docs/idea.md, 7). Light engines, no LibreOffice. A test, no tool: nothing goes into converter/. Pass: in 8 of 10 all text and all pictures are there, in the right order, and nothing hangs.
 
 ### 01-idea · Write the idea (S)
 

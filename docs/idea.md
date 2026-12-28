@@ -41,7 +41,7 @@ Later: documents, spreadsheets, slides, pictures, vectors; sound, video and font
 Proposed, not answered: 24 sessions. The date is set when the armory slices are done.
 
 ## 7. Riskiest assumption, and the cheapest test of it
-DOCX and PPTX to PDF on the device, with all text and all pictures. Ten public files, eight must pass.
+Was: DOCX and PPTX to PDF on the device. Tested on 28 December 2026: `docs/decisions/0002-docx-and-pptx-to-pdf.md`. Now: that a person finds the next step on the result page (item 07) and signs a form on a phone with no help.
 
 ## 8. Kill criterion
 Proposed, not answered: at the limit of heading 6, what passes its test goes live and the rest is left out.
