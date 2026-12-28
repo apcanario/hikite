@@ -3,7 +3,7 @@ id: 26-go-public
 type: code
 size: S
 state: ready
-blocked_by: [25-one-person-who-is-not-pedro-signs-a-form]
+blocked_by: [25-one-person-who-is-not-pedro-signs-a-form, 28-hikiteos-and-the-three-homes-in-the-look-of-the]
 touches:
 needs_pedro: Make the repo public, switch on Pages, and run the ruleset. The actions are below.
 place: C-cloud

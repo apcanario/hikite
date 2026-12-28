@@ -3,27 +3,19 @@
 
 ## Waiting
 
-### 06-first-converter-pictures · First converter: pictures (M · waits for toolkit: the armory slices are finished)
+### 06-first-converter-pictures · First converter: pictures (M · blocked by 31-the-door-as-a-front-for-armory, 32-armory-doors-compare-file-preview-upload-and-pro · waits for toolkit: the armory slices are finished)
 
 The first real tool. It shows what kit/ needs: the saving, the check of the result, the loading of an engine. Only what two tools need goes into kit/.
+
+### 31-the-door-as-a-front-for-armory · The door as a front for armory (M · waits for toolkit: AR-21 is merged (one markup for each component))
+
+The look is chosen, but only as pages. This makes it a front that every tool takes. The drawing: design/directions/B/, DESIGN.md. Not the 1024 px look alone: a real phone and Safari are item 22.
 
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
-
-### 03-design · Choose the look (M · needs Pedro · blocked by 01-idea)
-
-Stage `system/pipeline/stages/design.md` in the vault. The tools and the start file: `design/README.md`.
-
-#### For Pedro
-Device: phone
-App: Claude
-Button: Code, new session on this repo
-Paste: Attach the vault (the private repo with the process). Read system/pipeline/stages/design.md in it and run it for this repo. You may merge your own pull request where the merge deploys nothing.
-You see: three looks, A, B and C
-Minutes: about 10
 
 ### 05-read-the-page-about-privacy-and-the-licence-befo · Read the page about privacy and the licence before the repo is public (S · needs Pedro)
 
@@ -101,7 +93,7 @@ People look for the task and not for the suite. No page is written by hand.
 
 Never done for any test up to now. Memory of large files too.
 
-### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 08-pdf-pages-in-and-out)
+### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 08-pdf-pages-in-and-out, 33-armory-stage-box-with-handles-page-strip-signatu)
 
 "Just that, nothing more." Tested on 28 December: fields, text on top and Portuguese accents work with pdf-lib. It needs a font of its own, for letters such as the Polish ones. A real form from an office is a sample.
 
@@ -121,7 +113,7 @@ Paste: nothing
 You see: a signed form, or the place where the person stops
 Minutes: about 5
 
-### 26-go-public · Go public (S · needs Pedro · blocked by 25-one-person-who-is-not-pedro-signs-a-form)
+### 26-go-public · Go public (S · needs Pedro · blocked by 25-one-person-who-is-not-pedro-signs-a-form, 28-hikiteos-and-the-three-homes-in-the-look-of-the)
 
 After the items on privacy, on the phone and on the person. His work contract is read before this.
 
@@ -133,17 +125,33 @@ Paste: git -C toolkit pull && sh toolkit/guard/ruleset.sh --apply hikite
 You see: the page at apcanario.github.io/hikite, and no line with STOP
 Minutes: about 10
 
-## Inbox
-
-### 27-parts-that-armory-lacks-for-hikite · Parts that armory lacks for hikite (M)
-
-Found while the three looks were drawn on armory: compare, a progress that gives its share to the look, an upload for one file, a result part, a reel. The table: design/directions/README.md. They are made in armory (toolkit), not here. Only what the chosen look needs.
-
-**The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
-
-### 28-hikiteos-and-the-three-homes-in-the-look-of-the · hikiteOS and the three homes in the look of the door (M)
+### 28-hikiteos-and-the-three-homes-in-the-look-of-the · hikiteOS and the three homes in the look of the door (M · blocked by 07-the-result-page, 31-the-door-as-a-front-for-armory)
 
 Pedro asked for a try on 28 December 2026: design/tries/os/. His verdict: "this is the way to go". The details are items of their own. A text editor for Word files is a product of its own: what a DOCX holds must come back out unharmed. That is not tested.
+
+### 32-armory-doors-compare-file-preview-upload-and-pro · Armory: doors, compare, file preview, upload and progress (M)
+
+Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each one is: design/directions/README.md here, and components.md in the vault (system/restructure/reports/tool-os/). Upload: one file fills the place, paste, progress outside its row, save each or all. Progress: gives its share to the look as slider does.
+
+The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+- [ ] doors
+- [ ] compare
+- [ ] file preview
+- [ ] upload: one file, paste, progress outside its row, save each or all
+- [ ] progress: gives its share to the look
+
+### 33-armory-stage-box-with-handles-page-strip-signatu · Armory: stage, box with handles, page strip, signature, undo (M · blocked by 32-armory-doors-compare-file-preview-upload-and-pro)
+
+Stage and box are built once, for PDF, slides, pictures and poster. rstr has tested code for the gestures: src/app/gesture.ts. Large picture (AR-18.35) should share its zoom. The planner cuts it into slices; stage first. Needed by item 23.
+
+The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+- [ ] stage
+- [ ] box with handles
+- [ ] page strip
+- [ ] signature
+- [ ] undo
+
+## Inbox
 
 ### 29-converter-give-the-file-first-and-it-says-what-i · Converter: give the file first, and it says what it can become (S)
 
@@ -153,11 +161,47 @@ Pedro, 28 December 2026: "selecting converters first vs uploading a file and the
 
 Pedro, 28 December 2026: "Some details need polishing, like the icons [...] some interactions". Known already: groove is too wide at 320 px; five strips are the limit on a phone. He names the details later.
 
+### 34-armory-find-and-replace-sheet · Armory: find and replace, sheet (M)
+
+For hikite text and sheets. Sheet is very large: ranges, paste of columns, fill down, a line for the formula, fixed rows. A plan first. Not before the PDF tool is used.
+
+The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+- [ ] find and replace
+- [ ] sheet
+
+### 35-armory-layers-sound-wave-timeline-player-bar · Armory: layers, sound wave, timeline, player bar (M)
+
+For pictures, sound and video, which come at the end. Timeline is very large. A plan first.
+
+The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+- [ ] layers
+- [ ] sound wave
+- [ ] timeline
+- [ ] player bar
+
+### 36-hikite-text-what-does-a-word-file-lose · hikite text: what does a Word file lose (S)
+
+A test before the editor, as item 04 was one: ten public DOCX files are opened, changed by one word and saved. What is lost? A text editor for Word files is a product of its own; the screen of the try proves nothing about this.
+
 ## Done
+
+### 27-parts-that-armory-lacks-for-hikite · Parts that armory lacks for hikite (M · closed 2026-12-28)
+
+Found while the three looks were drawn on armory: compare, a progress that gives its share to the look, an upload for one file, a result part, a reel. The table: design/directions/README.md. They are made in armory (toolkit), not here. Only what the chosen look needs.
+
+**The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
+
+Done as a list: it became the items 32 to 35.
 
 ### 04-test-docx-and-pptx-to-pdf-with-ten-public-files · Test DOCX and PPTX to PDF with ten public files (M · closed 2026-12-28)
 
 The riskiest part (docs/idea.md, 7). Light engines, no LibreOffice. A test, no tool: nothing goes into converter/. Pass: in 8 of 10 all text and all pictures are there, in the right order, and nothing hangs.
+
+### 03-design · Choose the look (M · blocked by 01-idea · closed 2026-12-28)
+
+Stage `system/pipeline/stages/design.md` in the vault. The tools and the start file: `design/README.md`.
+
+Done on 28 December 2026: the door (`DESIGN.md`, `design/approved/`). What is left of the stage is item 31.
 
 ### 01-idea · Write the idea (S)
 
