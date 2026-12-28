@@ -139,6 +139,10 @@ Minutes: about 10
 
 Found while the three looks were drawn on armory: compare, a progress that gives its share to the look, an upload for one file, a result part, a reel. The table: design/directions/README.md. They are made in armory (toolkit), not here. Only what the chosen look needs.
 
+### 28-hikiteos-and-the-three-homes-in-the-look-of-the · hikiteOS and the three homes in the look of the door (M)
+
+Pedro asked for a try on 28 December 2026: design/tries/os/. It waits for his verdict; nothing is built from it before that. A text editor for Word files is a product of its own: what a DOCX holds must come back out unharmed. That is not tested.
+
 ## Done
 
 ### 04-test-docx-and-pptx-to-pdf-with-ten-public-files · Test DOCX and PPTX to PDF with ten public files (M · closed 2026-12-28)
