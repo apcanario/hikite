@@ -1,8 +1,8 @@
 # Next
 
-NEXT: item 32, the five parts that armory lacks for the first converter. It is work in toolkit. The planner runs this board since 28 December 2026
+NEXT: item 05, the privacy text, needs only Pedro. The rest waits for the armory slices: his word to the planner, 28 December 2026: "Continue slice order as is, hikite slices can come at the end, we'll need all of it anyway". The planner runs this board
 Order, by priority:
-1. Now: 32 (armory, five parts), 05 (Pedro, privacy), 02 (nightly run), 33 (armory, for the PDF tool)
+1. Now: 05 (Pedro, privacy), 02 (nightly run). After the last armory slice, AR-18.46: 32 (armory, five parts), 33 (armory, for the PDF tool)
 2. The first converter: 31 (the look as a front), 06 (pictures), 07 (the result page). No tool before the armory slices are finished
 3. What most people come for: 09 (HEIC), 08 (PDF pages), 21 (a page for each pair), 13 (DOCX), 28 (the homes)
 4. The first editor: 23 (fill in a PDF), 24 (sign it)

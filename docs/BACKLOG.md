@@ -11,6 +11,28 @@ The first real tool. It shows what kit/ needs: the saving, the check of the resu
 
 The look is chosen, but only as pages. This makes it a front that every tool takes. The drawing: design/directions/B/, DESIGN.md. Not the 1024 px look alone: a real phone and Safari are item 22.
 
+### 32-armory-doors-compare-file-preview-upload-and-pro · Armory: doors, compare, file preview, upload and progress (M · waits for toolkit: the last armory slice, AR-18.46, is merged)
+
+Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each one is: design/directions/README.md here, and components.md in the vault (system/restructure/reports/tool-os/). Upload: one file fills the place, paste, progress outside its row, save each or all. Progress: gives its share to the look as slider does.
+
+The rows in the backlog of armory: AR-23.1 (doors, compare) and AR-23.2 (file preview, upload, progress). The planner reports each slice, and it is ticked here with its pull request:
+- [ ] doors
+- [ ] compare
+- [ ] file preview
+- [ ] upload: one file, paste, progress outside its row, save each or all
+- [ ] progress: gives its share to the look
+
+### 33-armory-stage-box-with-handles-page-strip-signatu · Armory: stage, box with handles, page strip, signature, undo (M · blocked by 32-armory-doors-compare-file-preview-upload-and-pro · waits for toolkit: the last armory slice, AR-18.46, is merged)
+
+Stage and box are built once, for PDF, slides, pictures and poster. rstr has tested code for the gestures: src/app/gesture.ts. Large picture (AR-18.35) should share its zoom. The planner cuts it into slices; stage first. Needed by item 23.
+
+The rows in the backlog of armory: AR-23.3 (stage), AR-23.4 (box with handles), AR-23.5 (page strip, signature) and AR-23.6 (undo). The planner reports each slice, and it is ticked here with its pull request:
+- [ ] stage
+- [ ] box with handles
+- [ ] page strip
+- [ ] signature
+- [ ] undo
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -129,28 +151,6 @@ Minutes: about 10
 
 Pedro asked for a try on 28 December 2026: design/tries/os/. His verdict: "this is the way to go". The details are items of their own. A text editor for Word files is a product of its own: what a DOCX holds must come back out unharmed. That is not tested.
 
-### 32-armory-doors-compare-file-preview-upload-and-pro · Armory: doors, compare, file preview, upload and progress (M)
-
-Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each one is: design/directions/README.md here, and components.md in the vault (system/restructure/reports/tool-os/). Upload: one file fills the place, paste, progress outside its row, save each or all. Progress: gives its share to the look as slider does.
-
-The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
-- [ ] doors
-- [ ] compare
-- [ ] file preview
-- [ ] upload: one file, paste, progress outside its row, save each or all
-- [ ] progress: gives its share to the look
-
-### 33-armory-stage-box-with-handles-page-strip-signatu · Armory: stage, box with handles, page strip, signature, undo (M · blocked by 32-armory-doors-compare-file-preview-upload-and-pro)
-
-Stage and box are built once, for PDF, slides, pictures and poster. rstr has tested code for the gestures: src/app/gesture.ts. Large picture (AR-18.35) should share its zoom. The planner cuts it into slices; stage first. Needed by item 23.
-
-The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
-- [ ] stage
-- [ ] box with handles
-- [ ] page strip
-- [ ] signature
-- [ ] undo
-
 ## Inbox
 
 ### 29-converter-give-the-file-first-and-it-says-what-i · Converter: give the file first, and it says what it can become (S)
@@ -165,7 +165,7 @@ Pedro, 28 December 2026: "Some details need polishing, like the icons [...] some
 
 For hikite text and sheets. Sheet is very large: ranges, paste of columns, fill down, a line for the formula, fixed rows. A plan first. Not before the PDF tool is used.
 
-The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+The rows in the backlog of armory: AR-23.7, waits. The planner reports each slice, and it is ticked here with its pull request:
 - [ ] find and replace
 - [ ] sheet
 
@@ -173,7 +173,7 @@ The rows run in the backlog of armory. The planner reports each slice, and it is
 
 For pictures, sound and video, which come at the end. Timeline is very large. A plan first.
 
-The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+The rows in the backlog of armory: AR-23.8, waits. The planner reports each slice, and it is ticked here with its pull request:
 - [ ] layers
 - [ ] sound wave
 - [ ] timeline

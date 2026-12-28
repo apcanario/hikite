@@ -15,3 +15,4 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A try of hikiteOS, the three homes, a text editor and groove in that look, with new icons: `design/tries/os/`. Pedro: "this is the way to go"; the details come later.
 - The list of the parts that armory lacks for hikite, in the order of the build: board item 27.
 - The backlog has an order by priority (`docs/NEXT.md`), and new items for the parts of armory and for the look as a front (31 to 36).
+- The parts of armory for hikite run after the last armory slice (`docs/NEXT.md`, items 32 and 33).
