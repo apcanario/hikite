@@ -2,7 +2,7 @@
 id: 32-armory-doors-compare-file-preview-upload-and-pro
 type: code
 size: M
-state: ready
+state: waiting
 blocked_by: []
 touches: toolkit ui/lib/
 needs_pedro:
@@ -10,13 +10,14 @@ place: C-cloud
 model:
 done_when: the three new parts and the two changes are in main of toolkit with contract, guide and tests, and hikite has them in lib/
 claim:
+waits_for: toolkit: the last armory slice, AR-18.46, is merged
 ---
 
 # Armory: doors, compare, file preview, upload and progress
 
 Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each one is: design/directions/README.md here, and components.md in the vault (system/restructure/reports/tool-os/). Upload: one file fills the place, paste, progress outside its row, save each or all. Progress: gives its share to the look as slider does.
 
-The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+The rows in the backlog of armory: AR-23.1 (doors, compare) and AR-23.2 (file preview, upload, progress). The planner reports each slice, and it is ticked here with its pull request:
 - [ ] doors
 - [ ] compare
 - [ ] file preview

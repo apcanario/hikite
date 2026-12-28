@@ -16,7 +16,7 @@ claim:
 
 For pictures, sound and video, which come at the end. Timeline is very large. A plan first.
 
-The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+The rows in the backlog of armory: AR-23.8, waits. The planner reports each slice, and it is ticked here with its pull request:
 - [ ] layers
 - [ ] sound wave
 - [ ] timeline
