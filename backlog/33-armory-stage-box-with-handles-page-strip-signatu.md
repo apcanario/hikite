@@ -15,3 +15,10 @@ claim:
 # Armory: stage, box with handles, page strip, signature, undo
 
 Stage and box are built once, for PDF, slides, pictures and poster. rstr has tested code for the gestures: src/app/gesture.ts. Large picture (AR-18.35) should share its zoom. The planner cuts it into slices; stage first. Needed by item 23.
+
+The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+- [ ] stage
+- [ ] box with handles
+- [ ] page strip
+- [ ] signature
+- [ ] undo

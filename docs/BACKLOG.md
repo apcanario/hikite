@@ -133,9 +133,23 @@ Pedro asked for a try on 28 December 2026: design/tries/os/. His verdict: "this 
 
 Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each one is: design/directions/README.md here, and components.md in the vault (system/restructure/reports/tool-os/). Upload: one file fills the place, paste, progress outside its row, save each or all. Progress: gives its share to the look as slider does.
 
+The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+- [ ] doors
+- [ ] compare
+- [ ] file preview
+- [ ] upload: one file, paste, progress outside its row, save each or all
+- [ ] progress: gives its share to the look
+
 ### 33-armory-stage-box-with-handles-page-strip-signatu · Armory: stage, box with handles, page strip, signature, undo (M · blocked by 32-armory-doors-compare-file-preview-upload-and-pro)
 
 Stage and box are built once, for PDF, slides, pictures and poster. rstr has tested code for the gestures: src/app/gesture.ts. Large picture (AR-18.35) should share its zoom. The planner cuts it into slices; stage first. Needed by item 23.
+
+The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+- [ ] stage
+- [ ] box with handles
+- [ ] page strip
+- [ ] signature
+- [ ] undo
 
 ## Inbox
 
@@ -151,9 +165,19 @@ Pedro, 28 December 2026: "Some details need polishing, like the icons [...] some
 
 For hikite text and sheets. Sheet is very large: ranges, paste of columns, fill down, a line for the formula, fixed rows. A plan first. Not before the PDF tool is used.
 
+The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+- [ ] find and replace
+- [ ] sheet
+
 ### 35-armory-layers-sound-wave-timeline-player-bar · Armory: layers, sound wave, timeline, player bar (M)
 
 For pictures, sound and video, which come at the end. Timeline is very large. A plan first.
+
+The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+- [ ] layers
+- [ ] sound wave
+- [ ] timeline
+- [ ] player bar
 
 ### 36-hikite-text-what-does-a-word-file-lose · hikite text: what does a Word file lose (S)
 

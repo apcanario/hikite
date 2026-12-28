@@ -15,3 +15,10 @@ claim:
 # Armory: doors, compare, file preview, upload and progress
 
 Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each one is: design/directions/README.md here, and components.md in the vault (system/restructure/reports/tool-os/). Upload: one file fills the place, paste, progress outside its row, save each or all. Progress: gives its share to the look as slider does.
+
+The rows run in the backlog of armory. The planner reports each slice, and it is ticked here with its pull request:
+- [ ] doors
+- [ ] compare
+- [ ] file preview
+- [ ] upload: one file, paste, progress outside its row, save each or all
+- [ ] progress: gives its share to the look
