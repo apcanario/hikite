@@ -10,4 +10,4 @@
 - **Every change tests everything** for now. Testing only the changed tool needs a change in the toolkit first.
 
 **Against it:** a change in how files pass between tools can need up to seven pull requests.
-**What would change it:** that form changes more than twice in three months. Then the apps move in, one by one, with their history, and keep their addresses.
+**What would change it:** `docs/plans/move-the-apps.md`. Then the apps move in, one by one, with their history, and keep their addresses.
