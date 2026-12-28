@@ -5,6 +5,9 @@ Chosen by Pedro on 28 December 2026. The pictures: `design/approved/`. The page 
 ## Why it looks so
 A hikite is the pull of a sliding door. A screen is panels beside each other with one line from top to bottom. The line does the work: it runs over the photo as the progress, and then one slides it to compare.
 
+## The family
+The same look carries hikiteOS, the homes and the tools ("this is the way to go"): `design/tries/os/`. Its details are not final.
+
 ## Rules
 - **One filled field on each screen,** and it is the main action ("Only main action should be filled"). While a tool works there is no main action, so nothing is filled.
 - Whatever else can be pressed has the lighter ground and a thin sign in colour. Words alone look read only.
