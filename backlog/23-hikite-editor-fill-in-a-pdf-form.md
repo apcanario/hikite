@@ -3,7 +3,7 @@ id: 23-hikite-editor-fill-in-a-pdf-form
 type: code
 size: M
 state: ready
-blocked_by: [08-pdf-pages-in-and-out]
+blocked_by: [08-pdf-pages-in-and-out, 33-armory-stage-box-with-handles-page-strip-signatu]
 touches:
 needs_pedro:
 place: C-cloud

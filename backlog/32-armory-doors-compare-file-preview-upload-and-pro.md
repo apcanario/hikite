@@ -1,0 +1,17 @@
+---
+id: 32-armory-doors-compare-file-preview-upload-and-pro
+type: code
+size: M
+state: ready
+blocked_by: []
+touches: toolkit ui/lib/
+needs_pedro:
+place: C-cloud
+model:
+done_when: the three new parts and the two changes are in main of toolkit with contract, guide and tests, and hikite has them in lib/
+claim:
+---
+
+# Armory: doors, compare, file preview, upload and progress
+
+Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each one is: design/directions/README.md here, and components.md in the vault (system/restructure/reports/tool-os/). Upload: one file fills the place, paste, progress outside its row, save each or all. Progress: gives its share to the look as slider does.

@@ -3,7 +3,7 @@ id: 06-first-converter-pictures
 type: code
 size: M
 state: waiting
-blocked_by: []
+blocked_by: [31-the-door-as-a-front-for-armory, 32-armory-doors-compare-file-preview-upload-and-pro]
 touches:
 needs_pedro:
 place: C-cloud

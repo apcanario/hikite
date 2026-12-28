@@ -2,13 +2,13 @@
 id: 28-hikiteos-and-the-three-homes-in-the-look-of-the
 type: code
 size: M
-state: inbox
-blocked_by: []
+state: ready
+blocked_by: [07-the-result-page, 31-the-door-as-a-front-for-armory]
 touches:
 needs_pedro:
-place:
+place: C-cloud
 model:
-done_when:
+done_when: the home and the homes of converter and editor stand in the look of the door, show only tools that exist, and read them from tools.json
 claim:
 ---
 
