@@ -139,6 +139,8 @@ Minutes: about 10
 
 Found while the three looks were drawn on armory: compare, a progress that gives its share to the look, an upload for one file, a result part, a reel. The table: design/directions/README.md. They are made in armory (toolkit), not here. Only what the chosen look needs.
 
+**The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
+
 ### 28-hikiteos-and-the-three-homes-in-the-look-of-the · hikiteOS and the three homes in the look of the door (M)
 
 Pedro asked for a try on 28 December 2026: design/tries/os/. His verdict: "this is the way to go". The details are items of their own. A text editor for Word files is a product of its own: what a DOCX holds must come back out unharmed. That is not tested.
