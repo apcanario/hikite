@@ -1,0 +1,41 @@
+/* A, the sheet. Made of: one ruled sheet of fields that stays through all three screens.
+   Pressed: the words of the field turn coral. Chosen: the word stands in ink, large and light.
+   The line under the large field is the progress. */
+@font-face { font-family: "A/Archivo"; font-weight: 300; src: url(fonts/archivo-latin-300-normal.woff2); }
+@font-face { font-family: "A/Archivo"; font-weight: 400; src: url(fonts/archivo-latin-400-normal.woff2); }
+body { font: 400 16px/1.45 "A/Archivo", sans-serif; }
+h2 { font: 400 16px/1.3 "A/Archivo", sans-serif; }
+.sheet { display: grid; min-height: 100dvh; background: var(--rule); gap: 1px; grid-template-columns: 5fr 6fr; grid-template-rows: 56px auto minmax(260px, 1fr);
+  grid-template-areas: "brand find" "have want" "big big"; }
+.sheet > * { background: var(--ground); }
+.brand { grid-area: brand; display: flex; align-items: center; padding: 0 16px; } .brand b { font-weight: 300; font-size: 26px; letter-spacing: -.02em; }
+.search { grid-area: find; display: grid; } .search input[data-el="input"] { width: 100%; height: 56px; padding: 0 16px; }
+.pick { display: grid; padding: 14px 16px 10px; } .have { grid-area: have; } .want { grid-area: want; }
+.pick label { color: var(--soft); } .pick select { appearance: none; width: 100%; height: 60px; padding: 0; font-weight: 300; font-size: 48px; line-height: 60px; letter-spacing: -.035em; }
+.pick select:active, .act:active, .next a:active { color: var(--hot); }
+.pick option { font-size: 16px; color: var(--ink); background: var(--field); }
+.big { grid-area: big; position: relative; display: grid; } .big img { position: absolute; inset: 0; }
+.upload, .upload > div, .upload [data-el="area"] { height: 100%; }
+.upload [data-el="call"] { display: grid; align-content: end; height: 100%; min-height: 260px; padding: 16px; font-weight: 300; font-size: 56px; line-height: 1; letter-spacing: -.04em; }
+.upload i { width: 14px; height: 14px; border-radius: 50%; background: var(--hot); margin-bottom: 20px; }
+.upload [data-el="area"]:hover [data-el="call"] { color: var(--hot); }
+.edge { grid-column: 1 / -1; } .job { position: relative; display: flex; justify-content: space-between; padding: 16px; font-size: 18px; }
+.job progress { position: absolute; inset: -2px 0 auto; width: 100%; height: 3px; } .job progress::-webkit-progress-value { background: var(--hot); } .job progress::-moz-progress-bar { background: var(--hot); }
+.cell { padding: 14px 16px 18px; } .cell p { color: var(--soft); font-size: 15px; } .cell h2 { margin-bottom: 4px; }
+.facts { grid-column: 1 / -1; }
+.act { grid-column: 1 / -1; min-height: 64px; text-align: left; font-weight: 300; font-size: 32px; letter-spacing: -.02em; line-height: 1.1; }
+.save { display: none; align-items: center; justify-content: space-between; flex-direction: row-reverse; min-height: 84px; --as: flex; } .save i { width: 14px; height: 14px; border-radius: 50%; background: var(--hot); }
+.steps { grid-column: 1 / -1; padding: 0; margin: 0; list-style: none; --as: grid; gap: 1px; background: var(--rule); } .steps li { background: var(--ground); padding: 12px 16px; color: var(--soft); }
+.steps [data-is="now"] { color: var(--ink); } .steps [data-is="done"]::after { content: "done"; float: right; } .steps [data-is="now"]::after { content: ""; float: right; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--hot); }
+.next { grid-column: 1 / -1; --as: grid; gap: 1px; background: var(--rule) !important; } .next a { background: var(--ground); min-height: 52px; padding: 14px 16px; }
+@media (min-width: 900px) {
+  .sheet { grid-template-columns: 280px minmax(0, 1fr) 300px; grid-template-rows: 64px 1fr 1fr auto auto auto; grid-template-areas: "brand find find" "have big a" "want big b" "want big c"; height: 100dvh; min-height: 680px; }
+  .search input[data-el="input"] { height: 64px; } .pick { align-content: end; padding: 16px; } .pick select { font-size: 72px; height: 88px; line-height: 88px; }
+  .sheet { grid-template-rows: 64px calc((100dvh - 64px) * .46) minmax(0, 1fr) auto; }
+  .have { grid-row: 2; } .want { grid-row: 3 / 5; } .big { grid-column: 2; grid-row: 2 / 5; }
+  .upload [data-el="call"] { padding: 24px; font-size: 96px; } .upload i { width: 18px; height: 18px; }
+  .lost, .facts, .steps { grid-column: 3; grid-row: 2; } .stay, .stop { grid-column: 3; grid-row: 3 / 5; } .cell { align-content: end; }
+  .steps { grid-row: 2; align-content: end; background: var(--ground); gap: 0; } .steps li { border-top: 1px solid var(--rule); }
+  .edge { grid-column: 2; grid-row: 4; } [data-now="working"] .big { grid-row: 2 / 4; }
+  .save { grid-column: 3; grid-row: 3; align-items: end; padding-bottom: 22px; } .save i { margin-bottom: 8px; } .next { grid-column: 3; grid-row: 4; }
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-now="choose">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEIC to JPEG, hikite converter</title>
+<link rel="stylesheet" href="../../../lib/lib.css"><link rel="stylesheet" href="../../../lib/upload.css"><link rel="stylesheet" href="../../../lib/hang.css"><link rel="stylesheet" href="../../../lib/combobox.css">
+<link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="look.css">
+<script type="module" src="../shared/flow.js"></script>
+</head>
+<body>
+<main class="house">
+<header><b>hikite</b><div class="search" data-part="combobox" data-el="combobox">
+<label class="unseen" data-el="label" for="need">What do you need?</label>
+<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M15.5 15.5L21 21"/></svg><input data-el="input" id="need" type="text" placeholder="What do you need?" autocomplete="off">
+<input data-el="value" name="need" hidden>
+<div data-el="box" id="tools" popover="manual"><ul data-el="list"><li data-el="option" data-value="HEIC to JPEG">HEIC to JPEG</li><li data-el="option" data-value="HEIC to PNG">HEIC to PNG</li><li data-el="option" data-value="HEIC to PDF">HEIC to PDF</li><li data-el="option" data-value="WebP to JPEG">WebP to JPEG</li><li data-el="option" data-value="PDF to JPEG">PDF to JPEG</li><li data-el="option" data-value="Word to PDF">Word to PDF</li><li data-el="option" data-value="MOBI to EPUB">MOBI to EPUB</li><li data-el="option" data-value="RAR to ZIP">RAR to ZIP</li><li data-el="option" data-value="Sign a PDF">Sign a PDF</li></ul>
+<div data-el="said"><p data-el="none" hidden>No tool does that yet</p></div></div>
+</div></header>
+<h1 class="unseen">HEIC to JPEG</h1>
+<section class="door">
+<form class="upload" data-screen="choose" data-part="upload" data-el="upload" data-wrong-type="This is no HEIC">
+<div data-part="field" data-el="field"><div data-el="area"><input data-el="input" id="file" name="file" type="file" accept=".heic,.heif" aria-label="Choose a photo"><span class="pull"><i></i></span></div></div>
+<ul data-el="rows" hidden></ul></form>
+<img class="half" data-screen="ready" src="../shared/photo.jpg" alt="The photo: an espresso in a red cup"><div class="shut" data-screen="choose ready"><div class="pick have" data-part="select" data-el="select"><label data-el="label" for="have">I have</label><select data-el="input" id="have"><option selected>HEIC</option><option>JPEG</option><option>PNG</option><option>WebP</option><option>TIFF</option><option>PSD</option><option>SVG</option><option>PDF</option></select></div><div class="pick want" data-part="select" data-el="select"><label data-el="label" for="want">I need</label><select data-el="input" id="want"><option selected>JPEG</option><option>PNG</option><option>WebP</option><option>TIFF</option><option>BMP</option><option>PDF</option></select></div></div>
+<div class="view" data-screen="working result"><img class="raw" src="../shared/photo.jpg" alt=""><img class="done" src="../shared/photo.jpg" alt="The photo: an espresso in a red cup"><span class="line"></span><span class="tag l" data-want>JPEG</span><span class="tag r">HEIC</span></div>
+<div class="run" data-screen="working"><span class="pct"><span data-pct>62</span></span><div class="job unseen" data-part="progress" data-el="progress" data-is="work"><label data-el="label" for="bar">Making the JPEG</label><span data-el="value">62 %</span><progress data-el="bar" id="bar" max="100" value="62"></progress></div></div>
+<div class="slide" data-screen="result" data-part="slider" data-el="slider" data-text="{value} % JPEG"><label class="unseen" data-el="label" for="cmp">Slide to compare</label><input data-el="input" id="cmp" type="range" min="6" max="94" value="78"><span class="pull"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div>
+</section>
+<section class="side">
+<div data-screen="choose"><p>Free, no account. The photo stays on your device.</p><label class="main" for="file" data-el="call">Choose a photo<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></label></div>
+<div data-screen="ready"><p><b>IMG_4127.HEIC</b>, 2.7 MB. An HDR photo loses its extra brightness, a Live Photo loses its movement.</p><button class="more" type="button" data-part="button" data-el="button" data-go="choose">Choose another photo<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><button class="main" type="button" data-part="button" data-el="button" data-go="working"><span>Convert to <span data-want>JPEG</span></span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></div>
+<div data-screen="working"><p><b>Making the <span data-want>JPEG</span></b>. Then it is opened once, to check it. The HEIC is not changed.</p><button class="more" type="button" data-part="button" data-el="button" data-go="ready">Stop<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div data-screen="result"><p><b>IMG_4127.jpg</b>, 3.1 MB, full size. Slide the door to see the HEIC.</p><button class="main" type="button" data-part="button" data-el="button"><span>Save <span data-want>JPEG</span></span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M5 10l7 7 7-7M4 21h16"/></svg></button><nav aria-label="Next"><a class="more" data-part="link" href="#choose">Turn it into a PDF<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a><a class="more" data-part="link" href="#choose">Put it on a poster<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a><a class="more" data-part="link" href="#choose">Convert another photo<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></a></nav></div>
+</section>
+</main>
+<script>{const c=document.getElementById('cmp'),d=()=>document.documentElement.style.setProperty('--cmp',c.value/100);c.addEventListener('input',d);d();const w=document.getElementById('want');w.addEventListener('change',()=>document.querySelectorAll('[data-want]').forEach(e=>{e.textContent=w.value}));}</script>
+</body></html>

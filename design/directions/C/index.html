@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-now="choose">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEIC to JPEG, hikite converter</title>
+<link rel="stylesheet" href="../../../lib/lib.css"><link rel="stylesheet" href="../../../lib/upload.css"><link rel="stylesheet" href="../../../lib/hang.css"><link rel="stylesheet" href="../../../lib/combobox.css">
+<link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="look.css">
+<script type="module" src="../shared/flow.js"></script>
+</head>
+<body>
+<main class="set">
+<header><b>hikite</b><div class="search" data-part="combobox" data-el="combobox">
+<label class="unseen" data-el="label" for="need">What do you need?</label>
+<input data-el="input" id="need" type="text" placeholder="What do you need?" autocomplete="off">
+<input data-el="value" name="need" hidden>
+<div data-el="box" id="tools" popover="manual"><ul data-el="list"><li data-el="option" data-value="HEIC to JPEG">HEIC to JPEG</li><li data-el="option" data-value="HEIC to PNG">HEIC to PNG</li><li data-el="option" data-value="HEIC to PDF">HEIC to PDF</li><li data-el="option" data-value="WebP to JPEG">WebP to JPEG</li><li data-el="option" data-value="PDF to JPEG">PDF to JPEG</li><li data-el="option" data-value="Word to PDF">Word to PDF</li><li data-el="option" data-value="MOBI to EPUB">MOBI to EPUB</li><li data-el="option" data-value="RAR to ZIP">RAR to ZIP</li><li data-el="option" data-value="Sign a PDF">Sign a PDF</li></ul>
+<div data-el="said"><p data-el="none" hidden>No tool does that yet</p></div></div>
+</div></header>
+<h1 class="unseen">HEIC to JPEG</h1>
+<section class="dials" data-screen="choose"><div class="dial" id="have"><h2 id="have-l">I have</h2><div class="reel" data-part="choice" data-el="choice" aria-labelledby="have-l"><button type="button" data-el="item" value="PDF">PDF</button><button type="button" data-el="item" value="PSD">PSD</button><button type="button" data-el="item" value="HEIC" aria-checked="true">HEIC</button><button type="button" data-el="item" value="PNG">PNG</button><button type="button" data-el="item" value="WebP">WebP</button><button type="button" data-el="item" value="SVG">SVG</button></div></div><div class="dial" id="want"><h2 id="want-l">I need</h2><div class="reel" data-part="choice" data-el="choice" aria-labelledby="want-l"><button type="button" data-el="item" value="WebP">WebP</button><button type="button" data-el="item" value="PNG">PNG</button><button type="button" data-el="item" value="JPEG" aria-checked="true">JPEG</button><button type="button" data-el="item" value="PDF">PDF</button><button type="button" data-el="item" value="TIFF">TIFF</button><button type="button" data-el="item" value="BMP">BMP</button></div></div></section>
+<section class="foot"><form class="upload" data-screen="choose" data-part="upload" data-el="upload" data-wrong-type="This is no HEIC">
+<div data-part="field" data-el="field"><div data-el="area"><input data-el="input" id="file" name="file" type="file" accept=".heic,.heif" aria-label="Choose a photo"><label data-el="call" for="file">Choose a photo</label></div></div>
+<ul data-el="rows" hidden></ul></form><p data-screen="choose">An HDR photo loses its extra brightness, a Live Photo loses its movement. Free, and the photo stays on your device.</p></section>
+<section class="count" data-screen="working"><div class="scale"><div class="job " data-part="progress" data-el="progress" data-is="work"><label data-el="label" for="bar">Making the JPEG</label><span data-el="value">62 %</span><progress data-el="bar" id="bar" max="100" value="62"></progress></div><i></i></div><p class="num"><span data-pct>62</span></p><div class="under"><img src="../shared/photo.jpg" alt="The photo: an espresso in a red cup"><p>Making the JPEG.<br>The HEIC is not changed.</p><button type="button" data-part="button" data-el="button" data-go="choose">Stop</button></div></section>
+<section class="end" data-screen="result"><div class="pic"><img src="../shared/photo.jpg" alt="The photo: an espresso in a red cup"></div><div class="words"><p class="num"><i></i>3.1<small>MB</small></p><p>IMG_4127.jpg, full size. It was opened once to check it.</p><button class="save" type="button" data-part="button" data-el="button">Save JPEG</button><nav aria-label="Next"><a data-part="link" href="#choose">Turn it into a PDF</a><a data-part="link" href="#choose">Put it on a poster</a><a data-part="link" href="#choose">Convert another photo</a></nav></div></section>
+</main>
+<script type="module">
+// The dial: the reel is armory's choice, and the browser's own scroll. What stands in the middle is chosen.
+const mid = (reel, item, how) => reel.scrollTo({ left: item.offsetLeft + item.offsetWidth / 2 - reel.clientWidth / 2, behavior: how });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+for (const reel of document.querySelectorAll('.reel')) {
+  const items = [...reel.children], put = how => mid(reel, items.find(i => i.getAttribute('aria-checked') === 'true'), how);
+  const near = () => { const m = reel.scrollLeft + reel.clientWidth / 2; return items.reduce((a, b) => Math.abs(b.offsetLeft + b.offsetWidth / 2 - m) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - m) ? b : a); };
+  reel.addEventListener('partchange', () => requestAnimationFrame(() => put(calm)));
+  let hand = false; for (const t of ['pointerdown', 'touchstart', 'wheel']) reel.addEventListener(t, () => { hand = true; }, { passive: true });
+  reel.addEventListener('scrollend', () => { if (!hand) return; hand = false; const n = near(); if (n.getAttribute('aria-checked') !== 'true') n.click(); });
+  addEventListener('screen', () => put('instant')); addEventListener('resize', () => put('instant')); document.fonts.ready.then(() => put('instant'));
+}
+</script>
+</body></html>
