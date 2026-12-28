@@ -21,3 +21,4 @@ All of 28 December 2026, UTC:
 - 21:33 The test of DOCX and PPTX: 8 of 10. The count missed a lost diagram, and the eye found it. (docs/decisions/0002)
 - 22:25 Three looks, each from his own words: the ruled sheet, the sliding door of the name, the dial of the kuro apps. Same colours and words in all three, so that the idea is judged. (design/directions/README.md)
 - 22:40 He takes the door and corrects it: "Only main action should be filled". And the red point of the pull goes: "looks like record and not start or convert". (DESIGN.md)
+- 22:50 The door is tried on the whole family, from hikiteOS to groove: "this is the way to go and we can figure it out later". (design/tries/os/)

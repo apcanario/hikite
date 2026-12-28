@@ -141,7 +141,15 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 
 ### 28-hikiteos-and-the-three-homes-in-the-look-of-the · hikiteOS and the three homes in the look of the door (M)
 
-Pedro asked for a try on 28 December 2026: design/tries/os/. It waits for his verdict; nothing is built from it before that. A text editor for Word files is a product of its own: what a DOCX holds must come back out unharmed. That is not tested.
+Pedro asked for a try on 28 December 2026: design/tries/os/. His verdict: "this is the way to go". The details are items of their own. A text editor for Word files is a product of its own: what a DOCX holds must come back out unharmed. That is not tested.
+
+### 29-converter-give-the-file-first-and-it-says-what-i · Converter: give the file first, and it says what it can become (S)
+
+Pedro, 28 December 2026: "selecting converters first vs uploading a file and the app deciding what it can convert to". Open question, to be settled later. Now the choice of formats stands beside the button for the file. A page that a person reaches from a search (HEIC to JPEG) knows both formats already.
+
+### 30-polish-the-look-icons-and-interactions · Polish the look: icons and interactions (M)
+
+Pedro, 28 December 2026: "Some details need polishing, like the icons [...] some interactions". Known already: groove is too wide at 320 px; five strips are the limit on a phone. He names the details later.
 
 ## Done
 

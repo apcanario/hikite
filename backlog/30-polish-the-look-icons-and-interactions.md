@@ -1,0 +1,17 @@
+---
+id: 30-polish-the-look-icons-and-interactions
+type: code
+size: M
+state: inbox
+blocked_by: []
+touches:
+needs_pedro:
+place:
+model:
+done_when:
+claim:
+---
+
+# Polish the look: icons and interactions
+
+Pedro, 28 December 2026: "Some details need polishing, like the icons [...] some interactions". Known already: groove is too wide at 320 px; five strips are the limit on a phone. He names the details later.
