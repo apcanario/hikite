@@ -1,0 +1,113 @@
+// The built site as GitHub Pages gives it out: in the folder /hikite/ of one address, with the apps of create in folders beside it. tests/page.spec.mjs gives this file what all pages share.
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const pagesIn = dir => readdirSync(dir, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html')).sort();
+const NOINDEX = '<meta name="robots" content="noindex">';
+const APPS = ['esc', 'fnt', 'groovebox', 'rdr', 'rstr', 'vdo'];
+
+export default ({ test, expect, serve, planted }) => test.describe('the address /hikite/', () => {
+  let box, site, home;
+  test.beforeAll(async () => {
+    box = mkdtempSync(join(tmpdir(), 'hikite-address-'));
+    cpSync('dist', join(box, 'hikite'), { recursive: true });
+    for (const app of APPS) { mkdirSync(join(box, app)); writeFileSync(join(box, app, 'index.html'), `<!doctype html><title>${app}</title><p>the app ${app}</p>`); }
+  });
+  test.beforeEach(async () => { site = await serve(box); home = `${site.origin}/hikite/`; });
+  test.afterEach(() => site.close());
+  test.afterAll(() => rmSync(box, { recursive: true, force: true }));
+
+  /** A person on this device, after the pop-up of the first opening. `asked`: each address that a page asks for. `bad`: what did not load, and errors. */
+  async function person(browser, more = {}) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', ...more }), page = await context.newPage(), asked = [], bad = [];
+    await context.addInitScript(() => localStorage.setItem('hikite.closed', '{"free":true}'));
+    context.on('request', r => asked.push([r.method(), r.url(), r.postDataBuffer()?.length ?? 0]));
+    page.on('response', r => { if (r.status() >= 400) bad.push(`${r.url()}: ${r.status()}`); });
+    page.on('pageerror', e => bad.push(e.message));
+    return { context, page, asked, bad, offline: async () => { site.close(); await context.setOffline(true); } };
+  }
+  /** What a page asks for lies in /hikite/, and nothing goes out with it. */
+  const onlyHere = asked => { for (const [method, url, sent] of asked) { expect(url).toMatch(new RegExp(`^(blob:${site.origin}/|data:|${home})`)); expect([method, sent], url).toEqual(['GET', 0]); } };
+
+  test('all pages open, all that they ask for is in the folder, and after the first visit they open with no network', async ({ browser }) => {
+    const t = await person(browser), pages = pagesIn('dist'), words = {}, tools = pages.filter(p => p.includes('/'));
+    expect(tools.length, 'a tool is in the site').toBeGreaterThan(0);
+    const at = async p => { await t.page.goto(home + p.replace(/(^|\/)index\.html$/, '$1'), { waitUntil: 'networkidle' }); return t.page.locator('body').innerText(); };
+    for (const p of pages) { words[p] = await at(p); expect(words[p].trim().length, p).toBeGreaterThan(20); }
+    onlyHere(t.asked);
+    expect(t.bad).toEqual([]);
+    // a new device, and one visit: the home, and each tool. That is enough for all pages
+    const first = await person(browser);
+    for (const p of ['', ...tools.map(p => p.replace(/index\.html$/, ''))]) { await first.page.goto(home + p, { waitUntil: 'networkidle' }); await first.page.evaluate(() => navigator.serviceWorker.ready); await expect.poll(() => first.page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(`${home}${p}sw.js`); }
+    await first.offline();
+    for (const p of pages) { await first.page.goto(home + p.replace(/(^|\/)index\.html$/, '$1')); await expect.poll(() => first.page.locator('body').innerText(), `${p} with no network`).toBe(words[p]); }
+    expect(first.bad).toEqual([]);
+    await t.context.close(); await first.context.close();
+  });
+
+  test('the first converter from the home to Save: the copy goes when the tool takes it, only the name stays, no file is sent; and again with no network', async ({ browser }) => {
+    const t = await person(browser), photo = readFileSync('converter/pictures/samples/photo.jpg');
+    const eye = await t.context.newPage(); // a second page of this device: the first one answers nothing while it goes to the tool
+    await eye.goto(`${home}privacy.html`);
+    const kept = () => eye.evaluate(async () => { const all = []; const walk = async (dir, at) => { for await (const [name, one] of dir.entries()) if (one.kind === 'directory') await walk(one, `${at}${name}/`); else all.push(at + name); }; await walk(await navigator.storage.getDirectory(), ''); return all; });
+    const now = is => expect(t.page.locator('main')).toHaveAttribute('data-now', is, { timeout: 25_000 });
+    const convert = async () => {
+      await now('ready');
+      await t.page.getByRole('radio', { name: 'PNG' }).click();
+      await t.page.getByRole('button', { name: 'Convert to PNG' }).click();
+      await now('result');
+      const [d] = await Promise.all([t.page.waitForEvent('download'), t.page.getByRole('button', { name: /^Save/ }).click()]);
+      expect(d.suggestedFilename()).toBe('photo.png');
+      expect(readFileSync(await d.path()).subarray(0, 4).toString('latin1')).toBe('\x89PNG');
+    };
+    await t.page.goto(home, { waitUntil: 'networkidle' });
+    // the tool comes late, so that the copy that waits for it can be seen
+    let go; const wait = new Promise(ok => { go = ok; });
+    await t.context.route('**/hikite/pictures/', async r => { await wait; await r.continue(); });
+    const [chooser] = await Promise.all([t.page.waitForEvent('filechooser'), t.page.getByRole('button', { name: 'Open a file', exact: true }).click()]);
+    await chooser.setFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: photo });
+    await expect.poll(async () => (await kept()).map(f => f.replace(/[^/]+\/([^/]+)$/, '<id>/$1')).sort(), 'the browser keeps a copy').toEqual(['hikite/pass/<id>/file', 'hikite/pass/<id>/note.json']);
+    go();
+    await t.page.waitForURL(`${home}pictures/**`);
+    await now('ready');
+    expect(await kept(), 'the tool took it').toEqual([]);
+    expect(await t.page.evaluate(() => Object.fromEntries(Object.entries(localStorage).map(([k, v]) => [k, JSON.parse(v)])))).toEqual({ 'hikite.closed': { free: true }, 'hikite.last': [{ tool: 'pictures', name: 'photo.jpg', at: expect.any(Number) }] });
+    await convert();
+    await t.page.getByRole('link', { name: 'converter', exact: true }).click();
+    await expect(t.page).toHaveURL(`${home}converter.html`);
+    onlyHere(t.asked);
+    expect(t.bad).toEqual([]);
+
+    await t.page.goto(`${home}pictures/`, { waitUntil: 'networkidle' });
+    await expect.poll(() => t.page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(`${home}pictures/sw.js`);
+    await t.context.unroute('**/hikite/pictures/');
+    await t.offline();
+    await t.page.reload();
+    await t.page.locator('#pick').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: photo });
+    await convert();
+    expect(t.bad).toEqual([]);
+    await t.context.close();
+  });
+
+  test('the six apps of create open at their addresses beside it', async ({ browser }) => {
+    const t = await person(browser);
+    for (const p of ['', 'create.html']) {
+      await t.page.goto(home + p, { waitUntil: 'networkidle' });
+      const links = await t.page.locator('main a[href^="../"]').evaluateAll(all => all.map(a => a.href));
+      expect(links.sort()).toEqual(APPS.map(app => `${site.origin}/${app}/`));
+      for (const [i, link] of links.entries()) { expect((await t.page.goto(link)).status(), link).toBe(200); await expect(t.page.locator('p')).toHaveText(`the app ${APPS[i]}`); }
+    }
+    expect(t.bad).toEqual([]);
+    await t.context.close();
+  });
+
+  test('each page says noindex to search machines, also a page that a later tool brings, and no robots.txt stops them from reading it', async ({ browser }) => {
+    for (const p of pagesIn('dist')) { const [head] = readFileSync(`dist/${p}`, 'utf8').replace(/<!--[^]*?-->/g, '').split('</head>'); expect(head.split(NOINDEX).length - 1, `${p}: one time in its head`).toBe(1); }
+    expect(existsSync('dist/robots.txt')).toBe(false);
+    const later = await planted([{ part: 'editor', id: 'later-tool', name: 'later', takes: ['text/plain'], gives: ['text/markdown'] }]), page = await browser.newPage();
+    await page.goto(`${later.origin}/later-tool/`);
+    await expect(page.locator('head > meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await page.close(); later.end();
+  });
+});

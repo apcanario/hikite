@@ -6,6 +6,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { find } from '../kit/tools.mjs';
+import { plugin as noindex } from './noindex.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 const walk = d => readdirSync(d).sort().flatMap(f => statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]);
@@ -25,7 +26,7 @@ export async function buildTools(root, out) {
   mkdirSync(out, { recursive: true });
   for (const { part, id } of tools.filter(t => t.part !== 'create')) {
     await build({
-      root: join(root, part, id), configFile: false, base: './', logLevel: 'warn',
+      root: join(root, part, id), configFile: false, base: './', logLevel: 'warn', plugins: [noindex],
       build: { outDir: join(out, id), emptyOutDir: true, modulePreload: { polyfill: false } },
     });
     shell(join(out, id));
