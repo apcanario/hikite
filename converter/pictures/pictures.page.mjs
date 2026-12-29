@@ -408,7 +408,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.give('letter.pdf', Buffer.from('%PDF-1.7'));
     await t.at('unread');
     expect(await last(), 'a file that did not open is not in it').toHaveLength(2);
-    await page.getByRole('link', { name: 'converter' }).click();
+    await page.getByRole('link', { name: 'Back to converter' }).click();
     await expect(page).toHaveURL(/converter\.html$/);
     await page.getByRole('button', { name: 'Menu' }).click();
     await expect(page.getByRole('link', { name: /photo\.jpg/ })).toBeVisible();
@@ -423,6 +423,8 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.page.reload({ waitUntil: 'networkidle' });
     await t.give('photo.jpg', sample('photo.jpg'));
     await t.turn('WebP');
+    await t.page.getByRole('button', { name: 'Menu' }).click();
+    await expect(t.page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Info' })).toBeVisible();
     await t.close();
   });
 
@@ -478,7 +480,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
         const name = `${last}, ${width} by ${height}${long ? ', longer words' : ''}`;
         expect(await room(t.page), name).toEqual([]);
         await expect(last === 'result' ? t.page.getByRole('button', { name: /^Save/ }) : t.main, name).toBeInViewport({ ratio: .99 });
-        await expect(t.page.locator('header button:visible')).toHaveCount(width < 700 ? 1 : 0);
+        await expect(t.page.locator('header button:visible, nav:visible'), 'one menu and no second navigation').toHaveCount(1);
       }
     }
     expect(t.errors).toEqual([]);

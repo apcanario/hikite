@@ -5,6 +5,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync }
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { plugin as bar } from '../kit/bar.mjs';
 import { find } from '../kit/tools.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
@@ -34,7 +35,7 @@ export async function buildTools(root, out) {
   mkdirSync(out, { recursive: true });
   for (const { part, id, load } of tools.filter(t => t.part !== 'create')) {
     await build({
-      root: join(root, part, id), configFile: false, base: './', logLevel: 'warn',
+      root: join(root, part, id), configFile: false, base: './', logLevel: 'warn', plugins: [bar],
       build: { outDir: join(out, id), emptyOutDir: true, modulePreload: { polyfill: false } },
     });
     shell(join(out, id), enginesOf(join(out, id), join(root, part, id), load));

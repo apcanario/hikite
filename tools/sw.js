@@ -40,7 +40,7 @@ async function answer(request) {
   const kept = at => store.match(at.endsWith('/') && at !== SCOPE ? at + 'index.html' : at);
   if (CACHE_FIRST) { const hit = await kept(url); if (hit) return hit; }
   try { return await fetch(request); } catch {
-    const hit = await kept(url);
+    const hit = await kept(url) ?? await caches.match(url); // a tool reads the list of tools, which the homes keep
     if (hit || request.mode !== 'navigate') return hit ?? Response.error();
     return Response.redirect(await kept(url + '/') ? url + '/' : SCOPE); // a folder without its slash; an address that is not there
   }

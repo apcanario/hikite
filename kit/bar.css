@@ -1,0 +1,62 @@
+/* The one bar and its menu (bar.html, bar.ts), in the homes and in each tool. Colours, letters and lines are names of the look; the sheet of the page takes this one in after look.css. */
+:where(.bar, .menu) :is(a, button) { color: inherit; } :where(.bar, .menu) a { text-decoration: none; } :where(.bar, .menu) button { font: inherit; } :where(.bar, .menu) :is(p, ul) { margin: 0; padding: 0; list-style: none; } :where(.bar, .menu) :is(button, a, input) { box-sizing: border-box; }
+:root { --row: 52px; --side: 16px; --bar: 56px; }
+.icon { flex: none; width: 26px; height: 26px; color: var(--a-tone); stroke-width: 2.4; overflow: visible; }
+.sign { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--a-quiet); stroke-width: 1.5; }
+
+/* The bar: back, where one is, the search, the menu */
+.bar { display: flex; height: var(--bar); line-height: 1.45; border-bottom: 1px solid var(--a-line); }
+.bar > .here { display: grid; align-items: center; margin: 0; padding: 0 var(--side); border-right: 1px solid var(--a-line); font-weight: 500; font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
+.back { flex: none; display: grid; place-items: center; width: 52px; border-right: 1px solid var(--a-line); background: var(--a-control); }
+.bar [data-part="combobox"] { position: relative; flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-content: stretch; min-width: 0; }
+.bar [data-part="combobox"] > .sign { position: absolute; left: 14px; top: calc(50% - 10px); width: 21px; height: 21px; pointer-events: none; }
+.bar [data-part="combobox"] > [data-el="input"] { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; padding: 0 12px 0 46px; border: 0; background: none; font-size: 16px; text-overflow: ellipsis; }
+.bar [data-part="combobox"] > [data-el="input"]:focus-visible { outline-offset: -4px; }
+.bar [data-part="combobox"] > [data-el="box"] { padding: 0; --pick-high: min(60dvh, 480px); }
+.bar [data-part="combobox"] [data-el="option"] { display: flex; align-items: center; gap: 12px; min-height: var(--row); padding: 6px var(--side); border-radius: 0; background: var(--a-control); opacity: 1; }
+.bar [data-part="combobox"] [data-el="option"] + [data-el="option"] { border-top: 1px solid var(--a-line); }
+.bar [data-part="combobox"] [data-el="option"][data-now] { background: var(--a-full); color: var(--a-on-full); } .bar [data-el="option"][data-now] small { color: inherit; }
+.bar [data-part="combobox"] [data-el="option"][aria-disabled="true"] { background: none; color: var(--a-quiet); cursor: default; } .bar [data-part="combobox"] [data-el="option"][aria-disabled="true"][data-now] { background: none; color: var(--a-quiet); outline: 2px solid var(--a-focus); outline-offset: -4px; }
+
+/* The one menu: at the right end of the bar, and what it opens has its X in the same place */
+.more { flex: none; display: grid; place-items: center; width: 52px; padding: 0; border: 0; border-left: 1px solid var(--a-line); background: var(--a-control); cursor: pointer; } .more .sign { stroke: var(--a-ink); } .more:active { background: var(--a-full); } .more:active .sign { stroke: var(--a-on-full); }
+
+/* A line. What one presses has the ground of a field and a sign; what is off has neither: its words are quiet, and it says "later" */
+.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--row); padding: 6px var(--side); border: 0; border-top: 1px solid var(--a-line); border-radius: 0; background: var(--a-control); text-align: start; }
+.word { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+small { display: block; color: var(--a-quiet); font-size: 14px; line-height: 1.35; letter-spacing: 0; }
+.later { flex: none; color: var(--a-quiet); font: 400 14px/1.35 var(--a-font); letter-spacing: 0; }
+.row[aria-disabled="true"] { background: none; color: var(--a-quiet); cursor: default; } .row[aria-disabled="true"] .icon { color: inherit; }
+:is(a, button).row:not([aria-disabled="true"]) { cursor: pointer; } .row:not([aria-disabled="true"]):active { background: var(--a-full); color: var(--a-on-full); } .row:not([aria-disabled="true"]):active :is(small, .icon) { color: inherit; } .row:not([aria-disabled="true"]):active .sign { stroke: currentColor; }
+@media (hover: hover) { .row:not([aria-disabled="true"], :active):hover { background: var(--a-over); } }
+
+/* The menu, the pop-up and a message: parts of front/ (sheet, toast), each in its cell. The cell itself takes no room */
+body > [data-cell] { display: contents; }
+.leaf.leaf { color: var(--a-ink); } .leaf.leaf > .name { padding: 10px var(--side); } .leaf.leaf .rows, .leaf.leaf li { margin: 0; padding: 0; list-style: none; }
+.leaf.leaf a.row { justify-content: space-between; } .leaf.leaf > [data-el="body"] { grid-column: 1 / -1; min-height: 0; border-bottom: 1px solid var(--a-line); }
+.menu.menu { inset: 0 0 0 auto; width: min(86%, 420px); height: 100%; max-height: none; border: 0; border-left: 1px solid var(--soft); overflow: hidden; } .menu.menu[open] { grid-template-rows: var(--bar) minmax(0, 1fr); }
+.menu.menu > .name { padding-block: 0; font-size: 24px; } .menu.menu > [data-el="body"] { display: flex; flex-direction: column; border: 0; overflow: hidden auto; padding-bottom: env(safe-area-inset-bottom); } .menu [data-el="body"] > * { flex: none; }
+.menu [data-el="body"] > .rows { border-bottom: 1px solid var(--a-line); }
+.last h3 { margin: 0; padding: 16px var(--side) 10px; border-top: 1px solid var(--a-line); font: 400 15px/1.4 var(--a-font); color: var(--a-quiet); }
+.last li { display: grid; grid-template-columns: minmax(0, 1fr) 52px; overflow: clip; border-top: 1px solid var(--a-line); } .last .row { border: 0; } .last .row > .sign { display: none; }
+.last .word { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } /* the name of a file can be of any length; a screen reader has all of it */
+.close { flex: none; display: grid; place-items: center; width: 52px; min-height: 44px; padding: 0; border: 0; border-left: 1px solid var(--a-line); border-radius: 0; background: var(--a-control); cursor: pointer; } .close:active { background: var(--a-full); } .close:active .sign { stroke: var(--a-on-full); } .close .sign { width: 20px; height: 20px; }
+
+/* a short window */
+@media (max-width: 899px) and (max-height: 700px) { :root { --bar: 48px; } }
+@media (max-width: 899px) and (max-height: 590px) { :root { --bar: 45px; } }
+/* a phone: the bar gives the search the room for its whole words. What one writes stays at 16 px, or iOS zooms the page */
+@media (max-width: 439px) { .bar > .here { padding: 0 8px; font-size: 17px; } :is(.back, .more, .menu > .close) { width: 44px; } .bar [data-part="combobox"] > .sign { left: 8px; top: calc(50% - 9px); width: 18px; height: 18px; } .bar [data-part="combobox"] > [data-el="input"] { padding: 0 4px 0 32px; } .bar [data-part="combobox"] > [data-el="input"]::placeholder { font-size: 15px; } }
+/* the smallest phone has room for the words or for the sign of the search: the words stay */
+@media (max-width: 359px) { .bar > .here { padding: 0 6px; font-size: 16px; } .bar [data-part="combobox"] > .sign { display: none; } .bar [data-part="combobox"] > [data-el="input"] { padding: 0 8px; } .bar [data-part="combobox"] > [data-el="input"]::placeholder { font-size: 14px; } }
+@media (min-width: 900px) {
+  :root { --row: 60px; --side: 24px; --bar: 64px; }
+  :is(.back, .more, .leaf .close) { width: 64px; } .last li { grid-template-columns: minmax(0, 1fr) 64px; } .bar [data-part="combobox"] > .sign { left: 22px; } .bar [data-part="combobox"] > [data-el="input"] { padding-left: 56px; }
+}
+
+/* It comes from the side and goes back the way it came. The shade behind it does not fade */
+@media (prefers-reduced-motion: no-preference) {
+  :root:root .leaf.leaf { --out: 100% 0; animation: none; translate: var(--out); transition: translate var(--slide-time, .68s) var(--a-ease), display var(--slide-time, .68s) allow-discrete, overlay var(--slide-time, .68s) allow-discrete; }
+  :root:root .leaf.leaf[open] { translate: none; } @starting-style { :root:root .leaf.leaf[open] { translate: var(--out); } }
+  .leaf.leaf:not([open]) { display: none; pointer-events: none; } .leaf.leaf:not([open])::backdrop { display: none; }
+}

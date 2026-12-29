@@ -23,6 +23,8 @@ Pedro, 29 December 2026: "When both notices on the homepage are closed they stau
 
 HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. The page says nothing of these names yet; the proposed sentence does.
 
+HK-09 (29 December 2026): one more sentence is not whole now: "The files of the page are kept so that it opens with no network." An engine, as the one for HEIC, is kept only after its first use. Still true for the page itself.
+
 #### For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
@@ -40,10 +42,6 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 ### 08-pdf-pages-in-and-out · PDF: pages in and out (M · blocked by 07-the-result-page)
 
 pdf-lib (MIT) and pdf.js (Apache-2.0). Two or three folders in converter/, by the rule "every pair must work".
-
-### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page)
-
-HEIC: libheif, LGPL, as a file of its own that can be replaced. A real iPhone photo is a sample: it has tiles. TIFF and BMP: a small reader before a large engine.
 
 ### 10-psd-the-flat-picture-and-each-layer · PSD: the flat picture and each layer (S · blocked by 07-the-result-page)
 
@@ -137,10 +135,6 @@ Minutes: about 10
 
 Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. A tool with the result page (item 07) has compare from `kit/result.ts`, so no comment is needed there any more; a page with buttons alone still has the fault. If armory draws the button from names first (AR-22, item 38), this is over.
 
-### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S)
-
-Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
-
 ## Inbox
 
 ### 30-polish-the-look-icons-and-interactions · Polish the look: icons and interactions (M)
@@ -193,6 +187,8 @@ public/icon.svg is still the blue arrow of the template. With the look in place 
 
 Found in HK-28. The homes pass a file to the first tool that takes it, converters before editors. With one tool for a format that is right. With two (JPEG to PNG, JPEG to PDF), or a PDF that one can convert or sign, the second is found only by the search. The approved answer is the screen "can become" of `design/tries/file-first/`. Together with item 07, before the second tool for one format.
 
+HK-09 (29 December 2026): HEIC, TIFF, BMP and PDF of one page went into `converter/pictures/`, as the approved page shows them, so each format still has one tool.
+
 ### 51-each-tool-takes-the-file-of-the-home-and-writes · Each tool takes the file of the home and writes to the last list (S)
 
 Found in HK-28. The homes give the chosen file to the tool (`kit/pass.ts`) and show what a tool writes (`kit/last.ts`). A tool that takes nothing works, but the person chooses the file two times; a file that is opened in the tool itself is then not in the list. The page about privacy says today "this is a list of tools, and it opens no file": that sentence is his, and it changes with the first tool. The create apps can write to the same list from their own repos.
@@ -215,11 +211,29 @@ Paste: "Yes to the words of the page info", or your own words.
 You see: the page info with these words.
 Minutes: 2
 
-### 61-one-menu-in-the-tool-pages-too · One menu in the tool pages too (S)
+### 80-tiff-as-a-fax-ccitt-g3-and-g4 · TIFF as a fax: CCITT G3 and G4 (S)
+
+Found in HK-09. The reader of TIFF (`converter/pictures/tiff.ts`) names this kind and refuses it: "packed as a fax". Offices scan black and white pages so. The two code tables and a row that is written from the row before it, no engine.
+
+### 81-a-tiff-or-a-heic-with-many-pictures-all-of-them · A TIFF or a HEIC with many pictures: all of them, or a choice (S)
+
+Found in HK-09. Today only the first one goes, and the page says so before the work. PDF is the goal where it hurts: a scan of ten pages gives a PDF of one. Fits with 08.
+
+### 82-a-real-photo-of-an-iphone-through-the-converter · A real photo of an iPhone through the converter (S)
+
+Found in HK-09. The sample `tiles.heic` has the tiles, the turn and the words of such a photo, and is made by a script. Never put a private photo into the repo. Fits with 22.
+
+## Done
+
+### 61-one-menu-in-the-tool-pages-too · One menu in the tool pages too (S · closed 2026-12-29)
 
 Found in HK-43. A tool page has its own bar (converter/pictures/): on a phone a button Menu with All tools and Privacy, and no recent files and no Info. The pages privacy and info have a bar with the name only.
 
-## Done
+HK-09 (29 December 2026): one bar in `kit/`, with the search, used by the homes and by each tool. The pages privacy and info keep their bar with the name only.
+
+### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S · closed 2026-12-29)
+
+Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
 
 ### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S · closed 2026-12-29)
 
@@ -282,6 +296,10 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page · closed 2026-12-29)
+
+HEIC: libheif, LGPL, as a file of its own that can be replaced. A real iPhone photo is a sample: it has tiles. TIFF and BMP: a small reader before a large engine.
 
 ### 07-the-result-page · The result page (M · blocked by 06-first-converter-pictures · closed 2026-12-29)
 

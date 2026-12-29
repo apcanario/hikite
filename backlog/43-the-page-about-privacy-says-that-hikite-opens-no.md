@@ -20,6 +20,8 @@ Pedro, 29 December 2026: "When both notices on the homepage are closed they stau
 
 HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. The page says nothing of these names yet; the proposed sentence does.
 
+HK-09 (29 December 2026): one more sentence is not whole now: "The files of the page are kept so that it opens with no network." An engine, as the one for HEIC, is kept only after its first use. Still true for the page itself.
+
 ## For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.

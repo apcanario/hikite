@@ -14,12 +14,7 @@
   <script type="module" src="./main.ts"></script>
 </head>
 <body data-section="convert">
-<header data-part="top-bar" data-el="top-bar">
-<a data-el="skip" href="#content">To the content</a>
-<a data-el="name" href="../converter.html">converter</a>
-<button type="button" data-el="open" popovertarget="pages" data-away>Menu</button>
-<nav data-el="fold" id="pages" aria-label="Pages"><a data-el="link" href="../">All tools</a><a data-el="link" href="../privacy.html">Privacy</a></nav>
-</header>
+<!-- bar name="converter" as="p" root="../" back="../converter.html" to="converter" -->
 <main id="content" data-now="start">
 <p id="live" class="unseen" role="status"></p>
 <h1 class="unseen">HEIC, JPEG, PNG, WebP, TIFF and BMP turn into each other, or into a PDF</h1>
@@ -33,12 +28,12 @@
 <section id="have" class="panel" aria-labelledby="have-title">
 <div class="head"><svg data-own viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M6.500 15.500a5.500 5.500 0 0 1 11 0z"/><path d="M3 3h18v18h-18zM3 15.500h18"/></svg><h2 id="have-title">pictures</h2><p>I have</p></div>
 <div class="formats">
-<button type="button" data-part="button" value="image/heic"><b>HEIC</b> <span>to JPEG PNG WebP TIFF BMP PDF</span><i aria-hidden="true"></i></button>
-<button type="button" data-part="button" value="image/jpeg"><b>JPEG</b> <span>to PNG WebP TIFF BMP PDF</span><i aria-hidden="true"></i></button>
-<button type="button" data-part="button" value="image/png"><b>PNG</b> <span>to JPEG WebP TIFF BMP PDF</span><i aria-hidden="true"></i></button>
-<button type="button" data-part="button" value="image/webp"><b>WebP</b> <span>to JPEG PNG TIFF BMP PDF</span><i aria-hidden="true"></i></button>
-<button type="button" data-part="button" value="image/tiff"><b>TIFF</b> <span>to JPEG PNG WebP BMP PDF</span><i aria-hidden="true"></i></button>
-<button type="button" data-part="button" value="image/bmp"><b>BMP</b> <span>to JPEG PNG WebP TIFF PDF</span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/heic"><span class="word"><b>HEIC</b> <br><small>to JPEG PNG WebP TIFF BMP PDF</small></span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/jpeg"><span class="word"><b>JPEG</b> <br><small>to PNG WebP TIFF BMP PDF</small></span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/png"><span class="word"><b>PNG</b> <br><small>to JPEG WebP TIFF BMP PDF</small></span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/webp"><span class="word"><b>WebP</b> <br><small>to JPEG PNG TIFF BMP PDF</small></span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/tiff"><span class="word"><b>TIFF</b> <br><small>to JPEG PNG WebP BMP PDF</small></span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/bmp"><span class="word"><b>BMP</b> <br><small>to JPEG PNG WebP TIFF PDF</small></span><i aria-hidden="true"></i></button>
 </div>
 </section>
 <section id="leaf" class="panel" aria-label="Can become" hidden><div id="plates"></div></section>

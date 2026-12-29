@@ -22,10 +22,23 @@ The homes show all that is planned, and what is not built is off: it says "later
 - **The converter:** each format that the tool takes, with what it gives; the formats it does not give yet stand behind "later". The line "HEIC to JPEG" in hikiteOS goes on with any tool that does that pair. "Open a file" and "Choose a file" go on with the first converter.
 - **The editor:** the line with the same `id` (`text`, `sign-pdf`, `join-pdf`, `sheets`, `slides`). Any other id stands in the door of the first file that it takes. "Open a document" goes on too.
 - **create:** the line with the same `id`.
-- **No line for it?** It shows all the same, before the first line that is off, and the search finds it by its `words`. A line in `src/planned.ts` gives a place, an icon and a short text; no tool needs one.
+- **No line for it?** It shows all the same, before the first line that is off, and the search finds it by its `words`. A line in `planned.ts` gives a place, an icon and a short text; no tool needs one.
+
+`planned.ts` is that list: all that the approved pages show, in their order. It is no tool, and it says nothing of what works. `shown.ts` says what is on and what is off, from it and `tools.json`, and answers the search.
+
+## The bar and its menu
+One for the homes and for each tool: the way back, the name, the search, and one button that opens the menu from the side with the recent files, Privacy and Info. Its markup stands one time, in `bar.html`; the build puts it where a page says (`bar.mjs`).
+
+```html
+<!-- bar name="converter" as="p" root="../" back="../converter.html" to="converter" -->
+```
+- `name`: what stands in the bar. `as`: its element, `h1` when the page has no other. `root`: the way to the homes. `back` and `to`: where the arrow goes, and the name of that page.
+- The page takes in `bar.css` after `look.css`, and calls `bar(tools, '../')` with the list of `toolsOf('../')` (`bar.ts`). It calls `mount(document)` of `lib/core.js` itself. The search and the menu then work, also for a tool that comes later.
+- These ids are of the bar: `need`, `found`, `menu-open`, `menu`, `last`. A tool uses none of them; a test looks at that.
+- `lines.ts` draws a line with its icon and its sign, for the menu and the homes.
 
 ## Last on this device
-`last.ts`. The recent files, in the menu of the homes: seen only when there is one. The homes write the file that they give to a tool. A tool calls `remember('<its id>', '<name of the file or the work>')` for a file that a person opens in the tool itself, or a work that is saved. The newest stands first, twelve at the most, and a press opens the tool. The X of a line calls `forget(tool, name)`: the name goes from the device, until it is opened again. The key is `hikite.last`, a list of `{ tool, name, at }`: names only, no content. The name stays on the device; the page about privacy is read again before the first tool goes in. `hikite.closed` holds `{ free: true }` when the pop-up of the first opening was closed.
+`last.ts`. The recent files, in the menu: seen only when there is one. The homes write the file that they give to a tool. A tool calls `remember('<its id>', '<name of the file or the work>')` for a file that a person opens in the tool itself, or a work that is saved. The newest stands first, twelve at the most, and a press opens the tool. The X of a line calls `forget(tool, name)`: the name goes from the device, until it is opened again. The key is `hikite.last`, a list of `{ tool, name, at }`: names only, no content. The name stays on the device; the page about privacy is read again before the first tool goes in. `hikite.closed` holds `{ free: true }` when the pop-up of the first opening was closed.
 
 ## The result page
 `result.ts`, with `result.css`; the choice of the steps is `steps.ts`. The last screen of each tool: the door over the new file and the original, its name and measures, what was lost, Save, the next steps, another file. A second tool uses it with no change here (`result.page.mjs` plants one).

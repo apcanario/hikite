@@ -3,11 +3,11 @@ import '../../lib/button.js';
 import '../../lib/choice.js';
 import '../../lib/field.js';
 import '../../lib/progress.js';
-import '../../lib/top-bar.js';
 import { mount, sync } from '../../lib/core.js';
 import { sizeOf } from '../../lib/file-preview.js';
 import { arrived, failed, went } from '../../lib/upload.js';
 import { remember } from '../../kit/last.ts';
+import { bar, toolsOf } from '../../kit/bar.ts';
 import { keep, offline } from '../../kit/offline.ts';
 import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
@@ -251,6 +251,7 @@ tool.addEventListener('click', e => {
   else if (button.value === 'convert') start();
   else if (button.value === 'stop') back('Stopped. The original is not changed.');
 });
+void toolsOf('../').catch(() => []).then(tools => bar(tools, '../'));
 // the licences go out with the engine
 for (const href of [licence1, licence2, licence3]) document.head.append(Object.assign(document.createElement('link'), { rel: 'license', href }));
 offline();
