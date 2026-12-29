@@ -12,7 +12,7 @@ Each tool says what it is. The home, the search and the next step after a result
 | `words` | What people type to find it |
 | `takes`, `gives` | File types, as `image/heic`. Every pair must work. The same type to itself does not count. If a pair does not work, make two tools |
 | `next` | Optional: what a person reads when this tool is a next step after a result, as "Put it on a poster" |
-| `load` | The engines that come with the first use, never with the page |
+| `load` | The engines that come with the first use, never with the page. Each is the name of a folder of the tool, with the files as they came and their licences |
 | `address` | Only in `create/`: the app in its own repo, as `../vdo/` |
 
 `tools.mjs` checks all of this. A fault stops the build.
@@ -45,6 +45,9 @@ page.hide(); // when the next file comes
 
 ## look/
 The fonts of the look, with their licences. `npm run look` copies them from `front/fonts/`, so a tool finds all that it needs in its own folder, in `kit/` and in `lib/`. The look itself stands in `look.css` beside each page: a new tool brings its own and changes no other.
+
+## With no network
+`offline.ts`. A page calls `offline()` when its first screen is drawn: its own files are kept, and it opens with no network from then on. The files of an engine that `load` names are not in that store. When an engine has done its work the tool calls `keep('<its name in load>')`, and it is kept too; a new build takes it over. The build finds the files of an engine by their bytes, so take them with `?url&no-inline`; it stops when it finds none. The shell itself: `tools/sw.js`, filled by `tools/site.mjs`.
 
 ## Storage
 All pages of one GitHub account share one storage. A tool keeps its things under `hikite.<id>`, and nothing else but `hikite.last`, by way of `last.ts`. The homes keep `hikite.closed`.

@@ -3,6 +3,7 @@ import '../lib/combobox.js';
 import '../lib/doors.js';
 import '../lib/sheet.js';
 import { forget, last, remember } from '../kit/last.ts';
+import { offline } from '../kit/offline.ts';
 import { pass } from '../kit/pass.ts';
 import { mount } from '../lib/core.js';
 import { toast } from '../lib/toast.js';
@@ -209,5 +210,5 @@ lastOf(tools, iconOf);
 find(tools);
 mount(document);
 greet();
-if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+offline();
 console.log('release: page ready'); // the emulator smoke waits for this line: keep it where the first screen is drawn

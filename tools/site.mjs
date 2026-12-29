@@ -10,25 +10,34 @@ import { find } from '../kit/tools.mjs';
 const here = fileURLToPath(new URL('..', import.meta.url));
 const walk = d => readdirSync(d).sort().flatMap(f => statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]);
 
-/** The offline shell of one page: it keeps the files of its own folder and no other. */
-function shell(dir) {
+/** The built files of each engine that a tool names in `load`: those with the bytes of a file in the folder of that engine. An engine that is not found stops the build, for it would come with the first visit. */
+function enginesOf(dir, tool, load) {
+  const built = walk(dir).map(f => [f, readFileSync(f)]);
+  return Object.fromEntries(load.map(name => {
+    const own = walk(join(tool, name)).map(f => readFileSync(f)), files = built.filter(([, bytes]) => own.some(o => o.equals(bytes))).map(([f]) => f);
+    if (!files.length) throw new Error(`${relative(here, tool)}: no file of the engine "${name}" is in the build as it is. Take it with ?url&no-inline`);
+    return [name, files];
+  }));
+}
+/** The offline shell of one page: it keeps the files of its own folder and no other. The files of an engine come later. */
+function shell(dir, engines = {}) {
   const files = walk(dir), hash = createHash('sha256');
   for (const f of files) hash.update(relative(dir, f)).update(readFileSync(f));
-  const list = ['./', ...files.map(f => './' + relative(dir, f).split(sep).join('/'))];
+  const at = f => './' + relative(dir, f).split(sep).join('/'), late = Object.values(engines).flat(), list = ['./', ...files.filter(f => !late.includes(f)).map(at)];
   writeFileSync(join(dir, 'sw.js'), readFileSync(join(here, 'tools', 'sw.js'), 'utf8')
-    .replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(list)).replace('__FIRST__', 'network'));
+    .replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(list)).replace('__ENGINES__', JSON.stringify(Object.fromEntries(Object.entries(engines).map(([name, all]) => [name, all.map(at)])))).replace('__FIRST__', 'network'));
 }
 
 /** Builds the tools of `root` into `out`. */
 export async function buildTools(root, out) {
   const tools = find(root);
   mkdirSync(out, { recursive: true });
-  for (const { part, id } of tools.filter(t => t.part !== 'create')) {
+  for (const { part, id, load } of tools.filter(t => t.part !== 'create')) {
     await build({
       root: join(root, part, id), configFile: false, base: './', logLevel: 'warn',
       build: { outDir: join(out, id), emptyOutDir: true, modulePreload: { polyfill: false } },
     });
-    shell(join(out, id));
+    shell(join(out, id), enginesOf(join(out, id), join(root, part, id), load));
   }
   writeFileSync(join(out, 'tools.json'), JSON.stringify(tools, null, 1) + '\n');
   return tools;

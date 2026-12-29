@@ -8,12 +8,13 @@ import { mount, sync } from '../../lib/core.js';
 import { sizeOf } from '../../lib/file-preview.js';
 import { arrived, failed, went } from '../../lib/upload.js';
 import { remember } from '../../kit/last.ts';
+import { keep, offline } from '../../kit/offline.ts';
 import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
 import { named, read, type Facts, type Kind } from './file.ts';
 import { about, count, isTooLarge, KINDS, NAME, newName, others, refusal } from './words.ts';
-import licence1 from './webp/LICENSE-jSquash.txt?url&no-inline';
-import licence2 from './webp/LICENSE-libwebp.txt?url&no-inline';
+import licence1 from './libwebp/LICENSE-jSquash.txt?url&no-inline';
+import licence2 from './libwebp/LICENSE-libwebp.txt?url&no-inline';
 import type { Answer, Ask } from './work.ts';
 
 type Now = 'start' | 'reading' | 'ready' | 'unread' | 'working' | 'result';
@@ -93,10 +94,10 @@ const make = (tag: string, words: string, name = '') => Object.assign(document.c
 let worker: Worker | null = null;
 const rest = () => { worker?.terminate(); worker = null; };
 /** Asks the worker, and gives its answers. The one before is over: nobody waits for it. */
-function ask(question: Ask, heard: (answer: Answer) => void): void {
+function ask(question: Ask, heard: (answer: Exclude<Answer, { used: string }>) => void): void {
   rest();
   const mine = worker = new Worker(new URL('./work.ts', import.meta.url), { type: 'module' });
-  mine.onmessage = ({ data }: MessageEvent<Answer>) => { if (worker === mine) heard(data); };
+  mine.onmessage = ({ data }: MessageEvent<Answer>) => { if ('used' in data) keep(data.used); else if (worker === mine) heard(data); };
   mine.onerror = () => { if (worker === mine) heard({ bad: 'large' }); };
   mine.postMessage(question);
 }
@@ -248,6 +249,6 @@ tool.addEventListener('click', e => {
 });
 // the licences go out with the engine
 for (const href of [licence1, licence2]) document.head.append(Object.assign(document.createElement('link'), { rel: 'license', href }));
-if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+offline();
 // a file that a person chose in a home comes with the page
 void passed().then(from => { if (from && !item) { given = from.name; bring(from); } });

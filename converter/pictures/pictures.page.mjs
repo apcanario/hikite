@@ -4,6 +4,8 @@ import { crc32, deflateSync } from 'node:zlib';
 
 const sample = name => readFileSync(new URL(`samples/${name}`, import.meta.url));
 const MIME = { JPEG: 'image/jpeg', PNG: 'image/png', WebP: 'image/webp' }, END = { JPEG: 'jpg', PNG: 'png', WebP: 'webp' };
+/** A browser that gives a PNG when one asks for a WebP. */
+const NO_WEBP = `{ const own = OffscreenCanvas.prototype.convertToBlob; OffscreenCanvas.prototype.convertToBlob = function (o) { return own.call(this, o.type === 'image/webp' ? { type: 'image/png' } : o); }; }\n`;
 /** A real PNG of one bit for each dot, black at the left and white at the right: small as a file, however large the picture is. */
 function wide(width, height, white = .5) {
   const piece = (name, data) => { const b = Buffer.alloc(12 + data.length); b.writeUInt32BE(data.length); b.write(name, 4, 'latin1'); data.copy(b, 8); b.writeUInt32BE(crc32(b.subarray(4, 8 + data.length)), 8 + data.length); return b; };
@@ -146,7 +148,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
   });
 
   test('a browser that cannot write WebP gets the engine with the first use, and the result is a WebP', async ({ browser }) => {
-    const t = await open(browser, { worker: `{ const own = OffscreenCanvas.prototype.convertToBlob; OffscreenCanvas.prototype.convertToBlob = function (o) { return own.call(this, o.type === 'image/webp' ? { type: 'image/png' } : o); }; }\n` });
+    const t = await open(browser, { worker: NO_WEBP });
     await t.give('see-through.png', sample('see-through.png'));
     await t.at('ready');
     expect(t.asked.some(u => u.endsWith('.wasm'))).toBe(false);
@@ -317,6 +319,29 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.give('photo.jpg', sample('photo.jpg'));
     await t.turn('WebP');
     await t.close();
+  });
+
+  test('a first visit fetches no engine, also not for the offline store; from its first use on the engine works with no network, and a new build keeps it', async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' }), page = await context.newPage(), asked = [];
+    // the requests of the page, of its worker and of the offline shell
+    context.on('request', r => asked.push(r.url()));
+    await context.route('**/work-*.js', async route => { const r = await route.fetch(); await route.fulfill({ response: r, body: NO_WEBP + await r.text() }); });
+    await page.goto(`${site.origin}/pictures/`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    const kept = () => page.evaluate(async () => { const names = await caches.keys(); return (await Promise.all(names.map(async n => (await (await caches.open(n)).keys()).map(r => r.url)))).flat(); }), engines = list => list.filter(u => /webp_enc/.test(u)).length;
+    expect((await kept()).length, 'the shell is there').toBeGreaterThan(5);
+    expect([engines(asked), engines(await kept())]).toEqual([0, 0]);
+    const turn = async () => { await page.locator('#pick').setInputFiles({ name: 'a.png', mimeType: '', buffer: sample('see-through.png') }); await page.getByRole('radio', { name: 'WebP' }).click(); await page.locator('#main').click(); await expect(page.locator('main')).toHaveAttribute('data-now', 'result'); };
+    await turn();
+    await expect.poll(async () => engines(await kept())).toBe(2);
+    // an older store of this app, as after a new build: the engine in it is taken over
+    await page.evaluate(async () => { const [now] = await caches.keys(), old = await caches.open(now.replace(/\S+$/, 'older')), store = await caches.open(now); for (const r of await store.keys()) if (/webp_enc/.test(r.url)) { await old.put(r, await store.match(r)); await store.delete(r); } await (await navigator.serviceWorker.ready).unregister(); });
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect.poll(async () => [engines(await kept()), await page.evaluate(async () => (await caches.keys()).length)]).toEqual([2, 1]);
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'networkidle' });
+    await turn();
+    await context.close();
   });
 
   test('the panels slide for 0.68 s, and stand still for a person who asks for less', async ({ browser }) => {

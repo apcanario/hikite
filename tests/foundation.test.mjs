@@ -49,6 +49,24 @@ test('a tool.json with a fault stops the build and says what is wrong', () => {
   rmSync(join(box, 'editor'), { recursive: true });
 });
 
+test('an engine that `load` names stands in no list of the first visit, and what belongs to it stands together; a name with no folder stops the build', async () => {
+  const one = join(box, 'engines'), dir = join(one, 'converter', 'big');
+  mkdirSync(join(dir, 'motor'), { recursive: true });
+  writeFileSync(join(dir, 'tool.json'), JSON.stringify({ id: 'big', name: 'big', does: 'x', words: ['x'], takes: ['image/png'], gives: ['image/jpeg'], load: ['motor'] }));
+  writeFileSync(join(dir, 'index.html'), '<!doctype html><title>big</title><script type="module" src="./main.ts"></script>');
+  writeFileSync(join(dir, 'main.ts'), "const w = new Worker(new URL('./work.ts', import.meta.url), { type: 'module' });\nw.postMessage(1);\n");
+  writeFileSync(join(dir, 'work.ts'), "import js from './motor/motor.js?url&no-inline';\nimport wasm from './motor/motor.wasm?url&no-inline';\nimport other from './other.bin?url&no-inline';\nonmessage = () => { void fetch(js); void fetch(wasm); void fetch(other); };\n");
+  writeFileSync(join(dir, 'motor', 'motor.js'), 'export default 1;\n'); writeFileSync(join(dir, 'motor', 'motor.wasm'), 'wasm'); writeFileSync(join(dir, 'other.bin'), 'no engine');
+  await buildTools(one, join(one, 'out'));
+  const sw = readFileSync(join(one, 'out', 'big', 'sw.js'), 'utf8'), first = JSON.parse(/const FILES = (.*);/.exec(sw)[1]), later = JSON.parse(/const ENGINES = (.*);/.exec(sw)[1]);
+  expect(first.filter(f => /motor/.test(f))).toEqual([]);
+  expect(first.filter(f => /other|work/.test(f))).toHaveLength(2);
+  expect(Object.keys(later)).toEqual(['motor']);
+  expect(later.motor.map(f => f.replace(/-[\w-]{8}\./, '.')).sort()).toEqual(['./assets/motor.js', './assets/motor.wasm']);
+  writeFileSync(join(dir, 'tool.json'), readFileSync(join(dir, 'tool.json'), 'utf8').replace('"motor"', '"lost"'));
+  expect(() => find(one)).toThrow(/load: "lost" is no folder of this tool/);
+});
+
 /** The imports of one tool that leave its folder for something else than kit/ and lib/. */
 function leaks(base, dir) {
   return files(dir).filter(f => /\.(ts|mjs|js|css|html)$/.test(f)).flatMap(f => [...readFileSync(f, 'utf8').matchAll(/(?:from|import|@import|import\()\s*(?:url\()?['"](\.[^'"]+)['"]|(?:src|href)="(\.[^"]+)"/g)]

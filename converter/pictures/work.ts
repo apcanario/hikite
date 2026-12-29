@@ -1,11 +1,12 @@
 // The work, in a worker: the page stays quick, and Stop ends it at once. It gets a copy of the file and never writes to the original.
 import { read, type Kind } from './file.ts';
-import engineAt from './webp/webp_enc.js?url';
-import wasmAt from './webp/webp_enc.wasm?url';
+import engineAt from './libwebp/webp_enc.js?url';
+import wasmAt from './libwebp/webp_enc.wasm?url';
 
 export type Ask = { do: 'look'; file: Blob; alpha: boolean } | { do: 'turn'; file: Blob; to: Kind };
 /** step: how many of the four are done. bad: `broken` does not open, `large` has no room here, `wrong` the result is not what it should be. */
-export type Answer = { clear: boolean } | { step: number } | { done: Blob; width: number; height: number } | { bad: 'broken' | 'large' | 'wrong' };
+/** used: the engine that has just done its work. */
+export type Answer = { used: string } | { clear: boolean } | { step: number } | { done: Blob; width: number; height: number } | { bad: 'broken' | 'large' | 'wrong' };
 
 const QUALITY = .92, SMALL = 16;
 const tell = (answer: Answer) => postMessage(answer);
@@ -46,10 +47,11 @@ async function write(canvas: OffscreenCanvas, pen: OffscreenCanvasRenderingConte
   if (own.type === to || to !== 'image/webp') return own;
   // this browser gives a PNG when one asks for WebP: libwebp comes now, and never with the page
   const { width, height } = canvas, there = (at: string) => new URL(at, self.location.href).href;
-  const { default: make } = await import(/* @vite-ignore */ there(engineAt)) as typeof import('./webp/webp_enc.js');
+  const { default: make } = await import(/* @vite-ignore */ there(engineAt)) as typeof import('./libwebp/webp_enc.js');
   const engine = await make({ noInitialRun: true, locateFile: () => there(wasmAt) }), { data } = pen.getImageData(0, 0, width, height);
   const bytes = engine.encode(data, width, height, { quality: QUALITY * 100, target_size: 0, target_PSNR: 0, method: 4, sns_strength: 50, filter_strength: 60, filter_sharpness: 0, filter_type: 1, partitions: 0, segments: 4, pass: 1, show_compressed: 0, preprocessing: 0, autofilter: 0, partition_limit: 0, alpha_compression: 1, alpha_filtering: 1, alpha_quality: 100, lossless: 0, exact: 0, image_hint: 0, emulate_jpeg_size: 0, thread_level: 0, low_memory: 0, near_lossless: 100, use_delta_palette: 0, use_sharp_yuv: 0 });
   if (!bytes) throw new Bad('large');
+  tell({ used: 'libwebp' });
   return new Blob([bytes.slice()], { type: to });
 }
 

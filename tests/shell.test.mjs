@@ -14,7 +14,8 @@ test('the manifest can be installed', () => {
 
 test('the page links the manifest and registers the offline shell', () => {
   expect(read('index.html')).toMatch(/rel="manifest"/);
-  expect(read('src/main.ts')).toMatch(/serviceWorker/);
+  expect(read('src/main.ts')).toMatch(/^offline\(\);$/m);
+  expect(read('kit/offline.ts')).toMatch(/serviceWorker\.register\('\.\/sw\.js'\)/);
 });
 
 test('npm test names each folder that came from the toolkit', () => {

@@ -400,7 +400,7 @@ test('info: only words that Pedro said yes to, and each licence whole', async ({
     'editor Change what is in the file. The original stays as it is until you say so.', 'create Make something new. What you make in one goes on in the next: a beat into a film, a font onto a poster.']);
   await expect(page.locator('summary')).toHaveText(['hikite', 'jSquash', 'libwebp', 'DM Sans', 'Space Mono']);
   const texts = await page.locator('details pre').evaluateAll(all => all.map(p => p.textContent));
-  expect(texts.map(plain)).toEqual(['LICENSE', 'converter/pictures/webp/LICENSE-jSquash.txt', 'converter/pictures/webp/LICENSE-libwebp.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt'].map(f => plain(readFileSync(f, 'utf8'))));
+  expect(texts.map(plain)).toEqual(['LICENSE', 'converter/pictures/libwebp/LICENSE-jSquash.txt', 'converter/pictures/libwebp/LICENSE-libwebp.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt'].map(f => plain(readFileSync(f, 'utf8'))));
   await page.locator('summary').first().press('Enter');
   await expect(page.locator('details pre').first()).toBeVisible();
   for (const width of [320, 390, 1440]) { await page.setViewportSize({ width, height: 844 }); expect(await room(page), `${width} px`).toEqual([]); }
