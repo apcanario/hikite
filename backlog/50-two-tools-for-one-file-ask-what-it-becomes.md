@@ -1,0 +1,17 @@
+---
+id: 50-two-tools-for-one-file-ask-what-it-becomes
+type: code
+size: S
+state: inbox
+blocked_by: []
+touches:
+needs_pedro:
+place:
+model:
+done_when: a file or a format that two tools take leads to a choice of what it becomes, and each choice opens its own tool
+claim:
+---
+
+# Two tools for one file: ask what it becomes
+
+Found in HK-28. The homes pass a file to the first tool that takes it, converters before editors. With one tool for a format that is right. With two (JPEG to PNG, JPEG to PDF), or a PDF that one can convert or sign, the second is found only by the search. The approved answer is the screen "can become" of `design/tries/file-first/`. Together with item 07, before the second tool for one format.

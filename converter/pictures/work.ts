@@ -69,7 +69,10 @@ async function turn(file: Blob, to: Kind): Promise<void> {
   if (says?.type !== to || says.width !== width || says.height !== height) throw new Bad('wrong');
   const again = await open(made).catch(() => { throw new Bad('wrong'); });
   if (again.width !== width || again.height !== height || mean(before, small(again), colours) > 24) throw new Bad('wrong');
-  if (to !== 'image/jpeg' && mean(through, small(again, false), clear) > 8) throw new Bad('wrong');
+  if (to !== 'image/jpeg') {
+    const now = small(again, false), any = (d: Uint8ClampedArray) => d.some((v, i) => clear(i) && v > 1);
+    if (mean(through, now, clear) > 8 || any(through) && !now.some((v, i) => clear(i) && v > 0)) throw new Bad('wrong'); // a thin line on nothing counts too
+  }
   again.close();
   tell({ step: 4 });
   tell({ done: made, width, height });

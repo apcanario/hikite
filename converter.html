@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-home="converter">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="tdm-reservation" content="1">
+  <title>Converter · hikite</title>
+  <meta name="description" content="Turn a file into another format, in the browser. No upload, no account.">
+  <meta name="theme-color" content="#e6e5e1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#19191a" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/src/home.css">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body class="house" data-section="convert">
+  <header>
+    <a class="back" href="./" aria-label="Back to hikiteOS"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1>converter</h1>
+    <form data-part="combobox" data-el="combobox" data-asks role="search">
+      <label class="unseen" data-el="label" for="need">What do you need?</label>
+      <svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M15.5 15.5L21 21"/></svg>
+      <input data-el="input" id="need" type="text" placeholder="What do you need?" enterkeyhint="search">
+      <input data-el="value" name="need" hidden>
+      <div data-el="box" id="found" popover="manual"><ul data-el="list"></ul><div data-el="said"><p data-el="wait" hidden>One moment</p><p data-el="none" hidden>No tool does that yet</p></div></div>
+    </form>
+  </header>
+  <main>
+    <div class="doors" id="doors"></div>
+    <div class="side">
+      <section class="last" id="last" hidden><h2>Last on this device</h2><ul class="rows"></ul><button type="button" class="close" aria-label="Close the last file"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></section>
+      <div class="note"><p id="note" role="status" data-off="What will go in, and what will come out.">Press what you have, or give any file from this list. It stays on your device.</p><a href="privacy.html">Privacy</a></div>
+      <input type="file" id="file" hidden>
+      <button type="button" data-part="button" data-kind="main" data-wide data-sign="own" class="main" id="main" disabled><span>Choose a file</span><span class="later">later</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
+    </div>
+  </main>
+</body>
+</html>

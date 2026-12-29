@@ -14,7 +14,7 @@ claim:
 
 # The page about privacy says that hikite opens no file
 
-His approved text says: "Today this is a list of tools, and it opens no file." With the first converter (item 06) that is no longer true. The promise after it is still true: the work is done on the device and the file is not sent. Proposed: "Your files. When a tool opens one, the work is done on your device and the file is not sent anywhere." and the rest as it is. Before the site goes public (26).
+His approved text says: "Today this is a list of tools, and it opens no file." With the first converter (item 06) that is no longer true. The promise after it is still true: the work is done on the device and the file is not sent. Proposed: "Your files, and the names of the last ones that you opened, for the list Last on this device. When a tool opens a file, the work is done on your device and the file is not sent anywhere." and the rest as it is. Before the site goes public (26).
 
 ## For Pedro
 Device: phone or computer.

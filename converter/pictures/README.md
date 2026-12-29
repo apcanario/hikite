@@ -1,5 +1,5 @@
 # pictures
-JPEG, PNG and WebP turn into each other, on the device.
+JPEG, PNG and WebP turn into each other, on the device. It takes the file of a home (`kit/pass.ts`) and writes the name of what is opened here to the last list (`kit/last.ts`).
 
 | File | What |
 |---|---|

@@ -8,6 +8,8 @@ import '../../lib/top-bar.js';
 import { mount, sync } from '../../lib/core.js';
 import { sizeOf } from '../../lib/file-preview.js';
 import { arrived, failed, went } from '../../lib/upload.js';
+import { remember } from '../../kit/last.ts';
+import { passed } from '../../kit/pass.ts';
 import { named, read, type Facts, type Kind } from './file.ts';
 import { about, count, isTooLarge, KINDS, NAME, newName, others, refusal } from './words.ts';
 import licence1 from './webp/LICENSE-jSquash.txt?url&no-inline';
@@ -26,11 +28,13 @@ const CURVE = getComputedStyle(document.documentElement).getPropertyValue('--a-e
 /** The picture of the stage. It stands in the page only while there is one. */
 const photo = Object.assign(new Image(), { id: 'photo', alt: '' });
 let item: Item | null = null, facts: Facts | null = null, own = '', clear = false, to: Kind = 'image/png', turn = 0;
+let given = ''; // the name of the file that a home gave: the home has written it to the last list
 let made: { file: Blob; name: string } | null = null;
 
 // ---- the movement: only edges move
 // what stands under the stage on each screen. `data-off` is of this page: the library uses `hidden` for the rows and the progress, as a file comes
 const SHOWS: Record<Now, HTMLElement[]> = { start: [at('note'), main], reading: [rows, more, main], ready: [become, rows, more, main], unread: [rows, main], working: [way, stop], result: [rows, way, more, main] };
+let lent = false; // "Another file" has the focus only while a file is read
 const slides = new Map<HTMLElement, Animation>();
 function slide(el: HTMLElement, from: string, goal: string, end?: () => void, time = TIME): void {
   slides.get(el)?.cancel();
@@ -64,7 +68,10 @@ function go(next: Now): void {
   if (!wide && !still.matches && high > stage.offsetHeight) stage.animate([{ height: `${high}px` }, { height: `${high}px` }], { duration: TIME });
   panel(at('have'), next === 'start', -1);
   panel(leaf, next === 'ready' || next === 'unread', 1);
-  // the focus stays with what one can press now
+  // the focus stays with what one can press now. While a file is read that is "Another file", and after it the choice again
+  if (next === 'reading' && focused && [main, stop].includes(focused as HTMLButtonElement) || next === 'reading' && focused?.closest('#stage')) { lent = true; more.focus({ preventScroll: true }); return; }
+  if (lent && focused === more) (next === 'ready' ? become.querySelector<HTMLElement>('[aria-checked="true"]') : main)?.focus({ preventScroll: true });
+  lent = false;
   if (focused && focused !== document.body && !focused.checkVisibility() || focused?.closest('[inert]')) (next === 'working' ? stop : next === 'ready' ? become.querySelector<HTMLElement>('[aria-checked="true"]') : main)?.focus({ preventScroll: true });
 }
 /** New words slide over the old ones, as a plate. */
@@ -119,21 +126,22 @@ async function take(next: Item): Promise<void> {
   size.textContent = sizeOf(size, next.file.size);
   const reads = () => { show(null); at('nope').hidden = true; main.value = ''; main.disabled = true; main.textContent = 'Opening the file'; live.textContent = 'Opening the file'; go('reading'); };
   // most files are read in a moment: only a slow one has a screen for it
-  const slow = setTimeout(() => { if (mine === turn && !facts && content.dataset.now !== 'unread') reads(); }, 300);
+  const slow = setTimeout(() => { if (mine === turn && !facts) reads(); }, 300);
+  const no = (is: string, why: string) => { clearTimeout(slow); refuse(is, why); };
   if (working) reads();
   try {
     // the first bytes say what it is: a film of 4 GB is not read for that
     const is = named(new Uint8Array(await next.file.slice(0, 1024).arrayBuffer()));
     if (mine !== turn) return;
-    if (!Object.values(NAME).includes(is)) return refuse(is, refusal(is, next.file.size));
+    if (!Object.values(NAME).includes(is)) return no(is, refusal(is, next.file.size));
     const says = await read(new Uint8Array(await next.file.arrayBuffer()));
     if (mine !== turn) return;
-    if (!says) return refuse(is, refusal(is, next.file.size));
-    if (isTooLarge(says)) return refuse(is, refusal(is, next.file.size, says));
+    if (!says) return no(is, refusal(is, next.file.size));
+    if (isTooLarge(says)) return no(is, refusal(is, next.file.size, says));
     const good = next.file.slice(0, next.file.size, says.type); // with its true type
     ask({ do: 'look', file: good, alpha: says.alpha }, answer => {
       rest();
-      if (!('clear' in answer)) return refuse(is, refusal(is, next.file.size, 'bad' in answer && answer.bad === 'large' ? says : undefined));
+      if (!('clear' in answer)) return no(is, refusal(is, next.file.size, 'bad' in answer && answer.bad === 'large' ? says : undefined));
       clearTimeout(slow);
       facts = says; clear = answer.clear; own = is;
       at('nope').hidden = true;
@@ -144,8 +152,9 @@ async function take(next: Item): Promise<void> {
       leaf.ariaLabel = 'Can become';
       choose(to);
       go('ready');
+      if (next.file.name !== given) remember('pictures', next.file.name);
     });
-  } catch { clearTimeout(slow); if (mine === turn) refuse('', 'The browser could not read this file. Try it again, or copy it to this device first.'); }
+  } catch { if (mine === turn) no('', 'The browser could not read this file. Try it again, or copy it to this device first.'); }
 }
 function choose(kind: Kind): void {
   if (!facts) return;
@@ -166,19 +175,18 @@ function choose(kind: Kind): void {
 function pick(kinds: Kind[]): void { picker.accept = kinds.join(); picker.click(); }
 /** The library leaves out a file that it holds already. Here it is read again: it can become the other type now. */
 function isSame(f: File | undefined): f is File { const was = item?.file; return !!f && !!was && f.name === was.name && f.size === was.size && f.lastModified === was.lastModified; }
-picker.addEventListener('change', () => {
-  const [one] = picker.files ?? [], box = new DataTransfer();
-  if (!one) return;
-  picker.value = '';
+function bring(one: File): void {
   if (isSame(one)) return void take(item!);
+  const box = new DataTransfer();
   box.items.add(one);
   file.files = box.files;
   file.dispatchEvent(new Event('input', { bubbles: true }));
-});
+}
+picker.addEventListener('change', () => { const [one] = picker.files ?? []; picker.value = ''; if (one) bring(one); });
 addEventListener('drop', e => { if (isSame(e.dataTransfer?.files[0])) void take(item!); }, true);
 addEventListener('paste', e => { if (isSame(e.clipboardData?.files[0])) void take(item!); }, true);
 // a press on the picture: the input of the library lies there, and takes a drop alone (app.css)
-at('area').addEventListener('click', e => { if (!(e.target as Element).closest('.panel') && content.dataset.now !== 'working') pick(KINDS); });
+at('area').addEventListener('click', e => { e.preventDefault(); if (!(e.target as Element).closest('.panel') && content.dataset.now !== 'working') pick(KINDS); });
 
 // ---- the work
 let frame = 0;
@@ -250,3 +258,5 @@ tool.addEventListener('click', e => {
 // the licences go out with the engine
 for (const href of [licence1, licence2]) document.head.append(Object.assign(document.createElement('link'), { rel: 'license', href }));
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+// a file that a person chose in a home comes with the page
+void passed().then(from => { if (from && !item) { given = from.name; bring(from); } });

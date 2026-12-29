@@ -5,6 +5,7 @@ Drawn by a script for hikite on 29 December 2026: no photo and no person, and th
 |---|---|
 | `photo.jpg` | lies on its side with the mark that turns it; has a date, a place and a camera |
 | `see-through.png` | see-through parts |
+| `thin.png` | a thin line on nothing: an empty result must not pass for it |
 | `picture.webp` | a WebP |
 | `moves.png`, `moves.webp` | four pictures that move |
 

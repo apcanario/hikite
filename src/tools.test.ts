@@ -1,11 +1,63 @@
 import { expect, test } from 'vitest';
-import { search, type Tool } from './tools.ts';
+import { LINES } from './planned.ts';
+import { accept, front, search, shown, toolFor, ways, type Tool } from './tools.ts';
 
-const tool = (id: string, does: string, words: string[]): Tool => ({ part: 'converter', id, name: id, does, words, address: `${id}/` });
-const all = [tool('one', 'HEIC to JPG', ['iphone photo']), tool('two', 'Sign a PDF', ['form'])];
+const tool = (part: string, id: string, more: Partial<Tool> = {}): Tool => ({ part, id, name: id, does: `does ${id}`, words: [id], address: `${id}/`, ...more });
+const pictures = tool('converter', 'pictures', { takes: ['image/jpeg', 'image/png'], gives: ['image/jpeg', 'image/png'] });
 
-test('a question finds by name, line and words, and each word counts', () => {
-  expect(search(all, '').length).toBe(2);
-  expect(search(all, 'iphone JPG').map(t => t.id)).toEqual(['one']);
+test('with no tool all that is planned is there, and off', () => {
+  for (const part of ['converter', 'editor', 'create']) {
+    expect(shown(part, []).map(l => l.id)).toEqual(LINES[part].map(l => l.id));
+    expect(shown(part, []).filter(l => l.address)).toEqual([]);
+  }
+  expect(ways([]).length).toBe(22);
+  expect(ways([]).filter(w => w.tool || w.now.length)).toEqual([]);
+});
+
+test('a tool takes the place of the line with its id, or of the pair that it does; any other one stands before what is off', () => {
+  expect(shown('create', [tool('create', 'poster')]).filter(l => l.address).map(l => l.id)).toEqual(['poster']);
+  expect(shown('create', [tool('create', 'poster')])[3].id).toBe('poster');
+  const heic = tool('converter', 'heic', { takes: ['image/heic'], gives: ['image/jpeg'] });
+  expect(shown('converter', [heic]).map(l => [l.name, l.address])).toEqual([['HEIC to JPEG', 'heic/'], ['heic', 'heic/'], ['Word to PDF', undefined], ['PDF to pictures', undefined]]);
+  expect(shown('converter', [tool('converter', 'pages', { takes: ['application/pdf'], gives: ['image/png'] })]).find(l => l.name === 'PDF to pictures')?.address).toBe('pages/');
+  expect(shown('converter', [pictures])[0].id).toBe('pictures');
+});
+
+test('hikiteOS shows each tool that is on, and what is off while there is room', () => {
+  const many = Array.from({ length: 8 }, (_, i) => tool('converter', `t${i}`, { takes: ['image/bmp'], gives: ['image/png'] }));
+  expect(front('converter', many).map(l => l.id)).toEqual(many.map(t => t.id));
+  expect(front('converter', [pictures]).length).toBe(4);
+  expect(front('editor', []).map(l => [l.name, l.address])).toEqual([['Text', undefined], ['PDF', undefined]]);
+  expect(front('editor', [tool('editor', 'rows', { takes: ['text/csv'], gives: ['text/csv'] })]).map(l => [l.name, l.address])).toEqual([['Text', undefined], ['PDF', undefined], ['sheets', 'editor.html#sheets']]);
+});
+
+test('a format is on for what a tool makes of it, and says what comes later; to itself does not count', () => {
+  const of = (tools: Tool[], name: string) => ways(tools).find(w => w.name === name)!;
+  expect(of([pictures], 'JPEG')).toMatchObject({ now: ['PNG'], later: ['WebP', 'TIFF', 'BMP', 'PDF'], tool: { id: 'pictures' } });
+  expect(of([tool('converter', 'same', { takes: ['image/png'], gives: ['image/png'] })], 'PNG').tool).toBeUndefined();
+  expect(of([tool('editor', 'draw', { takes: ['image/png'], gives: ['image/jpeg'] })], 'PNG').tool, 'only a converter').toBeUndefined();
+  expect(of([tool('converter', 'raw', { takes: ['image/x-canon-cr2'], gives: ['image/jpeg'] })], 'CANON-CR2'), 'a format that no list knows').toMatchObject({ door: 'pictures', now: ['JPEG'], later: [] });
+  expect(of([tool('converter', 'txt', { takes: ['text/plain'], gives: ['application/pdf'] })], 'TXT')).toMatchObject({ door: 'documents', now: ['PDF'] });
+});
+
+test('a file finds its tool by its type, and by the end of its name when it has none', () => {
+  const any = tool('converter', 'any', { takes: ['image/*'], gives: ['application/pdf'] });
+  expect(toolFor({ name: 'a.JPG', type: '' }, [pictures])?.id).toBe('pictures');
+  expect(toolFor({ name: 'a', type: 'image/png' }, [pictures])?.id).toBe('pictures');
+  expect(toolFor({ name: 'a.bmp', type: 'image/bmp' }, [pictures, any])?.id).toBe('any');
+  expect(toolFor({ name: 'a.zip', type: 'application/zip' }, [pictures, any])).toBeUndefined();
+  expect(toolFor({ name: 'a.png', type: 'image/png' }, [tool('converter', 'smaller', { takes: ['image/png'], gives: ['image/png'] }), pictures])?.id, 'the same format does not count').toBe('pictures');
+  expect(accept([pictures])).toBe('image/jpeg,image/png,.jpg,.jpeg,.png');
+});
+
+test('a question finds by name, line and words, and each word counts; what is on comes first', () => {
+  const all = [tool('converter', 'heic', { does: 'Photos', words: ['iphone'], takes: ['image/heic'], gives: ['image/jpeg'] })];
+  expect(search(all, 'iphone jpeg').map(f => [f.name, f.address])).toEqual([['HEIC to JPEG', 'heic/']]);
+  expect(search(all, 'heic')[0].address).toBe('heic/');
+  expect(search([], 'word pdf').map(f => f.name)).toContain('DOCX to PDF');
+  expect(search([], 'sign')).toEqual([{ name: 'Sign a PDF', does: undefined, address: undefined }]);
   expect(search(all, 'sign iphone')).toEqual([]);
+  expect(search([pictures], 'png to jpeg')[0].name, 'the way round that was asked').toBe('PNG to JPEG');
+  expect(search([], 'word to pdf')[0].name).toBe('DOCX to PDF');
+  expect(search([], 'pdf to pictures').slice(0, 3).map(f => f.name)).toEqual(['PDF to JPEG', 'PDF to PNG', 'PDF to WebP']);
 });

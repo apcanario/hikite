@@ -222,6 +222,17 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await expect(t.page.getByRole('button', { name: 'Stop' })).toBeHidden();
     await t.at('ready');
     await expect(t.leaf.getByText('The movement: only the first picture stays')).toBeVisible();
+    // after a refusal the words about the file before go too, and the focus comes to the choice
+    await t.give('a.pdf', Buffer.from('%PDF-1.7'));
+    await t.at('unread');
+    await t.main.focus();
+    await t.give('moves.png', sample('moves.png'));
+    await t.at('reading');
+    await expect(t.leaf).toBeHidden();
+    await expect(t.page.locator('#live')).toHaveText('Opening the file');
+    await expect(t.page.locator('#more')).toBeFocused();
+    await t.at('ready');
+    await expect(t.page.getByRole('radio', { checked: true })).toBeFocused();
     await t.close();
   });
 
@@ -242,11 +253,13 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
 
   test('an empty result of a white picture is found too', async ({ browser }) => {
     const t = await open(browser, { worker: `{ const own = OffscreenCanvas.prototype.convertToBlob; OffscreenCanvas.prototype.convertToBlob = function (o) { const c = new OffscreenCanvas(this.width, this.height); c.getContext('2d'); return own.call(c, o); }; }\n` });
-    await t.give('white.png', wide(8, 8, 0));
+    for (const bytes of [wide(8, 8, 0), sample('thin.png')]) {
+    await t.give('white.png', bytes);
     await t.at('ready');
     await t.page.getByRole('radio', { name: 'WebP' }).click();
     await t.main.click();
     await expect(t.page.getByText('The new file was not right')).toBeVisible();
+    }
     await t.close();
   });
 
@@ -266,6 +279,30 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     const out = readdirSync('dist/pictures', { recursive: true }).map(f => `dist/pictures/${f}`).filter(f => /LICENSE.*\.txt$/.test(f)).map(f => readFileSync(f, 'utf8')).join();
     expect(out).toMatch(/Apache License/);
     expect(out).toMatch(/Redistributions in binary form/);
+  });
+
+  test('the home turns it on, gives it the file, and shows what was opened last', async ({ browser }) => {
+    const t = await open(browser, { viewport: { width: 1440, height: 900 } }), { page } = t, last = () => page.evaluate(() => JSON.parse(localStorage.getItem('hikite.last') ?? '[]').map(l => `${l.tool} ${l.name}`));
+    await page.goto(`${site.origin}/converter.html`, { waitUntil: 'networkidle' });
+    for (const name of ['JPEG', 'PNG', 'WebP']) await expect(page.getByRole('button', { name: new RegExp(`^${name}`) })).toBeEnabled();
+    const [window] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: /^PNG/ }).click()]);
+    await window.setFiles({ name: 'boat.png', mimeType: 'image/png', buffer: sample('see-through.png') });
+    await t.at('ready');
+    await expect(page).toHaveURL(/\/pictures\/$/);
+    await expect(page.locator('#name')).toHaveText('boat.png');
+    expect(await last()).toEqual(['pictures boat.png']);
+    await t.turn('JPEG');
+    await t.give('photo.jpg', sample('photo.jpg'));
+    await t.at('ready');
+    expect(await last()).toEqual(['pictures photo.jpg', 'pictures boat.png']);
+    await t.give('letter.pdf', Buffer.from('%PDF-1.7'));
+    await t.at('unread');
+    expect(await last(), 'a file that did not open is not in it').toHaveLength(2);
+    await page.getByRole('link', { name: 'converter' }).click();
+    await expect(page).toHaveURL(/converter\.html$/);
+    await expect(page.getByRole('link', { name: /photo\.jpg/ })).toBeVisible();
+    expect(t.errors).toEqual([]);
+    await t.close();
   });
 
   test('once it was open it works with no network', async ({ browser }) => {

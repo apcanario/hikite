@@ -7,9 +7,9 @@ Free tools for files, in the browser. No account, and your files never leave you
 | hikite converter | one file format into another | `converter/` |
 | hikite editor | fill in and sign a PDF first, then documents | `editor/` |
 | hikite create | video, groove, escape, poster, chords, fonts | six repos of their own; addresses in `create/` |
-| hikiteOS | all of it in one place, at the end | `src/` |
+| hikiteOS | all of it in one place | `index.html`, `src/` |
 
-Today this is the foundation: a home that lists what is there, the look as a theme of armory (`front/`), and the checks that keep one tool from changing another. No converter is in it yet.
+Today: hikiteOS and the homes of converter, editor and create, with all that is planned. The six apps of create are on. The rest says "later" until its tool is in: no converter and no editor is in it yet. Below that, the look as a theme of armory (`front/`), and the checks that keep one tool from changing another.
 
 How it is built: `AGENTS.md`. Why like this: `docs/decisions/`. What is next: `docs/NEXT.md`.
 Licence: MIT, for the code. The design, the icons, the words and the name are not in it: all rights reserved (`src/privacy.html`). Copies in `lib/` come from `apcanario/toolkit`, MIT.

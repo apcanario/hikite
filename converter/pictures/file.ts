@@ -94,8 +94,12 @@ function jpeg(b: Uint8Array, f: Facts): void {
 /** The profile in a PNG is packed, and the name before it is free words. One that does not open counts as wide: what is not known is said. */
 async function unpacked(b: Uint8Array): Promise<string> {
   const open = new Blob([b.slice(b.indexOf(0) + 2)]).stream().pipeThrough(new DecompressionStream('deflate'));
-  const all = new Uint8Array(await new Response(open).arrayBuffer().catch(() => new ArrayBuffer(0)));
-  return text(all, 0, 20_000);
+  const from = open.getReader();
+  let words = '';
+  // its name stands at the start; the rest is not unpacked, for a small file can hold a very large one
+  try { while (words.length < 20_000) { const { done, value } = await from.read(); if (done) break; words += text(value, 0, 20_000); } } catch { return words; }
+  void from.cancel().catch(() => {});
+  return words;
 }
 async function png(b: Uint8Array, f: Facts): Promise<void> {
   const v = view(b);
