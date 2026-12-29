@@ -16,6 +16,9 @@ Each tool says what it is. The home, the search and the next step after a result
 
 `tools.mjs` checks all of this. A fault stops the build.
 
+## look/
+The fonts of the look, with their licences. `npm run look` copies them from `front/fonts/`, so a tool finds all that it needs in its own folder, in `kit/` and in `lib/`. The look itself stands in `look.css` beside each page: a new tool brings its own and changes no other.
+
 ## Storage
 All pages of one GitHub account share one storage. A tool keeps its things under `hikite.<id>`, and nothing else.
 

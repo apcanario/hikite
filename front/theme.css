@@ -1,0 +1,85 @@
+/* hikite over the base of armory: the door. The names first; below them only what no name can say. The rules of the look: DESIGN.md. */
+:root {
+  /* room: each space is an eighth wider than the base has it */
+  --a-unit: 1.125px;
+  /* three levels: --a-over is the one large area, --a-ground is around it, --a-control is what one presses */
+  --a-ground: var(--around); --a-over: var(--big); --a-control: var(--field); --a-ink: var(--word); --a-quiet: var(--soft); --a-quiet-soft: var(--word); --a-line: var(--seam); --a-edge: var(--seam); --a-edge-box: var(--seam); --a-edge-main: transparent;
+  --a-field: var(--big); --a-field-edge: var(--soft); --a-field-line: 1px; --a-mark-ground: var(--big); --a-mark-edge: var(--soft); --a-size-field: calc(18px - 3px * var(--a-dense)); --a-size-search: calc(18px - 3px * var(--a-dense));
+  /* one filled field on a screen, in the colour of the section. What is pressed turns to ink; what is on has the large ground and a line at its foot */
+  --a-tone: var(--i-coral); --a-accent: var(--coral); --a-on-accent: var(--letter); --a-full: var(--word); --a-on-full: var(--around); --a-picked: var(--big); --a-on-picked: var(--word); --a-mark: var(--word); --a-mark-main: var(--letter); --a-focus: var(--word); --a-band: 1px;
+  /* DM Sans for words, light when large; Space Mono for what a machine says */
+  --a-font: var(--face); --a-font-data: var(--mono); --a-font-label: var(--face); --a-font-hint: var(--face); --a-size-label: calc(15px - 1px * var(--a-dense)); --a-weight-control: 400; --a-weight-head: 300; --a-weight-number: 300; --a-weight-now: 500;
+  --a-size-head: calc(34px - 9px * var(--a-dense)); --a-leading-head: 1.12; --a-track-head: -.045em; --a-size-title: calc(25px - 5px * var(--a-dense)); --a-size-small: 13px; --a-size-number: calc(42px - 12px * var(--a-dense)); --a-track-number: -.05em;
+  /* flat: no corner, no shade. Only edges move, so nothing fades and nothing grows */
+  --a-corner: 0px; --a-corner-thumb: 0px; --a-raise: none; --a-raise-over: none; --a-fast: 0ms; --a-fade: 0ms; --a-ease: var(--door-way); --a-inset: 16px;
+}
+/* on a small phone the air goes first, and never a word */
+@media (max-width: 360px) { :root { --a-unit: 1px; --a-size-head: calc(30px - 5px * var(--a-dense)); } }
+/* these count a height or a width in px beside the unit, so the wider unit pushes them out of their place: the plain one (a gap of armory, backlog) */
+:is([data-part="form-steps"], [data-part="history"], [data-part="list-to-select"], [data-part="person"], [data-part="small-question"], [data-part="two-lists"]) { --a-unit: 1px; }
+:is([data-part="form-steps"], [data-part="history"], [data-part="person"]) { --a-size-head: calc(28px - 4px * var(--a-dense)); --a-size-title: calc(22px - 3px * var(--a-dense)); }
+[data-part="history"] { --a-size-small: 12px; } [data-part="switch-field"] { --a-size-field: calc(16px - 1px * var(--a-dense)); }
+/* the colour is the section: coral converts, aqua edits, yellow-orange makes. A page or a door says it with data-section */
+[data-section="edit"] { --a-accent: var(--aqua); --a-tone: var(--i-aqua); }
+[data-section="make"] { --a-accent: var(--sun); --a-tone: var(--i-sun); }
+
+/* what is on says it with a line at its foot too, so nobody needs the colour of the ground */
+[data-part="button"][aria-pressed="true"]:not(:active) { box-shadow: inset 0 -3px var(--a-ink); }
+/* the main action of a screen, from edge to edge: large words at the left, a sign at the right */
+[data-part="button"][data-wide] { /* layout: the one filled field is as wide as its place */ width: 100%; min-height: calc(80 * var(--a-unit)); justify-content: space-between; padding: 8px 18px 8px 16px; font-size: 28px; line-height: 1.1; letter-spacing: -.02em; text-align: start; }
+[data-part="button"][data-wide]:not([data-sign])::after { content: ""; flex: none; width: 24px; height: 24px; background: currentColor; clip-path: polygon(0 47%, 88% 47%, 60% 19%, 64% 15%, 100% 50%, 64% 85%, 60% 81%, 88% 53%, 0 53%); }
+[data-part="button"][data-wide]:not([data-sign]):dir(rtl)::after { scale: -1 1; }
+
+/* The bar at the top: the name is a word and no filled field, and a line parts it from the rest. Folded there is one button, three lines. */
+[data-part="top-bar"] { background: var(--a-ground); }
+[data-part="top-bar"] > [data-el="name"] { padding: 0 calc(14px - 3px * var(--a-dense)); border-inline-end: 1px solid var(--a-line); background: none; color: var(--a-ink); font-size: calc(20px - 5px * var(--a-dense)); font-weight: 500; letter-spacing: -.02em; }
+@media (max-width: 340px) { [data-part="top-bar"] > [data-el="name"] { padding-inline: 8px; } }
+[data-part="top-bar"] > [data-el="name"]:focus-visible { outline-color: var(--a-focus); }
+[data-part="top-bar"] > [data-el="name"]:active { background: var(--a-full); color: var(--a-on-full); }
+[data-part="top-bar"] > [data-el="fold"]:not([popover], form) > [data-el="link"] { padding-inline: 20px; }
+[data-part="top-bar"] > [data-el="open"]:not([data-sign])::after { width: 20px; height: 14px; clip-path: polygon(0 0, 100% 0, 100% 14%, 0 14%, 0 43%, 100% 43%, 100% 57%, 0 57%, 0 86%, 100% 86%, 100% 100%, 0 100%, 0 57%, 0 43%, 0 14%); }
+[data-part="top-bar"] > [data-el="open"]:not([data-sign], :has(> [data-el="now"])) { gap: 12px; padding: 0 16px; border-inline-start: 1px solid var(--a-line); background: var(--a-control); }
+[data-part="top-bar"] > [data-el="open"]:not([data-sign], :has(> [data-el="now"])):is(:active, [aria-expanded="true"]) { background: var(--a-full); }
+[data-part="top-bar"] > [data-el="fold"][popover]:not(form) { padding: 0; }
+[data-part="top-bar"] > [data-el="fold"][popover]:not(form) > [data-el="link"] { min-height: calc(56px - 22px * var(--a-dense)); }
+[data-part="top-bar"] > [data-el="fold"][popover]:not(form) > [data-el="link"] + [data-el="link"] { border-top: 1px solid var(--a-line); }
+
+/* The doors. A strip is a field with its pull, a slot; the open one is the large area and has none. The slide is the one of design/tries/motion/: what takes room goes at once, what gives it a moment later. */
+[data-part="doors"] { /* its lines stay under a bar that stays at the top */ isolation: isolate; --slide: var(--door-time) var(--door-way); --door-strip: calc((60 - 20 * var(--a-dense)) * var(--a-unit)); }
+[data-part="doors"] > [data-el="door"] > [data-el="head"] > [data-el="name"] { gap: 14px; font-weight: 300; letter-spacing: -.045em; }
+[data-part="doors"] > [data-el="door"] > [data-el="head"] > [data-el="name"] > svg { flex: none; width: 32px; height: 32px; fill: none; stroke: var(--a-tone); stroke-width: 2; }
+[data-part="doors"] > [data-el="door"] > [data-el="head"] > [data-el="name"] > svg .fill { fill: var(--a-tone); stroke: none; }
+[data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="true"]::before { content: none; }
+[data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="true"] { padding-block: 16px 6px; font-size: calc(40px - 14px * var(--a-dense)); line-height: 1; }
+[data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] { font-size: calc(26px - 6px * var(--a-dense)); }
+[data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { width: 16px; height: 56px; clip-path: none; background: linear-gradient(var(--a-ground) 0 0) 50% 50% / 8px 48px no-repeat, linear-gradient(currentColor 0 0) 50% 50% / 10px 50px no-repeat, linear-gradient(var(--a-ground) 0 0) 50% 50% / 14px 54px no-repeat, currentColor; }
+/* the name reads from the foot up, as on the approved strips: the sign at the head, the pull, the word at the foot */
+[data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] { /* layout: the word stands at the foot of the strip. !important, for doors.css says vertical-rl with more weight than a theme has */ writing-mode: sideways-lr !important; flex-direction: row-reverse; justify-content: flex-start; padding: 16px 0; }
+[data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] > svg { order: -2; }
+[data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { order: -1; margin-inline: auto calc(44px - 20px * var(--a-dense)); }
+/* under each other the pull lies at the end of the line */
+[data-part="doors"][data-under] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { order: 1; width: 56px; height: 16px; margin-inline-start: auto; background: linear-gradient(var(--a-ground) 0 0) 50% 50% / 48px 8px no-repeat, linear-gradient(currentColor 0 0) 50% 50% / 50px 10px no-repeat, linear-gradient(var(--a-ground) 0 0) 50% 50% / 54px 14px no-repeat, currentColor; }
+@media (prefers-reduced-motion: no-preference) { [data-part="doors"] > [data-el="door"]:has(> [data-el="head"] [aria-expanded="false"]) { transition-delay: var(--door-wait); } }
+
+/* Compare: the line is light with a dark edge in both modes, for it stands on any photo; the grip is the pull */
+[data-part="compare"] { --compare-line: 4px; }
+[data-part="compare"] > [data-el="stage"]::before { background: linear-gradient(var(--handle) 0 0) 50% 0 / 2px 100% no-repeat var(--handle-edge); }
+@media (forced-colors: none) { [data-part="compare"] > [data-el="stage"]::after { height: 72px; border-color: var(--handle-edge); --a-over: var(--handle); --on: var(--handle-edge); } }
+
+/* Upload: the place is the large area. The way of one file that fills it is the edge of a door over the photo, and no bar */
+[data-part="upload"] [data-el="area"] { border-style: solid; }
+[data-part="upload"] [data-el="area"]:not([data-over], :has(> :enabled:is(:hover, :active))) { background: var(--a-over); }
+@supports (top: anchor(--photo top)) {
+  [data-part="upload"]:has(> [data-part="progress"]) { /* layout: the edge is placed on the photo */ position: relative; anchor-scope: --photo; }
+  [data-part="upload"]:has(> [data-part="progress"]) [data-el="area"] { anchor-name: --photo; }
+  [data-part="upload"] > [data-part="progress"][data-is="work"]::before { content: ""; position: absolute; z-index: 1; pointer-events: none; box-sizing: border-box; top: anchor(--photo top); bottom: anchor(--photo bottom); right: anchor(--photo right); width: calc((1 - var(--at, 0)) * anchor-size(--photo width)); border-inline-start: 2px solid var(--handle); box-shadow: -1px 0 var(--handle-edge), inset 1px 0 var(--handle-edge); background: color-mix(in srgb, var(--a-over) 78%, transparent); }
+  [data-part="upload"] > [data-part="progress"][data-is="work"]:dir(rtl)::before { box-shadow: 1px 0 var(--handle-edge), inset -1px 0 var(--handle-edge); right: auto; left: anchor(--photo left); }
+  [data-part="upload"] > [data-part="progress"][data-is="work"] > [data-el="bar"] { height: 1px; opacity: 0; }
+}
+/* the photo lies flat in its place, with no frame of its own */
+[data-part="upload"] [data-el="area"] [data-el="view"] { --preview-air: 0px; background: none; } [data-part="upload"] [data-el="area"] [data-el="picture"] { outline: 0; }
+/* Progress: a field that is filled so far. Its head is the colour of the section */
+[data-part="progress"] { --a-mark: var(--a-tone); }
+/* the way that is chosen has the large ground, as the field round it: so its line at the foot says it */
+[data-part="signature"] > [data-el="ways"] { background: var(--a-control); }
+[data-part="signature"] > [data-el="ways"] > label:has(> :checked:not(:active)) { box-shadow: inset 0 -3px var(--a-ink); }

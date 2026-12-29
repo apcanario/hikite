@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- HK-31: the look is a theme of armory, in `front/`: the colours, the letters and the movement as names, few rules of its own, and a page with the parts of the first converter to press (`front/example/`). The home and the page about privacy stand on it, in light and dark, with one menu button on a phone. `npm run look` makes the look of each page from the parts that it names, and `npm test` says when one is old. `lib/` is armory of today, with doors, compare, file preview, stage, handles, page strip, signature and undo, and the newer upload and progress. Items 31, 32 and 33 are closed; new: 38 and 39. <!-- HK-31 · 2026-12-29 · 18:15 to TIME UTC · MIN -->
 - The repo from the project template: an installable first page, the guard, the gate, the board and the deploy workflow.
 - The foundation of hikite: a folder for each tool with its `tool.json`, a build of its own for each tool, the home with one search, and the addresses of the six create apps. A test proves that a new tool changes no old one. <!-- foundation · 2026-12-28 · times in the vault -->
 - A plan for the day when a create app moves into this repo, with a rehearsal on a throwaway copy: `docs/plans/move-the-apps.md`.

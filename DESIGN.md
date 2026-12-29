@@ -49,5 +49,7 @@ Approved on 29 December 2026: the Japanese sliding door, "slide over and under e
 - A red point or a red circle, except to record: "looks like record and not start or convert".
 - Two filled fields on one screen.
 
-## Not done yet
-The parts of armory are not all drawn in this look, so the front check and the token file of the toolkit have not run (`design/README.md`, steps 1 to 4). That comes before the first tool is built.
+## Where it stands as code
+`front/` is this look as a theme of armory: names first, and rules of its own only where no name reaches. The parts of the first converter stand in it, to press: `front/example/`. How it is made and checked: `front/README.md`.
+
+Not seen yet: a real phone, Safari, Firefox and a screen reader (item 22). The sliding of whole screens over each other, as in `design/tries/motion/all.html`, is no part of armory: a door slides, a page does not.

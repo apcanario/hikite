@@ -1,0 +1,87 @@
+/* hikite: the twelve parts of the board that the base of armory does not draw yet. The rest is theme.css. When armory draws one of these from names, it goes out of here.
+   One idea: flat fields that meet on a line of 1 px. What one presses is a field, what is on has the large ground and a line at its foot, what is pressed is ink. One field is filled: the main action. */
+@font-face { font-family: "hikite/DM Sans"; font-weight: 100 1000; src: url(fonts/dm-sans-latin-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "hikite/Space Mono"; font-weight: 400; src: url(fonts/space-mono-latin-400-normal.woff2) format("woff2"); }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; min-width: 0; -webkit-tap-highlight-color: transparent; }
+button, summary, input { font: inherit; letter-spacing: inherit; color: inherit; border-radius: 0; }
+button, summary { border: 0; background: none; cursor: pointer; touch-action: manipulation; user-select: none; }
+i { font-style: normal; pointer-events: none; }
+.room, .leaf, .plate { font: 400 16px/1.35 var(--face); color: var(--word); background: var(--around); --tone: var(--i-coral); }
+.room { display: grid; align-content: center; padding: 14px 16px; overflow: hidden; }
+.name { font-weight: 300; font-size: 26px; line-height: 1.05; letter-spacing: -.04em; }
+.second { color: var(--soft); } .fact { color: var(--soft); font: 400 14px/1.35 var(--mono); letter-spacing: -.02em; }
+
+/* A field that one presses. Its line lies in the line of its neighbour, so two fields have one line between them. */
+.press { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 4px 14px; border: 1px solid var(--seam); background: var(--field); }
+.set { display: flex; flex-wrap: wrap; padding: 0 1px 1px 0; } .set > .press { flex: 1 1 auto; margin: 0 -1px -1px 0; }
+@media (hover: hover) { .press:hover { background: color-mix(in srgb, var(--word) 12%, var(--field)); } }
+.main { background: var(--coral); border-color: var(--coral); color: var(--letter); font-size: 18px; letter-spacing: -.01em; } @media (hover: hover) { .main:hover { background: color-mix(in srgb, var(--coral) 76%, var(--handle)); } }
+.press:is([aria-pressed="true"], [aria-checked="true"]) { background: var(--big); box-shadow: inset 0 -4px var(--word); }
+@media (hover: hover) { .press:is([aria-pressed="true"], [aria-checked="true"]):hover { background: color-mix(in srgb, var(--word) 9%, var(--big)); } }
+.press:active, .press:is([aria-pressed="true"], [aria-checked="true"]):active { background: var(--word); border-color: var(--word); color: var(--around); box-shadow: none; }
+:is(button, summary, input):focus-visible { outline: 2px solid var(--word); outline-offset: -5px; } .press:focus-visible { position: relative; z-index: 1; } .main:focus-visible { outline-color: var(--letter); } .press:active:focus-visible { outline-color: var(--around); }
+:is(.press:disabled, .press[aria-disabled="true"]) { background: none; border-style: dotted; color: color-mix(in srgb, var(--word) 45%, var(--around)); box-shadow: none; cursor: default; }
+/* busy: an edge goes over the field, and stands still in the middle for who asks for less motion */
+.press[aria-busy="true"] { cursor: progress; background: linear-gradient(var(--word) 0 0) 50% 0 / 2px 100% no-repeat var(--big); color: var(--word); animation: along 1.36s var(--door-way) infinite alternate; }
+@keyframes along { from { background-position: 0 0; } to { background-position: 100% 0; } }
+.go { width: 14px; height: 18px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.cross { width: 14px; height: 14px; background: linear-gradient(45deg, transparent 46%, currentColor 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, currentColor 46% 54%, transparent 54%); }
+
+/* Choice: one of many in one row of fields */
+.choices { gap: 12px; padding-inline: 8px; } .choices .press { min-width: 40px; padding: 4px 6px; }
+
+/* Switch: a small door in a slot. Off it stands at the left; on it has slid to the right and shows the ink behind it */
+.slide { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 8px; text-align: start; border-bottom: 1px solid var(--seam); }
+.slide:last-child { border-bottom: 0; } .slide:focus-visible { outline-offset: -2px; } .room:has(> .slide) { padding-inline: 8px; } .slot { position: relative; flex: none; width: 48px; height: 26px; border: 1px solid var(--soft); background: var(--field); }
+.slot::before { content: ""; position: absolute; inset-block: 2px; inset-inline-start: 2px; width: 20px; border: 1px solid var(--word); background: linear-gradient(var(--word) 0 0) 50% 50% / 2px 10px no-repeat var(--big); transition: inset-inline-start .34s var(--door-way); }
+.slide[aria-checked="true"] > .slot { background: var(--word); border-color: var(--word); } .slide[aria-checked="true"] > .slot::before { inset-inline-start: 24px; border-color: var(--big); }
+@media (hover: hover) { .slide:hover { background: var(--field); } } .slide:active { background: color-mix(in srgb, var(--word) 22%, var(--around)); } .slide:disabled { color: color-mix(in srgb, var(--word) 45%, var(--around)); cursor: default; } .slide:disabled > .slot { opacity: .45; }
+
+/* Slider: a line, and the pull on it. So far it is thick */
+.level { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0 12px; } .level > output { font: 400 18px/1.2 var(--mono); }
+.rail { --way: to right; width: 100%; height: 56px; margin: 0; -webkit-appearance: none; appearance: none; cursor: ew-resize; background: linear-gradient(var(--way), var(--word) calc(9px + var(--at) * (100% - 18px)), transparent 0) 50% 50% / 100% 5px no-repeat, linear-gradient(var(--soft) 0 0) 50% 50% / 100% 1px no-repeat; }
+.rail:dir(rtl) { --way: to left; }
+.rail::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 40px; border: 1px solid var(--word); border-radius: 0; background: linear-gradient(var(--tone) 0 0) 50% 50% / 6px 28px no-repeat var(--big); }
+.rail::-moz-range-thumb { width: 18px; height: 40px; border: 1px solid var(--word); border-radius: 0; background: linear-gradient(var(--tone) 0 0) 50% 50% / 6px 28px no-repeat var(--big); }
+.rail:active::-webkit-slider-thumb { background: var(--word); } .rail:active::-moz-range-thumb { background: var(--word); } .rail:disabled { opacity: .4; cursor: default; } .rail:focus-visible { outline-offset: 0; }
+
+/* Tabs: the chosen one is of one piece with the leaf below it */
+.leaves { align-content: stretch; grid-template-rows: auto minmax(0, 1fr); padding: 0; background: var(--big); }
+.heads { display: flex; flex-wrap: wrap; background: var(--seam); gap: 1px; border-bottom: 1px solid var(--seam); } .head { flex: 1 1 auto; min-height: 48px; padding: 4px 9px; background: var(--field); }
+.head[aria-selected="true"] { background: var(--big); box-shadow: 0 1px var(--big), inset 0 4px var(--word); } @media (hover: hover) { .head:hover { background: color-mix(in srgb, var(--word) 12%, var(--field)); } } .head:active { background: var(--word); color: var(--around); box-shadow: none; } .head:active:focus-visible { outline-color: var(--around); } .head:disabled { color: color-mix(in srgb, var(--word) 45%, var(--around)); background: var(--around); cursor: default; }
+.page { padding: 14px 16px; } .page > .second { margin-top: 6px; }
+
+/* Sheet: a door that comes up from the foot, over the page. At a desk it comes from the side and is as high as the window */
+.leaf { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100% - 48px); margin: 0; padding: 0; border: 0; border-top: 1px solid var(--soft); background: var(--big); overflow-y: auto; }
+.leaf[open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; animation: over .68s var(--door-way); } .leaf::backdrop { background: color-mix(in srgb, var(--handle-edge) 58%, transparent); }
+.leaf > .name { align-self: center; padding: 10px 16px; } .leaf > .press { margin: -1px -1px 0 0; min-height: 64px; } .inside { grid-column: 1 / -1; display: grid; gap: 16px; padding: 16px; border-top: 1px solid var(--seam); }
+@media (min-width: 640px) { .leaf { inset: 0 0 0 auto; width: 420px; height: 100%; max-height: none; border: 0; border-inline-start: 1px solid var(--soft); } .leaf[open] { animation-name: beside; } }
+@keyframes over { from { transform: translateY(100%); } } @keyframes beside { from { transform: translateX(100%); } }
+
+/* Disclosure: a field that opens, and what is in it lies on the large ground */
+.folds { padding: 0; align-content: start; } .fold { border-bottom: 1px solid var(--seam); } .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 16px; list-style: none; background: var(--field); } .line::-webkit-details-marker { display: none; }
+.line::after { content: ""; flex: none; width: 18px; height: 18px; background: linear-gradient(currentColor 0 0) 50% 50% / 100% 2px no-repeat, linear-gradient(currentColor 0 0) 50% 50% / 2px 100% no-repeat; } .fold[open] > .line::after { background-size: 100% 2px, 0 0; } .fold[open] > .line { background: var(--big); }
+@media (hover: hover) { .line:hover { background: color-mix(in srgb, var(--word) 12%, var(--field)); } } .fold > .line:active { background: var(--word); color: var(--around); } .line:active:focus-visible { outline-color: var(--around); }
+.within { padding: 0 16px 14px; background: var(--big); color: var(--soft); }
+
+/* Pager */
+.steps { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; border: 1px solid var(--seam); background: var(--big); } .steps > output { align-self: center; text-align: center; font: 400 15px/1.25 var(--mono); letter-spacing: -.03em; } .steps > .press { min-height: 64px; border-width: 0 1px 0 0; padding: 0; } .steps > .press:last-child { border-width: 0 0 0 1px; }
+.way { width: 12px; height: 12px; border: solid currentColor; border-width: 0 0 2px 2px; rotate: 45deg; translate: 3px 0; } .way.on { rotate: 225deg; translate: -3px 0; } .way:dir(rtl) { rotate: 225deg; translate: -3px 0; } .way.on:dir(rtl) { rotate: 45deg; translate: 3px 0; }
+
+/* Field: the hint and the error have one place, so nothing jumps */
+.ask { display: grid; gap: 6px; } .write { width: 100%; min-height: 52px; padding: 0 14px; font-size: 18px; border: 1px solid var(--soft); background: var(--big); } .write::placeholder { color: var(--soft); opacity: 1; font-weight: 300; }
+@media (hover: hover) { .write:hover { background: var(--field); } } .write:focus-visible { outline-offset: 1px; } .write[aria-invalid="true"] { border-color: var(--word); border-inline-start-width: 8px; } .write:disabled { border-style: dotted; background: none; color: color-mix(in srgb, var(--word) 50%, var(--around)); } .write:read-only:not(:disabled) { border-width: 0 0 1px; background: none; }
+.foot { display: grid; min-height: 38px; font-size: 14px; } .foot > * { grid-area: 1 / 1; } .foot > .second:has(+ :not([hidden])) { visibility: hidden; } .bad { font-weight: 600; }
+
+/* Card, row */
+.card { display: grid; align-content: space-between; gap: 8px; min-height: 100%; padding: 14px 16px; background: var(--big); border-inline-start: 1px solid var(--seam); } .carded { padding: 0; align-content: stretch; }
+.lines { padding: 0; list-style: none; border-top: 1px solid var(--seam); } .lined { padding: 0; } .item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 52px; padding: 4px 16px; background: var(--field); border-bottom: 1px solid var(--seam); }
+.item[aria-current="true"] { background: var(--big); box-shadow: inset 5px 0 var(--word); } .item[aria-current="true"]:dir(rtl) { box-shadow: inset -5px 0 var(--word); }
+
+/* Toast: a plate that slides in at the foot, and the words lie on the ink */
+.plate { position: fixed; inset: auto 0 var(--foot, 0px); width: auto; max-width: none; margin: 0; padding: 0; border: 0; background: var(--word); color: var(--around); } .plate:popover-open { display: flex; align-items: stretch; animation: over .52s var(--door-way); }
+.plate > span { flex: 1; align-self: center; padding: 10px 16px; } .plate > .press { min-height: 56px; border-width: 0 0 0 1px; border-color: color-mix(in srgb, var(--around) 45%, var(--word)); background: var(--word); } @media (hover: hover) { .plate > .press:hover { background: color-mix(in srgb, var(--around) 18%, var(--word)); } } .plate > .press[aria-busy="true"] { background: linear-gradient(var(--around) 0 0) 50% 0 / 2px 100% no-repeat var(--word); color: var(--around); } .plate > .press:active { background: var(--around); color: var(--word); } .plate > .press:focus-visible { outline-color: var(--around); } .plate > .press:active:focus-visible { outline-color: var(--word); }
+@media (min-width: 640px) { .plate { inset-inline: auto 0; width: 480px; max-width: 100%; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

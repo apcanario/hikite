@@ -21,7 +21,8 @@ The text above this heading belongs to the shared process (toolkit `template/`).
 |---|---|
 | `converter/<id>/`, `editor/<id>/` | one tool, whole: page, code, tests, samples |
 | `create/<id>/` | the address of an app in another repo. No code |
-| `kit/` | what all tools share: `tool.json` and its check (`kit/README.md`) |
+| `kit/` | what all tools share: `tool.json` and its check, and the fonts (`kit/README.md`) |
+| `front/` | the look as a theme of armory, its few own rules, and a page of its parts to press (`front/README.md`) |
 | `src/`, `index.html` | the home, which becomes hikiteOS. It knows no tool by name |
 | `lib/` | parts from armory, with a lock. Never edit them |
 | `tools/` | the scripts of the build. Not the tools of people |
@@ -31,9 +32,10 @@ The text above this heading belongs to the shared process (toolkit `template/`).
 ## Add a tool
 1. Make `converter/<id>/` or `editor/<id>/` with `tool.json`, `index.html`, `main.ts` and a test, `<name>.test.ts`, with a small real sample file in `samples/`.
 2. The page has the mark `tdm-reservation` in its head and a link to `../privacy.html`, as `index.html` has.
-3. It imports from its own folder, `kit/` and `lib/` only. An engine comes with the first use (`await import`), never with the page.
-4. Look inside each engine for its licence before it comes in: a package can say MIT and hold LGPL. AGPL never comes into this repo.
-5. A line in `docs/CHANGELOG.md`. You change no other tool and no list.
+3. Its markup is that of armory (`data-part`, `lib/<part>.json`), and it links `./look.css`. `npm run look` makes that file from the parts that the page names. No colour and no font stands in a tool: names `--a-...` (`front/README.md`).
+4. It imports from its own folder, `kit/` and `lib/` only. An engine comes with the first use (`await import`), never with the page.
+5. Look inside each engine for its licence before it comes in: a package can say MIT and hold LGPL. AGPL never comes into this repo.
+6. A line in `docs/CHANGELOG.md`. You change no other tool and no list.
 
 ## Stack
 TypeScript, Vite, no framework. Types only (`erasableSyntaxOnly`): no `enum`, no `namespace`. npm, no workspaces.
@@ -43,6 +45,7 @@ TypeScript, Vite, no framework. Types only (`erasableSyntaxOnly`): no `enum`, no
 ## Commands
 - `npm run dev`: the home while you work (its list needs a build: `npm run serve`).
 - `npx vite converter/<id>`: one tool while you work.
+- `npm run look`: the look of each page, made again after a change of `front/`, of `lib/` or of the parts in a page. `npm test` says when one is old.
 - `npm run check`: types, tests, build, and the rule pack on the built home.
 - `sh scripts/guard/verify.sh`: what the check `gate` runs on a pull request.
 

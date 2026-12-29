@@ -2,7 +2,7 @@
 id: 32-armory-doors-compare-file-preview-upload-and-pro
 type: code
 size: M
-state: waiting
+state: done
 blocked_by: []
 touches: toolkit ui/lib/
 needs_pedro:
@@ -10,7 +10,8 @@ place: C-cloud
 model:
 done_when: the three new parts and the two changes are in main of toolkit with contract, guide and tests, and hikite has them in lib/
 claim:
-waits_for: toolkit: the last armory slice, AR-18.46, is merged
+waits_for:
+closed: 2026-12-29
 ---
 
 # Armory: doors, compare, file preview, upload and progress
@@ -24,4 +25,4 @@ The rows in the backlog of armory: AR-23.1 (doors, compare) and AR-23.2 (file pr
 - [x] upload: one file, paste, progress outside its row, save each or all (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
 - [x] progress: gives its share to the look (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
 
-All five are in armory. Left: AR-23.9, a check that doors, compare and file preview take their movement from names that a theme sets; and hikite takes the parts into `lib/`.
+All five are in armory, and in `lib/` since 29 December 2026, with stage, handles, page strip, signature and undo of item 33. AR-23.9 is a row of armory and stays there: that doors, compare and file preview take their movement from names. What hikite found on that: item 38.
