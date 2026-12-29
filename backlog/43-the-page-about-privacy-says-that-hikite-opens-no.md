@@ -21,7 +21,7 @@ Pedro, 29 December 2026: "When both notices on the homepage are closed they stau
 
 HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. At that time the page said nothing of these names.
 
-HK-44 (29 December 2026) takes this work out of this item: the paragraph "What stays on your device" is written new, with the site at a web address, in its pull request. The words: "Your files. The work is done on your device, and no file is sent anywhere. When you open a file from the home, your browser keeps a copy until the tool takes it. The names of the last files that you opened are kept too, for the list in the menu. The files of the page are kept so that it opens with no network. To delete all of this, clear the data of the site." Pedro said yes to them on 29 December 2026: "Privacy text ok" (relayed by the conductor). What the paragraph does not say exactly stands in item 100.
+HK-44 (29 December 2026) takes this work out of this item: the paragraph "What stays on your device" is written new, with the site at a web address, in its pull request. Pedro said yes to its first words on 29 December 2026: "Privacy text ok" (relayed by the conductor). The same evening he said yes to more exact words, and those stand in the page: item 100.
 
 ## For Pedro
 Device: phone or computer.
