@@ -13,7 +13,8 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
 - Whatever else can be pressed has the lighter ground and a thin sign in colour. Words alone look read only.
 - Fields meet, and a line parts them, 1 px, from edge to edge. Nothing floats, no round corner, no shadow.
 - Large words are light; the picture is large and the actions are under the thumb.
-- Coral stands for pictures. Another kind of file has another colour.
+- **Colour is the section:** coral converts, aqua blue edits, yellow-orange makes. It is on the icon and on the filled action, never on words. The values: `design/tries/os-colour/colour.css`.
+- **Icons:** the line set, `design/icons/line/`, with its rules. Each shows the thing itself, in one colour, with one part filled. An icon never stands without its word.
 - The person starts the work. Before it starts, the tool says what gets lost.
 - The line over a photo is light with a dark edge in both modes.
 
