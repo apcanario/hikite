@@ -8,6 +8,6 @@ Order, by priority:
 4. The first editor: 23 (fill in a PDF), 24 (sign it)
 5. The proof: 20 (a file to hikite poster), 22 (phone, Safari, Firefox), 25 (one other person), 26 (go public)
 6. The other converters, side by side, in this order: 19 (ZIP, RAR), 18 (XLSX), 11 (SVG), 15 (Markdown), 14 (PPTX), 17 (PDF to text), 16 (EPUB), 10 (PSD), 12 (EPS, AI)
-Pedro first: 43 (the new sentence of the page about privacy) and 60 (the first words of the page info): both stand in the pages, and he has not read them, 40 (the look of the six create apps, only on his word). For the look: the pictures of 06 in its pull request; 30 holds what is left of the movement. Later: 39 (the icon of the app), 36, 34, 35
+Pedro first: 43 (one sentence of the page about privacy is out of date), 60 (the first words of the page info: they stand in the page, and he has not read them), 40 (the look of the six create apps, only on his word). For the look: the pictures of 06 in its pull request; 30 holds what is left of the movement. Later: 39 (the icon of the app), 36, 34, 35
 Where: rows of the planner; 38 and 52 in toolkit, the rest in hikite
 Notes:

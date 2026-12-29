@@ -23,8 +23,6 @@ Pedro, 29 December 2026: "When both notices on the homepage are closed they stau
 
 HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. The page says nothing of these names yet; the proposed sentence does.
 
-HK-08 (29 December 2026): the proposed sentence stands in the page now, word for word. **Pedro has not read this.** The item stays open for his yes, before the site goes public.
-
 #### For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
