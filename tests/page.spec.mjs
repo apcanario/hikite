@@ -480,6 +480,23 @@ test('the doors: on a phone one is open; on a desk the pressed one takes room an
   await page.close(); site.close();
 });
 
+test('a home asks for the list of tools at once and one time, and does not wait for its code first', async ({ browser }) => {
+  const site = await serve('dist'), context = await known(await browser.newContext({ serviceWorkers: 'block' })), page = await context.newPage();
+  let asked = 0, go;
+  page.on('request', r => { if (r.url().endsWith('/tools.json')) asked++; });
+  await context.route('**/*.js', async r => { await new Promise(ok => { go = ok; }); await r.continue(); });
+  for (const home of HOMES) {
+    asked = 0; go = null;
+    const gone = page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
+    await expect.poll(() => !!go, `${home}: its code is held back`).toBe(true);
+    await expect.poll(() => asked, { message: `${home}: the list comes all the same`, timeout: 1000 }).toBe(1);
+    const free = setInterval(() => go(), 20); await gone; clearInterval(free);
+    await expect(page.locator('main .row').first()).toBeVisible();
+    expect(asked, home).toBe(1);
+  }
+  await context.close(); site.close();
+});
+
 test('the words of the search field are whole on a phone, in each home', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage());
   for (const home of HOMES) for (const width of [320, 340, 360, 375, 390, 412, 430]) {
