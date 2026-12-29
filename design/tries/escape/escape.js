@@ -36,7 +36,7 @@ const pan = $('.pan'), bands = $('.bands');
 for (let i = -1; i < 8; i++) { const b = el('button', i < 0 ? 'tone ding' : 'tone', i < 0 ? '<span class="d"></span><i class="hit"><span class="d"></span></i>' : '<i class="hit"></i>', { 'data-n': i }); if (i >= 0) b.style.setProperty('--turn', (Math.floor(i / 2) + .5) / 8 * (i % 2 ? 1 : -1)); pan.append(b); }
 for (let i = 7; i >= -1; i--) { const b = el('button', 'band', i < 0 ? '<span class="d"></span><i class="hit"><span class="d"></span></i>' : '<i class="hit"></i>', { 'data-n': i }); b.style.setProperty('--i', 7 - i); bands.append(b); }
 Object.entries(NEEDS).forEach(([k, n], i) => { const b = el('button', 'key need', `<b>${n.name}</b><em>${n.min} min</em><small>${n.line}</small>`, { 'data-need': k }); b.style.setProperty('--i', i); $('.needs').append(b); });
-for (const k of Object.keys(LANES)) $('.lanes6').append(el('button', 'lane6', `<span>${k[0].toUpperCase() + k.slice(1)}</span><span class="hole"><canvas></canvas><i></i></span>`, { 'data-amb': k }));
+for (const k of Object.keys(LANES)) $('.lanes6').append(el('button', 'lane6', `<span>${k[0].toUpperCase() + k.slice(1)}</span><span class="hole"><canvas></canvas><i><span class="pull" data-small aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span></i></span>`, { 'data-amb': k }));
 for (const [key, name, list] of SETS) {
   const s = el('div', 'set'), n = Object.keys(list).length, g = el('div', 'grid6'); s.dataset.set = key;
   s.append(el('button', 'key', `<span>${name}</span><output></output>`, { 'aria-expanded': 'false' })); const o = el('div', 'opts', '<div></div>'); o.firstChild.append(g); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', name);
@@ -57,7 +57,8 @@ function render() {
   for (const s of document.querySelectorAll('.d')) s.closest('.hit') ? s.textContent = m.ding : plate(s, m.ding, 'right');
   for (const b of document.querySelectorAll('[data-n]')) say(b, 'aria-label', spoken(+b.dataset.n < 0 ? m.low : m.notes[b.dataset.n]));
   for (const b of document.querySelectorAll('[data-pick]')) { const on = String(S[b.dataset.pick]) === b.value; say(b, 'aria-checked', on); say(b, 'tabindex', on ? 0 : -1); }
-  for (const b of document.querySelectorAll('[data-amb]')) say(b, 'aria-pressed', S.amb.has(b.dataset.amb));
+  for (const b of document.querySelectorAll('[data-amb]')) { const on = S.amb.has(b.dataset.amb); say(b, 'aria-pressed', on); say(b.querySelector('.pull'), 'data-way', on ? 'left' : 'right'); } // the way it slides next
+  say($('.slot'), 'data-way', S.hush ? 'right' : 'left');
   for (const s of document.querySelectorAll('.set')) s.querySelector('output').textContent = SETS.find(x => x[0] === s.dataset.set)[2][S[s.dataset.set]];
   for (const l of document.querySelectorAll('.line')) { const k = l.dataset.of, w = words[k](S[k]); l.style.setProperty('--at', S[k]); plate(l.querySelector('.now'), w, 'bottom'); say(l.querySelector('input'), 'aria-valuetext', w); }
   say($('.see'), 'aria-pressed', S.see); say($('.go'), 'aria-label', S.playing ? 'Pause' : 'Start'); for (const b of document.querySelectorAll('[data-open]')) say(b, 'aria-expanded', S.side === b.dataset.open); $('.wake').hidden = !S.hush;
@@ -156,7 +157,7 @@ function home(away, now) {
   if (!away && home.t) reset(); // in again before it was put back
   if (now) app.style.transition = 'none'; clearTimeout(home.t); if (!away) app.removeAttribute('data-rest'); void app.offsetWidth; app.toggleAttribute('data-away', away); app.inert = away; $('#create').inert = !away; if (!now) (away ? $('#create .app[data-to-escape]') : $('.go')).focus({ preventScroll: true });
   if (away) home.t = setTimeout(() => { app.setAttribute('data-rest', ''); reset(); }, now ? 0 : 720);
-  if (now) requestAnimationFrame(() => { app.style.transition = ''; }); if (!now) history.replaceState(null, '', `${location.pathname}${location.search}#${away ? 'create' : 'first'}`);
+  if (now) requestAnimationFrame(() => { app.style.transition = ''; }); if (!now) try { history.replaceState(null, '', `${location.pathname}${location.search}#${away ? 'create' : 'first'}`); } catch { /* a page inside another one has no address */ }
 }
 $('#create').addEventListener('click', e => { if (e.target.closest('[data-to-escape]')) { e.preventDefault(); home(false); } else if (e.target.closest('[href="#create"]')) e.preventDefault(); });
 

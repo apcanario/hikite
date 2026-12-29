@@ -1,8 +1,8 @@
 # escape in hikite: a drawing to press
 
-29 December 2026, on Pedro's order: "Can you send an agent design how esc is going to look like in hikite? Remember, the standalone apps live on, but they will have the hikite version in the OS ui kit". And at 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So it is **one app with two themes**: one repo, one engine, one markup on the base of armory. esc keeps its address and its look; this is what it looks like with the theme of hikite. **Not approved yet.** It is a drawing: nothing sounds, nothing is saved, and the notes that light by themselves are made up. In create only groove and escape lead somewhere. Looked at beside it: esc 0.29, live, and its `docs/SPEC.md`.
+29 December 2026, on Pedro's order: "Can you send an agent design how esc is going to look like in hikite? Remember, the standalone apps live on, but they will have the hikite version in the OS ui kit". And at 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So it is **one app with two themes**: one repo, one engine, one markup on the base of armory. esc keeps its address and its look; this is what it looks like with the theme of hikite. **Pedro saw it on 29 December 2026:** the circles and their animation are "so cool and japanese and calming". Two changes, both drawn since: the pan stands in the middle, clear of the pull, and the tall slot became a small square with a line chevron. It is a drawing: nothing sounds, nothing is saved, and the notes that light by themselves are made up. In create only groove and escape lead somewhere. Looked at beside it: esc 0.29, live, and its `docs/SPEC.md`.
 
-Open `index.html` through a server (`npx vite design/tries/escape`, or any file server at the root of the repo). `?theme=light` or `?theme=dark` holds one of the two.
+**Open `escape-one-file.html`:** the whole drawing in one file, to press on any device. It is made from the others by `node design/tries/escape/one-file.mjs`; run that after a change. Or open `index.html` through a server (`npx vite design/tries/escape`, or any file server at the root of the repo). `?theme=light` or `?theme=dark` holds one of the two.
 
 ## The idea
 The pull of a sliding door is what one does here. The round handpan is on the door, and **the scene lives behind it**. Start opens the door a little. See opens it whole. Playing alone shuts it.
@@ -17,6 +17,23 @@ The pull of a sliding door is what one does here. The round handpan is on the do
 | The sounds, the settings | `#sounds`, `#settings`, `#settings:colour` | `phone-2.jpg`, `desk-2.jpg` |
 | See, for each mood | `#see:calm` to `#see:sleep`, `#panic:see` | `phone-3-scenes.jpg` |
 | The way back to create, and in again | the arrow, or `#create` | `phone-4-movement.jpg` |
+
+## The pull
+`pull.css`, with a page to press, `pull.html`, and `pictures/pull.jpg`. A square of 32 px, 24 px on a small door, with the line chevron of the way back. It points the way the door slides next and turns when the door is open. It lies fully beside the line, on the side of the opening. The area to press is the whole opening or the whole row; alone it is 44 px. It is on the door of the scene and on the six doors of the sounds. The knobs of the two sliders stay.
+
+## The place of the pan
+The middle of the whole door, on both axes, at every size; the ring of the breath stands in the same place. Measured, in px:
+
+| Window | Pan | To the line and the pull | Above and below |
+|---|---|---|---|
+| 320 x 640 | 234 | 20 | 78 |
+| 360 x 560 | 236 | 39 | 43 |
+| 390 x 844 | 292 | 24 | 134 |
+| 390 x 664 | 270 | 35 | 72 |
+| 1024 x 768 | 340 | 24 | 142 |
+| 1440 x 900 | 513 | 32 | 122 |
+
+The smallest field of the pan is 44 px.
 
 ## Each function of esc has its place
 | esc today | Here |
@@ -93,4 +110,4 @@ Where the order of esc works it stands: title, handpan, moods, modes, play. Two 
 In Chromium, ten sizes from 320 by 640 to 1920 by 1080, also 360 by 560, 1024 by 540 and a phone on its side; light and dark; words 40 percent longer: nothing cut, nothing over another word. Targets are 44 px and more, but the nine bands of Slide are 31 to 40 px high on a low screen; a finger slides over them. Less motion: blocks jump, the scene goes at half speed.
 Not seen: a real phone, Safari, Firefox, a screen reader. What a scene costs on a real phone is not measured (item 111).
 
-`escape.js` the presses, `scenes.js` the pictures, `escape.css` the look and the movement; colours and letters come from `../os-colour/colour.css`, the curve and the plates from `../motion/slide.js`.
+`escape.js` the presses, `pull.css` the pull, `scenes.js` the pictures, `escape.css` the look and the movement; colours and letters come from `../os-colour/colour.css`, the curve and the plates from `../motion/slide.js`.
