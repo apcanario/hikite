@@ -19,6 +19,7 @@ test('a tool takes the place of the line with its id, or of the pair that it doe
   expect(shown('create', [tool('create', 'poster')])[3].id).toBe('poster');
   const heic = tool('converter', 'heic', { takes: ['image/heic'], gives: ['image/jpeg'] });
   expect(shown('converter', [heic]).map(l => [l.name, l.address])).toEqual([['HEIC to JPEG', 'heic/'], ['heic', 'heic/'], ['Word to PDF', undefined], ['PDF to pictures', undefined]]);
+  expect(shown('converter', [tool('converter', 'pages', { takes: ['application/pdf'], gives: ['image/png'] })]).find(l => l.name === 'PDF to pictures')?.address).toBe('pages/');
   expect(shown('converter', [pictures])[0].id).toBe('pictures');
 });
 
@@ -45,6 +46,7 @@ test('a file finds its tool by its type, and by the end of its name when it has 
   expect(toolFor({ name: 'a', type: 'image/png' }, [pictures])?.id).toBe('pictures');
   expect(toolFor({ name: 'a.bmp', type: 'image/bmp' }, [pictures, any])?.id).toBe('any');
   expect(toolFor({ name: 'a.zip', type: 'application/zip' }, [pictures, any])).toBeUndefined();
+  expect(toolFor({ name: 'a.png', type: 'image/png' }, [tool('converter', 'smaller', { takes: ['image/png'], gives: ['image/png'] }), pictures])?.id, 'the same format does not count').toBe('pictures');
   expect(accept([pictures])).toBe('image/jpeg,image/png,.jpg,.jpeg,.png');
 });
 
@@ -55,4 +57,7 @@ test('a question finds by name, line and words, and each word counts; what is on
   expect(search([], 'word pdf').map(f => f.name)).toContain('DOCX to PDF');
   expect(search([], 'sign')).toEqual([{ name: 'Sign a PDF', does: undefined, address: undefined }]);
   expect(search(all, 'sign iphone')).toEqual([]);
+  expect(search([pictures], 'png to jpeg')[0].name, 'the way round that was asked').toBe('PNG to JPEG');
+  expect(search([], 'word to pdf')[0].name).toBe('DOCX to PDF');
+  expect(search([], 'pdf to pictures').slice(0, 3).map(f => f.name)).toEqual(['PDF to JPEG', 'PDF to PNG', 'PDF to WebP']);
 });

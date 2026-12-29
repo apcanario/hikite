@@ -167,7 +167,7 @@ Found in HK-28. The homes pass a file to the first tool that takes it, converter
 
 ### 51-each-tool-takes-the-file-of-the-home-and-writes · Each tool takes the file of the home and writes to the last list (S)
 
-Found in HK-28. The homes give the chosen file to the tool (`kit/pass.ts`) and show what a tool writes (`kit/last.ts`). A tool that does neither works, but the person chooses the file two times and the list stays empty. The page about privacy says today "this is a list of tools, and it opens no file": that sentence is his, and it changes with the first tool. The create apps can write to the same list from their own repos.
+Found in HK-28. The homes give the chosen file to the tool (`kit/pass.ts`) and show what a tool writes (`kit/last.ts`). A tool that takes nothing works, but the person chooses the file two times; a file that is opened in the tool itself is then not in the list. The page about privacy says today "this is a list of tools, and it opens no file": that sentence is his, and it changes with the first tool. The create apps can write to the same list from their own repos.
 
 ### 52-armory-doors-that-are-all-open-and-upright-names · Armory: doors that are all open, and upright names in the rule pack (S)
 

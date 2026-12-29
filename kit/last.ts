@@ -1,4 +1,4 @@
-// "Last on this device": a tool writes what a person has opened or made, and the homes show it. The form: kit/README.md.
+// "Last on this device": the homes write the file that a person opens, a tool what is opened or made in it, and the homes show it. The form: kit/README.md.
 export interface Last { tool: string; name: string; at: number }
 const KEY = 'hikite.last', MOST = 12;
 
@@ -9,7 +9,7 @@ export function last(): Last[] {
     return (Array.isArray(all) ? all : []).filter((l): l is Last => typeof l?.tool === 'string' && typeof l.name === 'string' && l.name.trim() !== '' && typeof l.at === 'number').sort((a, b) => b.at - a.at);
   } catch { return []; }
 }
-/** A tool calls this when a file is saved or a work is kept, with its own id. The same name of the same tool stands once. */
+/** For a file that is opened, and a work that is kept, with the id of the tool. The same name of the same tool stands once. */
 export function remember(tool: string, name: string): void {
   const rest = last().filter(l => l.tool !== tool || l.name !== name);
   try { localStorage.setItem(KEY, JSON.stringify([{ tool, name, at: Date.now() }, ...rest].slice(0, MOST))); } catch { /* no storage: nothing is kept */ }

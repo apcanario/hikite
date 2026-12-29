@@ -29,7 +29,7 @@ function doorOf(tool: Tool): string {
 export function shown(part: string, tools: Tool[]): Shown[] {
   const own = tools.filter(t => t.part === part), used = new Set<Tool>();
   const lines = LINES[part].map((line: Line): Shown => {
-    const same = own.find(t => t.id === line.id), tool = same ?? (line.from && line.to ? own.find(t => does(t, line.from!, line.to!)) : undefined);
+    const same = own.find(t => t.id === line.id), tool = same ?? (line.from && line.to ? own.find(t => line.to!.some(to => does(t, line.from!, to))) : undefined);
     if (same) used.add(same);
     return { id: line.id, name: same?.name ?? line.name, does: line.does ?? tool?.does ?? '', icon: line.icon, door: line.door, address: tool?.address };
   });
@@ -65,21 +65,26 @@ export function accept(tools: Tool[], only?: string): string {
   const types = only && FORMATS[only] ? typesOf(only) : tools.flatMap(t => t.takes ?? []), names = only ? [only] : namesOf(types);
   return [...new Set([...types, ...names.flatMap(n => (FORMATS[n]?.ends ?? []).map(e => `.${e}`))])].join(',');
 }
-/** The tool that takes this file. Its type first; a file with none is known by the end of its name. */
+/** The tool that takes this file. Its type first; a file with none is known by the end of its name. A converter counts when it makes another format of it. */
 export function toolFor(file: { name: string; type: string }, tools: Tool[]): Tool | undefined {
-  const end = file.name.split('.').pop()!.toLowerCase(), name = Object.keys(FORMATS).find(n => FORMATS[n].ends.includes(end));
-  return tools.find(t => t.takes?.some(p => fits(p, file.type))) ?? (name ? tools.find(t => has(t.takes, name)) : undefined);
+  const end = file.name.split('.').pop()!.toLowerCase(), byEnd = Object.keys(FORMATS).find(n => FORMATS[n].ends.includes(end)), byType = file.type ? namesOf([file.type])[0] : undefined;
+  const makes = (t: Tool, name?: string) => t.part !== 'converter' || namesOf(t.gives).some(to => to !== name);
+  return tools.find(t => t.takes?.some(p => fits(p, file.type)) && makes(t, byType)) ?? (byEnd ? tools.find(t => has(t.takes, byEnd) && makes(t, byEnd)) : undefined);
 }
 
-/** What the search finds: the tools, what is planned, and each pair of formats. What is on comes first. */
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const holds = (text: string, asked: string) => asked.split(/\s+/).filter(Boolean).every(w => plain(text).includes(w));
+
+/** What the search finds: the tools, what is planned, and each pair of formats. "X to Y" finds that way round first; then what is on, then what is off. */
 export function search(tools: Tool[], question: string, most = 8): Found[] {
-  const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), asked = plain(question).split(/\s+/).filter(Boolean);
-  const all: (Found & { words: string })[] = tools.map(t => ({ name: t.name, does: t.does, address: t.address, words: t.words.join(' ') }));
+  const asked = plain(question), way = /^(.+?)\s+to\s+(.+)$/.exec(asked.trim());
+  const all: (Found & { words: string; first?: boolean })[] = tools.map(t => ({ name: t.name, does: t.does, address: t.address, words: t.words.join(' ') }));
   for (const { id } of PARTS) if (id !== 'converter') all.push(...shown(id, tools).filter(l => !l.address).map(l => ({ name: l.does && l.name === 'New, empty' ? l.does : l.name, words: `${l.does} ${l.door ?? ''} ${id}` })));
-  for (const way of ways(tools)) for (const to of [...way.now, ...way.later]) {
-    const tool = way.now.includes(to) ? tools.find(t => t.part === 'converter' && does(t, way.name, to)) : undefined;
-    all.push({ name: `${way.name} to ${to}`, address: tool?.address, words: `${FORMATS[way.name]?.words ?? ''} ${FORMATS[to]?.words ?? ''} ${way.door} ${FORMATS[to]?.door ?? ''} convert` });
+  const wordsOf = (name: string) => `${name} ${FORMATS[name]?.words ?? ''} ${FORMATS[name]?.door ?? ''}`;
+  for (const w of ways(tools)) for (const to of [...w.now, ...w.later]) {
+    const tool = w.now.includes(to) ? tools.find(t => t.part === 'converter' && does(t, w.name, to)) : undefined;
+    all.push({ name: `${w.name} to ${to}`, address: tool?.address, words: `${wordsOf(w.name)} ${w.door} ${wordsOf(to)} convert`, first: !!way && holds(wordsOf(w.name), way[1]) && holds(wordsOf(to), way[2]) });
   }
-  const hits = all.filter(f => { const text = plain(`${f.name} ${f.does ?? ''} ${f.words}`); return asked.every(w => text.includes(w)); });
-  return [...hits.filter(f => f.address), ...hits.filter(f => !f.address)].slice(0, most).map(({ name, does, address }) => ({ name, does, address }));
+  const rank = (f: { first?: boolean; address?: string }) => (f.first ? 0 : 2) + (f.address ? 0 : 1);
+  return all.filter(f => f.first || holds(`${f.name} ${f.does ?? ''} ${f.words}`, asked)).sort((a, b) => rank(a) - rank(b)).slice(0, most).map(({ name, does, address }) => ({ name, does, address }));
 }

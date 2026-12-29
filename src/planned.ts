@@ -2,7 +2,7 @@
 // a line is off until a tool.json does it. A tool with the same id takes the place of its line; a line of the converter with `from` and `to` is taken by any tool that does that pair.
 // A tool that stands in no line shows as well, before the first line that is off. The words of this file: kit/README.md, "How a tool turns on".
 
-export interface Line { id: string; name: string; does?: string; icon?: string; door?: string; from?: string; to?: string }
+export interface Line { id: string; name: string; does?: string; icon?: string; door?: string; from?: string; to?: string[] }
 export interface Door { id: string; name: string; does: string; section: string; icon: string; front?: string }
 export interface Format { door: string; type: string; also?: string[]; ends: string[]; words?: string; to: string[] }
 
@@ -26,9 +26,9 @@ export const DOORS: Record<string, Door[]> = {
 
 export const LINES: Record<string, Line[]> = {
   converter: [
-    { id: 'heic-to-jpeg', name: 'HEIC to JPEG', from: 'HEIC', to: 'JPEG' },
-    { id: 'docx-to-pdf', name: 'Word to PDF', from: 'DOCX', to: 'PDF' },
-    { id: 'pdf-to-pictures', name: 'PDF to pictures', from: 'PDF', to: 'JPEG' },
+    { id: 'heic-to-jpeg', name: 'HEIC to JPEG', from: 'HEIC', to: ['JPEG'] },
+    { id: 'docx-to-pdf', name: 'Word to PDF', from: 'DOCX', to: ['PDF'] },
+    { id: 'pdf-to-pictures', name: 'PDF to pictures', from: 'PDF', to: ['JPEG', 'PNG', 'WebP'] },
   ],
   editor: [
     { id: 'text', door: 'text', name: 'New, empty', does: 'Write a text' },

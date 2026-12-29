@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 export const PARTS = ['converter', 'editor', 'create'];
 const TYPE = /^[a-z0-9.+-]+\/[a-z0-9.+*-]+$/;
-/** Names that stand beside the tools in the build, or in their storage: hikite.last, hikite/pass/. */
-const TAKEN = ['assets', 'last', 'pass'];
+/** Names that stand beside the tools in the build, or in their storage: hikite.last, hikite.closed, hikite/pass/. */
+const TAKEN = ['assets', 'closed', 'last', 'pass'];
 const list = v => Array.isArray(v) && v.length > 0;
 
 /** What is wrong with one tool.json, in words. An empty list: nothing. */

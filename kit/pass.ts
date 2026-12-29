@@ -21,14 +21,19 @@ async function clean(all: FileSystemDirectoryHandle): Promise<void> {
 
 /** Puts the file down for another page and gives the address to open. With no such storage it is the plain address: there the person chooses the file again. */
 export async function pass(file: File, from: string, address: string): Promise<string> {
+  const id = `${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
+  let all: FileSystemDirectoryHandle | undefined;
   try {
-    const all = await shelf(), id = Date.now().toString(36) + '-' + crypto.randomUUID().slice(0, 8);
+    all = await shelf();
     await clean(all);
     const dir = await all.getDirectoryHandle(id, { create: true });
     await put(dir, 'file', file);
     await put(dir, 'note.json', JSON.stringify({ name: file.name, type: file.type, from, time: Date.now() } satisfies Note));
     return `${address}#from=${id}`;
-  } catch { return address; }
+  } catch { // full, or not there: nothing half stays
+    await all?.removeEntry(id, { recursive: true }).catch(() => {});
+    return address;
+  }
 }
 
 /** The file that another page has put down for this one, or null. It is taken once: the folder is deleted, and the mark leaves the address. */
