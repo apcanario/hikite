@@ -17,7 +17,8 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
 - **The pull of a door is a small square with a line chevron** (Pedro, 29 December 2026: "Much rather a small square with a line chevron pointing left right up or down"). It takes the place of the tall slot, which older pictures and tries still show. 32 px, with the line of the way back; drawn one time, in `front/theme.css` (`--pull`).
   - It lies beside the line that slides, and its edge is that line; or on the line, where that lies over a photo. It covers no word and no sign. What one presses is larger: the whole strip, or 44 px.
   - The chevron points the way the door slides next, and turns when that way turns. The open door has none, for one door is always open. On a desktop all doors are open and there is no pull.
-  - What slides both ways, compare and the slider of a value, has the same square with a chevron to each side. What makes a box wider has one of 24 px, which points away from the box.
+  - Compare slides both ways: the same square with a chevron to each side.
+  - The chevron is only for what slides as a door. The knob of a slider of a value, and the grip that makes a box wider, is a small plain square on its line.
 - Large words are light; the picture is large and the actions are under the thumb.
 - **Colour is the section:** coral converts, aqua blue edits, yellow-orange makes. It is on the icon and on the filled action, never on words. The values: `design/tries/os-colour/colour.css`.
 - **What is not built yet** is there and plainly off: no ground, no sign, quiet words that one can still read, and the word "later". The filled field is empty until it can do something (Pedro, 29 December 2026: "just with things disabled until they are built and added").
@@ -26,6 +27,9 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
 - The line over a photo is light with a dark edge in both modes.
 
 - **Fine-tune, do not redraw.** The parts of groove stand on one set of lines: eighths of the width on a phone; on a desktop the effects, the lanes and the side end on the same lines. A name is as wide as the button below it.
+
+## The grid gives way to the space
+A tile may leave the grid when the space gains from it. Pedro, 29 December 2026: "the width of the tiles can be smaller, doesn't have to always match the grid if the space benefits".
 
 ## It fits the window
 Pedro, 29 December 2026: "the design should make the content fit the viewport". No screen has a least height; a browser bar or a top bar can take a third of a phone.

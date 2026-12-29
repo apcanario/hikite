@@ -87,10 +87,8 @@
   [data-part="compare"][data-held] > [data-el="stage"]::after, [data-part="compare"] > [data-el="stage"]:active:not(:has(> [data-el="line"]:disabled))::after { --ground: var(--handle-edge); --on: var(--handle); } }
 [data-part="compare"] > [data-el="stage"]::after { color: var(--on); background: var(--pull-two), var(--ground, var(--a-over)); }
 
-/* Handles: what makes a box wider is a small pull too, beside the line of the box, and its chevron points away from it */
-[data-part="handles"] [data-el="grips"] > :is([data-way="left"], [data-way="right"])::before { width: 24px; height: 24px; border-width: 1px; translate: -10px 0; background: var(--pull-one), var(--a-over); color: var(--a-ink); }
-[data-part="handles"] [data-el="grips"] > [data-way="right"]::before { translate: 10px 0; rotate: 180deg; }
-[data-part="handles"] [data-el="grips"] > :is([data-way="left"], [data-way="right"]):is(:hover, :active)::before { background: var(--pull-one), var(--a-ink); color: var(--a-over); }
+/* Handles: what makes a box wider is the same plain square as at its corners, on the line of the box. A chevron is only for what slides as a door */
+[data-part="handles"] [data-el="grips"] > :is([data-way="left"], [data-way="right"], [data-way="top"], [data-way="bottom"])::before { width: var(--mark); height: var(--mark); }
 
 /* Upload: the place is the large area. The way of one file that fills it is the edge of a door over the photo, and no bar */
 [data-part="upload"] [data-el="area"] { border-style: solid; }

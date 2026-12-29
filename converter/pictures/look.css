@@ -449,9 +449,7 @@
 :root:root:root :where([data-part="compare"][data-held] > [data-el="stage"]):where(:not([data-cell] *), [data-place] *, [data-place])::after, :root:root:root :where([data-part="compare"] > [data-el="stage"]:active:not(:has(> [data-el="line"]:disabled))):where(:not([data-cell] *), [data-place] *, [data-place])::after { --ground: var(--theme-handle-edge); --on: var(--theme-handle); }
 }
 :root:root:root :where([data-part="compare"] > [data-el="stage"]):where(:not([data-cell] *), [data-place] *, [data-place])::after { color: var(--on); background: var(--pull-two), var(--ground, var(--a-over)); }
-:root:root:root :where([data-part="handles"] [data-el="grips"] > :is([data-way="left"], [data-way="right"])):where(:not([data-cell] *), [data-place] *, [data-place])::before { width: 24px; height: 24px; border-width: 1px; translate: -10px 0; background: var(--pull-one), var(--a-over); color: var(--a-ink); }
-:root:root:root :where([data-part="handles"] [data-el="grips"] > [data-way="right"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { translate: 10px 0; rotate: 180deg; }
-:root:root:root :where([data-part="handles"] [data-el="grips"] > :is([data-way="left"], [data-way="right"]):is(:hover, :active)):where(:not([data-cell] *), [data-place] *, [data-place])::before { background: var(--pull-one), var(--a-ink); color: var(--a-over); }
+:root:root:root :where([data-part="handles"] [data-el="grips"] > :is([data-way="left"], [data-way="right"], [data-way="top"], [data-way="bottom"])):where(:not([data-cell] *), [data-place] *, [data-place])::before { width: var(--mark); height: var(--mark); }
 :root:root:root :where([data-part="upload"] [data-el="area"]):where(:not([data-cell] *), [data-place] *, [data-place]) { border-style: solid; }
 :root:root:root :where([data-part="upload"] [data-el="area"]:not([data-over], :has(> :enabled:is(:hover, :active)))):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-over); }
 @supports (top: anchor(--photo top)) {

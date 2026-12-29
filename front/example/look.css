@@ -505,9 +505,7 @@
 :root:root:root :where([data-part="compare"][data-held] > [data-el="stage"]):where(:not([data-cell] *), [data-place] *, [data-place])::after, :root:root:root :where([data-part="compare"] > [data-el="stage"]:active:not(:has(> [data-el="line"]:disabled))):where(:not([data-cell] *), [data-place] *, [data-place])::after { --ground: var(--theme-handle-edge); --on: var(--theme-handle); }
 }
 :root:root:root :where([data-part="compare"] > [data-el="stage"]):where(:not([data-cell] *), [data-place] *, [data-place])::after { color: var(--on); background: var(--pull-two), var(--ground, var(--a-over)); }
-:root:root:root :where([data-part="handles"] [data-el="grips"] > :is([data-way="left"], [data-way="right"])):where(:not([data-cell] *), [data-place] *, [data-place])::before { width: 24px; height: 24px; border-width: 1px; translate: -10px 0; background: var(--pull-one), var(--a-over); color: var(--a-ink); }
-:root:root:root :where([data-part="handles"] [data-el="grips"] > [data-way="right"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { translate: 10px 0; rotate: 180deg; }
-:root:root:root :where([data-part="handles"] [data-el="grips"] > :is([data-way="left"], [data-way="right"]):is(:hover, :active)):where(:not([data-cell] *), [data-place] *, [data-place])::before { background: var(--pull-one), var(--a-ink); color: var(--a-over); }
+:root:root:root :where([data-part="handles"] [data-el="grips"] > :is([data-way="left"], [data-way="right"], [data-way="top"], [data-way="bottom"])):where(:not([data-cell] *), [data-place] *, [data-place])::before { width: var(--mark); height: var(--mark); }
 :root:root:root :where([data-part="upload"] [data-el="area"]):where(:not([data-cell] *), [data-place] *, [data-place]) { border-style: solid; }
 :root:root:root :where([data-part="upload"] [data-el="area"]:not([data-over], :has(> :enabled:is(:hover, :active)))):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-over); }
 @supports (top: anchor(--photo top)) {
@@ -601,13 +599,13 @@ div:where([data-cell]) .slot::before { content: ""; position: absolute; inset-bl
 div:where([data-cell]) .slide[aria-checked="true"] > .slot { background: var(--word); border-color: var(--word); } div:where([data-cell]) .slide[aria-checked="true"] > .slot::before { inset-inline-start: 24px; border-color: var(--big); }
 @media (hover: hover) { div:where([data-cell]) .slide:hover { background: var(--field); }} div:where([data-cell]) .slide:active { background: color-mix(in srgb, var(--word) 22%, var(--around)); } div:where([data-cell]) .slide:disabled { color: color-mix(in srgb, var(--word) 45%, var(--around)); cursor: default; } div:where([data-cell]) .slide:disabled > .slot { opacity: .45; }
 
-/* Slider: a line, and the pull on it that goes both ways: theme.css draws it, and the check of armory, which reads this file alone, sees a plain square. So far it is thick */
+/* Slider: a line, and a small plain square on it. So far it is thick. The chevron of the pull is only for a door. One presses the whole height of the rail, 56 px */
 div:where([data-cell]) .level { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0 12px; } div:where([data-cell]) .level > output { font: 400 18px/1.2 var(--mono); }
-div:where([data-cell]) .rail { --way: to right; --thumb: var(--pull, 32px); width: 100%; height: 56px; margin: 0; -webkit-appearance: none; appearance: none; cursor: ew-resize; background: linear-gradient(var(--way), var(--word) calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb))), transparent 0) 50% 50% / 100% 5px no-repeat, linear-gradient(var(--soft) 0 0) 50% 50% / 100% 1px no-repeat; }
+div:where([data-cell]) .rail { --way: to right; --thumb: 22px; width: 100%; height: 56px; margin: 0; -webkit-appearance: none; appearance: none; cursor: ew-resize; background: linear-gradient(var(--way), var(--word) calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb))), transparent 0) 50% 50% / 100% 5px no-repeat, linear-gradient(var(--soft) 0 0) 50% 50% / 100% 1px no-repeat; }
 div:where([data-cell]) .rail:dir(rtl) { --way: to left; }
-div:where([data-cell]) .rail::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 1px solid var(--word); border-radius: 0; color: var(--word); background: var(--pull-two, none), var(--big); }
-div:where([data-cell]) .rail::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 1px solid var(--word); border-radius: 0; color: var(--word); background: var(--pull-two, none), var(--big); }
-div:where([data-cell]) .rail:active::-webkit-slider-thumb { background: var(--pull-two, none), var(--word); color: var(--big); } div:where([data-cell]) .rail:active::-moz-range-thumb { background: var(--pull-two, none), var(--word); color: var(--big); } div:where([data-cell]) .rail:disabled { opacity: .4; cursor: default; } div:where([data-cell]) .rail:focus-visible { outline-offset: 0; }
+div:where([data-cell]) .rail::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 1px solid var(--word); border-radius: 0; background: var(--big); }
+div:where([data-cell]) .rail::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 1px solid var(--word); border-radius: 0; background: var(--big); }
+div:where([data-cell]) .rail:active::-webkit-slider-thumb { background: var(--word); } div:where([data-cell]) .rail:active::-moz-range-thumb { background: var(--word); } div:where([data-cell]) .rail:disabled { opacity: .4; cursor: default; } div:where([data-cell]) .rail:focus-visible { outline-offset: 0; }
 @keyframes over { from { transform: translateY(100%); } } @keyframes beside { from { transform: translateX(100%); } }
 
 /* Disclosure: a field that opens, and what is in it lies on the large ground */
