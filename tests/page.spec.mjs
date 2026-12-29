@@ -298,7 +298,8 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
       'a press beside it': page => page.mouse.click(5, 5),
       'its link': async (page, box) => { await box.getByRole('link', { name: 'Privacy' }).click(); await expect(page).toHaveURL(/privacy\.html$/); },
     };
-    for (const [n, [way, close]] of Object.entries(ways).entries()) {
+    // each way on a fresh device of its own, all at the same time
+    await Promise.all(Object.entries(ways).map(async ([way, close], n) => {
       const context = await fresh(), page = await context.newPage(), box = page.getByRole('dialog', { name: LINE });
       await page.goto(`${site.origin}/${HOMES[n]}.html`);
       await expect(box, `${way}: it is there in ${HOMES[n]}`).toBeVisible();
@@ -309,18 +310,19 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
       await expect(box).toBeHidden();
       for (const home of HOMES) { await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' }); await expect(page.locator('main .row').first()).toBeAttached(); await expect(page.locator('dialog[open]'), `${way}: never again, ${home}`).toHaveCount(0); }
       await context.close();
-    }
+    }));
     site.close();
   });
 
   test(`${screen}: the menu opens and closes by key, holds the focus and gives it back; then one press to privacy, info or a recent file`, async ({ browser }) => {
-    const site = await serve('dist'), context = await known(await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' })), page = await context.newPage(), { button, box } = menuOf(page);
-    await page.route('**/groovebox/', r => r.fulfill({ body: 'groove' }));
-    let place;
-    for (const home of HOMES) {
+    const site = await serve('dist'), places = [];
+    // each home on a device of its own, all at the same time
+    await Promise.all(HOMES.map(async home => {
+      const context = await known(await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' })), page = await context.newPage(), { button, box } = menuOf(page);
+      await page.route('**/groovebox/', r => r.fulfill({ body: 'groove' }));
       await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
       const at = JSON.stringify(await button.boundingBox());
-      expect(at, `${home}: the same place in each home`).toBe(place ??= at);
+      places.push(at);
       expect(JSON.parse(at).x + JSON.parse(at).width, 'at the right end').toBe(viewport.width);
       await button.focus(); await page.keyboard.press('Enter');
       await expect(box).toBeVisible();
@@ -333,15 +335,17 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
       await page.keyboard.press('Space'); await expect(box).toBeVisible();
       await page.keyboard.press('Enter'); await expect(box).toBeHidden(); await expect(button).toBeFocused();
       await button.click(); await page.mouse.click(5, 300); await expect(box, 'a press beside it').toBeHidden();
-    }
-    await opened(page, LAST);
-    for (const home of HOMES) for (const [name, url] of [['Privacy', /\/privacy\.html$/], ['Info', /\/info\.html$/], ['<b>slow</b> one', /\/groovebox\/$/]]) {
+      await opened(page, LAST);
+      for (const [name, url] of [['Privacy', /\/privacy\.html$/], ['Info', /\/info\.html$/], ['<b>slow</b> one', /\/groovebox\/$/]]) {
       await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
       await button.click();
       await box.getByRole('link', { name, exact: true }).click();
       await expect(page).toHaveURL(url);
-    }
-    await context.close(); site.close();
+      }
+      await context.close();
+    }));
+    expect(places, 'the same place in each home').toEqual(HOMES.map(() => places[0]));
+    site.close();
   });
 
   test(`${screen}: an opened file stands in the menu after a new load; taken off, it stays off until it is opened again`, async ({ browser }) => {
@@ -421,9 +425,11 @@ test('the menu and the pop-up slide for 0.68 s, in and out, and stand still for 
 });
 
 test('no home holds a notice or a word on privacy, and the panels have the whole width', async ({ browser }) => {
-  const site = await serve('dist'), page = await known(await browser.newPage()), low = {};
+  const site = await serve('dist'), low = {};
+  await Promise.all(HOMES.map(async home => {
+  const page = await known(await browser.newPage());
   await page.goto(site.origin); await opened(page, [{ tool: 'pictures', name: 'cup.png', at: 1 }]);
-  for (const [width, height] of [[390, 844], [1024, 768], [1440, 900]]) for (const home of HOMES) {
+  for (const [width, height] of [[390, 844], [1024, 768], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
     const at = `${home}, ${width} px`, words = await page.locator('body').innerText();
@@ -435,8 +441,10 @@ test('no home holds a notice or a word on privacy, and the panels have the whole
     expect(Math.abs(bar.height + panels.height + act.height - height), `${at}: nothing else takes room`).toBeLessThan(1);
     low[width] = Math.max(low[width] ?? 0, act.height);
   }
+  await page.close();
+  }));
   expect(Math.max(low[1024], low[1440]), 'the low row is no higher than on a phone').toBeLessThanOrEqual(low[390]);
-  await page.close(); site.close();
+  site.close();
 });
 
 test('info: only words that Pedro said yes to, and each licence whole', async ({ browser }) => {
@@ -496,8 +504,10 @@ test('a home is drawn when it says that it is loaded, also when the list of tool
 });
 
 test('the words of the search field are whole on a phone, in each home', async ({ browser }) => {
-  const site = await serve('dist'), page = await known(await browser.newPage());
-  for (const home of HOMES) for (const width of [320, 340, 360, 375, 390, 412, 430]) {
+  const site = await serve('dist');
+  await Promise.all(HOMES.map(async home => {
+  const page = await known(await browser.newPage());
+  for (const width of [320, 340, 360, 375, 390, 412, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
     const [words, room] = await page.locator('#need').evaluate(e => {
@@ -507,7 +517,9 @@ test('the words of the search field are whole on a phone, in each home', async (
     });
     expect.soft(room, `${home}, ${width} px: room for "What do you need?"`).toBeGreaterThanOrEqual(words);
   }
-  await page.close(); site.close();
+  await page.close();
+  }));
+  site.close();
 });
 
 test('the homes fit the window, nothing is cut also with words 40 percent longer, and there is one menu, also open', async ({ browser }) => {
