@@ -65,20 +65,20 @@
 [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] { font-size: calc(26px - 6px * var(--a-dense)); }
 /* the pull lies beside the line that slides when one presses, and its edge is that line: the first line of a strip after the open door, the last one of a strip before it. The chevron points the way that line goes, so it turns when the door on its other side opens */
 [data-part="doors"] > [data-el="door"] { --pull-turn: 0deg; } [data-part="doors"] > [data-el="door"]:has(~ [data-el="door"] > [data-el="head"] > [aria-expanded="true"]) { --pull-at: calc(100% - var(--pull) + 1px); --pull-turn: 180deg; }
-[data-part="doors"]:not([data-under]):dir(rtl) > [data-el="door"] { --pull-turn: 180deg; } [data-part="doors"]:not([data-under]):dir(rtl) > [data-el="door"]:has(~ [data-el="door"] > [data-el="head"] > [aria-expanded="true"]) { --pull-turn: 0deg; }
+[data-part="doors"]:not([data-under]):dir(rtl) > [data-el="door"] { --pull-at: calc(100% - var(--pull)); --pull-turn: 180deg; } [data-part="doors"]:not([data-under]):dir(rtl) > [data-el="door"]:has(~ [data-el="door"] > [data-el="head"] > [aria-expanded="true"]) { --pull-at: 0px; --pull-turn: 0deg; }
 [data-part="doors"][data-under] > [data-el="door"] { --pull-turn: 90deg; } [data-part="doors"][data-under] > [data-el="door"]:has(~ [data-el="door"] > [data-el="head"] > [aria-expanded="true"]) { --pull-turn: 270deg; }
-[data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before, [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::after { content: ""; /* layout: it lies on the edge of the strip, out of the way of the words */ position: absolute; box-sizing: border-box; writing-mode: horizontal-tb; top: var(--pull-top, 72px); inset-inline-start: var(--pull-at, 0px); width: var(--pull); height: var(--pull); margin: 0; pointer-events: none; }
+[data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before, [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::after { content: ""; /* layout: it lies on the edge of the strip, out of the way of the words */ position: absolute; box-sizing: border-box; writing-mode: horizontal-tb; top: var(--pull-top, 72px); left: var(--pull-at, 0px); width: var(--pull); height: var(--pull); margin: 0; pointer-events: none; }
 [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { clip-path: none; border: 1px solid var(--a-line); background: var(--a-ground); }
 [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::after { color: var(--a-ink); background: var(--pull-one); rotate: var(--pull-turn); }
-@media (forced-colors: active) { [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { border-color: ButtonText; background: ButtonFace; } [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::after { forced-color-adjust: none; color: ButtonText; } }
+@media (forced-colors: active) { [data-part="doors"] > [data-el="door"] + [data-el="door"]::before { forced-color-adjust: none; z-index: 2; background: ButtonText; } [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { border-color: ButtonText; background: ButtonFace; } [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::after { forced-color-adjust: none; color: ButtonText; } }
 /* the name reads from the foot up, as on the approved strips: the sign at the head, the pull, the word at the foot. The gap is the room of the pull */
-[data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] { /* layout: the word stands at the foot of the strip. !important, for doors.css says vertical-rl with more weight than a theme has */ writing-mode: sideways-lr !important; flex-direction: row-reverse; justify-content: flex-end; gap: calc(var(--pull) + 48px); padding: 16px 0; }
+[data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] { /* layout: the word stands at the foot of the strip. !important, for doors.css says vertical-rl with more weight than a theme has */ writing-mode: sideways-lr !important; direction: ltr; flex-direction: row-reverse; justify-content: flex-end; gap: calc(var(--pull) + 48px); padding: 16px 0; }
 [data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] > svg { order: -1; margin-bottom: auto; }
 /* under each other the pull lies at the end of the line, and the words end before it */
 [data-part="doors"][data-under] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] { padding-inline-end: calc(var(--pull) + 32px); }
-[data-part="doors"][data-under] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before, [data-part="doors"][data-under] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::after { top: var(--pull-at, 0px); inset-inline: auto 16px; }
+[data-part="doors"][data-under] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before, [data-part="doors"][data-under] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::after { top: var(--pull-at, 0px); left: auto; inset-inline-end: 16px; }
 @media (prefers-reduced-motion: no-preference) { [data-part="doors"] > [data-el="door"]:has(> [data-el="head"] [aria-expanded="false"]) { transition-delay: var(--door-wait); }
-  [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { transition: inset-inline-start var(--slide); } [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::after { transition: inset-inline-start var(--slide), rotate var(--slide); } }
+  [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { transition: left var(--slide); } [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::after { transition: left var(--slide), rotate var(--slide); } }
 
 /* Compare: the line is light with a dark edge in both modes, for it stands on any photo; the pull lies on it and goes both ways */
 [data-part="compare"] { --compare-line: 4px; --compare-grip: var(--pull); }
@@ -87,8 +87,10 @@
   [data-part="compare"][data-held] > [data-el="stage"]::after, [data-part="compare"] > [data-el="stage"]:active:not(:has(> [data-el="line"]:disabled))::after { --ground: var(--handle-edge); --on: var(--handle); } }
 [data-part="compare"] > [data-el="stage"]::after { color: var(--on); background: var(--pull-two), var(--ground, var(--a-over)); }
 
-/* Handles: what makes a box wider is the same plain square as at its corners, on the line of the box. A chevron is only for what slides as a door */
+/* Handles: what makes a box wider is the same plain square as at its corners, beside the line of the box and off its words. A chevron is only for what slides as a door */
 [data-part="handles"] [data-el="grips"] > :is([data-way="left"], [data-way="right"], [data-way="top"], [data-way="bottom"])::before { width: var(--mark); height: var(--mark); }
+[data-part="handles"] [data-el="grips"] > [data-way="left"]::before { translate: -50% 0; } [data-part="handles"] [data-el="grips"] > [data-way="right"]::before { translate: 50% 0; }
+[data-part="handles"] [data-el="grips"] > [data-way="top"]::before { translate: 0 -50%; } [data-part="handles"] [data-el="grips"] > [data-way="bottom"]::before { translate: 0 50%; }
 
 /* Upload: the place is the large area. The way of one file that fills it is the edge of a door over the photo, and no bar */
 [data-part="upload"] [data-el="area"] { border-style: solid; }

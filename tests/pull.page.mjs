@@ -19,7 +19,7 @@ export default ({ test, expect, serve, known }) => test.describe('the pull', () 
 
   for (const home of HOMES) test(`${home}: each strip has a small square beside its line, and it covers nothing`, async ({ browser }) => {
     const context = await known(await browser.newContext(phone)), page = await context.newPage();
-    for (const [width, height] of [[390, 844], [360, 740], [360, 560], [320, 640], [768, 1024]]) {
+    for (const [width, height] of [[390, 844], [360, 740], [360, 560], [320, 640], [768, 1024], [360, 500], [844, 390]]) {
       await page.setViewportSize({ width, height });
       await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
       const count = await page.locator('.doors [data-el="name"]').count();
@@ -30,7 +30,7 @@ export default ({ test, expect, serve, known }) => test.describe('the pull', () 
         for (const s of all) {
           const at = `${width} by ${height}, ${s.name}, with ${i} open`;
           expect(Math.min(...s.press), `${at}: the place to press`).toBeGreaterThanOrEqual(44);
-          if (!s.square.drawn) { expect(height, `${at}: only a very low window has no room for it`).toBeLessThan(600); continue; }
+          expect(s.square.drawn, at).toBe(true);
           expect([s.square.w, s.square.h], at).toEqual([32, 32]);
           expect({ ...s.chevron, turn: 0, line: 0 }, `${at}: the chevron lies in the square`).toEqual({ ...s.square, turn: 0, line: 0 });
           expect([s.chevron.turn, s.chevron.line], `${at}: it points the way the door slides next`).toEqual([s.before ? '180deg' : '0deg', 2]);
@@ -83,6 +83,32 @@ export default ({ test, expect, serve, known }) => test.describe('the pull', () 
     }
     await expect(line, 'a screen reader hears where it stands').toHaveAttribute('aria-valuetext', /PNG \d+ %, JPEG \d+ %/);
     await context.close();
+  });
+
+  test('fill-pdf: what makes a text wider is a plain square with no chevron, beside the line of its box, with 44 px to press', async ({ browser }) => {
+    const context = await known(await browser.newContext(phone)), page = await context.newPage();
+    page.on('filechooser', () => {});
+    await page.goto(`${site.origin}/fill-pdf/`, { waitUntil: 'networkidle' });
+    await page.locator('#pick').setInputFiles({ name: 'lines.pdf', mimeType: '', buffer: readFileSync('editor/fill-pdf/samples/lines.pdf') });
+    await page.getByRole('button', { name: 'Text', exact: true }).click();
+    const over = await page.locator('#over').boundingBox();
+    await page.mouse.click(over.x + over.width * .4, over.y + 90);
+    await page.keyboard.type('Rua do Carmo 12');
+    const grips = await page.locator('[data-el="grip"]').evaluateAll(all => all.filter(g => g.checkVisibility()).map(g => { const s = getComputedStyle(g, '::before'); return { way: g.dataset.way, press: [g.offsetWidth, g.offsetHeight], square: s.width === s.height, image: s.backgroundImage, out: s.translate }; }));
+    expect(grips.map(g => [g.way, g.out])).toEqual([['left', '-50%'], ['right', '50%']]);
+    for (const g of grips) { expect(Math.min(...g.press)).toBeGreaterThanOrEqual(44); expect([g.square, g.image]).toEqual([true, 'none']); }
+    await context.close();
+  });
+
+  test('the parts of the look: the knob of a slider is plain, and doors under each other point up and down', async ({ browser }) => {
+    const page = await browser.newPage(phone), css = readFileSync('front/example/look.css', 'utf8').replace(/^@import "(?:\.\.\/)+(lib\/[\w-]+\.css)"[^\n]*$/gm, (all, file) => readFileSync(file, 'utf8'));
+    const doors = ['one', 'two', 'three'].map((n, i) => `<div data-el="door"><div data-el="head"><button data-el="name" aria-expanded="${i === 1}">${n}</button></div><div data-el="body">${n}</div></div>`).join('');
+    await page.setContent(`<!doctype html><style>${css}</style><div data-part="doors" data-under>${doors}</div><div data-cell="slider"><div class="room"><input type="range" class="rail"></div></div>`);
+    expect(await page.locator('[aria-expanded="false"]').evaluateAll(all => all.map(n => getComputedStyle(n, '::after').rotate))).toEqual(['270deg', '90deg']);
+    expect(await page.locator('.rail').evaluate(r => r.offsetHeight), 'the place to press').toBeGreaterThanOrEqual(44);
+    const thumb = css.match(/[^\n]*\.rail::-webkit-slider-thumb \{[^}]*\}/)[0];
+    expect(thumb).toMatch(/width: var\(--thumb\); height: var\(--thumb\)/); expect(thumb).not.toMatch(/pull|gradient/);
+    await page.close();
   });
 
   test('no sheet of the build draws the tall slot', () => {

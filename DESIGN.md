@@ -18,7 +18,7 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
   - It lies beside the line that slides, and its edge is that line; or on the line, where that lies over a photo. It covers no word and no sign. What one presses is larger: the whole strip, or 44 px.
   - The chevron points the way the door slides next, and turns when that way turns. The open door has none, for one door is always open. On a desktop all doors are open and there is no pull.
   - Compare slides both ways: the same square with a chevron to each side.
-  - The chevron is only for what slides as a door. The knob of a slider of a value, and the grip that makes a box wider, is a small plain square on its line.
+  - The chevron is only for what slides as a door. The knob of a slider of a value, and the grip that makes a box wider, is a small plain square: on the line of the slider, beside the line of the box.
 - Large words are light; the picture is large and the actions are under the thumb.
 - **Colour is the section:** coral converts, aqua blue edits, yellow-orange makes. It is on the icon and on the filled action, never on words. The values: `design/tries/os-colour/colour.css`.
 - **What is not built yet** is there and plainly off: no ground, no sign, quiet words that one can still read, and the word "later". The filled field is empty until it can do something (Pedro, 29 December 2026: "just with things disabled until they are built and added").
