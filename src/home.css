@@ -26,6 +26,9 @@ h1, h2, p, ul { margin: 0; padding: 0; } ul { list-style: none; } a { color: inh
 .house [data-part="combobox"] [data-el="option"][data-now] { background: var(--a-full); color: var(--a-on-full); } .house [data-el="option"][data-now] small { color: inherit; }
 .house [data-part="combobox"] [data-el="option"][aria-disabled="true"] { background: none; color: var(--a-quiet); cursor: default; } .house [data-part="combobox"] [data-el="option"][aria-disabled="true"][data-now] { background: none; color: var(--a-quiet); outline: 2px solid var(--a-focus); outline-offset: -4px; }
 
+/* the page about privacy, when the note with its link is closed */
+.private { display: none; } :root:has(#free[hidden]) .private { flex: none; display: grid; align-items: center; min-width: 44px; padding: 0 var(--side); border-left: 1px solid var(--a-line); color: var(--a-quiet); font-size: 15px; }
+
 /* A line. What one presses has the ground of a field and a sign; what is off has neither: its words are quiet, and it says "later" */
 .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--row); padding: 6px var(--side); border: 0; border-top: 1px solid var(--a-line); border-radius: 0; background: var(--a-control); text-align: start; }
 .word { flex: 1; min-width: 0; overflow-wrap: anywhere; }
