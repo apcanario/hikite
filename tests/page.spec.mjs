@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { serve, verifySite } from 'toolkit/verify';
+import { checkTheme, resolveConfig, serve, verifySite } from 'toolkit/verify';
 import { build } from 'vite';
 import { find } from '../kit/tools.mjs';
 import { buildTools } from '../tools/site.mjs';
@@ -13,6 +13,15 @@ import { buildTools } from '../tools/site.mjs';
 // `rhythm`: the pack opens each home on a fresh device, where the pop-up lies over the page. With the body as one box the rule reads the words of the pop-up
 // as words that touch those under it. So the page and what lies over it are boxes of their own, and all words of each are measured.
 verifySite({ base: 'dist', rhythm: ['body:not(.house)', '.house > header', '.house > main', '#hello', '#menu'], allowEmpty: ['images', 'diagram', 'shots', 'cover', 'measure'] });
+// Behind an open pop-up some rules, contrast first, read nothing of the page. So the four homes go through the whole pack once more, as a person sees them after the first time.
+for (const path of ['/', '/converter.html', '/editor.html', '/create.html']) for (const theme of ['light', 'dark']) test(`the rule pack with the pop-up closed before: ${path} ${theme}`, async ({ browser }) => {
+  const site = await serve('dist');
+  try {
+    const r = await checkTheme({ newContext: async o => known(await browser.newContext(o)) }, site.origin, path, resolveConfig({ base: 'dist' }), theme);
+    expect(r.findings.map(f => `${f.rule} [${f.width ?? '-'}] ${f.detail}`)).toEqual([]);
+    expect(r.examined.contrast, 'the words of the page are read, and not only two').toBeGreaterThan(30);
+  } finally { site.close(); }
+});
 
 const SCREENS = { phone: { width: 360, height: 740 }, desk: { width: 1280, height: 800 } };
 
@@ -441,7 +450,7 @@ test('the homes fit the window, nothing is cut also with words 40 percent longer
       await longer(page);
       expect.soft(await room(page), `${at}, longer words`).toEqual([]);
     }
-    for (const [width, height] of [[320, 640], [360, 560], [390, 844], [1024, 540], [1440, 900]]) {
+    for (const [width, height] of [[320, 640], [360, 560], [390, 844], [740, 360], [768, 1024], [1024, 540], [1440, 900]]) {
       const at = `${width} by ${height} px`, fresh = await browser.newPage({ viewport: { width, height } });
       await page.setViewportSize({ width, height });
       await page.goto(site.origin, { waitUntil: 'networkidle' });
@@ -462,6 +471,7 @@ test('the homes fit the window, nothing is cut also with words 40 percent longer
           await one.locator(`${box} a[href="privacy.html"]`).scrollIntoViewIfNeeded(); await expect(one.locator(`${box} a[href="privacy.html"]`), words).toBeInViewport({ ratio: .99 });
         }
       }
+      if (height > 400) expect.soft((await fresh.locator('#hello').boundingBox()).height, `the pop-up lies at the foot, ${at}`).toBeLessThan(height / 2);
       await fresh.close();
     }
   } finally { await page.close(); site.close(); }

@@ -106,12 +106,14 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 @media (max-width: 359px) { @container (max-height: 690px) { .format { min-height: 52px; padding-block: 4px 8px; } .format .word { font-size: 11px; line-height: 12px; } .format b { font-size: 18px; line-height: 20px; } button.format .sign { top: 5px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] { gap: 8px; padding-block: 10px 12px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon { width: 32px; height: 32px; } .doors [data-el="body"] > p { padding-bottom: 6px; } } }
 @media (max-width: 359px) { .house h1 { padding: 0 10px; font-size: 18px; } :is(.back, .more, .menu > .close) { width: 44px; } .house [data-part="combobox"] > .sign { left: 10px; } .house [data-part="combobox"] > [data-el="input"] { padding: 0 6px 0 38px; } :root:root[data-home="converter"] .doors { --door-strip: 44px; } }
 
+/* where the part makes a column at the side of it, the pop-up stays as low as its words */
+@media (min-width: 640px) { .house .hello { inset: auto 0 0 auto; height: auto; border-top: 1px solid var(--soft); } }
+
 /* A desk: all doors are open beside each other, and the row with the filled field is as high as the bar */
 @media (min-width: 900px) {
   :root { --row: 60px; --side: 24px; --bar: 64px; --act: 64px; }
   :is(.back, .more, .leaf .close) { width: 64px; } .last li { grid-template-columns: minmax(0, 1fr) 64px; } .house [data-part="combobox"] > .sign { left: 22px; } .house [data-part="combobox"] > [data-el="input"] { padding-left: 56px; }
   :root:root .house .main { padding: 8px 20px 8px 24px; font-size: 25px; }
-  .house .hello { inset: auto 0 0 auto; height: auto; border-top: 1px solid var(--soft); }
   :root:root .house .doors > .door { flex: 1 1 0; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); background: none; } :root:root .house .doors > .door > [data-el="body"] { width: auto; }
   :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] { display: grid; justify-items: start; align-content: start; gap: 28px; width: 100%; padding: 24px; font-size: clamp(40px, 4.6vw, 68px); cursor: pointer; }
   :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [data-el="name"] { font-size: clamp(21px, 2.3vw, 36px); }
