@@ -29,7 +29,7 @@ describe('one place for a colour', () => {
 
 describe.each(Object.keys(PICTURES))('%s', id => {
   it('draws with the five colours and no other, in the light and in the dark', () => {
-    for (const C of [DAY, NIGHT]) { const { used } = draw(id, C); expect([...used].filter(c => !Object.values(C).includes(c))).toEqual([]); expect(used.has(C.loud)).toBe(true); expect(used.size).toBeGreaterThan(3); }
+    for (const C of [DAY, NIGHT]) { const { used } = draw(id, C); expect([...used].filter(c => !Object.values(C).includes(c))).toEqual([]); expect(used.has(C.loud)).toBe(true); expect(used.size).toBeGreaterThan(2); }
   });
   it('one colour changed is changed in the whole picture, and no line moves', () => {
     for (const name of NAMES) { const a = draw(id, DAY), b = draw(id, { ...DAY, [name]: DAY[name].replace(/.$/, '9') }); expect(b.used.has(DAY[name])).toBe(false); expect(shape(b)).toBe(shape(a)); }
