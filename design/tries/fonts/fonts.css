@@ -1,0 +1,24 @@
+/* Six sets of letters to choose from. --large is the weight of the large words, --tight their spacing, --scale fits a wide or narrow face to the same room. */
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url(files/inter-latin-opsz-normal.woff2); }
+@font-face { font-family: "Archivo"; font-weight: 100 900; font-stretch: 62% 125%; src: url(files/archivo-latin-standard-normal.woff2); }
+@font-face { font-family: "Jost"; font-weight: 100 900; src: url(files/jost-latin-wght-normal.woff2); }
+@font-face { font-family: "Space Mono"; font-weight: 400; src: url(files/space-mono-latin-400-normal.woff2); }
+@font-face { font-family: "Barlow"; font-weight: 300; src: url(files/barlow-latin-300-normal.woff2); }
+@font-face { font-family: "Barlow"; font-weight: 400; src: url(files/barlow-latin-400-normal.woff2); }
+@font-face { font-family: "Barlow"; font-weight: 500; src: url(files/barlow-latin-500-normal.woff2); }
+@font-face { font-family: "Barlow"; font-weight: 600; src: url(files/barlow-latin-600-normal.woff2); }
+:root[data-fonts="1"] { --face: "DM Sans"; --large: 300; --tight: -.04em; }
+:root[data-fonts="2"] { --face: "DM Sans"; --large: 300; --tight: -.04em; }
+:root[data-fonts="3"] { --face: "Inter"; --large: 500; --tight: -.045em; }
+:root[data-fonts="4"] { --face: "Barlow"; --large: 500; --tight: -.02em; }
+:root[data-fonts="5"] { --face: "Archivo"; --large: 700; --tight: -.035em; }
+:root[data-fonts="6"] { --face: "Jost"; --large: 400; --tight: -.03em; }
+:root[data-fonts] :is(body, h1, h2, button, input) { font-family: var(--face), sans-serif; }
+:root[data-fonts] :is(.word, .fmt, .app, .paper h1, .vibe .name, .secs button, .synth h2, .st-title) { font-weight: var(--large); letter-spacing: var(--tight); }
+:root[data-fonts] :is(.app, .secs) small { letter-spacing: 0; }
+:root[data-fonts="3"] :is(body, small) { letter-spacing: -.01em; } :root[data-fonts="3"] body { font-size: 15px; } :root[data-fonts="3"] small { font-size: 13px; }
+:root[data-fonts="3"] .word, :root[data-fonts="5"] .word { font-size: 40px; } :root[data-fonts="3"] .many .word, :root[data-fonts="5"] .many .word { font-size: 33px; }
+:root[data-fonts="4"] body, :root[data-fonts="6"] body { font-size: 17px; } :root[data-fonts="5"] .main { font-weight: 600; } :root[data-fonts="4"] .main, :root[data-fonts="3"] .main { font-weight: 500; }
+/* 2: words in DM Sans; what a machine says (formats, numbers, small facts) in Space Mono */
+:root[data-fonts="2"] :is(.fmt, .trans, output, .lane small, .cr small, .secs small, .facts, .file) { font-family: "Space Mono", monospace; letter-spacing: -.02em; }
+:root[data-fonts="2"] .fmt { font-weight: 400; font-size: 24px; } :root[data-fonts="2"] :is(.lane, .cr, .secs) small { font-size: 12px; } :root[data-fonts="2"] :is(.trans, .facts, .file) { font-size: 14px; } :root[data-fonts="2"] output { font-size: 16px; }
