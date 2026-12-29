@@ -1,0 +1,12 @@
+/* The colours of the living pictures: the only place where one stands. Five names; a palette gives all five, for light and dark. */
+@property --lp-paper { syntax: "<color>"; inherits: true; initial-value: #efeeeb; }
+@property --lp-plane { syntax: "<color>"; inherits: true; initial-value: #dcdbd6; }
+@property --lp-mass { syntax: "<color>"; inherits: true; initial-value: #848381; }
+@property --lp-line { syntax: "<color>"; inherits: true; initial-value: #191918; }
+@property --lp-loud { syntax: "<color>"; inherits: true; initial-value: #ffa41c; }
+/* stone and graphite: the tokens of hikite (../os-colour/colour.css), nothing of its own */
+.lp, .lp[data-palette="stone"] { --lp-paper: var(--big); --lp-plane: var(--field); --lp-mass: var(--rule); --lp-line: var(--ink); --lp-loud: var(--sun); }
+/* indigo: a print in blues on paper */
+.lp[data-palette="indigo"] { --lp-paper: light-dark(#ece4d3, #0b1722); --lp-plane: light-dark(#a9c2cb, #1c3a50); --lp-mass: light-dark(#2f6286, #2f6286); --lp-line: light-dark(#142a3f, #e6dfcf); --lp-loud: var(--coral); }
+/* dusk: after converter/pictures/samples/tiles.heic */
+.lp[data-palette="dusk"] { --lp-paper: light-dark(#f0c391, #15222a); --lp-plane: light-dark(#dd9c82, #3b5a6b); --lp-mass: light-dark(#23465c, #23465c); --lp-line: light-dark(#182830, #f0c391); --lp-loud: light-dark(#eb6153, #eb6153); }
