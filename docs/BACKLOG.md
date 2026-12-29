@@ -151,6 +151,12 @@ Minutes: about 10
 
 Pedro asked for a try on 28 December 2026: design/tries/os/. His verdict: "this is the way to go". The details are items of their own. A text editor for Word files is a product of its own: what a DOCX holds must come back out unharmed. That is not tested.
 
+### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S)
+
+Pedro, 29 December 2026: "Now we just need to pick the color scheme for light and dark mode and the final font styles. Tomorrow". He chooses in the chat of the design stage, from pictures of the real screens.
+
+Fixed already: coral, aqua and yellow-orange for the sections ("Right"). To choose: the grounds, fields, lines and words in light and dark, the five colours of the lanes in groove, and the fonts with their sizes and weights. DM Sans is a working value.
+
 ## Inbox
 
 ### 29-converter-give-the-file-first-and-it-says-what-i · Converter: give the file first, and it says what it can become (S)
@@ -161,7 +167,7 @@ Pedro, 28 December 2026: "selecting converters first vs uploading a file and the
 
 Pedro, 28 December 2026: "Some details need polishing, like the icons [...] some interactions". Known already: groove is too wide at 320 px; five strips are the limit on a phone. He names the details later.
 
-Done: the icons and the three section colours are approved (29 December 2026, `design/icons/line/`). Open: the interactions, and groove.
+Done: the icons and the three section colours are approved (29 December 2026, `design/icons/line/`). groove is approved too (29 December 2026, `design/approved/`). Open: the interactions; at 320 px five buttons of groove are 40 px wide.
 
 ### 34-armory-find-and-replace-sheet · Armory: find and replace, sheet (M)
 

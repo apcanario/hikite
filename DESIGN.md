@@ -19,6 +19,12 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
 - The person starts the work. Before it starts, the tool says what gets lost.
 - The line over a photo is light with a dark edge in both modes.
 
+- **Fine-tune, do not redraw.** The parts of groove stand on one set of lines: eighths of the width on a phone; on a desktop the effects, the lanes and the side end on the same lines. A name is as wide as the button below it.
+
+## Approved, and still open
+- **Approved on 29 December 2026:** the icons, the colour for each section, and groove ("That's it."). Pictures: `design/approved/`.
+- **Open, Pedro chooses:** the colour scheme for light and dark, and the final font styles (board item 37). Until then DM Sans and the colours in the tries are working values.
+
 ## Never
 - A red point or a red circle, except to record: "looks like record and not start or convert".
 - Two filled fields on one screen.
