@@ -17,20 +17,20 @@ Minutes: 2
 
 ### 43-the-page-about-privacy-says-that-hikite-opens-no · The page about privacy says that hikite opens no file (S · needs Pedro)
 
-His approved text says: "Today this is a list of tools, and it opens no file." With the first converter (item 06) that is no longer true. The promise after it is still true: the work is done on the device and the file is not sent. Proposed: "Your files, and the names of the last ones that you opened, for the list Last on this device. When a tool opens a file, the work is done on your device and the file is not sent anywhere." and the rest as it is. Before the site goes public (26).
+His approved text says: "Today this is a list of tools, and it opens no file." With the first converter (item 06) that is no longer true. The promise after it is still true: the work is done on the device and the file is not sent. Proposed then, and replaced by the words of HK-44 (below): "Your files, and the names of the last ones that you opened, for the list Last on this device. When a tool opens a file, the work is done on your device and the file is not sent anywhere." and the rest as it is. Before the site goes public (26).
 
 Pedro, 29 December 2026: "When both notices on the homepage are closed they stau closed, the privacy agreement and other info live in a dedicated info page." That page is a row of the planner; the sentence goes with the text to wherever it stands then.
 
-HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. The page says nothing of these names yet; the proposed sentence does.
+HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. At that time the page said nothing of these names.
 
-HK-44 (29 December 2026) takes this work out of this item: the paragraph "What stays on your device" is written new, with the site at a web address, and his yes to its words is asked in the pull request of HK-44. This item closes with that yes. What the paragraph does not say exactly stands in item 100.
+HK-44 (29 December 2026) takes this work out of this item: the paragraph "What stays on your device" is written new, with the site at a web address, and his yes to its words is asked in the pull request of HK-44. The words: "Your files. The work is done on your device, and no file is sent anywhere. When you open a file from the home, your browser keeps a copy until the tool takes it. The names of the last files that you opened are kept too, for the list in the menu. The files of the page are kept so that it opens with no network. To delete all of this, clear the data of the site." This item closes with that yes. What the paragraph does not say exactly stands in item 100.
 
 #### For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
 Button: none, it is a message.
 Paste: "Yes to the new words of the page about privacy", or your own words for them.
-You see: the page about privacy with that sentence and a new date.
+You see: nothing new, for the words stand in the page already; this item closes.
 Minutes: 2
 
 ### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · needs Pedro)
@@ -39,12 +39,12 @@ Found by HK-44, when each sentence of the paragraph "What stays on your device" 
 
 - A copy is also kept when a result goes on to another tool (`kit/result.ts`), not only when a file is opened from the home. Today no tool takes a result, so it does not happen yet.
 - A copy that no tool takes stays. It goes the next time that a file is passed on, when it is more than a day old (`kit/pass.ts`).
-- With each name the id of the tool and the time are kept, twelve at the most (`kit/last.ts`). The browser also keeps that the first note was closed (`src/main.ts`).
+- With each name the id of the tool and the time are kept, twelve at the most (`kit/last.ts`). The browser also keeps that the first note was closed (`src/main.ts`). A name goes also with the X in the menu.
 - The files of the home are kept, and those of each tool from the day that it is opened. A person who only opened the page about privacy or the page info has nothing kept: those two start no shell.
 - All apps of apcanario.github.io share one place in the browser. To clear the data of the site also deletes what the six apps of create keep there.
 - The date of the page is 29 December 2026, also after this change of the same day. The page promises a new date for a new text.
 
-Proposed: "Your files. The work is done on your device, and no file is sent anywhere. When you open a file from the home, or send a result on to another tool, your browser keeps a copy until the tool takes it. A copy that no tool takes is deleted when you next pass on a file, if it is more than a day old. The names of the last twelve files that you opened are kept too, each with its tool and the time, for the list in the menu. Your browser also remembers that you closed the first note. The files of the home, and of each tool that you open, are kept so that they open with no network. To delete all of this, clear the data of the site. That also deletes what my other apps at the same address keep."
+Proposed: "Your files. The work is done on your device, and no file is sent anywhere. When you open a file from the home, or send a result on to another tool, your browser keeps a copy until the tool takes it. A copy that no tool takes is deleted when you next pass on a file, if it is more than a day old. The names of the last twelve files that you opened are kept too, each with its tool and the time, for the list in the menu, and you can take each one off. Your browser also remembers that you closed the first note. The files of the home, and of each tool that you open, are kept so that they open with no network. To delete all of this, clear the data of the site. That also deletes what my other apps at the same address keep."
 
 #### For Pedro
 Device: phone or computer.
@@ -52,6 +52,20 @@ App: Claude, the conversation of the planner.
 Button: none, it is a message.
 Paste: "Yes to the more exact words of the page about privacy", or "No, keep the short ones".
 You see: the page about privacy with those words and a new date, or this item closed.
+Minutes: 3
+
+### 101-a-change-of-only-icons-does-not-publish-the-site · A change of only icons does not publish the site (S · needs Pedro)
+
+Found by the review of HK-44. `src/main.ts` takes its icons from `design/icons/line/`, but `.github/workflows/pages.yml` ignores all of `design/**`. A merge that changes only icons publishes nothing, and the old icons stay until the next merge of code. In `pages.yml` the line `design/**` becomes three: `design/approved/**`, `design/directions/**` and `design/tries/**`.
+
+Until then: Actions, Deploy to GitHub Pages, Run workflow.
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "Change pages.yml as item 101 says. I put the label guard-change on it."
+You see: a pull request that changes that one line.
 Minutes: 3
 
 ## Ready
@@ -149,7 +163,7 @@ Two things from 29 December 2026, when Pedro took his address off the page about
 - [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
 
 From HK-44, when the site got its address before this item:
-- [ ] Take `noindex` out: `tools/noindex.mjs`, its two uses in `vite.config.ts` and `tools/site.mjs`, step 6 of "Add a tool" in `AGENTS.md`, and the test in `tests/address.page.mjs`.
+- [ ] Take `noindex` out: `tools/noindex.mjs`, its two uses in `vite.config.ts` and `tools/site.mjs`, step 6 of "Add a tool" in `AGENTS.md`, the test in `tests/address.page.mjs`, and the words about it in `README.md` and `docs/NEXT.md`.
 - [ ] Pages is on already then: only the visibility and the ruleset are left of the action below.
 
 #### For Pedro
@@ -167,6 +181,12 @@ Found with the first converter (item 06). take.py of armory gives the drawing of
 ### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S)
 
 Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
+
+### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S)
+
+Found by HK-44: "a door slides as DESIGN.md says" (tests/page.spec.mjs) was red one time in the whole suite, with 676.67 ms and not 680, and green in 8 runs alone and in 40 on the commit before.
+
+The cause, shown on 4d9c011: in some loads (2 of 60) `front/example/` slides its doors by itself, when the style is drawn before the code has set the open door. A press just before that slide ends turns it round, and Chromium then makes the new slide a little shorter (679.4 ms was measured). A person sees nothing of the difference, but may see the slide at the load. Look also if the homes do it.
 
 ## Inbox
 
