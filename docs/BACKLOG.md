@@ -161,6 +161,8 @@ Pedro, 28 December 2026: "selecting converters first vs uploading a file and the
 
 Pedro, 28 December 2026: "Some details need polishing, like the icons [...] some interactions". Known already: groove is too wide at 320 px; five strips are the limit on a phone. He names the details later.
 
+Done: the icons and the three section colours are approved (29 December 2026, `design/icons/line/`). Open: the interactions, and groove.
+
 ### 34-armory-find-and-replace-sheet · Armory: find and replace, sheet (M)
 
 For hikite text and sheets. Sheet is very large: ranges, paste of columns, fill down, a line for the formula, fixed rows. A plan first. Not before the PDF tool is used.

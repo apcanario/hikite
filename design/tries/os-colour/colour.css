@@ -1,0 +1,11 @@
+/* The third set of icons and the three colours of the sections: coral converts, aqua edits, yellow-orange makes. */
+:root { --coral: light-dark(#ff6a5c, #ff8474); --aqua: light-dark(#18aed6, #4fcbea); --sun: light-dark(#ffa41c, #ffc04d); --fill: var(--coral); --mine: var(--coral); --ground: light-dark(#fff, #0e0e0f); --field: light-dark(#f6f6f4, #151516); }
+:is(.edit, .write) { --fill: var(--aqua); --mine: var(--aqua); } :is(.make, .jam), .side.c-groove { --fill: var(--sun); --mine: var(--sun); }
+.panel, .app, .side { --mine: inherit; }
+.os .c-editor { --mine: var(--aqua); } .os .c-create { --mine: var(--sun); } .conv .panel, .conv .side, .os .c-converter { --mine: var(--coral); } .edit .panel, .edit .side { --mine: var(--aqua); } .make .app { --mine: var(--sun); }
+.icon { stroke-width: 2; margin-left: 0 !important; } .icon path { vector-effect: none; } .icon.s-c { --k: var(--coral); } .icon.s-e { --k: var(--aqua); } .icon.s-m { --k: var(--sun); } .icon { stroke: var(--k); } .icon .fill { fill: var(--k); translate: none !important; }
+.sign { stroke: var(--soft); } .main .sign { stroke: var(--on); }
+/* words in a light colour are too weak on white: what is pressed or pointed at turns to ink */
+:is(.more, .fmt, .app):is(:hover, :active), .tab:hover .word { color: var(--ink); }
+.iconset figure { --mine: var(--ink); }
+.paper mark { background: #b9e6f3; } .slide span { background: var(--aqua); } .form svg { stroke: #1787a6; }
