@@ -33,7 +33,7 @@ One for the homes and for each tool: the way back, the name, the search, and one
 <!-- bar name="converter" as="p" root="../" back="../converter.html" to="converter" -->
 ```
 - `name`: what stands in the bar. `as`: its element, `h1` when the page has no other. `root`: the way to the homes. `back` and `to`: where the arrow goes, and the name of that page.
-- The page takes in `bar.css` after `look.css`, and calls `bar(tools, '../')` with the list of `toolsOf('../')` (`bar.ts`). It calls `mount(document)` of `lib/core.js` itself. The search and the menu then work, also for a tool that comes later.
+- The page takes in `bar.css` after `look.css`, and calls `bar(tools, '../')` with the list of `toolsOf('../')` (`bar.ts`). The homes have that list as a script, `tools.js`, for they draw themselves from it. It calls `mount(document)` of `lib/core.js` itself. The search and the menu then work, also for a tool that comes later.
 - These ids are of the bar: `need`, `found`, `menu-open`, `menu`, `last`. A tool uses none of them; a test looks at that.
 - `lines.ts` draws a line with its icon and its sign, for the menu and the homes.
 

@@ -79,7 +79,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
   test('a hundred pages become a hundred pictures', async ({ browser }) => {
     test.setTimeout(120_000);
     const t = await open(browser);
-    await t.give({ name: 'long.pdf', buffer: await many(100, () => [200, 280]) }); await t.at('ready'); await t.work();
+    await t.give({ name: 'long.pdf', buffer: await many(100, () => [100, 140]) }); await t.at('ready'); await t.work();
     const all = files((await t.save()).bytes);
     expect([all.length, all[0].name, all[99].name]).toEqual([100, 'long-001.jpg', 'long-100.jpg']);
     await t.close();

@@ -237,6 +237,15 @@ Found in HK-08. converter/pictures/file.ts and converter/pictures-to-pdf/picture
 
 Found in HK-08. The pages are still there under the result, but no line leads back. HK-23 builds such a line in kit/result.ts (back); the three PDF tools can use it.
 
+### 93-a-crafted-heic-can-leave-the-page-at-opening-the · A crafted HEIC can leave the page at 'Opening the file' with no answer (S)
+
+Found by a reviewer of HK-09, at 9f451ea. The page stays usable in both cases. Seen:
+- converter/pictures/heic.ts:86-88: about 30,000 XMP items that each point at the whole file (4.7 MB). Read the first Exif and the first XMP item only, or cap their number.
+- converter/pictures/heic.ts:47-50: a property list that names the main picture about 60,000 times (31 MB), with `own.includes` in a loop.
+- converter/pictures/main.ts: `ask()` has no time limit.
+
+Read in the code, and not seen: `turn()` in converter/pictures/work.ts still says "could not open the picture" for a file that became unreadable after it was shown.
+
 ### 95-fill-in-a-pdf-that-is-locked-against-changes · Fill in a PDF that is locked against changes (M · blocked by 23-hikite-editor-fill-in-a-pdf-form)
 
 Found in HK-23. pdf-lib cannot write in a file that is encrypted, also when it opens with no password. Many forms of offices are so: they allow to fill in and forbid other changes (sample: editor/fill-pdf/samples/dd-0293-locked.pdf). Today the page says it plainly and stops. The key for an empty password can be worked out in the browser; what the maker allows (the bits of /P) must be read first and kept to.
@@ -248,6 +257,22 @@ Found in HK-23. The page of a PDF is a picture (canvas): its fields are read alo
 ### 103-speed-up-the-gate-page · Speed up the gate: page (S)
 
 Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
+
+### 104-the-page-about-privacy-a-tool-opens-with-no-netw · The page about privacy: a tool opens with no network, but its work needs one first use (S · needs Pedro)
+
+Found in HK-09. The page says: "It keeps the pages too, so that they open with no network." That is true for the pages. The part that opens a HEIC or a PDF is kept only after its first use, so with no network a page can open and its work not go; the tool then says so in plain words. The sentence is not changed.
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "The sentence about no network stays", or your own words for it.
+You see: this item closed, or the page about privacy with the new sentence.
+Minutes: 2
+
+### 105-a-half-filled-pdf-form-ask-before-the-page-is-le · A half-filled PDF form: ask before the page is left (S)
+
+Found in HK-09. The bar gives more ways out of the page: the search and the recent files. `editor/fill-pdf/` has no question before that, and what was written is gone. Partly older: the first bar had links too.
 
 ## Done
 

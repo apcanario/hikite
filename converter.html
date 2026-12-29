@@ -11,9 +11,9 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon-192.png">
-  <!-- the page draws itself from this list: it is asked for first, and not after the code -->
-  <link rel="preload" href="./tools.json" as="fetch" crossorigin vite-ignore>
   <link rel="stylesheet" href="/src/home.css">
+  <!-- the list of tools, as tools.json: the page draws itself from it, and its load waits for it -->
+  <script defer src="./tools.js" vite-ignore></script>
   <script type="module" src="/src/main.ts"></script>
 </head>
 <body class="house" data-section="convert">
