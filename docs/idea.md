@@ -53,7 +53,7 @@ Free, no account, no upload. A tool never writes over the original, checks its r
 Tools for companies. YouTube to MP3. PDF to Word with its layout.
 
 ## 11. Open questions
-6 and 8. The licence MIT beside the sentence on AI training in the page about privacy.
+None.
 
 ## 12. Status
 The foundation was ordered on 28 December 2026. The tools wait until the armory slices are finished.

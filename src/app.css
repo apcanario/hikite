@@ -19,5 +19,5 @@ h1 { font: 700 2rem/1.15 var(--ks-font); overflow-wrap: anywhere; }
 /* 46ch is about 70 letters on a line: the rule pack wants 80 at most. */
 main > section p { max-width: 46ch; }
 main > section { display: grid; gap: 8px; }
-.page-back a, #contact a, main > footer a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: inherit; text-underline-offset: .2em; }
+.page-back a, main > footer a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: inherit; text-underline-offset: .2em; }
 main > section h2 { font: inherit; font-size: 1.1rem; font-weight: 600; line-height: 1.3; }
