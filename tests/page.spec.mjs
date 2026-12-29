@@ -603,6 +603,8 @@ test.describe('front/example/: the parts of the first converter', () => {
   });
 });
 
+// The pull of the doors
+(await import('./pull.page.mjs')).default({ test, expect, serve, known });
 // The result page of all tools
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer });
 // The site in the folder /hikite/, as it is published
