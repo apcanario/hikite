@@ -28,8 +28,8 @@ const cells = (box, list, name) => { for (const [v, html, cls = ''] of list) box
 cells($('.moods'), Object.entries(MOODS).map(([k, m]) => [k, `${m.name}<small>${m.title}</small>`]), 'mood');
 cells($('.modes'), [['listen', 'Listen'], ['play', 'Play'], ['breathe', 'Breathe']], 'mode');
 const pan = $('.pan'), bands = $('.bands');
-for (let i = -1; i < 8; i++) { const b = el('button', i < 0 ? 'tone ding' : 'tone', '<i class="hit"></i>' + (i < 0 ? '<span></span>' : ''), { 'data-n': i, 'aria-label': i < 0 ? 'Ding' : `Note ${i + 1}` }); if (i >= 0) b.style.setProperty('--turn', (Math.floor(i / 2) + .5) / 8 * (i % 2 ? 1 : -1)); pan.append(b); }
-for (let i = 7; i >= -1; i--) { const b = el('button', 'band', '<i class="hit"></i>' + (i < 0 ? '<span></span>' : ''), { 'data-n': i, 'aria-label': i < 0 ? 'Ding' : `Note ${i + 1}` }); b.style.setProperty('--i', 7 - i); bands.append(b); }
+for (let i = -1; i < 8; i++) { const b = el('button', i < 0 ? 'tone ding' : 'tone', i < 0 ? '<span class="d"></span><i class="hit"><span class="d"></span></i>' : '<i class="hit"></i>', { 'data-n': i, 'aria-label': i < 0 ? 'Ding' : `Note ${i + 1}` }); if (i >= 0) b.style.setProperty('--turn', (Math.floor(i / 2) + .5) / 8 * (i % 2 ? 1 : -1)); pan.append(b); }
+for (let i = 7; i >= -1; i--) { const b = el('button', 'band', i < 0 ? '<span class="d"></span><i class="hit"><span class="d"></span></i>' : '<i class="hit"></i>', { 'data-n': i, 'aria-label': i < 0 ? 'Ding' : `Note ${i + 1}` }); b.style.setProperty('--i', 7 - i); bands.append(b); }
 Object.entries(NEEDS).forEach(([k, n], i) => { const b = el('button', 'key need', `<b>${n.name}</b><em>${n.min} min</em><small>${n.line}</small>`, { 'data-need': k }); b.style.setProperty('--i', i); $('.needs').append(b); });
 for (const k of Object.keys(LANES)) $('.lanes6').append(el('button', 'lane6', `<span>${k[0].toUpperCase() + k.slice(1)}</span><span class="hole"><canvas></canvas><i></i></span>`, { 'data-amb': k }));
 for (const [key, name, list] of SETS) {
@@ -48,8 +48,8 @@ function render() {
   const m = MOODS[S.mood], run = S.mode === 'breathe' && S.need;
   flag('playing', S.playing); flag('live', S.playing && S.mode !== 'play' || S.see); flag('hush', S.hush); flag('done', run && S.done); S.side ? app.dataset.side = S.side : delete app.dataset.side;
   app.dataset.show = [S.pad === 'slide' && S.mode !== 'breathe' && 'bands', S.mode === 'breathe' && 'needs', run && 'run'].filter(Boolean).join(' ');
-  plate($('.title'), run ? `<h1>${NEEDS[S.need].name}</h1><small>${m.scale}</small>` : S.mode === 'breathe' ? '<h1>What do you need?</h1>' : `<h1>${m.title}</h1><small>${m.scale}</small>`, 'right');
-  for (const s of document.querySelectorAll(':is(.ding, .band:last-child) span')) s.textContent = m.ding;
+  plate($('.title'), run ? `<h1>${NEEDS[S.need].name}</h1><small>${m.scale}</small>` : S.mode === 'breathe' ? '<h1 class="ask">What do you need?</h1>' : `<h1>${m.title}</h1><small>${m.scale}</small>`, 'right');
+  for (const s of document.querySelectorAll('.d')) s.textContent = m.ding;
   for (const b of document.querySelectorAll('[data-pick]')) { const on = String(S[b.dataset.pick]) === b.value; say(b, 'aria-checked', on); say(b, 'tabindex', on ? 0 : -1); }
   for (const b of document.querySelectorAll('[data-amb]')) say(b, 'aria-pressed', S.amb.has(b.dataset.amb));
   for (const s of document.querySelectorAll('.set')) s.querySelector('output').textContent = SETS.find(x => x[0] === s.dataset.set)[2][S[s.dataset.set]];
@@ -66,8 +66,10 @@ function render() {
 let run0 = 0, clockT = 0, last = performance.now(), due = 0, seed = 1; const rnd = () => { const x = Math.sin(seed++ * 91.7) * 43758.5; return x - Math.floor(x); };
 const phases = () => S.mode === 'breathe' && S.need ? NEEDS[S.need].phases : NEEDS.unwind.phases;
 function breathAt(t) { const ps = phases(), whole = ps.reduce((a, p) => a + p[1], 0), ins = ps.filter(p => p[0] === 'in').reduce((a, p) => a + p[1], 0); let x = t % whole, at = 0; const size = x < ins ? x / ins : 1 - (x - ins) / (whole - ins); for (const p of ps) { if (x < at + p[1]) return { word: p[2], size }; at += p[1]; } return { word: ps[0][2], size }; }
+const heard = []; // the last notes, for the scene
 function light(n, hand) {
-  for (const box of [pan, bands]) { const i = box.querySelector(`[data-n="${n}"] .hit`); i.style.setProperty('--hitc', hand ? 'var(--sun)' : 'var(--rule)');
+  heard.push({ n, t: 40 + clockT }); if (heard.length > 10) heard.shift();
+  for (const box of [pan, bands]) { const i = box.querySelector(`[data-n="${n}"] .hit`); i.style.setProperty('--hitc', hand ? 'var(--sun)' : 'var(--rule)'); i.toggleAttribute('data-hand', hand);
     i.getAnimations().forEach(a => a.cancel()); i.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 0)', offset: .12 }, { clipPath: 'inset(100% 0 0 0)' }], { duration: n < 0 ? 1500 : 1150, easing: still.matches ? 'steps(1, end)' : 'cubic-bezier(.3, 0, .3, 1)' }); }
 }
 function notes(now) {
@@ -84,11 +86,13 @@ function tones() {
   if (id !== 'hikite') { const c = PALETTES[id].slice(1).map(hex), at = i => c[i % c.length]; base = { T: [css(mix(B, at(0), .22)), css(mix(B, at(0), light ? .55 : .7)), css(mix(at(1), I, .12)), css(mix(at(2), I, light ? .1 : .3))], sun: css(mix(at(c.length - 1), I, light ? 0 : .45)) }; }
 }
 function fit() { const k = Math.min(2, devicePixelRatio || 1); for (const c of [canvas, ...document.querySelectorAll('.hole canvas')]) { const w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k); if (w && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; } } }
-function draw(name) { const k = canvas.width / canvas.clientWidth; g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = big; g.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight); g.save(); SCENES[name](g, { w: canvas.clientWidth, h: canvas.clientHeight, t: 40 + clockT, size: breathAt(clockT).size, big, ...base }); g.restore(); }
+// while the door stands, only its opening is drawn
+function draw(name) { g.save(); const k = canvas.width / canvas.clientWidth; g.setTransform(k, 0, 0, k, 0, 0); if (!S.hush && performance.now() - moved > 900) { const r = $('.see').getBoundingClientRect(); g.beginPath(); g.rect(r.left - 1, r.top, r.width + 2, r.height); g.clip(); } g.fillStyle = big; g.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight); g.save(); SCENES[name](g, { w: canvas.clientWidth, h: canvas.clientHeight, t: 40 + clockT, size: breathAt(clockT).size, notes: heard, big, ...base }); g.restore(); g.restore(); }
 const sceneNow = () => S.scene === 'mood' ? MOODS[S.mood].scene : S.scene;
 // another scene slides over the old one, from the foot
 function newScene() { const to = sceneNow(); if (to === shown) return; const from = shown; shown = to; change = { from, at: 0 }; move('scene', [0], [1], ([v]) => { if (change) change.at = v; }, { time: 900, end: () => { change = null; } }); }
 function frame(now) {
+  if (now - last < 30) { requestAnimationFrame(frame); return; } // 30 pictures a second, as esc
   const dt = Math.min(.1, (now - last) / 1000); last = now; const slow = S.motion === 'low' || still.matches ? .5 : 1, live = app.hasAttribute('data-live');
   if (S.playing || S.see) clockT += dt * (S.need ? 1 : slow); notes(now); fit();
   if (live || change || performance.now() - leftAt < 900) {
@@ -102,9 +106,9 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 // ---- presses ----
-let leftAt = 0, idle = 0;
-const wait = () => { clearTimeout(idle); if (S.see && !S.hush && S.autohide === 'on' && !S.side) idle = setTimeout(() => { S.hush = true; render(); }, 5000); };
-function set(change) { const was = app.hasAttribute('data-live'); Object.assign(S, change); if ('colour' in change || 'mood' in change) tones(); render(); newScene(); if (was && !app.hasAttribute('data-live')) leftAt = performance.now(); wait(); }
+let leftAt = 0, moved = 0, idle = 0;
+const wait = () => { clearTimeout(idle); if (S.see && !S.hush && S.autohide === 'on' && !S.side) idle = setTimeout(() => { moved = performance.now(); S.hush = true; render(); }, 5000); };
+function set(change) { const was = app.hasAttribute('data-live'); if ('hush' in change || 'see' in change) moved = performance.now(); Object.assign(S, change); if ('colour' in change || 'mood' in change) tones(); render(); newScene(); if (was && !app.hasAttribute('data-live')) leftAt = performance.now(); wait(); }
 const buzz = ms => { if (S.haptics !== 'off') navigator.vibrate?.(S.haptics === 'light' ? ms / 2 : ms); };
 function start(on) { if (on && S.start !== 'sound' && !S.playing) set({ playing: true, mode: 'breathe', ...(S.start === 'see' ? { see: true, hush: true } : {}) }); else set({ playing: on }); buzz(20); }
 function need(id) { run0 = clockT; $('.level').style.setProperty('--size', 0); set({ need: id, done: false, playing: true }); }

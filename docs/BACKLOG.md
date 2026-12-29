@@ -31,6 +31,26 @@ Paste: "Yes to the new sentence of the page about privacy", or your own words fo
 You see: the page about privacy with that sentence and a new date.
 Minutes: 2
 
+### 110-escape-in-hikite-yes-or-no-to-the-drawing · escape in hikite: yes or no to the drawing (S · needs Pedro)
+
+The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of HK-45.
+Button: none, look at the pictures. The pages can be pressed: design/tries/escape/README.md.
+Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the planner.
+You see: the look moves to design/approved/, and item 111 can begin.
+Minutes: 5
+
+### 111-escape-in-create-with-the-engine-of-esc-as-a-pin · escape in create, with the engine of esc as a pinned copy (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
+
+After the yes of item 110. The engine (engine/ and engines/ of apcanario/esc) comes as a pinned copy with a lock. The standalone app keeps its repo, address and look.
+
+- The cost of the scenes is not measured on a real phone. In a browser without a graphics card, at twice the pixels, Rings and Ink took 24 ms a picture at 390 px, and Rings 80 ms at 1440 px. esc allows 12 ms at half the pixels: measure first, then draw fewer marks or fewer pixels.
+- Seen on a real phone, Safari and a screen reader.
+- armory has the round handpan and the breath ring as instruments; the level in the ring and the small doors of the sounds are new there.
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)

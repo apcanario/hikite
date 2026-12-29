@@ -30,15 +30,20 @@ function tide(g, f) {
 }
 // Rings (Relax): raked gravel. Rings grow round a stone, slowly, and the newer ones lie over the older ones. A note lays a stone
 function rings(g, f) {
-  const m = Math.min(f.w, f.h), K = Math.round(clamp(f.w * f.h / 11000, 26, 60)), R0 = clamp(m * .3, 96, 190), all = [];
+  const m = Math.min(f.w, f.h), R0 = clamp(m * .3, 96, 190), cols = Math.ceil(f.w / (R0 * .8)) + 1, rows = Math.ceil(f.h / (R0 * .8)) + 1, K = cols * rows, all = [];
   for (let i = 0; i < K; i++) { const L = 46 + 34 * hash(i, 0, 31), { g: q, u } = life(f.t, i, 46, 34, 31); all.push({ i, q, u, age: u * L, h: k => hash(i, q, k) }); }
   all.sort((a, b) => b.age - a.age);
   for (const s of all) {
-    const grow = 1 - (1 - clamp(s.u / .7)) ** 2, r = R0 * (.55 + .6 * s.h(33)) * (.06 + .94 * grow) * ease(clamp((1 - s.u) / .12)) * (1 + .03 * f.size), x = f.w * (1.1 * s.h(34) - .05), y = f.h * (1.1 * s.h(35) - .05);
+    const grow = 1 - (1 - clamp(s.u / .7)) ** 2, r = R0 * (.55 + .6 * s.h(33)) * (.06 + .94 * grow) * ease(clamp((1 - s.u) / .12)) * (1 + .03 * f.size), x = f.w * ((s.i % cols) + s.h(34)) / cols, y = f.h * (Math.floor(s.i / cols) + s.h(35)) / rows; // a loose grid, so that no place stays empty
     if (r < 2) continue;
     g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = f.big; g.fill(); g.strokeStyle = f.T[2]; g.lineWidth = 1.5; g.stroke();
     g.strokeStyle = f.T[s.i % 3 === 0 ? 3 : 1]; for (let q = r - 8; q > 9; q -= 8) { g.beginPath(); g.arc(x, y, q, 0, TAU); g.stroke(); }
     g.beginPath(); g.arc(x, y, Math.min(4.5, r / 4), 0, TAU); g.fillStyle = s.i % 2 ? f.sun : f.T[3]; g.fill();
+  }
+  for (const n of f.notes) { // the last notes: each a small stone with two rings, gone after six seconds
+    const age = (f.t - n.t) / 6; if (age < 0 || age > 1) continue;
+    const [, b] = span(age, .2), k = b * ease(clamp((1 - age) / .3)), x = f.w * (.05 + .9 * hash(n.n, n.t, 1)), y = f.h * (.05 + .9 * hash(n.n, n.t, 2));
+    g.beginPath(); g.arc(x, y, 24 * k, 0, TAU); g.fillStyle = f.big; g.fill(); g.strokeStyle = f.T[3]; g.lineWidth = 1.5; g.stroke(); g.beginPath(); g.arc(x, y, 15 * k, 0, TAU); g.stroke(); g.beginPath(); g.arc(x, y, 6 * k, 0, TAU); g.fillStyle = f.sun; g.fill();
   }
 }
 // Light (Happy): a flat sun over water. Lines leave it and end; its light lies on the water in short strokes
@@ -46,7 +51,7 @@ function light(g, f) {
   const top = Math.round(f.h * .56), m = Math.min(f.w, f.h), x = f.w / 2, y = f.h * .4, r = m * (.15 + .025 * f.size), far = Math.hypot(f.w, f.h) * .62;
   g.save(); g.beginPath(); g.rect(0, 0, f.w, top); g.clip();
   for (let k = 13; k >= 0; k--) { const q = r * 1.35 + (k + (f.t / 16) % 1) * far / 13; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fillStyle = f.big; g.fill(); g.strokeStyle = f.T[1]; g.lineWidth = 1.25; g.stroke(); }
-  const n = 260;
+  const n = 460;
   for (let i = 0; i < n; i++) {
     const { g: q, u } = life(f.t, i, 9, 12, 41), h = k => hash(i, q, k), [a, b] = span(u, .45), th = TAU * (i + .5 * h(42)) / n + f.t * .004, s = r * 1.3 + far * h(43) * .85, l = 24 + 120 * h(44);
     g.beginPath(); g.moveTo(x + (s + l * a) * Math.cos(th), y + (s + l * a) * Math.sin(th)); g.lineTo(x + (s + l * b) * Math.cos(th), y + (s + l * b) * Math.sin(th)); g.lineWidth = i % 5 ? 1.5 : 2.5; g.strokeStyle = i % 6 === 0 ? f.sun : f.T[1 + i % 3]; g.stroke();
@@ -71,16 +76,16 @@ function wind(g, f) {
 }
 // Ink (Mystic): bands of lines draw themselves over and under each other, and are drawn in again from where they began
 function ink(g, f) {
-  const N = 6, P = 170, L = 7, gap = clamp(Math.min(f.w, f.h) / 68, 5.5, 9); g.lineJoin = 'round';
+  const N = 9, P = 260, L = 8, gap = clamp(Math.min(f.w, f.h) / 90, 4.5, 7); g.lineJoin = 'round';
   for (let i = 0; i < N; i++) {
-    const { g: q, u } = life(f.t + 30, i, 60, 24, 71), h = k => hash(i * 7 + 3, q, k), a1 = .8 + .6 * h(1), b1 = .8 + .6 * h(3), a2 = 1.7 + h(2), b2 = 1.8 + h(4);
-    const at = s => { const z = TAU * s; return [f.w * (.5 + .5 * Math.sin(a1 * z + 6.28 * h(5)) + .12 * Math.sin(a2 * z + 6.28 * h(6))), f.h * (.5 + .46 * Math.sin(b1 * z + 6.28 * h(7)) + .12 * Math.sin(b2 * z + 6.28 * h(8)))]; };
+    const { g: q, u } = life(f.t + 30, i, 60, 24, 71), h = k => hash(i * 7 + 3, q, k), a1 = 1 + .7 * h(1), b1 = 1.3 + .8 * h(3), a2 = 3 + 1.6 * h(2), b2 = 3.4 + 1.6 * h(4);
+    const at = s => { const z = TAU * s; return [f.w * (.5 + .5 * Math.sin(a1 * z + 6.28 * h(5)) + .17 * Math.sin(a2 * z + 6.28 * h(6))), f.h * (.5 + .46 * Math.sin(b1 * z + 6.28 * h(7)) + .13 * Math.sin(b2 * z + 6.28 * h(8)))]; };
     const from = ease(clamp((u - .72) / .28)) * P, to = ease(clamp(u / .55)) * P, pts = [];
     for (let s = Math.floor(from); s <= Math.ceil(to); s++) { const c = clamp(s, from, to) / P, p = at(c), e = at(c + .002), d = Math.hypot(e[0] - p[0], e[1] - p[1]) || 1; pts.push([p[0], p[1], -(e[1] - p[1]) / d, (e[0] - p[0]) / d]); }
     const run = (a, b, d) => { g.beginPath(); for (let k = a; k <= b; k++) { const p = pts[k]; g[k === a ? 'moveTo' : 'lineTo'](p[0] + p[2] * d, p[1] + p[3] * d); } g.stroke(); };
     for (let k = 0; k < pts.length - 1; k += 4) {
       const end = Math.min(pts.length - 1, k + 5); g.strokeStyle = f.big; g.lineWidth = L * gap + 5; run(k, end, 0);
-      for (let j = 0; j < L; j++) { const edge = j === 0 || j === L - 1; g.strokeStyle = j === 3 ? f.sun : f.T[edge ? 3 : 1 + (i + j) % 2]; g.lineWidth = j === 3 ? 2.5 : 1.5; run(k, end, (j - (L - 1) / 2) * gap); }
+      for (let j = 0; j < L; j++) { const own = i % 3 === 0 && j === 1; g.strokeStyle = own ? f.sun : f.T[i % 3 === 1 ? 3 : 1 + (j + i) % 2]; g.lineWidth = own ? 2.5 : 1.5; run(k, end, (j - (L - 1) / 2) * gap); }
     }
   }
 }
