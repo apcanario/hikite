@@ -21,6 +21,12 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
 
 - **Fine-tune, do not redraw.** The parts of groove stand on one set of lines: eighths of the width on a phone; on a desktop the effects, the lanes and the side end on the same lines. A name is as wide as the button below it.
 
+## It fits the window
+Pedro, 29 December 2026: "the design should make the content fit the viewport". No screen has a least height; a browser bar or a top bar can take a third of a phone.
+- The rows of a list share the room. When there is less: first the letters of the rows get smaller, then the head stands in one line, then what only explains goes. The main action always stays in sight, and what one presses stays 44 px high.
+- Only a letter scrolls; a list scrolls as the last way out. Nothing is cut with no sign.
+- Looked at from 360 by 560 on a phone and from 1024 by 540 on a desktop.
+
 ## Movement
 Approved on 29 December 2026: the Japanese sliding door, "slide over and under each other as they open and close without shadows or anything". The engine and a walk to press: `design/tries/motion/`.
 - **Only edges move.** Nothing fades, scales, bounces or casts a shadow.

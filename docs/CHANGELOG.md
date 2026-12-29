@@ -20,6 +20,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - How the converter starts, approved by Pedro: the formats and what they can become come first, then the file, then the choice: `design/tries/file-first/`.
 - A test of the movement: blocks that slide over and under each other like a Japanese door: `design/tries/motion/`. Approved by Pedro on 29 December 2026.
 - The movement on all screens, phone and desktop, made from the approved pages: `design/tries/motion/all.html`. Approved by Pedro on 29 December 2026.
+- Every screen fits the window, also a short one: before, the words on the shelves and the main action were cut below about 700 px of height.
 - Notes for the case study from the design stage, and board item 37: the colour scheme and the font styles.
 - The list of the parts that armory lacks for hikite, in the order of the build: board item 27.
 - The backlog has an order by priority (`docs/NEXT.md`), and new items for the parts of armory and for the look as a front (31 to 36).
