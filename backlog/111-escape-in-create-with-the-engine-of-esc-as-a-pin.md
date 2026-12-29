@@ -2,7 +2,7 @@
 id: 111-escape-in-create-with-the-engine-of-esc-as-a-pin
 type: code
 size: M
-state: waiting
+state: ready
 blocked_by: [110-escape-in-hikite-yes-or-no-to-the-drawing]
 touches:
 needs_pedro:
