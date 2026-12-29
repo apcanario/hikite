@@ -1,4 +1,4 @@
-# The movement of the sliding door (a test, waits for approval)
+# The movement of the sliding door (approved by Pedro, 29 December 2026: "Lock the movement and merge it")
 
 Pedro, 29 December 2026: "the interactions should function like those Japanese sliding doors where the block components will slide over and under each other as they open and close without shadows or anything, just the shape of them expanding and the others contracting and flowing over and under".
 

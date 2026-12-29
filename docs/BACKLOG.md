@@ -159,6 +159,8 @@ Pedro, 28 December 2026: "Some details need polishing, like the icons [...] some
 
 Done: the icons and the three section colours are approved (29 December 2026, `design/icons/line/`). groove is approved too (29 December 2026, `design/approved/`). Open: the interactions; at 320 px five buttons of groove are 40 px wide.
 
+The movement is approved too (29 December 2026, `design/tries/motion/`, rules in `DESIGN.md`). Open: the same movement on a desktop, in the editor and in groove, and a look on a real phone.
+
 ### 34-armory-find-and-replace-sheet · Armory: find and replace, sheet (M)
 
 For hikite text and sheets. Sheet is very large: ranges, paste of columns, fill down, a line for the formula, fixed rows. A plan first. Not before the PDF tool is used.

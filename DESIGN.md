@@ -21,6 +21,15 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
 
 - **Fine-tune, do not redraw.** The parts of groove stand on one set of lines: eighths of the width on a phone; on a desktop the effects, the lanes and the side end on the same lines. A name is as wide as the button below it.
 
+## Movement
+Approved on 29 December 2026: the Japanese sliding door, "slide over and under each other as they open and close without shadows or anything". The engine and a walk to press: `design/tries/motion/`.
+- **Only edges move.** Nothing fades, scales, bounces or casts a shadow.
+- What takes room slides over its neighbours at once. What gives room passes under, a moment later.
+- Progress is the edge of a door, not a bar. New words slide over the old ones as a plate.
+- Going back slides the last blocks away; what was under them is still there.
+- 0.68 s for a block. A new press takes over in the middle of a slide. A person who asks for less motion gets none.
+- Tested for one walk on a phone layout. The desktop, the editor and groove follow the same rules when they are built.
+
 ## Approved, and still open
 - **Approved on 29 December 2026:** the icons, the colour for each section, and groove ("That's it."). Pictures: `design/approved/`.
 - **Approved too:** light and dark, **stone and graphite**. Never pure white: "the white doesn't blind the eyes". Three levels: the one big area (lightest in the light, black in the dark), the ground around it, and the fields one presses. The page one writes on is dark in the dark. Values: `design/tries/os-colour/colour.css`. They take the place of the first colours in `design/directions/` and in the older pictures.
