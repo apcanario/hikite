@@ -28,3 +28,4 @@ body { overflow: hidden; } .rails { position: relative; width: 100vw; height: 10
 .rails :is(button, a):active { color: inherit; } .rails [hidden] { display: none; }
 /* only in the film: where the finger is */
 .finger { position: absolute; z-index: 99; left: 0; top: 0; width: 44px; height: 44px; border: 2px solid var(--ink); outline: 1px solid var(--big); pointer-events: none; }
+[data-end] .strip::after { box-shadow: none; }
