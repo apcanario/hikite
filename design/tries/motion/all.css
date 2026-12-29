@@ -1,5 +1,5 @@
 /* All screens on one floor. Each one is the approved page; only while something moves do its walls go, so that the picture of before shows below. */
-body { overflow: hidden; } .floor { position: relative; width: 100vw; height: 100dvh; min-height: 640px; overflow: hidden; background: var(--ground); } .floor > .house { position: absolute; inset: 0; min-height: 0; height: 100%; } .floor > [hidden] { display: none; } .floor > .house.jam { min-height: 0; }
+body { overflow: hidden; } .floor { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background: var(--ground); } .floor > .house { position: absolute; inset: 0; min-height: 0; height: 100%; } .floor > [hidden] { display: none; } .floor > .house.jam { min-height: 0; }
 .floor *, .floor *::before, .floor *::after { transition: none !important; } .floor .head { animation: none; }
 .off:not([data-moves]) { background-color: transparent !important; } [data-nav] .head { visibility: hidden; } .head { z-index: 5; } .app[data-moves] { box-shadow: 0 0 0 1px var(--rule); } header, .doors { overflow: hidden; } .doors, .stage, .lanes, .side { position: relative; } header > * { z-index: 1; } .lanes, .clips, .stage { overflow: hidden; } .floor :is(.lanes, .clips) { grid-auto-rows: minmax(0, 1fr); }
 .floor > .house > header { position: relative; z-index: 6; }
