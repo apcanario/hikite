@@ -12,6 +12,7 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
 - **One filled field on each screen,** and it is the main action ("Only main action should be filled"). While a tool works there is no main action, so nothing is filled.
 - Whatever else can be pressed has the lighter ground and a thin sign in colour. Words alone look read only.
 - Fields meet, and a line parts them, 1 px, from edge to edge. Nothing floats, no round corner, no shadow.
+- **A vertical line of one row stands on the line of the next** when both are near each other. Move the line, not the design: groove, 29 December 2026.
 - Large words are light; the picture is large and the actions are under the thumb.
 - **Colour is the section:** coral converts, aqua blue edits, yellow-orange makes. It is on the icon and on the filled action, never on words. The values: `design/tries/os-colour/colour.css`.
 - **Icons:** the line set, `design/icons/line/`, with its rules. Each shows the thing itself, in one colour, with one part filled. An icon never stands without its word.
