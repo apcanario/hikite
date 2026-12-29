@@ -1,6 +1,6 @@
 # Icons, the line set
 
-29 December 2026. Made from Pedro's answers: sets 1a (station signs) and 2b (synth panels), medium weight, three colours. Pedro on this set: "This was good, just pictures was generic. Text, archive, sheets and slides could use a bit of touchup too. That's all". Those five are drawn again and wait for his eye; the other 19 stand. In use: `design/tries/os-colour/`.
+29 December 2026. Made from Pedro's answers: sets 1a (station signs) and 2b (synth panels), medium weight, three colours. Pedro on this set: "This was good, just pictures was generic. Text, archive, sheets and slides could use a bit of touchup too. That's all". Text and sheets passed when drawn again. Pictures, archives and slides are drawn a third time and wait for his eye; the other 21 stand. In use: `design/tries/os-colour/`.
 
 - 24 by 24, one line of 2, square ends. One colour for each icon.
 - **Colour is the section:** coral converts, aqua blue edits, yellow-orange makes. A new app has its colour already.
