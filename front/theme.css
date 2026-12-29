@@ -16,9 +16,15 @@
 /* on a small phone the air goes first, and never a word */
 @media (max-width: 360px) { :root { --a-unit: 1px; --a-size-head: calc(30px - 5px * var(--a-dense)); } }
 /* these count a height or a width in px beside the unit, so the wider unit pushes them out of their place: the plain one (a gap of armory, backlog) */
-:is([data-part="form-steps"], [data-part="history"], [data-part="list-to-select"], [data-part="person"], [data-part="small-question"], [data-part="two-lists"]) { --a-unit: 1px; }
+:is([data-part="form-steps"], [data-part="history"], [data-part="list-to-select"], [data-part="own-columns"], [data-part="person"], [data-part="small-question"], [data-part="two-lists"]) { --a-unit: 1px; }
 :is([data-part="form-steps"], [data-part="history"], [data-part="person"]) { --a-size-head: calc(28px - 4px * var(--a-dense)); --a-size-title: calc(22px - 3px * var(--a-dense)); }
-[data-part="history"] { --a-size-small: 12px; } [data-part="switch-field"] { --a-size-field: calc(16px - 1px * var(--a-dense)); }
+[data-part="history"] { --a-size: calc(15px - 1px * var(--a-dense)); --a-size-small: 12px; } [data-part="two-lists"] { --a-size: calc(15px - 1px * var(--a-dense)); } [data-part="switch-field"] { --a-size-field: calc(16px - 1px * var(--a-dense)); }
+[data-part="page-head"] { --a-leading-head: 1.2; } [data-part="page-head"] [data-el="title"]:focus-visible { outline-offset: 1px; }
+/* its heading is a whole number of px high, or the thin signs under it fall between two */
+[data-part="own-columns"] { --a-size-title: 20px; }
+/* the days of a calendar are fields that meet, and a number is what a machine says */
+:is([data-part="month"], [data-part="date-range"]) [data-el="day"] { font-family: var(--a-font-data); }
+:is([data-part="month"], [data-part="date-range"]) [data-el="day"]:not(:focus-visible) { box-shadow: inset -1px -1px var(--a-line); }
 /* the colour is the section: coral converts, aqua edits, yellow-orange makes. A page or a door says it with data-section */
 [data-section="edit"] { --a-accent: var(--aqua); --a-tone: var(--i-aqua); }
 [data-section="make"] { --a-accent: var(--sun); --a-tone: var(--i-sun); }
@@ -45,18 +51,18 @@
 [data-part="top-bar"] > [data-el="fold"][popover]:not(form) > [data-el="link"] + [data-el="link"] { border-top: 1px solid var(--a-line); }
 
 /* The doors. A strip is a field with its pull, a slot; the open one is the large area and has none. The slide is the one of design/tries/motion/: what takes room goes at once, what gives it a moment later. */
-[data-part="doors"] { /* its lines stay under a bar that stays at the top */ isolation: isolate; --slide: var(--door-time) var(--door-way); --door-strip: calc((60 - 20 * var(--a-dense)) * var(--a-unit)); }
+[data-part="doors"] { /* its lines stay under a bar that stays at the top */ isolation: isolate; --slide: var(--door-time) var(--door-way); --door-strip: calc((60 - 16 * var(--a-dense)) * var(--a-unit)); }
 [data-part="doors"] > [data-el="door"] > [data-el="head"] > [data-el="name"] { gap: 14px; font-weight: 300; letter-spacing: -.045em; }
 [data-part="doors"] > [data-el="door"] > [data-el="head"] > [data-el="name"] > svg { flex: none; width: 32px; height: 32px; fill: none; stroke: var(--a-tone); stroke-width: 2; }
 [data-part="doors"] > [data-el="door"] > [data-el="head"] > [data-el="name"] > svg .fill { fill: var(--a-tone); stroke: none; }
 [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="true"]::before { content: none; }
 [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="true"] { padding-block: 16px 6px; font-size: calc(40px - 14px * var(--a-dense)); line-height: 1; }
 [data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] { font-size: calc(26px - 6px * var(--a-dense)); }
-[data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { width: 16px; height: 56px; clip-path: none; background: linear-gradient(var(--a-ground) 0 0) 50% 50% / 8px 48px no-repeat, linear-gradient(currentColor 0 0) 50% 50% / 10px 50px no-repeat, linear-gradient(var(--a-ground) 0 0) 50% 50% / 14px 54px no-repeat, currentColor; }
+[data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { width: 16px; height: calc(56px - 24px * var(--a-dense)); clip-path: none; background: linear-gradient(var(--a-ground) 0 0) 50% 50% / calc(100% - 8px) calc(100% - 8px) no-repeat, linear-gradient(currentColor 0 0) 50% 50% / calc(100% - 6px) calc(100% - 6px) no-repeat, linear-gradient(var(--a-ground) 0 0) 50% 50% / calc(100% - 2px) calc(100% - 2px) no-repeat, currentColor; }
 /* the name reads from the foot up, as on the approved strips: the sign at the head, the pull, the word at the foot */
 [data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] { /* layout: the word stands at the foot of the strip. !important, for doors.css says vertical-rl with more weight than a theme has */ writing-mode: sideways-lr !important; flex-direction: row-reverse; justify-content: flex-start; padding: 16px 0; }
 [data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] > svg { order: -2; }
-[data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { order: -1; margin-inline: auto calc(44px - 20px * var(--a-dense)); }
+[data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { order: -1; margin-inline: auto calc(44px - 36px * var(--a-dense)); }
 /* under each other the pull lies at the end of the line */
 [data-part="doors"][data-under] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]::before { order: 1; width: 56px; height: 16px; margin-inline-start: auto; background: linear-gradient(var(--a-ground) 0 0) 50% 50% / 48px 8px no-repeat, linear-gradient(currentColor 0 0) 50% 50% / 50px 10px no-repeat, linear-gradient(var(--a-ground) 0 0) 50% 50% / 54px 14px no-repeat, currentColor; }
 @media (prefers-reduced-motion: no-preference) { [data-part="doors"] > [data-el="door"]:has(> [data-el="head"] [aria-expanded="false"]) { transition-delay: var(--door-wait); } }

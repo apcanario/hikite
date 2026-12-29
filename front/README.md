@@ -35,3 +35,6 @@ A token must not have a name that armory uses inside a part (`--on`, `--ink`, `-
 
 ## The next commit of armory
 `python3 <toolkit>/ui/take.py --into lib`, the same commit in `package.json`, `npm install`, `npm run look`. `npm test` is red when the two commits differ.
+
+## Pictures
+`pictures/`: the home before and after, and the parts, on a phone and a desk, light and dark (29 December 2026). They show the state of that day; the page to press is `example/`.

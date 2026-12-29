@@ -66,7 +66,7 @@ i { font-style: normal; pointer-events: none; }
 .within { padding: 0 16px 14px; background: var(--big); color: var(--soft); }
 
 /* Pager */
-.steps { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; border: 1px solid var(--seam); background: var(--big); } .steps > output { align-self: center; text-align: center; font: 400 15px/1.25 var(--mono); letter-spacing: -.03em; } .steps > .press { min-height: 64px; border-width: 0 1px 0 0; padding: 0; } .steps > .press:last-child { border-width: 0 0 0 1px; }
+.room:has(> .steps) { padding-inline: 8px; } .steps { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; border: 1px solid var(--seam); background: var(--big); } .steps > output { align-self: center; text-align: center; font: 400 14px/1.25 var(--mono); letter-spacing: -.05em; } .steps > .press { min-width: 0; min-height: 64px; border-width: 0 1px 0 0; padding: 0; } .steps > .press:last-child { border-width: 0 0 0 1px; }
 .way { width: 12px; height: 12px; border: solid currentColor; border-width: 0 0 2px 2px; rotate: 45deg; translate: 3px 0; } .way.on { rotate: 225deg; translate: -3px 0; } .way:dir(rtl) { rotate: 225deg; translate: -3px 0; } .way.on:dir(rtl) { rotate: 45deg; translate: 3px 0; }
 
 /* Field: the hint and the error have one place, so nothing jumps */
