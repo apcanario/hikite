@@ -21,9 +21,9 @@
 [data-part="history"] { --a-size: calc(15px - 1px * var(--a-dense)); --a-size-small: 12px; } [data-part="two-lists"] { --a-size: calc(15px - 1px * var(--a-dense)); } [data-part="switch-field"] { --a-size-field: calc(16px - 1px * var(--a-dense)); }
 [data-part="page-head"] { --a-leading-head: 1.2; } [data-part="page-head"] [data-el="title"]:focus-visible { outline-offset: 1px; }
 /* its heading is a whole number of px high, or the thin signs under it fall between two */
-[data-part="own-columns"] { --a-size-title: 20px; }
+[data-part="own-columns"] { --a-size-title: 20px; --a-size: calc(15px - 1px * var(--a-dense)); }
 /* the days of a calendar are fields that meet, and a number is what a machine says */
-:is([data-part="month"], [data-part="date-range"]) [data-el="day"] { font-family: var(--a-font-data); }
+:is([data-part="month"], [data-part="date-range"]) [data-el="day"] { font-family: var(--a-font-data); font-size: calc(15px - 2px * var(--a-dense)); letter-spacing: -.04em; }
 :is([data-part="month"], [data-part="date-range"]) [data-el="day"]:not(:focus-visible) { box-shadow: inset -1px -1px var(--a-line); }
 /* the colour is the section: coral converts, aqua edits, yellow-orange makes. A page or a door says it with data-section */
 [data-section="edit"] { --a-accent: var(--aqua); --a-tone: var(--i-aqua); }

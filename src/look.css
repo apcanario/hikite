@@ -240,8 +240,8 @@
 :root:root:root :where([data-part="switch-field"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-size-field: calc(16px - 1px * var(--a-dense)); }
 :root:root:root :where([data-part="page-head"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-leading-head: 1.2; }
 :root:root:root :where([data-part="page-head"] [data-el="title"]:focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { outline-offset: 1px; }
-:root:root:root :where([data-part="own-columns"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-size-title: 20px; }
-:root:root:root :where(:is([data-part="month"], [data-part="date-range"]) [data-el="day"]):where(:not([data-cell] *), [data-place] *, [data-place]) { font-family: var(--a-font-data); }
+:root:root:root :where([data-part="own-columns"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-size-title: 20px; --a-size: calc(15px - 1px * var(--a-dense)); }
+:root:root:root :where(:is([data-part="month"], [data-part="date-range"]) [data-el="day"]):where(:not([data-cell] *), [data-place] *, [data-place]) { font-family: var(--a-font-data); font-size: calc(15px - 2px * var(--a-dense)); letter-spacing: -.04em; }
 :root:root:root :where(:is([data-part="month"], [data-part="date-range"]) [data-el="day"]:not(:focus-visible)):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset -1px -1px var(--a-line); }
 :root:root:root :where([data-section="edit"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-accent: var(--theme-aqua); --a-tone: var(--theme-i-aqua); }
 :root:root:root :where([data-section="make"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-accent: var(--theme-sun); --a-tone: var(--theme-i-sun); }
