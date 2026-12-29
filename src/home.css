@@ -31,7 +31,7 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { justify-content: space-between; padding: 16px 0; background: var(--a-control); font-size: 34px; } /* a ground: the strip leads, and lies over what closes */
 :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="false"] { font-size: 28px; }
 :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] > .icon { width: 30px; height: 30px; } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] > .word { flex: none; line-height: 1.2; }
-:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"]::before { position: absolute; left: calc(50% - 9px); top: 42%; width: 18px; height: 72px; margin: 0; color: var(--a-line); background: linear-gradient(var(--a-ground) 0 0) 50% 50% / calc(100% - 8px) calc(100% - 8px) no-repeat, linear-gradient(currentColor 0 0) 50% 50% / calc(100% - 6px) calc(100% - 6px) no-repeat, linear-gradient(var(--a-ground) 0 0) 50% 50% / calc(100% - 2px) calc(100% - 2px) no-repeat, currentColor; }
+:root:root .house .doors > .door { --pull-top: calc(42% + 20px); } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { gap: 14px; }
 :root:root .house .doors > .door > [data-el="body"] { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden auto; }
 .doors [data-el="body"] > p { flex: none; padding: 0 var(--side) 12px; color: var(--a-quiet); }
 .doors .rows { flex: none; margin-top: auto; }
@@ -59,11 +59,11 @@ button.format { position: relative; } button.format .sign { position: absolute; 
   @container (max-height: 598px) { button.format .sign { top: 5px; } .format { min-height: 52px; } .format b { font-size: 18px; } .format { padding-block: 4px 8px; } .format .word { font-size: 11px; line-height: 12px; } .format b { line-height: 20px; }  }
   @container (max-height: 540px) {
     :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"], :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] { grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 12px 16px; font-size: min(32px, 8.5vw); } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon { width: 32px; height: 32px; }
-    :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] { font-size: min(28px, 15vw - 21.5px); } .doors [data-el="body"] > p { padding-bottom: 8px; } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"]::before { top: 34%; height: 56px; }
+    :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] { font-size: min(28px, 15vw - 21.5px); } .doors [data-el="body"] > p { padding-bottom: 8px; } :root:root .house .doors > .door { --pull-top: calc(34% + 12px); }
     .mini { margin-bottom: 10px; padding: 10px; } .mini.grid { padding: 0; } .doors .row:not(.format) { min-height: 44px; }
   }
   @container (max-height: 460px) { :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon, .doors [data-el="body"] > p, .mini { display: none; } .mini + .rows { margin-top: auto; } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { padding: 12px 0; font-size: 26px; } .format { min-height: 46px; } }
-  @container (max-height: 400px) { :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"]::before { content: none; } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { font-size: 22px; } }
+  @container (max-height: 400px) { :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"]::before, :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"]::after { content: none; } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { font-size: 22px; } }
 }
 @media (max-width: 899px) and (max-height: 700px) { :root { --act: 64px; } :root:root .house .main { font-size: 25px; } .apps .icon { width: 44px; height: 44px; } .apps .row { padding: 12px 16px; } .apps .word { font-size: 27px; } }
 @media (max-width: 899px) and (max-height: 590px) { :root { --act: 56px; } :root:root .house .main { font-size: 23px; } .apps .icon { width: 36px; height: 36px; } }
