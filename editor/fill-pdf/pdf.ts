@@ -20,6 +20,7 @@ export interface Field {
   many: boolean; cells: number; most: number; secret: boolean; align: number; size: number; colour: number[];
   /** Of a tick: what the field is when this one is on. */
   on: string; radio: boolean;
+  /** Of a choice, and of a text that has a list to choose from too. */
   options: { value: string; words: string }[]; several: boolean;
 }
 export type Value = string | string[];
@@ -33,7 +34,7 @@ export interface Open {
   fields(empties?: boolean): Promise<{ fields: Field[]; values: Map<string, Value>; sums: boolean; signs: number }>;
   /** It has a form of the second kind (XFA) and none that hikite can read. */
   onlyXfa(): Promise<boolean>;
-  /** The words of a page with no space between them. */
+  /** The words of a page with no space between them, each letter in its plainest form (plain()). */
   words(page: number): Promise<string>;
   close(): void;
 }
@@ -100,7 +101,8 @@ export async function open(data: ArrayBuffer): Promise<Open> {
             if (!field) continue;
             all.push(field);
             if (empties && !field.locked) doc.annotationStorage.setValue(field.id, { value: field.kind === 'tick' ? false : '' });
-            if (!values.has(field.name)) values.set(field.name, valueOf(note, field));
+            // boxes that share a name: only the one that is on says so
+            if (!values.has(field.name) || field.kind === 'tick' && !values.get(field.name)) values.set(field.name, valueOf(note, field));
           }
         }
         if (over) break;
@@ -108,9 +110,12 @@ export async function open(data: ArrayBuffer): Promise<Open> {
       return { fields: all, values, sums: await doc.hasJSActions().catch(() => false), signs };
     },
     async onlyXfa() { const { info } = await doc.getMetadata(); return !!info.IsXFAPresent && !info.IsAcroFormPresent; },
-    async words(at) { return (await (await pageOf(at)).getTextContent()).items.map(i => 'str' in i ? i.str : '').join('').replace(/\s/g, ''); },
+    async words(at) { return (await pageOf(at)).getTextContent().then(t => t.items.map(i => 'str' in i ? i.str : '').join('').replace(/\s/g, '')).then(plain); },
   };
 }
+
+/** A reader gives some letters back in another form: a micro sign as the Greek letter, "ﬁ" as two. */
+export const plain = (text: string) => text.normalize('NFKC').replace(/\s/g, '');
 
 /** A rectangle of the file as one sees it on the page. */
 const seenAt = ([a = 0, b = 0, c = 0, d = 0]: number[], [m = 1, n = 0, o = 0, p = 1, q = 0, r = 0]: number[]) => [m * a + o * b + q, n * a + p * b + r, m * c + o * d + q, n * c + p * d + r];
@@ -119,6 +124,7 @@ function valueOf(note: Annotation, field: Field): Value {
   const is = note.fieldValue;
   if (field.kind === 'choice') return (Array.isArray(is) ? is : typeof is === 'string' ? [is] : []).filter((v): v is string => typeof v === 'string' && v !== '');
   if (field.kind === 'tick') return typeof is === 'string' && is !== 'Off' ? is : '';
+  if (field.options.length) { const [one] = Array.isArray(is) ? is : [is]; return typeof one === 'string' ? field.options.find(o => o.value === one)?.words ?? one : ''; }
   return typeof is === 'string' ? is.replace(/\r\n?/g, '\n') : Array.isArray(is) ? is.join('\n') : '';
 }
 function fieldOf(note: Annotation, page: number, [a = 0, b = 0, c = 0, d = 0]: number[], rotate: number, count: number): Field | null {
@@ -127,9 +133,10 @@ function fieldOf(note: Annotation, page: number, [a = 0, b = 0, c = 0, d = 0]: n
   if (note.subtype !== 'Widget' || note.hidden || !/^\d+R\d*$/.test(note.id) || !['Tx', 'Btn', 'Ch'].includes(type ?? '') || note.pushButton || type === 'Btn' && !note.checkBox && !note.radioButton) return null;
   const x = Math.min(a, c), y = Math.min(b, d), wide = Math.abs(a - c), high = Math.abs(b - d);
   if (wide < 1 || high < 1) return null;
+  const typed = type === 'Ch' && !!note.combo && !!((note.fieldFlags ?? 0) & 1 << 18); // a list where one can also type
   const own = ((note.rotation ?? 0) % 360 + 360) % 360, look = note.defaultAppearanceData, ink = look?.fontColor ? [...look.fontColor].slice(0, 3).map(v => v / 255) : [0, 0, 0];
   return {
-    id: note.id, name: note.fieldName || note.id, label: labelOf(note, count), page, kind: type === 'Tx' ? 'text' : type === 'Ch' ? 'choice' : 'tick', x, y, wide, high, turn: ((rotate - own) % 360 + 360) % 360, own,
+    id: note.id, name: note.fieldName || note.id, label: labelOf(note, count), page, kind: type === 'Tx' || typed ? 'text' : type === 'Ch' ? 'choice' : 'tick', x, y, wide, high, turn: ((rotate - own) % 360 + 360) % 360, own,
     locked: !!note.readOnly, needed: !!note.required, many: !!note.multiLine, cells: note.comb && note.maxLen ? note.maxLen : 0, most: note.maxLen ?? 0, secret: !!note.password, align: note.textAlignment ?? 0, size: look?.fontSize ?? 0, colour: ink,
     on: note.radioButton ? note.buttonValue || 'Yes' : note.exportValue || 'Yes', radio: !!note.radioButton,
     options: (note.options ?? []).map(o => ({ value: o.exportValue ?? o.displayValue ?? '', words: o.displayValue ?? o.exportValue ?? '' })), several: !!note.multiSelect,

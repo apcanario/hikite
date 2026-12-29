@@ -27,7 +27,7 @@ main { min-height: 0; overflow: clip; }
 .head { min-height: 0; padding: 18px 16px; overflow: clip; }
 .head svg { display: block; width: 40px; height: 40px; fill: none; stroke: var(--a-tone); stroke-width: 2; }
 .head h2 { margin: 20px 0 0; font: var(--a-weight-head) 38px/1.1 var(--a-font-head); letter-spacing: -.045em; } .head p { margin: 16px 0 0; color: var(--a-quiet); }
-#have .formats > button { display: grid; grid-template: auto auto / minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; width: 100%; min-height: 88px; padding: 10px 24px 10px 16px; border: 0; border-top: 1px solid var(--a-line); background: var(--a-control); text-align: start; white-space: normal; }
+#have .formats > button { display: grid; grid-template: auto auto / minmax(0, 1fr) auto; align-items: center; gap: 15px 16px; width: 100%; min-height: 88px; padding: 10px 24px 10px 16px; border: 0; border-top: 1px solid var(--a-line); background: var(--a-control); text-align: start; white-space: normal; }
 .formats b { font: 400 28px/1.1 var(--a-font-data); letter-spacing: -.06em; } .formats span { grid-row: 2; font: 400 14px/1.3 var(--a-font-data); letter-spacing: -.02em; color: var(--a-quiet); } .formats button:active span { color: inherit; }
 @media (hover: hover) { #have .formats > button:hover { background: var(--a-over); } } #have .formats > button:active { background: var(--a-full); color: var(--a-on-full); }
 /* a thin plus: a file comes in */

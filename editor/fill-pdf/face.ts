@@ -86,5 +86,9 @@ function sheet(tables: Map<string, Uint8Array>): Uint8Array {
   view.setUint32(top + 8, (0xB1B0AFBA - sum(0, out.length)) >>> 0);
   return out;
 }
-/** The letters of a text that the typeface has not, each one time. A line break counts as had. */
-export const lacks = (own: Face, text: string) => [...new Set(text)].filter(c => c !== '\n' && !own.glyph(c.codePointAt(0)!));
+/** Words from right to left would go into the file backwards: nothing here orders them. */
+const BACK = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u;
+/** The letters of a text that cannot go into the file, each one time. A line break can. */
+export const lacks = (own: Face, text: string) => [...new Set(text)].filter(c => c !== '\n' && (BACK.test(c) || !own.glyph(c.codePointAt(0)!)));
+/** What comes with a paste and nobody sees: a soft hyphen, a space of no width, a tab. */
+export const clean = (text: string) => text.replace(/\r\n?/g, '\n').replace(/\p{Cf}/gu, '').replace(/[^\P{Cc}\n]/gu, ' ');

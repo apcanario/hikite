@@ -6,7 +6,7 @@ import linesOnly from './samples/lines.pdf?inline';
 import signed from './samples/signed.pdf?inline';
 import office from './samples/va-21-0966.pdf?inline';
 import * as lib from '../../kit/pdf-lib/pdf-lib.esm.min.js';
-import { face, lacks } from './face.ts';
+import { clean, face, lacks } from './face.ts';
 import { lay, lines } from './lay.ts';
 import { labelOf } from './pdf.ts';
 import { facts, isPdf, lost, newName, notes } from './words.ts';
@@ -18,6 +18,8 @@ const own = face(file(faceBytes)), EUROPE = 'ÁÀÂÃÇÉÊÍÓÔÕÚáàâãç�
 test('the typeface has the letters of Europe, and says which it has not', () => {
   expect(lacks(own, EUROPE)).toEqual([]);
   expect(lacks(own, 'a漢\n😀漢')).toEqual(['漢', '😀']);
+  expect(lacks(own, 'aש'), 'nothing here orders words from right to left').toEqual(['ש']);
+  expect(clean('co\u00adop\ta\u200bb\r\nc')).toBe('coop ab\nc');
   expect(own.wide('iiii')).toBeLessThan(own.wide('WWWW'));
 });
 test('the small copy has the letters that are used, also those made of two, and no other one', () => {
@@ -48,7 +50,7 @@ test('the names and the words', () => {
   expect(labelOf({ alternativeText: ' Your  name ', fieldName: 'x' }, 1)).toBe('Your name');
   expect(labelOf({ alternativeText: '', fieldName: 'form1[0].Page1[0].FirstName[0]' }, 1)).toBe('First Name');
   for (const fieldName of ['topmostSubform[0].Page1[0].f1_01[0]', 'Text Field 12', 'Check Box3', '']) expect(labelOf({ alternativeText: '', fieldName }, 7)).toBe('Field 7');
-  const about = { pages: 1, fields: [], signed: true, second: false, sums: true, signs: 1 };
+  const about = { pages: 1, fields: [], signed: true, second: false, sums: true, signs: 1, unseen: 0 };
   expect(facts(about)).toBe('1 page, no fields');
   expect(lost(about).length).toBe(1);
   expect(notes(about).join(' ')).toMatch(/^Lost: the digital signature.*Put a text or a tick.*signature stays empty\.$/);

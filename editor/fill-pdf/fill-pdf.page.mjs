@@ -223,6 +223,74 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     expect(after.out.town.dict.has(key('AP'))).toBe(true);
     expect(after.out.town.v).toBe('Lisboa');
     expect(after.doc.catalog.lookup(key('AcroForm')).has(key('NeedAppearances'))).toBe(false);
+    out.town.dict.set(key('V'), lib.PDFHexString.fromText('漢字')); out.town.dict.delete(key('I'));
+    await t.give('far.pdf', Buffer.from(await doc.save({ updateFieldAppearances: false }))); await expect(t.page.locator('#name')).toHaveText('far.pdf'); await t.at('ready');
+    await expect(t.page.locator('#notes'), 'what cannot be drawn is said before').toContainText('Lost: the words of 1 field');
+    await t.close();
+  });
+
+  test('check boxes that share one name: the one that is on is seen, and another one takes its place', async ({ browser }) => {
+    const t = await open(browser);
+    await t.give('boxes.pdf'); await t.at('ready');
+    await expect(t.page.locator('#marks path')).toHaveCount(1);
+    await t.spot(247, 85); // "Maybe"
+    await expect(t.page.locator('#marks path')).toHaveCount(1);
+    const { doc, key } = await read((await t.make()).bytes), states = doc.context.enumerateIndirectObjects().map(([, o]) => o instanceof lib.PDFDict && o.get(key('AS'))).filter(Boolean).map(String);
+    expect(states).toEqual(['/Off', '/Off', '/maybe']);
+    await t.close();
+  });
+
+  test('a list where one can also type: its own words stay, and the words of the list become its values', async ({ browser }) => {
+    const t = await open(browser), value = async () => (await read((await t.make()).bytes)).out.land.v;
+    await t.give('boxes.pdf'); await t.at('ready');
+    for (let i = 0; i < 4; i++) await t.press(i ? 'Next' : 'First field');
+    const land = t.page.getByLabel('Country');
+    await expect(land).toHaveValue('Malta');
+    await land.fill('Łotwa'); expect(await value()).toBe('Łotwa');
+    await t.press('Change it again'); // the field that was on is still on
+    await land.fill('Polska'); expect(await value()).toBe('PL');
+    await t.close();
+  });
+
+  test('a second file of the same size: its own page is seen, and not that of the first', async ({ browser }) => {
+    const look = p => p.locator('#paper').evaluate(c => c.toDataURL().length), a = await open(browser), b = await open(browser);
+    await a.give('boxes.pdf'); await a.at('ready');
+    await b.give('va-21-0966.pdf'); await b.at('ready'); await b.give('boxes.pdf'); await expect(b.page.locator('#name')).toHaveText('boxes.pdf'); await b.at('ready');
+    expect(await look(b.page)).toBe(await look(a.page));
+    await a.close(); await b.close();
+  });
+
+  test('a wrong file leaves the form as it was, with all that was written', async ({ browser }) => {
+    const t = await open(browser);
+    await t.give('fields.pdf'); await t.at('ready'); await t.press('First field'); await t.page.keyboard.type('Ana');
+    await t.give('letter.pdf', Buffer.from('Dear'));
+    await expect(t.page.locator('#notes')).toContainText('letter.pdf: Inside, this file is no PDF.');
+    await t.at('ready'); await expect(t.page.locator('#name')).toHaveText('fields.pdf');
+    const { name, bytes } = await t.make();
+    expect([name, (await read(bytes)).out['person.name']?.v ?? (await read(bytes)).out.name.v]).toEqual(['fields-filled.pdf', 'Ana']);
+    await t.close();
+  });
+
+  test('letters that a reader gives back in another form do not stop the work; words from right to left are refused', async ({ browser }) => {
+    const t = await open(browser);
+    await t.give('lines.pdf'); await t.at('ready');
+    await t.press('Text'); await t.page.keyboard.insertText('5 µg μ, ﬁn, 10 Ω Ω, co\u00adop, a\u200bb,\tc');
+    await t.make();
+    await t.press('Change it again'); await t.press('Text'); await t.page.keyboard.insertText('שלום');
+    await expect(t.page.getByText('hikite cannot write these: ש ל ו ם')).toBeVisible();
+    await t.press('Make the PDF'); await t.at('ready');
+    await t.close();
+  });
+
+  test('two page turns at once: the last one counts; Stop three times is said one time', async ({ browser }) => {
+    const t = await open(browser);
+    await t.give('many.pdf'); await t.at('ready');
+    await t.page.evaluate(() => { const p = document.getElementById('page'); for (const v of [90, 2]) { p.value = v; p.dispatchEvent(new Event('change', { bubbles: true })); } });
+    await t.page.waitForTimeout(500);
+    await expect(t.page.locator('#view')).toHaveAttribute('aria-label', 'many.pdf, page 2 of 120');
+    await t.press('Text'); await t.page.keyboard.type('x');
+    for (let i = 0; i < 3; i++) { await t.page.evaluate(() => { document.getElementById('main').click(); document.getElementById('stop').click(); }); await t.at('ready'); }
+    await expect(t.page.getByText('Stopped. The original is not changed.').and(t.page.locator('li'))).toHaveCount(1);
     await t.close();
   });
 
@@ -264,6 +332,8 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
       if (words) { await longer(t.page); expect(await room(t.page), `${what}, longer words`).toEqual([]); }
     };
     await fine('start');
+    await t.give('letter.pdf', Buffer.from('Dear')); await t.at('unread'); await fine('a file that does not go', true);
+    await t.page.reload({ waitUntil: 'networkidle' });
     await t.give('va-21-0966.pdf'); await t.at('ready'); await fine('an office form');
     expect((await t.page.locator('#view').boundingBox()).height, 'one still sees the page').toBeGreaterThan(110);
     await t.press('First field'); await t.page.keyboard.type('12'); await fine('a field');
@@ -273,7 +343,6 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     await t.press('Place'); await fine('its place');
     expect(await t.page.locator('#numbers input').evaluateAll(all => all.filter(i => i.scrollWidth > i.clientWidth).map(i => i.id)), 'each number is whole').toEqual([]);
     await t.press('Done'); await t.press('Make the PDF'); await t.at('result'); await fine('the result');
-    await t.give('letter.pdf', Buffer.from('Dear')); await t.at('unread'); await fine('a file that does not go', true);
     await t.close();
   });
 });

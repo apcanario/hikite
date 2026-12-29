@@ -18,10 +18,10 @@ export const refusal = (why: No) => WHY[why];
 /** Does it begin as a PDF does? Some have a few bytes before. */
 export const isPdf = (head: Uint8Array) => new TextDecoder('latin1').decode(head).includes('%PDF-');
 
-export interface About { pages: number; fields: Field[]; signed: boolean; second: boolean; sums: boolean; signs: number }
+export interface About { pages: number; fields: Field[]; signed: boolean; second: boolean; sums: boolean; signs: number; unseen: number }
 /** What the new file has no more. */
-export function lost({ signed, second }: Pick<About, 'signed' | 'second'>): string[] {
-  return [...signed ? ['The digital signature in it: it holds only for the file as it is now'] : [], ...second ? ['The second form inside it (XFA): programs read the first one, which stays'] : []];
+export function lost({ signed, second, unseen }: Pick<About, 'signed' | 'second' | 'unseen'>): string[] {
+  return [...signed ? ['The digital signature in it: it holds only for the file as it is now'] : [], ...second ? ['The second form inside it (XFA): programs read the first one, which stays'] : [], ...unseen ? [`The words of ${many(unseen, 'field')} in letters that hikite has not: some programs show them empty`] : []];
 }
 /** How much there is, and what a person must know before the work. */
 export function facts({ pages, fields }: Pick<About, 'pages' | 'fields'>): string {

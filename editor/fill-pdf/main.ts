@@ -16,9 +16,9 @@ import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
 import faceAt from './face/LiberationSans-Regular.ttf?url&no-inline';
 import licenceAt from './face/OFL-liberation-sans.txt?url&no-inline';
-import { face as readFace, lacks, LINE, type Face } from './face.ts';
+import { clean, face as readFace, lacks, LINE, type Face } from './face.ts';
 import { lay, SHAPES, type Laid } from './lay.ts';
-import { Closed, open as openPdf, type Field, type Open, type Sheet, type Value } from './pdf.ts';
+import { Closed, open as openPdf, plain, type Field, type Open, type Sheet, type Value } from './pdf.ts';
 import { facts, isPdf, lost, newName, notes, pagesOf, refusal, type About, type No } from './words.ts';
 import type { Answer, Ask } from './work.ts';
 import type { Change, Mark, Plan } from './write.ts';
@@ -35,7 +35,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)'), TIME = 680, PLATE 
 /** The curve of the door: front/design/tokens.json, as the look has it. */
 const CURVE = getComputedStyle(document.documentElement).getPropertyValue('--a-ease').trim() || 'ease';
 
-let item: Item | null = null, pdf: Open | null = null, about: About | null = null, own: Face | null = null, ownBytes: ArrayBuffer | null = null, run = 0, given = '';
+/** item: the file that came last, as the library holds it. form: the one that is open. */
+let item: Item | null = null, form: File | null = null, pdf: Open | null = null, about: About | null = null, own: Face | null = null, ownBytes: ArrayBuffer | null = null, run = 0, given = '';
 let values = new Map<string, Value>(), first = new Map<string, Value>(), draws = false, puts: Put[] = [], page = 0, size: Sheet = { wide: 595, high: 842, view: [1, 0, 0, 1, 0, 0] };
 let field: Field | null = null, held: Put | null = null;
 
@@ -81,13 +82,13 @@ const make = (tag: string, words: string, name = '') => Object.assign(document.c
 const svg = (tag: string, has: Record<string, string | number>) => { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(has)) el.setAttribute(k, String(v)); return el; };
 
 // ---- the file comes in
-let worker: Worker | null = null;
-const rest = () => { worker?.terminate(); worker = null; };
+let worker: Worker | null = null, stopped: (() => void) | null = null;
+const rest = () => { worker?.terminate(); worker = null; stopped?.(); stopped = null; };
 /** Asks the writer, and gives its answer. The one before is over: nobody waits for it. */
 function ask(question: Ask): Promise<Answer> {
   rest();
   const mine = worker = new Worker(new URL('./work.ts', import.meta.url), { type: 'module' });
-  return new Promise(ok => { mine.onmessage = ({ data }) => { if (worker !== mine) return; rest(); ok(data); }; mine.onerror = () => { if (worker === mine) { rest(); ok({ bad: 'engine' }); } }; mine.postMessage(question); });
+  return new Promise(ok => { stopped = () => ok({ bad: 'stopped' }); mine.onmessage = ({ data }) => { if (worker !== mine) return; stopped = null; rest(); ok(data); }; mine.onerror = () => { if (worker === mine) { stopped = null; rest(); ok({ bad: 'engine' }); } }; mine.postMessage(question); });
 }
 /** The typeface of the new file, with the first form: the page writes with it too. */
 async function typeface(): Promise<void> {
@@ -98,19 +99,31 @@ async function typeface(): Promise<void> {
   document.fonts.add(await one.load());
   own = readFace(new Uint8Array(bytes)); ownBytes = bytes;
 }
-function shut(): void { rest(); stopWalk(); pdf?.close(); pdf = null; about = null; for (const p of puts) p.box.remove(); puts = []; field = null; held = null; delete desk.dataset.box; delete desk.dataset.fresh; clearSteps(steps); }
+function shut(): void { rest(); stopWalk(); pdf?.close(); pdf = null; form = null; about = null; sharp = 0; paper.width = paper.height = 1; for (const p of puts) p.box.remove(); puts = []; field = null; held = null; delete desk.dataset.box; delete desk.dataset.fresh; clearSteps(steps); }
+/** One line about what just happened, over what is good to know of the form. The next one takes its place. */
+function note(words: string): void {
+  at('notes').querySelector('[data-news]')?.remove();
+  if (words) { const li = make('li', words); li.dataset.news = ''; at('notes').prepend(li); live.textContent = words; }
+  at('notes').hidden = !at('notes').childElementCount;
+}
 function refuse(why: No): void {
-  shut();
   const words = refusal(why);
+  if (pdf) { // the form that is open stays, with all that a person wrote
+    forget(); go('ready'); if (field || held) close(false);
+    note(`${item?.file.name}: ${words}`);
+    return;
+  }
   at('nope').textContent = why === 'other' || why === 'empty' ? '?' : 'PDF';
   leaf.replaceChildren(make('p', item?.file.name ?? '', 'small'), make('p', words, 'why'));
   live.textContent = `hikite cannot fill in this file. ${words}`;
   main.disabled = false; main.value = 'choose'; main.textContent = 'Choose another';
   go('unread');
 }
+/** The main action is that of the form again. */
+function forget(): void { main.value = 'make'; main.textContent = 'Make the PDF'; ready(); }
 async function take(next: Item): Promise<void> {
   const mine = ++run, from = next.file, late = () => mine !== run;
-  result.hide(); shut();
+  settle(); rest(); stopWalk();
   item = next;
   way.removeAttribute('data-is');
   main.value = ''; main.disabled = true; main.textContent = 'Opening the file'; live.textContent = 'Opening the file';
@@ -136,9 +149,11 @@ async function take(next: Item): Promise<void> {
     if (can.says.pages !== mineOpen.pages) return no('broken');
     const { fields, values: were, sums, signs } = await mineOpen.fields(true);
     if (late()) return mineOpen.close();
-    pdf = mineOpen; draws = can.says.draws;
+    shut();
+    pdf = mineOpen; form = from; draws = can.says.draws;
     first = were; values = new Map(were);
-    about = { pages: pdf.pages, fields, signed: can.says.signed, second: can.says.second, sums, signs };
+    about = { pages: pdf.pages, fields, signed: can.says.signed, second: can.says.second, sums, signs, unseen: 0 };
+    about.unseen = new Set(fields.filter(isUnseen).map(f => f.name)).size;
     at('name').textContent = from.name;
     at('facts').textContent = facts(about);
     at('notes').replaceChildren(...notes(about).map(n => make('li', n)));
@@ -149,7 +164,7 @@ async function take(next: Item): Promise<void> {
     face('about');
     await turnTo(0, mine);
     if (late()) return;
-    main.value = 'make'; main.textContent = 'Make the PDF'; ready();
+    forget();
     live.textContent = `${from.name}: ${facts(about)}. ${notes(about).join(' ')}`;
     go('ready');
     if (from.name !== given) remember('fill-pdf', from.name);
@@ -161,14 +176,14 @@ async function take(next: Item): Promise<void> {
 }
 
 // ---- the page on the stage
-let sharp = 0;
+let sharp = 0, turning = 0;
 const SHARP = () => Math.min(3, devicePixelRatio || 1);
 /** Another page. Its boxes come with it; those of the last one keep their numbers. */
 async function turnTo(next: number, mine = run): Promise<void> {
   const from = pdf;
   if (!from) return;
-  const one = await from.sheet(next);
-  if (mine !== run || from !== pdf) return;
+  const last = ++turning, one = await from.sheet(next);
+  if (mine !== run || from !== pdf || last !== turning) return;
   for (const p of puts) p.box.remove();
   const other = next !== page || paper.style.width !== `${one.wide}px`;
   page = next; size = one;
@@ -177,7 +192,7 @@ async function turnTo(next: number, mine = run): Promise<void> {
   marks.setAttribute('viewBox', `0 0 ${one.wide} ${one.high}`);
   if (pageField.value !== String(next + 1)) { pageField.value = String(next + 1); }
   sync(turn);
-  const name = `${item?.file.name ?? 'The PDF'}, page ${next + 1} of ${from.pages}`;
+  const name = `${form?.name ?? 'The PDF'}, page ${next + 1} of ${from.pages}`;
   view.ariaLabel = name; paper.ariaLabel = name;
   drawFields();
   for (const p of puts) if (p.page === next) view.append(p.box);
@@ -194,10 +209,15 @@ sheet.addEventListener('partchange', e => { if (e.target === sheet && pdf) void 
 
 /** What a field shows, laid out as it goes into the file. */
 function laid(f: Field): Laid {
-  const is = values.get(f.name) ?? '', side = f.turn % 180 ? [f.high, f.wide] : [f.wide, f.high];
-  const text = f.kind === 'choice' ? (is as string[]).map(v => f.options.find(o => o.value === v)?.words ?? v).join(f.several ? '\n' : ' ') : f.secret ? '•'.repeat((is as string).length) : String(is);
-  return lay(own!, text, { wide: side[0]!, high: side[1]!, many: f.many || f.several, cells: f.cells, align: f.align, size: f.size });
+  const side = f.turn % 180 ? [f.high, f.wide] : [f.wide, f.high];
+  return lay(own!, wordsOf(f), { wide: side[0]!, high: side[1]!, many: f.many || f.several, cells: f.cells, align: f.align, size: f.size });
 }
+function wordsOf(f: Field): string {
+  const is = values.get(f.name) ?? '';
+  return f.kind === 'choice' ? (is as string[]).map(v => f.options.find(o => o.value === v)?.words ?? v).join(f.several ? '\n' : ' ') : f.secret ? '•'.repeat((is as string).length) : String(is);
+}
+/** Its words are left to the reader to draw, and hikite has not the letters for it. */
+const isUnseen = (f: Field) => draws && f.kind !== 'tick' && same(values.get(f.name), first.get(f.name)) && lacks(own!, wordsOf(f)).length > 0;
 const isOn = (f: Field) => values.get(f.name) === f.on;
 function drawField(f: Field): void {
   const g = marks.querySelector(`[data-id="${f.id}"]`);
@@ -323,15 +343,18 @@ function show1(box: HTMLElement, label: string, is: string, most: number, one: b
   box.querySelector('label')!.textContent = label;
   if (most > 0) input.maxLength = most; else input.removeAttribute('maxlength');
   if (field && field.label !== tail(field.label)) input.ariaLabel = field.label; else input.ariaLabel = null;
+  input.toggleAttribute('list', false);
+  if (one && field?.options.length) input.setAttribute('list', 'words');
+  if (one) at('words').replaceChildren(...(field?.options ?? []).map(o => new Option('', o.words)));
   if (one) (input as HTMLInputElement).type = field?.secret ? 'password' : 'text';
-  if (entry !== input || input.value !== is) { if (input.value !== is) input.value = is; }
+  if (clean(input.value) !== is) input.value = is;
   entry = input;
   judge();
 }
 /** Letters that the typeface has not, and an end that is cut: said while one writes. */
 function judge(): void {
   if (!entry || !own) return;
-  const box = entry.closest<HTMLElement>('[data-kind]')!, not = lacks(own, entry.value), hint = box.querySelector<HTMLElement>('[data-el="hint"]')!, error = box.querySelector<HTMLElement>('[data-el="error"]')!;
+  const box = entry.closest<HTMLElement>('[data-kind]')!, not = lacks(own, clean(entry.value)), hint = box.querySelector<HTMLElement>('[data-el="hint"]')!, error = box.querySelector<HTMLElement>('[data-el="error"]')!;
   const cut = !held && field ? laid(field).cut : false, words = cut ? 'Too long: the end is cut off on the page.' : field?.most && !held && entry.value.length >= field.most ? `No more than ${field.most} letters go in here.` : '';
   entry.setCustomValidity(not.length ? `hikite cannot write these: ${not.slice(0, 8).join(' ')}` : '');
   if (hint.textContent !== words) hint.textContent = words;
@@ -475,8 +498,8 @@ function drop(p: Put): void { away(p); view.focus({ preventScroll: true }); did(
 
 write.addEventListener('submit', e => { e.preventDefault(); if (field) step(1); });
 write.addEventListener('input', () => {
-  if (held?.kind === 'text' && entry) { held.text = entry.value; fit(held); judge(); }
-  else if (field?.kind === 'text' && entry) { values.set(field.name, entry.value); for (const f of placesOf(field.name)) if (f.page === page) drawField(f); judge(); ready(); }
+  if (held?.kind === 'text' && entry) { held.text = clean(entry.value); fit(held); judge(); }
+  else if (field?.kind === 'text' && entry) { values.set(field.name, clean(entry.value)); for (const f of placesOf(field.name)) if (f.page === page) drawField(f); judge(); ready(); }
 });
 write.addEventListener('change', e => {
   if (e.target instanceof HTMLSelectElement) { if (field?.kind === 'choice') change(field, values.get(field.name) ?? [], [...e.target.selectedOptions].map(o => o.value).filter((v, _, all) => v !== '' || all.length > 1)); }
@@ -533,11 +556,12 @@ function plan(): Plan {
     // a form can leave the drawing of its words to the reader. The new one has them drawn, so nothing that was there goes
     if (names.has(f.name) || same(is, first.get(f.name)) && !(draws && f.kind !== 'tick' && String(is))) continue;
     names.add(f.name);
+    if (isUnseen(f)) continue;
     const all = placesOf(f.name), places = all.filter(p => p.kind !== 'tick').map(p => { const { size, lines } = laid(p), side = p.turn % 180; return { ref: p.id, wide: side ? p.high : p.wide, high: side ? p.wide : p.high, turn: p.own, colour: p.colour, size, lines }; });
     // on a page that lies on its side the place is measured as one sees it, and written as it lies in the file
     if (f.kind === 'tick') changes.push({ kind: 'tick', on: all.find(isOn)?.id ?? null, places: all.map(p => p.id) });
     else if (f.kind === 'choice') changes.push({ kind: 'choice', value: is as string[], at: (is as string[]).map(v => f.options.findIndex(o => o.value === v)).filter(i => i >= 0).sort((a, b) => a - b), places });
-    else changes.push({ kind: 'text', value: String(is), places });
+    else changes.push({ kind: 'text', value: f.options.find(o => o.words === is)?.value ?? String(is), places });
   }
   const out: Mark[] = [];
   for (const p of puts) { const b = boxOf(p.box); if (p.kind === 'mark') out.push({ page: p.page, x: b.x, y: b.y, wide: b.wide, shape: p.shape }); else if (p.text.trim()) out.push({ page: p.page, x: b.x, y: b.y, lines: linesOf(p, b.wide), size: p.size }); }
@@ -556,7 +580,7 @@ async function check(bytes: ArrayBuffer, made: Plan): Promise<Open> {
     }
     for (const at of new Set(made.marks.map(m => m.page))) {
       const words = await again.words(at);
-      for (const m of made.marks) if (m.page === at && 'lines' in m) for (const l of m.lines) if (!words.includes(l.text.replace(/\s/g, ''))) throw new Wrong();
+      for (const m of made.marks) if (m.page === at && 'lines' in m) for (const l of m.lines) if (!words.includes(plain(l.text))) throw new Wrong();
     }
     return again;
   } catch (e) { again.close(); throw e; }
@@ -570,16 +594,16 @@ async function picture(from: Open, of: number): Promise<Blob> {
   if (!blob) throw new Error('no picture');
   return blob;
 }
-function back(why: string): void { stopWalk(); rest(); failed(item, why); go('ready'); live.textContent = why; at('notes').hidden = false; at('notes').prepend(make('li', why)); if (field || held) close(false); }
+function back(why: string): void { stopWalk(); rest(); failed(item, why); go('ready'); if (field || held) close(false); note(why); }
 async function start(): Promise<void> {
   settle();
-  if (!item || !pdf || !about || !changed()) return;
+  if (!item || !pdf || !form || !about || !changed()) return;
   // letters that the typeface has not stop the work, and one sees where they are
   const odd = about.fields.find(f => f.kind === 'text' && !same(values.get(f.name), first.get(f.name)) && lacks(own!, String(values.get(f.name))).length), oddPut = puts.find(p => lacks(own!, p.text).length);
   if (odd) return choose(odd, true);
   if (oddPut) { if (shown === 'numbers') face('mark'); return hold(oddPut); }
-  const { file: from } = item, mine = ++run, late = () => mine !== run, made = plan(), end = cuts(), open = pdf, was = from.slice(0, from.size, 'application/pdf');
-  share = 0; stopWalk();
+  const from = form, mine = ++run, late = () => mine !== run, made = plan(), end = cuts(), open = pdf, was = from.slice(0, from.size, 'application/pdf');
+  share = 0; stopWalk(); note('');
   way.removeAttribute('data-is');
   went(item, 0);
   go('working');

@@ -9,6 +9,7 @@ Drawn by a script for hikite on 29 December 2026, MIT as the code: no person and
 | `many.pdf` | 120 pages |
 | `va-21-0966.pdf` | a real form of an office: 64 fields, and a second form inside (XFA) |
 | `dd-0293-locked.pdf` | a real form of an office that is locked against changes |
+| `boxes.pdf` | check boxes that share one name, one of them on; a list where one can also type; the paper size Letter |
 | `password.pdf` | opens only with the password "secret" |
 | `xfa-only.pdf` | a form of XFA alone |
 | `signed.pdf` | has a (made up) digital signature |
