@@ -2,7 +2,7 @@
 id: 05-read-the-page-about-privacy-and-the-licence-befo
 type: text
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro: Say yes to the text of src/privacy.html, or what is wrong.
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: Pedro has said yes to each sentence of src/privacy.html
 claim:
+closed: 2026-12-29
 ---
 
 # Read the page about privacy and the licence before the repo is public

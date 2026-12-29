@@ -39,20 +39,6 @@ The rows in the backlog of armory: AR-23.3 (stage), AR-23.4 (box with handles), 
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
 
-### 05-read-the-page-about-privacy-and-the-licence-befo · Read the page about privacy and the licence before the repo is public (S · needs Pedro)
-
-Pedro read the page on 29 December 2026: "Yes, correct it and remove my email for now". Done: the MIT licence covers the code, and all rights are reserved for the rest; the page says what the host sees; "device" in place of "phone"; no address. Left: his yes to the new words under "What stays on your device" and "Copyright".
-
-When the first tool works, the words under "What stays on your device" are read again: the list "Last on this device" keeps something.
-
-#### For Pedro
-Device: phone
-App: Claude
-Button: Code, new session on this repo
-Paste: Show me each sentence of src/privacy.html, one by one. I say yes or what is wrong.
-You see: a short list of sentences
-Minutes: about 5
-
 ### 07-the-result-page · The result page (M · blocked by 06-first-converter-pictures)
 
 The most important screen: here a person goes on or leaves. It goes into kit/, because every tool needs it. A tool checks its own result before it says "done", and never writes over the original.
@@ -212,6 +198,20 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 05-read-the-page-about-privacy-and-the-licence-befo · Read the page about privacy and the licence before the repo is public (S · closed 2026-12-29)
+
+Pedro read the page on 29 December 2026: "Yes, correct it and remove my email for now". Done: the MIT licence covers the code, and all rights are reserved for the rest; the page says what the host sees; "device" in place of "phone"; no address. Left: his yes to the new words under "What stays on your device" and "Copyright".
+
+When the first tool works, the words under "What stays on your device" are read again: the list "Last on this device" keeps something.
+
+#### For Pedro
+Device: phone
+App: Claude
+Button: Code, new session on this repo
+Paste: Show me each sentence of src/privacy.html, one by one. I say yes or what is wrong.
+You see: a short list of sentences
+Minutes: about 5
 
 ### 04-test-docx-and-pptx-to-pdf-with-ten-public-files · Test DOCX and PPTX to PDF with ten public files (M · closed 2026-12-28)
 
