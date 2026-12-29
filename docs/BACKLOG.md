@@ -113,10 +113,6 @@ Paste: git -C toolkit pull && sh toolkit/guard/ruleset.sh --apply hikite
 You see: the page at apcanario.github.io/hikite, and no line with STOP
 Minutes: about 10
 
-### 28-hikiteos-and-the-three-homes-in-the-look-of-the · hikiteOS and the three homes in the look of the door (M · blocked by 07-the-result-page, 31-the-door-as-a-front-for-armory)
-
-Pedro asked for a try on 28 December 2026: design/tries/os/. His verdict: "this is the way to go". The details are items of their own. A text editor for Word files is a product of its own: what a DOCX holds must come back out unharmed. That is not tested.
-
 ## Inbox
 
 ### 30-polish-the-look-icons-and-interactions · Polish the look: icons and interactions (M)
@@ -165,6 +161,18 @@ Found on 29 December 2026, when the look became a theme (item 31). Each has a ru
 
 public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
 
+### 50-two-tools-for-one-file-ask-what-it-becomes · Two tools for one file: ask what it becomes (S)
+
+Found in HK-28. The homes pass a file to the first tool that takes it, converters before editors. With one tool for a format that is right. With two (JPEG to PNG, JPEG to PDF), or a PDF that one can convert or sign, the second is found only by the search. The approved answer is the screen "can become" of `design/tries/file-first/`. Together with item 07, before the second tool for one format.
+
+### 51-each-tool-takes-the-file-of-the-home-and-writes · Each tool takes the file of the home and writes to the last list (S)
+
+Found in HK-28. The homes give the chosen file to the tool (`kit/pass.ts`) and show what a tool writes (`kit/last.ts`). A tool that does neither works, but the person chooses the file two times and the list stays empty. The page about privacy says today "this is a list of tools, and it opens no file": that sentence is his, and it changes with the first tool. The create apps can write to the same list from their own repos.
+
+### 52-armory-doors-that-are-all-open-and-upright-names · Armory: doors that are all open, and upright names in the rule pack (S)
+
+Found in HK-28. 1: the part `doors` keeps one open and closes the rest. The approved desktop has all open: `src/main.ts` does that with data-controlled. 2: the rule `collide` of the verify pack takes each letter of an upright name as a line of a headline. The names of the doors are therefore headings by role and no h2. Both belong to toolkit.
+
 ## Done
 
 ### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S · closed 2026-12-29)
@@ -212,6 +220,14 @@ Done on 29 December 2026: `front/`, a theme of armory, with its rules, its check
 Pedro, 28 December 2026: "selecting converters first vs uploading a file and the app deciding what it can convert to". Open question, to be settled later. Now the choice of formats stands beside the button for the file. A page that a person reaches from a search (HEIC to JPEG) knows both formats already.
 
 Settled, 29 December 2026. Pedro: "File first indeed", then on a start that took any file: "they need to know what they can or cannot convert", then: "Yeah, this is the right start". The drawing: `design/tries/file-first/`. The list of pairs there is the proposal of the vault; a pair that fails its test goes off the list.
+
+### 28-hikiteos-and-the-three-homes-in-the-look-of-the · hikiteOS and the three homes in the look of the door (M · blocked by 31-the-door-as-a-front-for-armory · closed 2026-12-29)
+
+Pedro asked for a try on 28 December 2026: design/tries/os/. His verdict: "this is the way to go". The details are items of their own. A text editor for Word files is a product of its own: what a DOCX holds must come back out unharmed. That is not tested.
+
+Pedro, 29 December 2026: "The create home is needed as well because that's where groove, etc live. We build the full final homepage, just with things disabled until they are built and added". That takes the place of "show only tools that exist", and nothing waits for the result page any more.
+
+Done on 29 December 2026: `index.html`, `converter.html`, `editor.html`, `create.html`, with `src/`. What is planned stands in `src/planned.ts`; how a tool turns on: `kit/README.md`. Pictures: `front/pictures/homes-*.jpg`. Not seen: a real phone, Safari, Firefox, a screen reader (item 22). Left: 50, 51 and 52.
 
 ### 27-parts-that-armory-lacks-for-hikite · Parts that armory lacks for hikite (M · closed 2026-12-28)
 

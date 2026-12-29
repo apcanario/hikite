@@ -4,6 +4,8 @@ import { join } from 'node:path';
 
 export const PARTS = ['converter', 'editor', 'create'];
 const TYPE = /^[a-z0-9.+-]+\/[a-z0-9.+*-]+$/;
+/** Names that stand beside the tools in the build, or in their storage: hikite.last, hikite/pass/. */
+const TAKEN = ['assets', 'last', 'pass'];
 const list = v => Array.isArray(v) && v.length > 0;
 
 /** What is wrong with one tool.json, in words. An empty list: nothing. */
@@ -11,6 +13,7 @@ export function faults(tool, part, folder) {
   const bad = [], need = (ok, text) => { if (!ok) bad.push(`${part}/${folder}/tool.json: ${text}`); };
   need(/^[a-z][a-z0-9-]*$/.test(tool.id ?? ''), 'id: small letters, digits and hyphens');
   need(tool.id === folder, 'id: the same as the name of the folder');
+  need(!TAKEN.includes(tool.id), `id: "${tool.id}" is a name of hikite itself`);
   for (const key of ['name', 'does']) need(typeof tool[key] === 'string' && tool[key].trim(), `${key}: a text`);
   need(list(tool.words), 'words: what people type to find it');
   if (part === 'create') return need(/^\.\.\/[a-z0-9-]+\/$/.test(tool.address ?? ''), 'address: ../<repo>/'), bad;

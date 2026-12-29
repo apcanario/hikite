@@ -1,12 +1,85 @@
-// The list of the home. No page in here, so a unit test can run it.
-export interface Tool { part: string; id: string; name: string; does: string; words: string[]; address: string }
+// What each home shows, from the tools that are there and the list of what is planned. No page in here, so a unit test can run it. It knows no tool by name.
+import { DOORS, FORMATS, LINES, PARTS, type Line } from './planned.ts';
 
-export const PARTS: Record<string, string> = { converter: 'converter', editor: 'editor', create: 'create' };
-/** The section says the colour: front/theme.css, data-section. */
-export const SECTIONS: Record<string, string> = { converter: 'convert', editor: 'edit', create: 'make' };
+/** One line of tools.json: kit/README.md. */
+export interface Tool { part: string; id: string; name: string; does: string; words: string[]; address: string; takes?: string[]; gives?: string[] }
+/** One thing that a home shows. With no address it is off. */
+export interface Shown { id: string; name: string; does: string; icon?: string; door?: string; address?: string }
+/** One format that goes in: what it becomes now, what it becomes later, and the tool that does it. With no tool it is off. */
+export interface Way { name: string; door: string; now: string[]; later: string[]; tool?: Tool }
+export interface Found { name: string; does?: string; address?: string }
 
-/** The tools that hold each word of the question, in their name, their line or their search words. */
-export function search(tools: Tool[], question: string): Tool[] {
-  const asked = question.toLowerCase().split(/\s+/).filter(Boolean);
-  return tools.filter(t => { const all = [t.name, t.does, ...t.words].join(' ').toLowerCase(); return asked.every(w => all.includes(w)); });
+const fits = (pattern: string, type: string) => pattern === type || pattern.endsWith('/*') && type.startsWith(pattern.slice(0, -1));
+const typesOf = (name: string) => FORMATS[name] ? [FORMATS[name].type, ...FORMATS[name].also ?? []] : [];
+const has = (list: string[] | undefined, name: string) => !!list?.some(p => typesOf(name).some(t => fits(p, t)));
+/** The formats of a list of types. A type that no line knows gets its name from itself. */
+const namesOf = (types: string[] = []) => [...new Set(types.flatMap(p => {
+  const known = Object.keys(FORMATS).filter(name => typesOf(name).some(t => fits(p, t)));
+  return known.length ? known : p.endsWith('/*') ? [] : [p.split('/')[1].replace(/^(x-|vnd\.)+|\+.*$/g, '').toUpperCase()];
+}))];
+const does = (tool: Tool, from: string, to: string) => namesOf(tool.takes).includes(from) && namesOf(tool.gives).includes(to);
+
+/** The door of a tool of the editor: that of its planned line, else that of the first file it takes. */
+function doorOf(tool: Tool): string {
+  const planned = LINES.editor.find(l => l.id === tool.id)?.door, first = namesOf(tool.takes)[0];
+  return planned ?? ({ PDF: 'pdf', XLSX: 'sheets', CSV: 'sheets', PPTX: 'slides' } as Record<string, string>)[first] ?? 'text';
+}
+
+/** The lines of one part in the planned order. A tool that has no line stands before the first one that is off. */
+export function shown(part: string, tools: Tool[]): Shown[] {
+  const own = tools.filter(t => t.part === part), used = new Set<Tool>();
+  const lines = LINES[part].map((line: Line): Shown => {
+    const same = own.find(t => t.id === line.id), tool = same ?? (line.from && line.to ? own.find(t => does(t, line.from!, line.to!)) : undefined);
+    if (same) used.add(same);
+    return { id: line.id, name: same?.name ?? line.name, does: line.does ?? tool?.does ?? '', icon: line.icon, door: line.door, address: tool?.address };
+  });
+  const more = own.filter(t => !used.has(t)).map((t): Shown => ({ id: t.id, name: t.name, does: t.does, door: part === 'editor' ? doorOf(t) : undefined, address: t.address }));
+  const off = lines.findIndex(l => !l.address);
+  lines.splice(off < 0 ? lines.length : off, 0, ...more);
+  return lines;
+}
+
+/** What stands in one door of hikiteOS: all that is on, and what is off as long as there is room for it. */
+export function front(part: string, tools: Tool[], room = 6): Shown[] {
+  const all = shown(part, tools);
+  if (part === 'editor') return DOORS.editor.map(d => ({ ...d, name: d.front ?? d.name, address: all.some(l => l.door === d.id && l.address) ? `editor.html#${d.id}` : undefined })).filter(d => d.front || d.address);
+  let free = room - all.filter(l => l.address).length;
+  return all.filter(l => l.address || free-- > 0);
+}
+
+/** Every format that goes in, by door. */
+export function ways(tools: Tool[]): Way[] {
+  const own = tools.filter(t => t.part === 'converter'), names = new Set([...Object.keys(FORMATS), ...own.flatMap(t => namesOf(t.takes))]);
+  return [...names].flatMap(name => {
+    const takers = own.filter(t => namesOf(t.takes).includes(name) && namesOf(t.gives).some(to => to !== name)), planned = FORMATS[name]?.to ?? [];
+    const can = new Set(takers.flatMap(t => namesOf(t.gives)).filter(to => to !== name));
+    if (!can.size && !planned.length) return [];
+    const type = takers[0]?.takes?.find(p => namesOf([p]).includes(name)) ?? '';
+    const door = FORMATS[name]?.door || (type.startsWith('image/') ? 'pictures' : 'documents');
+    return [{ name, door, now: [...planned.filter(to => can.has(to)), ...[...can].filter(to => !planned.includes(to))], later: planned.filter(to => !can.has(to)), tool: takers[0] }];
+  });
+}
+
+/** What the window for files lets a person choose: types, and ends of names for what a device has no type for. */
+export function accept(tools: Tool[], only?: string): string {
+  const types = only && FORMATS[only] ? typesOf(only) : tools.flatMap(t => t.takes ?? []), names = only ? [only] : namesOf(types);
+  return [...new Set([...types, ...names.flatMap(n => (FORMATS[n]?.ends ?? []).map(e => `.${e}`))])].join(',');
+}
+/** The tool that takes this file. Its type first; a file with none is known by the end of its name. */
+export function toolFor(file: { name: string; type: string }, tools: Tool[]): Tool | undefined {
+  const end = file.name.split('.').pop()!.toLowerCase(), name = Object.keys(FORMATS).find(n => FORMATS[n].ends.includes(end));
+  return tools.find(t => t.takes?.some(p => fits(p, file.type))) ?? (name ? tools.find(t => has(t.takes, name)) : undefined);
+}
+
+/** What the search finds: the tools, what is planned, and each pair of formats. What is on comes first. */
+export function search(tools: Tool[], question: string, most = 8): Found[] {
+  const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), asked = plain(question).split(/\s+/).filter(Boolean);
+  const all: (Found & { words: string })[] = tools.map(t => ({ name: t.name, does: t.does, address: t.address, words: t.words.join(' ') }));
+  for (const { id } of PARTS) if (id !== 'converter') all.push(...shown(id, tools).filter(l => !l.address).map(l => ({ name: l.does && l.name === 'New, empty' ? l.does : l.name, words: `${l.does} ${l.door ?? ''} ${id}` })));
+  for (const way of ways(tools)) for (const to of [...way.now, ...way.later]) {
+    const tool = way.now.includes(to) ? tools.find(t => t.part === 'converter' && does(t, way.name, to)) : undefined;
+    all.push({ name: `${way.name} to ${to}`, address: tool?.address, words: `${FORMATS[way.name]?.words ?? ''} ${FORMATS[to]?.words ?? ''} ${way.door} ${FORMATS[to]?.door ?? ''} convert` });
+  }
+  const hits = all.filter(f => { const text = plain(`${f.name} ${f.does ?? ''} ${f.words}`); return asked.every(w => text.includes(w)); });
+  return [...hits.filter(f => f.address), ...hits.filter(f => !f.address)].slice(0, most).map(({ name, does, address }) => ({ name, does, address }));
 }

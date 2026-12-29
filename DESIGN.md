@@ -15,6 +15,7 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
 - **A vertical line of one row stands on the line of the next** when both are near each other. Move the line, not the design: groove, 29 December 2026.
 - Large words are light; the picture is large and the actions are under the thumb.
 - **Colour is the section:** coral converts, aqua blue edits, yellow-orange makes. It is on the icon and on the filled action, never on words. The values: `design/tries/os-colour/colour.css`.
+- **What is not built yet** is there and plainly off: no ground, no sign, quiet words that one can still read, and the word "later". The filled field is empty until it can do something (Pedro, 29 December 2026: "just with things disabled until they are built and added").
 - **Icons:** the line set, `design/icons/line/`, with its rules. Each shows the thing itself, in one colour, with one part filled. An icon never stands without its word.
 - The person starts the work. Before it starts, the tool says what gets lost.
 - The line over a photo is light with a dark edge in both modes.

@@ -1,5 +1,5 @@
 # hikite create
-Six apps that live in their own repos and run on their own. Here is only the address of each one, so that the home finds them.
+Six apps that live in their own repos and run on their own. Here is only the address of each one, so that the homes find them. The home of create is `create.html`.
 
 | Here | Repo of apcanario |
 |---|---|

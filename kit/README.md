@@ -16,13 +16,24 @@ Each tool says what it is. The home, the search and the next step after a result
 
 `tools.mjs` checks all of this. A fault stops the build.
 
+## How a tool turns on
+The homes show all that is planned, and what is not built is off: it says "later" and takes no press. A `tool.json` turns it on, and no home changes.
+- **The converter:** each format that the tool takes, with what it gives; the formats it does not give yet stand behind "later". The line "HEIC to JPEG" in hikiteOS goes on with any tool that does that pair. "Open a file" and "Choose a file" go on with the first tool.
+- **The editor:** the line with the same `id` (`text`, `sign-pdf`, `join-pdf`, `sheets`, `slides`). Any other id stands in the door of the first file that it takes. "Open a document" goes on too.
+- **create:** the line with the same `id`.
+- **No line for it?** It shows all the same, before the first line that is off, and the search finds it by its `words`. A line in `src/planned.ts` gives a place, an icon and a short text; no tool needs one.
+
+## Last on this device
+`last.ts`. A tool calls `remember('<its id>', '<name of the file or the work>')` when something is saved, and only then. The homes read the list, the newest first, and a press opens the tool. The key is `hikite.last`, a list of `{ tool, name, at }`. The name stays on the device; the page about privacy is read again before the first tool writes one.
+
 ## look/
 The fonts of the look, with their licences. `npm run look` copies them from `front/fonts/`, so a tool finds all that it needs in its own folder, in `kit/` and in `lib/`. The look itself stands in `look.css` beside each page: a new tool brings its own and changes no other.
 
 ## Storage
-All pages of one GitHub account share one storage. A tool keeps its things under `hikite.<id>`, and nothing else.
+All pages of one GitHub account share one storage. A tool keeps its things under `hikite.<id>`, and nothing else but `hikite.last`, by way of `last.ts`.
 
-## Passing a file (the form is fixed, the code comes with the first tool that needs it)
+## Passing a file
+`pass.ts`: `pass(file, from, address)` puts it down and gives the address to open; `passed()` takes it, or gives null. The homes pass the file that a person chooses, so each tool calls `passed()` when its page opens. One that does not opens empty, and the person chooses the file again.
 1. The sender writes the file to the private storage of the browser (OPFS), in `hikite/pass/<random id>/`, beside a note: name, type, sender, time.
 2. It opens `<address>#from=<random id>`.
 3. The receiver copies the file and deletes the folder. What is older than 24 hours goes.

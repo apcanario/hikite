@@ -23,7 +23,7 @@ The text above this heading belongs to the shared process (toolkit `template/`).
 | `create/<id>/` | the address of an app in another repo. No code |
 | `kit/` | what all tools share: `tool.json` and its check, and the fonts (`kit/README.md`) |
 | `front/` | the look as a theme of armory, its few own rules, and a page of its parts to press (`front/README.md`) |
-| `src/`, `index.html` | the home, which becomes hikiteOS. It knows no tool by name |
+| `index.html`, `converter.html`, `editor.html`, `create.html`, `src/` | hikiteOS and the three homes. They know no tool by name; what is planned stands in one list, `src/planned.ts` (`src/README.md`) |
 | `lib/` | parts from armory, with a lock. Never edit them |
 | `tools/` | the scripts of the build. Not the tools of people |
 
@@ -35,7 +35,7 @@ The text above this heading belongs to the shared process (toolkit `template/`).
 3. Its markup is that of armory (`data-part`, `lib/<part>.json`), and it links `./look.css`. `npm run look` makes that file from the parts that the page names. No colour and no font stands in a tool: names `--a-...` (`front/README.md`).
 4. It imports from its own folder, `kit/` and `lib/` only. An engine comes with the first use (`await import`), never with the page.
 5. Look inside each engine for its licence before it comes in: a package can say MIT and hold LGPL. AGPL never comes into this repo.
-6. A line in `docs/CHANGELOG.md`. You change no other tool and no list.
+6. A line in `docs/CHANGELOG.md`. You change no other tool, no home and no list: its `tool.json` turns it on (`kit/README.md`).
 
 ## Stack
 TypeScript, Vite, no framework. Types only (`erasableSyntaxOnly`): no `enum`, no `namespace`. npm, no workspaces.
