@@ -1,12 +1,17 @@
 // Pages of PDFs into a new PDF, by pdf-lib. What pdf-lib leaves to its user is done here: a page that is taken brings no other page with it, what is filled in stays to be read, and a hidden layer stays hidden.
 // The engine is given, so that a unit test can run this with no worker.
-import type { PDFArray, PDFContext, PDFDict, PDFDocument, PDFField, PDFObject, PDFRef, PDFStream } from '../../kit/pdf-lib/pdf-lib.esm.min.js';
+import type { PDFArray, PDFContext, PDFDict, PDFDocument, PDFField, PDFNumber, PDFObject, PDFRef, PDFStream } from '../../kit/pdf-lib/pdf-lib.esm.min.js';
 type Lib = typeof import('../../kit/pdf-lib/pdf-lib.esm.min.js');
 /** Page `at` of file `source`, both from 0, with the turn that a person gave it. */
 export interface Take { source: number; at: number; turned: number }
 
 /** A field holds letters that the font of a form does not have, and its file has no drawing of them. */
 export class NoLetters extends Error {}
+
+/** Where a field was drawn here, on page `at`: the check of the result does not compare that place with the original, which may show nothing there. */
+export interface Drawn { at: number; box: [number, number, number, number] }
+const places = new WeakMap<PDFDocument, Drawn[]>();
+export const drawnIn = (doc: PDFDocument): Drawn[] => places.get(doc) ?? [];
 
 export async function open(lib: Lib, bytes: ArrayBuffer): Promise<PDFDocument> {
   const doc = await lib.PDFDocument.load(bytes, { updateMetadata: false });
@@ -20,7 +25,11 @@ export async function open(lib: Lib, bytes: ArrayBuffer): Promise<PDFDocument> {
 function draw(lib: Lib, doc: PDFDocument): void {
   const { PDFName, PDFDict } = lib, N = (word: string) => PDFName.of(word), { context } = doc, own = context.lookup(doc.catalog.get(N('AcroForm')));
   if (!(own instanceof PDFDict)) return;
-  const all = String(context.lookup(own.get(N('NeedAppearances')))) === 'true', form = doc.getForm();
+  const all = String(context.lookup(own.get(N('NeedAppearances')))) === 'true', form = doc.getForm(), here: Drawn[] = [], notes = doc.getPages().map(p => { const list = context.lookup(p.node.get(N('Annots'))); return list instanceof lib.PDFArray ? list.asArray().map(o => context.lookup(o)) : []; });
+  places.set(doc, here);
+  // pdf-lib reads the size of the letters only where it stands plainly, at the field: not "\\057Helv 12 Tf", and not that of the whole form
+  const look = (dict: PDFDict | undefined): PDFObject | undefined => { const own = context.lookup(dict?.get(N('DA'))); if (own || !dict) return own; const up = context.lookup(dict.get(N('Parent'))); return up instanceof PDFDict ? look(up) : undefined; };
+  const plain = (dict: PDFDict) => { const one = look(dict) ?? context.lookup(own.get(N('DA'))); if (one instanceof lib.PDFString || one instanceof lib.PDFHexString) dict.set(N('DA'), lib.PDFString.of(one.decodeText())); };
   /** Is there a drawing with words in it? */
   const isDrawn = (field: PDFField) => field.acroField.getWidgets().every(({ dict }) => {
     const box = context.lookup(dict.get(N('AP'))), one = box instanceof PDFDict ? context.lookup(box.get(N('N'))) : undefined;
@@ -31,7 +40,12 @@ function draw(lib: Lib, doc: PDFDocument): void {
     let value = '';
     try { value = [field.getText?.() ?? (words ? field.getSelected?.() : '') ?? ''].flat().join(''); } catch { continue; } // words with their own look: what is drawn stays
     if (field.isPassword?.() || !(all && words && value || field.needsAppearancesUpdate())) continue;
-    try { field.defaultUpdateAppearances(form.getDefaultFont()); } catch { if (value.trim() && !isDrawn(field)) throw new NoLetters(value); }
+    const boxes = field.acroField.getWidgets().map(w => w.dict);
+    for (const dict of [field.acroField.dict, ...boxes]) plain(dict);
+    try {
+      field.defaultUpdateAppearances(form.getDefaultFont());
+      if (value.trim()) for (const dict of boxes) { const at = notes.findIndex(all => all.includes(dict)), rect = context.lookup(dict.get(N('Rect'))); if (at >= 0 && rect instanceof lib.PDFArray) here.push({ at, box: rect.asArray().map(n => (context.lookup(n) as PDFNumber).asNumber()) as Drawn['box'] }); }
+    } catch { if (value.trim() && !isDrawn(field)) throw new NoLetters(value); }
   }
 }
 

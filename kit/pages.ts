@@ -196,7 +196,7 @@ export function pagesPage<S extends Source>(own: Tool<S>): void {
     if (own.many && reading) { line.push(...files); return; }
     line = own.many ? [...files] : files.slice(0, 1);
     off.abort();
-    const mine = off = new AbortController(), join = own.many && now() !== 'result' && sources.length > 0, bad: [File, Refused][] = own.many ? [] : files.slice(1).map(f => [f, new Refused('', 'This tool takes one PDF at a time.')]), after = now() === 'result';
+    const mine = off = new AbortController(), join = own.many && now() !== 'result' && sources.length > 0, bad: [File, Refused][] = [], after = now() === 'result';
     if (after) clear();
     // the pages that are there go when the new file is open, and not before
     let fresh = !join;
@@ -230,6 +230,8 @@ export function pagesPage<S extends Source>(own: Tool<S>): void {
     clearTimeout(slow);
     if (mine !== off) return;
     reading = false;
+    // the reason of the file that was read comes first
+    if (!own.many) for (const f of files.slice(1)) bad.push([f, new Refused('', 'This tool takes one PDF at a time.')]);
     if (first && first !== given) remember(own.id, first);
     if (!sources.length) return refuse(bad[0]![1].is, bad[0]![1].message);
     nope.hidden = true; delete main.dataset.plus;

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import * as lib from '../../kit/pdf-lib/pdf-lib.esm.min.js';
-import { NoLetters, open, write } from './copy.ts';
+import { drawnIn, NoLetters, open, write } from './copy.ts';
 import letter from './samples/letter.pdf?inline';
 import { about, outputs } from './words.ts';
 
@@ -35,10 +35,10 @@ test('what is filled in stays as a drawing, a link to the web stays, and a link 
   expect(doc.catalog.has(N('AcroForm'))).toBe(false);
 });
 /** A form of text fields as other programs write them: `old`: the drawing that is there, if any; `need`: the reader has to draw them all. */
-async function form(values: string[], old?: string, need = false) {
+async function form(values: string[], old?: string, need = false, da = '/Helv 12 Tf 0 g', high = 30) {
   const made = await lib.PDFDocument.create({ updateMetadata: false }), { context } = made, page = made.addPage([300, 300]).node;
   const font = context.register(context.obj({ Type: 'Font', Subtype: 'Type1', BaseFont: 'Helvetica' }));
-  const fields = values.map((value, i) => context.register(context.obj({ Type: 'Annot', Subtype: 'Widget', FT: 'Tx', T: lib.PDFHexString.fromText(`f${i}`), V: lib.PDFHexString.fromText(value), DA: lib.PDFString.of('/Helv 12 Tf 0 g'), F: 4, Rect: [20, 20 + i * 40, 280, 50 + i * 40],
+  const fields = values.map((value, i) => context.register(context.obj({ Type: 'Annot', Subtype: 'Widget', FT: 'Tx', T: lib.PDFHexString.fromText(`f${i}`), V: lib.PDFHexString.fromText(value), ...da ? { DA: lib.PDFString.of(da) } : {}, F: 4, Rect: [20, 20 + i * 40, 280, 20 + high + i * 40],
     ...old === undefined ? {} : { AP: { N: context.register(context.stream(old, { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 260, 30], Resources: { Font: { Helv: font } } })) } } })));
   page.set(N('Annots'), context.obj(fields));
   made.catalog.set(N('AcroForm'), context.obj({ Fields: fields, DA: lib.PDFString.of('/Helv 12 Tf 0 g'), DR: { Font: { Helv: font } }, ...need ? { NeedAppearances: true } : {} }));
@@ -58,6 +58,14 @@ test('a form whose values are not drawn, or drawn in an old way: they are in the
   expect(await one(await form(['HELLO ONE', 'HELLO TWO']))).toEqual(['HELLO ONE', 'HELLO TWO']);
   expect(await one(await form(['HELLO ONE', 'HELLO TWO'], '/Tx BMC EMC', true)), 'the empty drawing is old').toEqual(['HELLO ONE', 'HELLO TWO']);
   expect(await one(await form(['HELLO'], 'BT /Helv 12 Tf (AS DRAWN) Tj ET')), 'a good drawing stays').toEqual(['AS DRAWN']);
+});
+test('the letters have the size that the form asks for, however it is written, and the drawn places are told', async () => {
+  for (const da of ['/Helv 12 Tf 0 g', '\\057Helv 12 Tf 0 g', '']) {
+    const doc = await open(lib, await form(['HELLO'], undefined, true, da, 90)), out = (await inside(await write(lib, [doc], [{ source: 0, at: 0, turned: 0 }]))).doc;
+    const box = out.context.lookup((out.context.lookup(notes(out)[0]!.get(N('AP'))) as lib.PDFDict).get(N('N')));
+    expect(String.fromCharCode(...lib.decodePDFRawStream(box as lib.PDFRawStream).decode()), da).toMatch(/ 12 Tf/);
+    expect(drawnIn(doc)).toEqual([{ at: 0, box: [20, 20, 280, 110] }]);
+  }
 });
 test('a value in letters that nobody can draw here is no loss without a word: the file is refused, but one that is drawn already goes', async () => {
   await expect(form(['\u6771\u4eac', 'HELLO']).then(b => open(lib, b))).rejects.toBeInstanceOf(NoLetters);

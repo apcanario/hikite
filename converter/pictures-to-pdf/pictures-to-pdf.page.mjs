@@ -51,6 +51,20 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.close();
   });
 
+  test('small pictures with hard edges: a code of squares, an icon, a thin strip, in both papers and turned', async ({ browser }) => {
+    test.setTimeout(90_000);
+    const t = await open(browser);
+    /** Black and white squares, `cells` across, each `dots` wide. */
+    const squares = (cells, dots, down = cells) => t.page.evaluate(([cells, dots, down]) => { const c = document.createElement('canvas'), p = c.getContext('2d'); c.width = cells * dots; c.height = down * dots; p.fillStyle = '#fff'; p.fillRect(0, 0, c.width, c.height); p.fillStyle = '#000'; let n = 7; for (let y = 0; y < down; y++) for (let x = 0; x < cells; x++) { n = n * 1103515245 + 12345 & 0x7fffffff; if (n >> 16 & 1) p.fillRect(x * dots, y * dots, dots, dots); } return c.toDataURL().split(',')[1]; }, [cells, dots, down]).then(b => Buffer.from(b, 'base64'));
+    const all = []; for (const [cells, dots, down] of [[29, 1], [29, 4], [29, 10], [57, 1], [57, 8], [16, 1], [32, 1], [64, 1], [300, 1, 80], [3000, 1, 4], [3, 1], [1000, 3]]) all.push({ name: `${cells}-${dots}.png`, buffer: await squares(cells, dots, down) });
+    for (const paper of ['Its own shape', 'A4 paper']) for (const turn of [false, true]) {
+      await t.give(...all); await t.at('ready'); await t.goal(paper);
+      if (turn) { await t.tool('every').click(); await t.tool('right').click(); }
+      await t.work();
+    }
+    await t.close();
+  });
+
   test('a file that does not go: what it is and a way on; and beside good ones it is named', async ({ browser }) => {
     const t = await open(browser), leaf = t.page.locator('#leaf'), photo = sample('pictures-to-pdf', 'photo.jpg');
     for (const [name, buffer, says] of [['a.jpg', photo.subarray(0, 300), /This JPEG is broken/], ['a.pdf', Buffer.from('%PDF-1.7'), /This is a PDF already/], ['a.jpg', Buffer.from('\0\0\0\x18ftypheic\0\0\0\0mif1', 'latin1'), /Inside, this file is HEIC/], ['a.png', Buffer.from('Dear'), /no picture that hikite knows/], ['a.webp', Buffer.alloc(0), /This file is empty/]]) {

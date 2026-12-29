@@ -171,6 +171,19 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.close();
   });
 
+  test('forms whose words are not drawn in the file go through the check, and their words are in the new one', async ({ browser }) => {
+    const t = await open(browser);
+    await t.give('form.pdf'); await t.at('ready');
+    await t.tick(2).check(); await t.tool('right').click();
+    await t.work();
+    const { bytes } = await t.save();
+    expect(await pagesIn(bytes)).toHaveLength(5);
+    // the ink of a word is not the white of an empty field
+    const dots = Array.from({ length: 60 }, (_, i) => [0, .12 + i * .002, 1 - 522 / 842]);
+    expect((await t.look(bytes, dots)).some(c => c[0] < 160)).toBe(true);
+    await t.close();
+  });
+
   test('a file that is added while others are read joins them', async ({ browser }) => {
     const t = await open(browser);
     await t.page.evaluate(() => { const own = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = async function () { await new Promise(ok => setTimeout(ok, 250)); return own.call(this); }; });

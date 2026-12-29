@@ -2,7 +2,7 @@
 import { Failed, pagesPage, Refused, type Job, type Leaf, type Source } from '../../kit/pages.ts';
 import { named, newName, pagesOf } from '../../kit/pages-words.ts';
 import { isRight, type Must } from '../../kit/pdf-check.ts';
-import { LOOK, small } from '../../kit/pdf-read.ts';
+import { dotsOf } from '../../kit/pdf-read.ts';
 import { resultPage, type Result } from '../../kit/result.ts';
 import { place, type Paper } from './paper.ts';
 import { read } from './picture.ts';
@@ -46,7 +46,16 @@ async function make({ goal, leaves, off, step }: Job<Picture>): Promise<Result> 
       worker.postMessage({ paper, pages: leaves.map(l => ({ file: l.source.file, facts: l.source.facts, turned: l.turned })) } satisfies Ask);
     });
   } finally { worker.terminate(); }
-  const must = (l: Leaf<Picture>): Must => { const p = place(paper, l.width, l.height); return { width: p.width, height: p.height, far: l.source.facts.print ? 90 : undefined, part: { x: p.x / p.width, y: p.y / p.height, width: p.w / p.width, height: p.h / p.height }, look: async () => small(await draw(l.source.file, LOOK), l.turned) }; };
+  // the page as it must be: the picture in its place, with its turn, made larger with hard edges as an engine for PDF does it
+  const must = (l: Leaf<Picture>): Must => { const p = place(paper, l.width, l.height); return { width: p.width, height: p.height, far: l.source.facts.print ? 60 : undefined, async look(s) {
+    const canvas = document.createElement('canvas'), picture = await createImageBitmap(l.source.file), pen = canvas.getContext('2d')!, lies = l.turned % 180 > 0, [w, h] = lies ? [p.h * s, p.w * s] : [p.w * s, p.h * s];
+    canvas.width = dotsOf(p.width, s); canvas.height = dotsOf(p.height, s);
+    pen.fillStyle = '#fff'; pen.fillRect(0, 0, canvas.width, canvas.height);
+    pen.imageSmoothingEnabled = w < picture.width; pen.imageSmoothingQuality = 'medium';
+    pen.translate(p.width * s / 2, p.height * s / 2); pen.rotate(l.turned * Math.PI / 180); pen.drawImage(picture, -w / 2, -h / 2, w, h);
+    picture.close();
+    return canvas;
+  } }; };
   if (!await isRight(made, leaves.map(must), off)) throw new Failed('The new PDF was not right when it was opened again, so it is not kept.');
   const { file } = leaves[0]!.source;
   return { file: new File([made], newName(file.name, '', 'pdf'), { type: 'application/pdf' }), was: file, size: pagesOf(leaves.length), lost: about(paper, leaves.map(l => l.source)).lost, seen: false };

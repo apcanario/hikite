@@ -27,7 +27,7 @@ export class PDFPageLeaf extends PDFDict { getInheritableAttribute(key: PDFName)
 export class PDFPage { static of(leaf: PDFPageLeaf, ref: PDFRef, doc: PDFDocument): PDFPage; getRotation(): { angle: number }; readonly node: PDFPageLeaf; readonly ref: PDFRef }
 export interface PDFFont { name: string }
 /** One field. Which of the ways to its value it has: that depends on its kind. */
-export interface PDFField { getText?(): string | undefined; getSelected?(): string[] | string | undefined; isPassword?(): boolean; needsAppearancesUpdate(): boolean; defaultUpdateAppearances(font: PDFFont): void; acroField: { getWidgets(): { dict: PDFDict }[] } }
+export interface PDFField { getText?(): string | undefined; getSelected?(): string[] | string | undefined; isPassword?(): boolean; needsAppearancesUpdate(): boolean; defaultUpdateAppearances(font: PDFFont): void; acroField: { dict: PDFDict; getWidgets(): { dict: PDFDict }[] } }
 export interface PDFForm { getFields(): PDFField[]; getDefaultFont(): PDFFont }
 export class PDFDocument {
   static load(bytes: Uint8Array | ArrayBuffer, options?: { ignoreEncryption?: boolean; updateMetadata?: boolean; parseSpeed?: number }): Promise<PDFDocument>;
