@@ -148,6 +148,60 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await no.close();
   });
 
+  test('a file that takes long to read does not stop the page: the next one comes in at once', async ({ browser }) => {
+    // the first file keeps the worker busy with no end, as a crafted one could
+    const t = await open(browser, { worker: `{ const own = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = function () { if (this.size === 777) for (;;); return own.call(this); }; }\n` });
+    await t.give('long.heic', Buffer.concat([Buffer.from('\0\0\0\x18ftypheic\0\0\0\0mif1', 'latin1'), Buffer.alloc(757)]));
+    await t.at('reading');
+    await t.give('photo.jpg', sample('photo.jpg'));
+    await t.at('ready');
+    await expect(t.page.locator('#name')).toHaveText('photo.jpg');
+    await t.close();
+  });
+
+  test('when libwebp does not load it says so, and not that there is no room', async ({ browser }) => {
+    for (const what of ['**/webp_enc-*.js', '**/webp_enc-*.wasm']) {
+      const t = await open(browser, { worker: NO_WEBP });
+      await t.page.context().route(what, r => r.abort());
+      await t.give('see-through.png', sample('see-through.png'));
+      await t.at('ready');
+      await t.page.getByRole('radio', { name: 'WebP' }).click();
+      await t.main.click();
+      await expect(t.page.getByText('The part that writes a WebP did not load. Go online one time and try again')).toBeVisible();
+      await t.at('ready');
+      await t.close();
+    }
+  });
+
+  test('a person who came straight to the tool has its search and its recent files with no network; and when the list does not load, that is said', async ({ browser }) => {
+    const t = await open(browser, { serviceWorkers: 'allow' }), ask = t.page.getByRole('combobox', { name: 'What do you need?' });
+    await t.page.evaluate(() => navigator.serviceWorker.ready);
+    await t.give('photo.jpg', sample('photo.jpg'));
+    await t.at('ready');
+    // a tool that came later: this shell is the same one, and its list is the new one
+    await t.page.context().route('**/tools.json', async r => { const all = await (await r.fetch()).json(); await r.fulfill({ json: [...all, { part: 'converter', id: 'later-one', name: 'Something new', does: '', words: ['brandnew'], address: 'later-one/' }] }); });
+    await t.page.reload({ waitUntil: 'networkidle' });
+    await t.page.context().unroute('**/tools.json');
+    await t.page.context().setOffline(true);
+    await t.page.reload({ waitUntil: 'networkidle' });
+    await ask.fill('brandnew');
+    await expect(t.page.getByRole('option').first()).toHaveText('Something new');
+    await ask.fill('heic to jpeg');
+    await expect(t.page.getByRole('option').first()).toHaveText('HEIC to JPEG');
+    await expect(t.page.getByRole('option').first()).not.toHaveAttribute('aria-disabled', 'true');
+    await t.page.keyboard.press('Escape');
+    await t.page.getByRole('button', { name: 'Menu' }).click();
+    await expect(t.page.locator('#last a')).toHaveText(['photo.jpg']);
+    await t.close();
+    const no = await browser.newPage({ serviceWorkers: 'block' });
+    await no.route('**/tools.json', r => r.abort());
+    await no.goto(`${site.origin}/pictures/`, { waitUntil: 'networkidle' });
+    await no.getByRole('combobox', { name: 'What do you need?' }).fill('heic');
+    await expect(no.getByText('The list of tools did not load. Try it again.')).toBeVisible();
+    await expect(no.getByRole('option')).toHaveCount(0);
+    await no.close();
+  });
+
   test('a HEIC opens with no network from the second time on', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' }), page = await context.newPage(), asked = [];
     context.on('request', r => asked.push(r.url()));

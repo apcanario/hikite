@@ -11,7 +11,7 @@ import { bar, toolsOf } from '../../kit/bar.ts';
 import { keep, offline } from '../../kit/offline.ts';
 import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
-import { named, read, type Facts, type Goal, type Kind } from './file.ts';
+import { named, type Facts, type Goal, type Kind } from './file.ts';
 import { about, count, isRead, isTooLarge, KINDS, NAME, newName, others, refusal, unread } from './words.ts';
 import licence1 from './libwebp/LICENSE-jSquash.txt?url&no-inline';
 import licence2 from './libwebp/LICENSE-libwebp.txt?url&no-inline';
@@ -139,15 +139,18 @@ async function take(next: Item): Promise<void> {
     const is = named(new Uint8Array(await next.file.slice(0, 1024).arrayBuffer()));
     if (mine !== turn) return;
     if (!isRead(is)) return no(is, refusal(is, next.file.size));
-    const says = await read(new Uint8Array(await next.file.arrayBuffer()));
-    if (mine !== turn) return;
-    if (!says) return no(is, refusal(is, next.file.size));
-    if (says.not) return no(is, unread(says.not));
-    if (isTooLarge(says)) return no(is, refusal(is, next.file.size, says));
-    const good = next.file.slice(0, next.file.size, says.type); // with its true type
-    ask({ do: 'look', file: good, alpha: says.alpha, p3: says.p3 }, answer => {
+    let says: Facts | null = null;
+    ask({ do: 'look', file: next.file }, answer => {
+      if ('says' in answer) {
+        says = answer.says;
+        if (says && !says.not && !isTooLarge(says)) return; // it is opened now
+        rest();
+        return no(is, !says ? refusal(is, next.file.size) : says.not ? unread(says.not) : refusal(is, next.file.size, says));
+      }
       rest();
-      if (!('clear' in answer)) return no(is, 'bad' in answer && answer.bad === 'engine' ? WHY.engine : refusal(is, next.file.size, 'bad' in answer && answer.bad === 'large' ? says : undefined));
+      if (!('clear' in answer)) return no(is, 'bad' in answer && answer.bad === 'heic' ? WHY.heic : refusal(is, next.file.size, 'bad' in answer && answer.bad === 'large' && says ? says : undefined));
+      if (!says) return;
+      const good = next.file.slice(0, next.file.size, says.type); // with its true type
       clearTimeout(slow);
       facts = says; clear = answer.clear; own = is; look = answer.view;
       at('nope').hidden = true;
@@ -213,7 +216,7 @@ function walk(goal: number, end?: () => void): void {
   };
   tick(start);
 }
-const WHY = { broken: 'The browser could not open the picture.', large: 'There is not enough room in this browser for a picture of this size.', wrong: 'The new file was not right when it was opened again, so it is not kept.', engine: 'The part that opens a HEIC did not load. Go online one time and try again: then it stays on this device.' };
+const WHY = { broken: 'The browser could not open the picture.', large: 'There is not enough room in this browser for a picture of this size.', wrong: 'The new file was not right when it was opened again, so it is not kept.', heic: 'The part that opens a HEIC did not load. Go online one time and try again: then it stays on this device.', webp: 'The part that writes a WebP did not load. Go online one time and try again: then it stays on this device.' };
 function back(why: string): void { stopWalk(); rest(); failed(item, why); go('ready'); way.removeAttribute('data-off'); }
 function start(): void {
   if (!item || !facts) return;
@@ -251,7 +254,7 @@ tool.addEventListener('click', e => {
   else if (button.value === 'convert') start();
   else if (button.value === 'stop') back('Stopped. The original is not changed.');
 });
-void toolsOf('../').catch(() => []).then(tools => bar(tools, '../'));
+void toolsOf('../').catch(() => null).then(tools => bar(tools, '../'));
 // the licences go out with the engine
 for (const href of [licence1, licence2, licence3]) document.head.append(Object.assign(document.createElement('link'), { rel: 'license', href }));
 offline();

@@ -1,21 +1,22 @@
 // The work, in a worker: the page stays quick, and Stop ends it at once. It gets a copy of the file and never writes to the original.
 import { read, type Facts, type Goal } from './file.ts';
 import { openTiff, strong, writeTiff, type Dots } from './tiff.ts';
-import { holdsClear, isOwn } from './words.ts';
+import { holdsClear, isOwn, isTooLarge } from './words.ts';
 import { pictureOf, writeBmp, writePdf } from './write.ts';
 import heifAt from './libheif/libheif.js?url&no-inline';
 import engineAt from './libwebp/webp_enc.js?url';
 import wasmAt from './libwebp/webp_enc.wasm?url';
 
-export type Ask = { do: 'look'; file: Blob; alpha: boolean; p3: boolean } | { do: 'turn'; file: Blob; to: Goal; clear: boolean; p3: boolean };
-/** step: how many of the four are done. bad: `broken` does not open, `large` has no room here, `wrong` the result is not what it should be, `engine` did not load. */
+export type Ask = { do: 'look'; file: Blob } | { do: 'turn'; file: Blob; to: Goal; clear: boolean; p3: boolean };
+/** step: how many of the four are done. bad: `broken` does not open, `large` has no room here, `wrong` the result is not what it should be, `heic` and `webp` the engine for it did not load. */
+/** says: what the file says of itself, before it is opened. It is read here, for a broken or a crafted one can take long. */
 /** view: how it looks, when a browser cannot draw the file itself. */
 /** used: the engine that has just done its work. */
-export type Answer = { used: string } | { clear: boolean; view?: Blob } | { step: number } | { done: Blob; width: number; height: number; view?: Blob } | { bad: 'broken' | 'large' | 'wrong' | 'engine' };
+export type Answer = { used: string } | { says: Facts | null } | { clear: boolean; view?: Blob } | { step: number } | { done: Blob; width: number; height: number; view?: Blob } | { bad: 'broken' | 'large' | 'wrong' | 'heic' | 'webp' };
 
 const QUALITY = .92, SMALL = 16;
 const tell = (answer: Answer) => postMessage(answer);
-class Bad extends Error { why: 'broken' | 'large' | 'wrong' | 'engine'; constructor(why: Bad['why']) { super(why); this.why = why; } }
+class Bad extends Error { why: 'broken' | 'large' | 'wrong' | 'heic' | 'webp'; constructor(why: Bad['why']) { super(why); this.why = why; } }
 const there = (at: string) => new URL(at, self.location.href).href;
 /** The picture of a file, upright. A browser opens most of them itself; HEIC and TIFF are opened here. `p3`: the colours in it are those of Display P3. */
 async function open(file: Blob, p3 = false): Promise<ImageBitmap> {
@@ -27,7 +28,7 @@ async function open(file: Blob, p3 = false): Promise<ImageBitmap> {
 }
 /** libheif: it comes with the first HEIC, and never with the page. It is a file of its own that a person can replace (libheif/README.md). */
 async function openHeic(bytes: Uint8Array): Promise<Dots> {
-  const { default: make } = await import(/* @vite-ignore */ there(heifAt)).catch(() => { throw new Bad('engine'); }) as typeof import('./libheif/libheif.js');
+  const { default: make } = await import(/* @vite-ignore */ there(heifAt)).catch(() => { throw new Bad('heic'); }) as typeof import('./libheif/libheif.js');
   const engine = make();
   const all = new engine.HeifDecoder().decode(bytes), one = all.find(p => p.is_primary()) ?? all[0];
   if (!one) throw new Bad('broken');
@@ -84,8 +85,8 @@ async function write(canvas: OffscreenCanvas, pen: OffscreenCanvasRenderingConte
   const own = await canvas.convertToBlob({ type: to, quality: QUALITY }).catch(() => { throw new Bad('large'); });
   if (own.type === to || to !== 'image/webp') return own;
   // this browser gives a PNG when one asks for WebP: libwebp comes now, and never with the page
-  const { default: make } = await import(/* @vite-ignore */ there(engineAt)) as typeof import('./libwebp/webp_enc.js');
-  const engine = await make({ noInitialRun: true, locateFile: () => there(wasmAt) }), { data } = pen.getImageData(0, 0, width, height);
+  const { default: make } = await import(/* @vite-ignore */ there(engineAt)).catch(() => { throw new Bad('webp'); }) as typeof import('./libwebp/webp_enc.js');
+  const engine = await make({ noInitialRun: true, locateFile: () => there(wasmAt) }).catch(() => { throw new Bad('webp'); }), { data } = pen.getImageData(0, 0, width, height);
   const bytes = engine.encode(data, width, height, { quality: QUALITY * 100, target_size: 0, target_PSNR: 0, method: 4, sns_strength: 50, filter_strength: 60, filter_sharpness: 0, filter_type: 1, partitions: 0, segments: 4, pass: 1, show_compressed: 0, preprocessing: 0, autofilter: 0, partition_limit: 0, alpha_compression: 1, alpha_filtering: 1, alpha_quality: 100, lossless: 0, exact: 0, image_hint: 0, emulate_jpeg_size: 0, thread_level: 0, low_memory: 0, near_lossless: 100, use_delta_palette: 0, use_sharp_yuv: 0 });
   if (!bytes) throw new Bad('large');
   tell({ used: 'libwebp' });
@@ -121,7 +122,10 @@ async function turn({ file, to, p3, clear: any }: Extract<Ask, { do: 'turn' }>):
 onmessage = async ({ data }: MessageEvent<Ask>) => {
   try {
     if (data.do === 'turn') return await turn(data);
-    const picture = await open(data.file, data.p3), seen = data.alpha && isClear(picture), view = isOwn(data.file.type) ? await viewOf(picture, seen) : undefined;
+    const says = await read(new Uint8Array(await data.file.arrayBuffer()));
+    tell({ says });
+    if (!says || says.not || isTooLarge(says)) return;
+    const picture = await open(data.file.slice(0, data.file.size, says.type), says.p3), seen = says.alpha && isClear(picture), view = isOwn(says.type) ? await viewOf(picture, seen) : undefined;
     picture.close();
     tell({ clear: seen, view });
   } catch (e) { tell({ bad: e instanceof Bad ? e.why : 'large' }); }

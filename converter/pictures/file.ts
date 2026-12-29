@@ -22,6 +22,8 @@ export interface Facts {
   wide: boolean; deep: boolean;
   /** Its colours are those of Display P3, as a phone writes them. Only for what this tool opens itself. */
   p3: boolean;
+  /** All its colours change a little, for hikite opens it and does not turn them by their own profile, or they are those of print. */
+  shift: '' | 'profile' | 'print';
   /** How many pictures or pages it holds. */
   pages: number;
   /** What it is, when it is of a kind that this tool does not read: "a TIFF that is packed as a fax". */
@@ -155,7 +157,7 @@ const READERS: Record<string, [Kind, (b: Uint8Array, f: Facts) => void | Promise
 export async function read(b: Uint8Array): Promise<Facts | null> {
   const reader = READERS[named(b)];
   if (!reader) return null;
-  const f: Facts = { type: reader[0], width: 0, height: 0, alpha: false, moves: false, live: false, hdr: false, date: false, place: false, camera: false, notes: false, turn: 1, wide: false, deep: false, p3: false, pages: 1, not: '' };
+  const f: Facts = { type: reader[0], width: 0, height: 0, alpha: false, moves: false, live: false, hdr: false, date: false, place: false, camera: false, notes: false, turn: 1, wide: false, deep: false, p3: false, shift: '', pages: 1, not: '' };
   try { await reader[1](b, f); } catch { /* it ends in the middle of its head */ }
   return f.width > 0 && f.height > 0 || f.not ? f : null;
 }

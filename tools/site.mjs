@@ -20,11 +20,11 @@ function enginesOf(dir, tool, load) {
     return [name, files];
   }));
 }
-/** The offline shell of one page: it keeps the files of its own folder and no other. The files of an engine come later. */
-function shell(dir, engines = {}) {
+/** The offline shell of one page: it keeps the files of its own folder, and `more`: a tool reads the list of tools for its search and its menu. The files of an engine come later. */
+function shell(dir, engines = {}, more = []) {
   const files = walk(dir), hash = createHash('sha256');
   for (const f of files) hash.update(relative(dir, f)).update(readFileSync(f));
-  const at = f => './' + relative(dir, f).split(sep).join('/'), late = Object.values(engines).flat(), list = ['./', ...files.filter(f => !late.includes(f)).map(at)];
+  const at = f => './' + relative(dir, f).split(sep).join('/'), late = Object.values(engines).flat(), list = ['./', ...files.filter(f => !late.includes(f)).map(at), ...more];
   writeFileSync(join(dir, 'sw.js'), readFileSync(join(here, 'tools', 'sw.js'), 'utf8')
     .replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(list)).replace('__ENGINES__', JSON.stringify(Object.fromEntries(Object.entries(engines).map(([name, all]) => [name, all.map(at)])))).replace('__FIRST__', 'network'));
 }
@@ -38,7 +38,7 @@ export async function buildTools(root, out) {
       root: join(root, part, id), configFile: false, base: './', logLevel: 'warn', plugins: [bar],
       build: { outDir: join(out, id), emptyOutDir: true, modulePreload: { polyfill: false } },
     });
-    shell(join(out, id), enginesOf(join(out, id), join(root, part, id), load));
+    shell(join(out, id), enginesOf(join(out, id), join(root, part, id), load), ['../tools.json']);
   }
   writeFileSync(join(out, 'tools.json'), JSON.stringify(tools, null, 1) + '\n');
   return tools;

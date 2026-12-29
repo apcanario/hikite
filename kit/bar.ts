@@ -13,10 +13,12 @@ const iconOf = (t: Tool, tools: Tool[]) => { const s = shown(t.part, tools).find
 
 /** The list that the build has made from each tool.json. */
 export const toolsOf = (root: string): Promise<Tool[]> => fetch(`${root}tools.json`).then(r => r.json());
-/** Makes the search and the recent files work. `root`: the way from this page to the homes. `changed` hears the recent files each time they are read. The page calls mount() of lib/core.js itself. */
-export function bar(tools: Tool[], root = '', changed: (list: Recent[]) => void = () => {}): void {
+/** Makes the search and the recent files work. `root`: the way from this page to the homes. `changed` hears the recent files each time they are read. No list: it did not load, and the search says so. The page calls mount() of lib/core.js itself. */
+export function bar(list: Tool[] | null, root = '', changed: (list: Recent[]) => void = () => {}): void {
+  const tools = list ?? [];
+  if (!list) document.querySelector('#found [data-el="none"]')!.textContent = 'The list of tools did not load. Try it again.';
   recent(tools, root, changed);
-  find(tools, root);
+  find(tools, root, !!list);
 }
 
 /** The recent files of this device, in the menu. */
@@ -49,7 +51,7 @@ function recent(tools: Tool[], root: string, changed: (list: Recent[]) => void):
 }
 
 /** The search in the bar: the tools, what is planned, and each pair of formats. */
-function find(tools: Tool[], root: string): void {
+function find(tools: Tool[], root: string, there: boolean): void {
   const box = document.querySelector<HTMLFormElement>('[data-part="combobox"]')!, list = box.querySelector('ul')!;
   box.addEventListener('submit', e => e.preventDefault());
   const go = (href?: string | null) => { if (href && !href.startsWith('later ')) location.href = root + href; };
@@ -65,7 +67,7 @@ function find(tools: Tool[], root: string): void {
   box.addEventListener('partchange', e => {
     const said = (e as CustomEvent<{ text?: string; value?: string; option?: HTMLElement; valid?: boolean }>).detail;
     if (said.text !== undefined) {
-      list.replaceChildren(...search(tools, said.text).map((f, i) => {
+      list.replaceChildren(...(there ? search(tools, said.text) : []).map((f, i) => {
         const li = make('li', {}, make('span', { class: 'word' }, f.name, ...f.does ? [' ', make('small', { text: f.does })] : []));
         li.dataset.el = 'option'; li.dataset.value = f.address ?? `later ${i}`;
         if (!f.address) { li.setAttribute('aria-disabled', 'true'); li.append(' ', make('small', { class: 'later', text: 'later' })); }

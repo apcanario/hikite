@@ -45,7 +45,8 @@ export function about(f: Facts, clear: boolean, to: Goal): About {
   if (clear && !holdsClear(to)) lost.push('See-through parts: they turn white');
   if (!EXACT.includes(to)) lost.push('A little detail');
   if (f.hdr) lost.push('The extra brightness of HDR');
-  if (f.wide) lost.push('The strongest colours: they get a little weaker');
+  if (f.shift) lost.push(f.shift === 'print' ? 'The colours of print: they can look different on a screen' : 'The profile of the colours: all of them can look paler');
+  else if (f.wide) lost.push('The strongest colours: they get a little weaker');
   if (f.deep) lost.push('The finest steps between colours');
   const facts = [f.date && 'date', f.place && 'place', f.camera && 'camera', f.notes && 'notes'].filter(w => typeof w === 'string');
   if (facts.length) lost.push(`The ${list(facts)} in the file`);

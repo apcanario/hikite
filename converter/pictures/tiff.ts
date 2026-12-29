@@ -6,16 +6,19 @@ type Tags = Map<number, number[]>;
 const SIZE = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8];
 const HOW: Record<number, string> = { 2: 'an old fax', 3: 'a fax', 4: 'a fax', 6: 'an old kind of JPEG', 34712: 'JPEG 2000', 34887: 'LERC', 50000: 'Zstandard', 50001: 'WebP', 50002: 'JPEG XL', 34925: 'LZMA', 34661: 'JBIG' };
 
+/** What is read here. Of any other tag only that it is there: Photoshop puts all its layers into one, and that can be hundreds of MB. */
+const USED = new Set([254, 256, 257, 258, 259, 262, 266, 273, 274, 277, 278, 279, 284, 317, 320, 322, 323, 324, 325, 338, 339, 347, 700, 34675]);
 /** The tags of one page as numbers, and where the next page stands. Lists that go out of the file are left out, and so is what would read more than `room` bytes: a broken file can name its own bytes again and again. */
 function page(b: Uint8Array, at: number, room = b.length): { tags: Tags; next: number } {
   const v = view(b), little = b[0] === 0x49, tags: Tags = new Map(), n = v.getUint16(at, little);
   for (let i = 0; i < n; i++) {
-    const e = at + 2 + i * 12, type = v.getUint16(e + 2, little), many = v.getUint32(e + 4, little), size = SIZE[type] ?? 0, from = size * many > 4 ? v.getUint32(e + 8, little) : e + 8;
+    const e = at + 2 + i * 12, type = v.getUint16(e + 2, little), many = v.getUint32(e + 4, little), tag = v.getUint16(e, little), size = SIZE[type] ?? 0, from = size * many > 4 ? v.getUint32(e + 8, little) : e + 8;
+    if (!USED.has(tag)) { tags.set(tag, []); continue; }
     if (!size || from + size * many > b.length || size * many > room) continue;
     room -= size * many;
     const list: number[] = [];
     for (let k = 0; k < many; k++) { const p = from + k * size; list.push(size === 1 ? b[p]! : size === 2 ? v.getUint16(p, little) : v.getUint32(p, little)); }
-    tags.set(v.getUint16(e, little), list);
+    tags.set(tag, list);
   }
   const end = at + 2 + n * 12;
   return { tags, next: end + 4 <= b.length ? v.getUint32(end, little) : 0 };
@@ -30,6 +33,8 @@ function whyNot(tags: Tags): string {
   if (![1, 5, 7, 8, 32773, 32946].includes(how)) return `a TIFF that is packed as ${HOW[how] ?? `kind ${how}`}`;
   if (form !== 1 || !bits.every(n => n === bits[0]) || ![1, 2, 4, 8, 16].includes(bits[0]!)) return `a TIFF with ${bits[0]} bits for each colour${form === 3 ? ', in numbers with a point' : ''}`;
   if (![1, 2].includes(first(tags, 317, 1))) return 'a TIFF of a kind for numbers and not for pictures';
+  if (first(tags, 277, 1) > 8) return `a TIFF with ${first(tags, 277, 1)} numbers for each dot`;
+  if (how === 7 && (light === 5 || first(tags, 284, 1) === 2 && first(tags, 277, 1) > 1)) return 'a TIFF with a JPEG inside of a kind for print';
   if (how !== 7 && (light === 6 || light > 6)) return 'a TIFF with a kind of colour that hikite does not read yet';
   return '';
 }
@@ -42,8 +47,8 @@ export function tiff(b: Uint8Array, f: Facts): void {
   f.deep = first(tags, 258, 1) > 8;
   f.alpha = tags.has(338) && first(tags, 338, 0) > 0;
   const profile = words(b, tags, 34675), more = words(b, tags, 700);
-  if (profile && isWide(profile)) { f.wide = true; f.p3 = /Display P3/.test(profile.replaceAll('\0', '')); }
-  if (first(tags, 262, 0) === 5) f.wide = true; // the colours of print
+  if (profile && isWide(profile)) { f.wide = true; f.p3 = /Display P3/.test(profile.replaceAll('\0', '')); if (!f.p3) f.shift = 'profile'; }
+  if (first(tags, 262, 0) === 5) { f.wide = true; f.shift = 'print'; }
   if (more) xmp(more, f);
   f.not = /^CR/.test(text(b, 8, 10)) || first(tags, 254, 0) & 1 && tags.has(330) ? 'the raw picture of a camera' : whyNot(tags);
   // the other pages: a small copy is none, and a ring of pages ends
@@ -119,16 +124,17 @@ export async function openTiff(b: Uint8Array): Promise<Dots> {
   if (starts.length < across * down * planes) throw new Error('short');
   for (let i = 3; i < out.length; i += 4) out[i] = 255;
   for (let n = 0; n < across * down * planes; n++) {
-    const plane = Math.floor(n / (across * down)), x0 = n % across * wide, y0 = Math.floor(n % (across * down) / across) * high, rows = tiled ? high : Math.min(high, height - y0), size = row * rows, from = b.subarray(starts[n], starts[n]! + sizes[n]!);
+    const plane = Math.floor(n / (across * down)), x0 = n % across * wide, y0 = Math.floor(n % (across * down) / across) * high, rows = tiled ? high : Math.min(high, height - y0), size = row * rows;
+    let from = b.subarray(starts[n], starts[n]! + sizes[n]!);
     if (starts[n]! + sizes[n]! > b.length || how === 1 && from.length < size) throw new Error('short');
     if (how === 7) { // it comes as dots of four colours
       const dots = await jpeg(from, tags.get(347), light, wide, rows);
       for (let y = 0; y < rows && y0 + y < height; y++) out.set(dots.subarray(y * wide * 4, (y * wide + Math.min(wide, width - x0)) * 4), ((y0 + y) * width + x0) * 4);
       continue;
     }
+    if (get(266, 1) === 2) from = from.map(c => { let r = 0; for (let k = 0; k < 8; k++) { r = r << 1 | c & 1; c >>= 1; } return r; }); // each byte stands the other way round, before it is unpacked
     const raw = how === 1 ? from.slice(0, size) : how === 5 ? lzw(from, size) : how === 32773 ? packbits(from, size) : await inflate(from, size), deep = new DataView(raw.buffer, raw.byteOffset, raw.length);
-    if (get(266, 1) === 2) for (let i = 0; i < raw.length; i++) { let c = raw[i]!, r = 0; for (let k = 0; k < 8; k++) { r = r << 1 | c & 1; c >>= 1; } raw[i] = r; }
-    if (get(317, 1) === 2) for (let y = 0; y < rows; y++) {
+    if (get(317, 1) === 2 && how !== 1 && how !== 32773) for (let y = 0; y < rows; y++) {
       if (bits === 8) for (let i = y * row + apart; i < (y + 1) * row; i++) raw[i] = raw[i]! + raw[i - apart]!;
       else if (bits === 16) for (let i = y * row + apart * 2; i < (y + 1) * row; i += 2) deep.setUint16(i, deep.getUint16(i, little) + deep.getUint16(i - apart * 2, little), little);
     }
@@ -153,11 +159,10 @@ export async function openTiff(b: Uint8Array): Promise<Dots> {
 /** 2 to 8: how it lies in the file. */
 function upright({ data, width, height }: Dots, turn: number): Dots {
   if (turn < 2 || turn > 8) return { data, width, height };
-  const swap = turn > 4, w = swap ? height : width, h = swap ? width : height, from = new Uint32Array(data.buffer), to = new Uint32Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const [c, r] = [[0, 0], [x, y], [w - 1 - x, y], [w - 1 - x, h - 1 - y], [x, h - 1 - y], [y, x], [y, w - 1 - x], [h - 1 - y, w - 1 - x], [h - 1 - y, x]][turn]! as [number, number];
-    to[y * w + x] = from[r * width + c]!;
-  }
+  const swap = turn > 4, w = swap ? height : width, h = swap ? width : height, from = new Uint32Array(data.buffer), to = new Uint32Array(w * h), end = width * height;
+  // where the first dot stands in the file, and the way to the next one and to the next row
+  const [start, right, down] = ([[width - 1, -1, width], [end - 1, -1, -width], [end - width, 1, -width], [0, width, 1], [end - width, -width, 1], [end - 1, -width, -1], [width - 1, width, -1]] as const)[turn - 2]!;
+  for (let y = 0, o = 0; y < h; y++) for (let x = 0, i = start + y * down; x < w; x++, i += right) to[o++] = from[i]!;
   return { data: new Uint8ClampedArray(to.buffer), width: w, height: h };
 }
 
