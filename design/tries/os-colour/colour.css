@@ -1,14 +1,18 @@
-/* The third set of icons and the three colours of the sections: coral converts, aqua edits, yellow-orange makes. */
-:root { --coral: light-dark(#ff6a5c, #ff8474); --aqua: light-dark(#18aed6, #4fcbea); --sun: light-dark(#ffa41c, #ffc04d); --fill: var(--coral); --mine: var(--coral); --ground: light-dark(#fff, #0e0e0f); --field: light-dark(#f6f6f4, #151516); }
+/* The colours of hikite: stone in the light, graphite in the dark (Pedro, 29 December 2026). Never pure white: "the white doesn't blind the eyes".
+   Three levels: --big is the one large area (the open door, the lanes, the page one writes on), --ground is around it, --field is what one presses.
+   Coral converts, aqua edits, yellow-orange makes. --i-* are the same three for icons: a little deeper on stone, so that they show as strongly as on white. */
+:root { --coral: light-dark(#ff6a5c, #ff8474); --aqua: light-dark(#18aed6, #4fcbea); --sun: light-dark(#ffa41c, #ffc04d); --fill: var(--coral); --mine: var(--coral);
+  --big: light-dark(#efeeeb, #000000); --ground: light-dark(#e6e5e1, #19191a); --field: light-dark(#dcdbd6, #242425); --ink: light-dark(#191918, #ebe9e4); --soft: light-dark(#53524e, #aaa8a3); --rule: light-dark(#848381, #656565);
+  --i-coral: light-dark(#eb6255, #ff8474); --i-aqua: light-dark(#16a1c7, #4fcbea); --i-sun: light-dark(#ed991a, #ffc04d); }
 :is(.edit, .write) { --fill: var(--aqua); --mine: var(--aqua); } :is(.make, .jam), .side.c-groove { --fill: var(--sun); --mine: var(--sun); }
 .panel, .app, .side { --mine: inherit; }
 .os .c-editor { --mine: var(--aqua); } .os .c-create { --mine: var(--sun); } .conv .panel, .conv .side, .os .c-converter { --mine: var(--coral); } .edit .panel, .edit .side { --mine: var(--aqua); } .make .app { --mine: var(--sun); }
-.icon { stroke-width: 2; margin-left: 0 !important; } .icon path { vector-effect: none; } .icon.s-c { --k: var(--coral); } .icon.s-e { --k: var(--aqua); } .icon.s-m { --k: var(--sun); } .icon { stroke: var(--k); } .icon .fill { fill: var(--k); translate: none !important; }
+.icon { stroke-width: 2; margin-left: 0 !important; } .icon path { vector-effect: none; } .icon.s-c { --k: var(--i-coral); } .icon.s-e { --k: var(--i-aqua); } .icon.s-m { --k: var(--i-sun); } .icon { stroke: var(--k); } .icon .fill { fill: var(--k); translate: none !important; }
 .sign { stroke: var(--soft); } .main .sign { stroke: var(--on); }
 /* words in a light colour are too weak on white: what is pressed or pointed at turns to ink */
 :is(.more, .fmt, .app):is(:hover, :active), .tab:hover .word { color: var(--ink); }
 .iconset figure { --mine: var(--ink); }
-.paper mark { background: #b9e6f3; } .slide span { background: var(--aqua); } .form svg { stroke: #1787a6; }
+.slide span { background: var(--aqua); } .form svg { stroke: #1787a6; }
 /* groove: a line of one row stands on the line of the next. The phone is cut in eighths.
    1/8: back, another vibe, stop. 1/4: the words of the lanes, A | B. 3/8: groove | new jam, bpm | bar. 1/2: B | C, bar | morph. 3/4: songs | advanced, C | D, morph | record. 7/8: the next vibe.
    Words at the left edge start at 16 px. The signs at the right edge share one centre. */
@@ -36,3 +40,10 @@
   .jam .trans { grid-auto-rows: var(--h); height: calc(2 * var(--h) + 1px); }
 }
 @media (min-width: 900px) and (max-height: 819px) { .jam .sl { height: 56px; padding-top: 5px; padding-bottom: 0; } .jam .sl input { bottom: -6px; } }
+/* the three levels, where they are */
+:is(.panel[data-open], .app, .lanes, .clips, .iconset) { background: var(--big); }
+.cr { background: none; } .cr .nm { background: var(--ground); } .cr .notes[aria-pressed="true"] { background: color-mix(in srgb, var(--k) 13%, var(--big)); }
+/* the page one writes on is the big area too: no bright sheet in the dark */
+:is(.paper, .mini) { background: var(--big); color: var(--ink); } .orig { background: var(--field); border-color: var(--rule); } .orig :is(h1, p) { color: var(--ink); }
+.paper mark { background: light-dark(#a9dcea, #1b5566); color: inherit; }
+.form u { border-color: var(--rule); color: var(--soft); } .grid span { border-color: var(--rule); }
