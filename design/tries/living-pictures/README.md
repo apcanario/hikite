@@ -7,11 +7,13 @@
 ## The five
 | Picture | What moves | What was taken, and from where |
 |---|---|---|
-| **wave** | The wave stands, as a wave stands in a river. The water runs through it: out of the trough, up the face, over the crest, into the claws | Hokusai's Great Wave: the hollow face, stripes that follow the water, foam that ends in claws, the small mountain low in the hollow, drops that fall towards it like snow. Left out: the boats, the sign, the shaded sky |
+| **wave** | The wave stands, as a wave stands in a river. The water runs through it: out of the trough, up the face, over the crest, into the claws | Hokusai's Great Wave: the hollow face, stripes that follow the water, with fine lines between them, foam that ends in claws, the small mountain low in the hollow, drops that fall towards it like snow. Left out: the boats, the sign, the shaded sky |
 | **aurora** | One curtain winds from the horizon to over our heads. Its folds wander, and its back has another tone than its front | "Flat aurora borealis": three flat bands, and rays as even upright lines, as raked. The still sky is that of a print |
-| **sun** | Flat mist slides over sun and mountain; the light of the sun shifts line by line | `converter/pictures/samples/tiles.heic`, which he calls gorgeous: the large sun that touches the water, the plain triangle, the even lines, the same places. New: the mist, from the flat cloud bands of old painted screens |
+| **sun** | Circles grow out of the water and fill the sun; the lines on the water come closer and go apart; flat mist slides by | `converter/pictures/samples/tiles.heic`, which he calls gorgeous: the large sun that touches the water, the plain triangle, the even lines, the same places. New: the mist, from the flat cloud bands of old painted screens, and the lines that fill the sun and the mountain |
 | **river** | Only the water. The gravel is still | Raked gravel of dry gardens: even lines, rings round each stone, and the pattern of a stream. Also the rings of escape, "so cool and japanese and calming" |
-| **grass** | A gust runs through the grass from the left to the right | The fifth, chosen here: "minimalist japanese line drawings" is most of all grass and moon, one line for each blade. It brings the wind beside three pictures of water |
+| **grass** | A gust runs through the grass from the left to the right; rings go out through the moon | The fifth, chosen here: "minimalist japanese line drawings" is most of all grass and moon, one line for each blade. It brings the wind beside three pictures of water |
+
+**Filled with lines.** While this was drawn, Pedro said of the scenes of escape: "I want all as line art like the circles i saw which remind me of japanese patterns", and of the sunset there: "more of a filled line aspect" (the text of pull request 37). So the sun, the mountain, the moon and the body of the wave are filled with lines. The bands of the aurora stay flat, for he asked for that.
 
 **How the models were looked at:** only `tiles.heic` was opened as a picture. The museums (the Met, Wikimedia, Art Institute of Chicago) are closed to this machine. The prints and the gravel come from what is written about them ([the Met on the Great Wave](https://www.metmuseum.org/articles/great-wave), [the National Gallery of Victoria](https://www.ngv.vic.gov.au/essay/hokusai-and-the-great-wave/), [patterns of raked gravel](https://japanesegardens.jp/elements/gravel-patterns/)) and from general knowledge of them. Nothing is traced. Item 141 is the look beside the real print.
 
@@ -28,17 +30,25 @@
 In the dark, foam and snow take the lighter one of paper and line, so that they stay light. The sun in coral is a large disc in a picture, never a button: the rule about a red circle is for signs.
 
 ## Effects, the same in each
-Each is off or on: **faster** (twice), **thicker** (1.8 times), **denser** (1.6 times the lines), **grain** (the paper shows through in fine specks, as in a print rubbed by hand), **accent** (off: the loud colour goes quiet). They are said once, in `frame` and `paint` of `living.js`. Bent a little for a picture: in the sun, denser adds lines to the water only.
+Each is off or on: **faster** (twice), **thicker** (1.8 times), **denser** (1.6 times the lines), **grain** (the paper shows through in fine specks, as in a print rubbed by hand), **accent** (off: the loud colour goes quiet). They are said once, in `frame` and `paint` of `living.js`. 
 
 ## How it moves
-Only edges move. A stroke grows from a point and ends in one, and no stroke comes twice with the same length, so there is no loop to see: the test looks at ten minutes. A new picture or palette slides over the old one in 0.68 s. With less motion the first frame stands, and a change is there at once.
+Only edges move. A stroke grows from a point and ends in one, and each stroke has a length of its own, so there is no loop to see: the test looks at ten minutes. A new picture or palette slides over the old one in 0.68 s. With less motion the first frame stands, and a change is there at once.
 
 ## What a frame costs
 Measured with `make.mjs time`: Chromium with no graphics card, CPU slowed four times, 390 by 844 px at twice the dots. A real phone is not measured.
 
-TIMES
+| Picture | One frame, ms | With all effects, ms | In the page, pictures a second |
+|---|---|---|---|
+| wave | 76.2 | 97.3 | 22, at 1 dots for a px |
+| aurora | 27.2 | 42.0 | 49, at 1.5 dots for a px |
+| sun | 11.1 | 20.6 | 60, at 2 dots for a px |
+| river | 24.4 | 24.1 | 56, at 2 dots for a px |
+| grass | 42.1 | 70.7 | 26, at 1 dots for a px |
 
-The player gives a slow device fewer dots (2, then 1.5, then 1 for each px). The gravel stands still, so it is drawn once. On such a slow machine the wave stays under 30 pictures a second: item 142.
+The numbers are the middle of 60 frames; between two runs they differ by up to a third.
+
+The player gives a slow device fewer dots (2, then 1.5, then 1 for each px). The gravel stands still, so it is drawn once. On such a slow machine the wave and the grass stay under 30 pictures a second, also with fewer dots: item 142.
 
 ## To take one into an app
 ```js

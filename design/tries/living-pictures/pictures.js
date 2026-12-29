@@ -78,6 +78,8 @@ function wave(g, f) {
   const n = Math.round(15 * f.dense), quiet = [], strong = [], loud = [];
   for (let i = 0; i < n; i++) { const v = (i + .5) / n, P = flow(v); (i % 5 === 3 ? loud : i % 2 ? strong : quiet).push([P, i, v]); }
   const room = k => S * mix(.075, .017, clamp(k * 1.25) ** .8) * 15 / n;
+  // fine lines along the water fill the body, as raked
+  line(g, C.low, lw * .8, () => { for (const set of [quiet, strong, loud]) for (const [, , v] of set) trace(g, flow(v + .5 / n)); });
   for (const [set, c, w] of [[quiet, C.plane, 1], [strong, C.high, .5], [loud, C.loud, .42]]) fill(g, c, cut => { for (const [P, i] of set) run(g, P, t, { cut, id: i, pitch: S * (c === C.loud ? 1.1 : .8), speed: S * (.045 + .02 * hash(i, 3)), wide: k => room(k) * w * Math.min(1.5, .6 + .4 * f.thick), full: c === C.loud ? .4 : .85, tip: S * .22 }); });
   line(g, C.line, lw * 1.5, () => { trace(g, back); }); line(g, C.line, lw * 1.5, () => trace(g, face));
   // the foam: hands of claws go along the lip as on a band. Each grows, reaches down, bends, and is drawn in again at the end
@@ -130,15 +132,20 @@ function mountain(g, f) {
   const C = sides(f.C), t = f.t, u = unit(f), tall = f.h > f.w, M = tall ? f.w : Math.min(f.h * 1.05, f.w * .7), X = (f.w - M) / 2, sea = f.h * .68, r = M * .267, sx = X + M * .30, sy = sea - r, lw = 1.3 * u * f.thick;
   const ax = X + M * .68, ay = sea - M * .507, half = [M * .18, M * .22];
   fill(g, C.loud, () => g.arc(sx, sy, r, 0, TAU));
+  // the sun is filled with circles that all stand on the water. They grow out of it, close together at first and then wider apart
+  const rings = Math.round(9 * f.dense), apart = 1.35 + .35 * Math.sin(t * .05);
+  line(g, C.paper, lw, () => { for (let i = 0; i < rings; i++) { const q = r * ((i + t * .045 % 1) / rings) ** apart; if (q > 2 && q < r - lw) { g.moveTo(sx + q, sea - q); g.arc(sx, sea - q, q, 0, TAU); } } });
   fill(g, C.line, () => { g.moveTo(ax, ay); g.lineTo(ax + half[1], sea); g.lineTo(ax - half[0], sea); g.closePath(); });
+  // the mountain is filled with lines along its slopes
+  const folds = Math.round(8 * f.dense); line(g, C.paper, lw, () => { for (let i = 1; i < folds; i++) { const q = (i / folds) ** (1 + .22 * Math.sin(t * .06 + 1)); g.moveTo(ax + half[1] * (1 - q), ay + (sea - ay) * (1 - q)); g.lineTo(ax - half[0] + (half[0] + half[1]) * (1 - q), sea); } });
   // mist: flat bands that slide over sun and mountain
-  for (let i = 0; i < 5; i++) { const h = 9 * u + 7 * u * hash(i, 1, 2), y = sea - M * (.07 + .095 * i), L = M * (.5 + .4 * hash(i, 1, 3)), span = f.w + L * 1.6, x = ((t * (3 + 2.5 * hash(i, 1, 4)) * u * (i % 2 ? 1 : -1) + span * hash(i, 1, 5)) % span + span) % span - L * 1.2; fill(g, C.paper, () => g.rect(x, y, L, h)); }
+  for (let i = 0; i < 3; i++) { const h = 9 * u + 7 * u * hash(i, 1, 2), y = sea - M * (.10 + .15 * i), L = M * (.5 + .4 * hash(i, 1, 3)), span = f.w + L * 1.6, x = ((t * (3 + 2.5 * hash(i, 1, 4)) * u * (i % 2 ? 1 : -1) + span * hash(i, 1, 5)) % span + span) % span - L * 1.2; fill(g, C.paper, () => g.rect(x, y, L, h)); }
   fill(g, C.mass, () => g.rect(0, sea, f.w, f.h - sea));
-  const n = Math.round((tall ? 9 : 8) * f.dense), gap = (f.h - sea) / n;
-  for (let j = 0; j < n; j++) { const y = sea + gap * (j + .5), P = path([[-20, y], [f.w * .33, y], [f.w * .66, y], [f.w + 20, y]], 60);
+  const n = Math.round((tall ? 15 : 12) * f.dense), gap = (f.h - sea) / n;
+  for (let j = 0; j < n; j++) { const y = sea + (f.h - sea) * ((j + .7) / n) ** (1.35 + .18 * Math.sin(t * .07)), P = path([[-20, y], [f.w * .33, y], [f.w * .66, y], [f.w + 20, y]], 60);
     fill(g, C.plane, () => run(g, P, t, { id: j, pitch: M * .9, speed: (j % 2 ? 1 : -1) * (5 + 4 * hash(j, 1)) * u, wide: lw * 1.5, full: .95, tip: 30 })); }
   // the light of the sun lies on the water, line by line
-  for (let j = 0; j < n; j++) { const y = sea + gap * (j + .5), w = r * (1.75 - 1.1 * (j / n)) * (.8 + .2 * Math.sin(t * .31 + j * 1.9)), x = sx + r * .10 * Math.sin(t * .23 + j * 2.4); fill(g, C.loud, () => g.rect(x - w / 2, y - gap * .17, w, gap * .34)); }
+  for (let j = 0; j < n; j++) { const y = sea + (f.h - sea) * ((j + .7) / n) ** (1.35 + .18 * Math.sin(t * .07)), w = r * (1.75 - 1.1 * (j / n)) * (.8 + .2 * Math.sin(t * .31 + j * 1.9)), x = sx + r * .10 * Math.sin(t * .23 + j * 2.4); const high = gap * (.16 + .30 * j / n); fill(g, C.loud, () => g.rect(x - w / 2, y - high / 2, w, high)); }
 }
 
 // ---- 4. A river through raked gravel: the gravel is still, the water runs ----
@@ -163,6 +170,8 @@ function river(g, f) {
 function grass(g, f) {
   const C = sides(f.C), t = f.t, u = unit(f), lw = 1.4 * u * f.thick, m = Math.min(f.w, f.h), tall = f.h > f.w, r = m * (tall ? .31 : .29), n = Math.round(clamp(f.w / 390, 1, 3.2) * 52 * f.dense), H = Math.min(f.h * .50, m * 1.1);
   fill(g, C.dark ? C.mass : C.plane, () => g.arc(f.w * (tall ? .60 : .66), f.h * (tall ? .36 : .42), r, 0, TAU));
+  // rings go out through the moon, slowly
+  const mx = f.w * (tall ? .60 : .66), my = f.h * (tall ? .36 : .42), K = Math.round(9 * f.dense); line(g, C.paper, lw * .9, () => { for (let i = 0; i < K; i++) { const q = r * ((i + t * .035 % 1) / K) ** (.85 + .2 * Math.sin(t * .045)); if (q > 2 && q < r - lw) { g.moveTo(mx + q, my); g.arc(mx, my, q, 0, TAU); } } });
   const gust = (x, k) => .32 + .24 * Math.sin(x / (190 * u) - t * .38 + k) + .15 * Math.sin(x / (97 * u) - t * .67 + 2 * k);
   // rows: the back one is quiet, the front one strong. A blade is one line that bends more towards its tip
   [[C.mass, .78, 1, 1], [C.line, 1, 1.25, 2]].forEach(([c, high, w, row]) => {

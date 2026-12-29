@@ -41,6 +41,18 @@ Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the p
 You see: the look moves to design/approved/, and item 111 can begin.
 Minutes: 5
 
+### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · needs Pedro)
+
+Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, grass. Three palettes, light and dark, five effects. What was taken from where and where they could stand: its README.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of HK-47.
+Button: none, look at the picture sheet and the films. The page can be pressed: design/tries/living-pictures/living-pictures-one-file.html.
+Paste: "Yes to the living pictures", or the name of a picture and what is wrong in it, in the conversation of the planner.
+You see: the pictures move to design/approved/, and item 143 can begin.
+Minutes: 5
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -157,6 +169,14 @@ After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app
 - Seen on a real phone, Safari and a screen reader.
 - First the lines MISSING of that table, in armory; then the lines SLOT, in esc; then the theme.
 
+### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
+
+HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced.
+
+### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
+
+With the CPU slowed four times and no graphics card the wave and the grass are the dear ones (numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (sheet in design/tries/escape/scenes.js) and are far cheaper there; try it for the wave if a real phone needs it.
+
 ## Inbox
 
 ### 30-polish-the-look-icons-and-interactions · Polish the look: icons and interactions (M)
@@ -272,6 +292,10 @@ Minutes: 2
 ### 105-a-half-filled-pdf-form-ask-before-the-page-is-le · A half-filled PDF form: ask before the page is left (S)
 
 Found in HK-09. The bar gives more ways out of the page: the search and the recent files. `editor/fill-pdf/` has no question before that, and what was written is gone. Partly older: the first bar had links too.
+
+### 143-living-pictures-in-the-apps · Living pictures in the apps
+
+A proposal of HK-47, on Pedro's word only: more scenes behind the door of escape; one still in the empty state of a tool, in the colour of its section; a ground and a film in poster and video. Not in the homes.
 
 ## Done
 
