@@ -5,7 +5,7 @@ import * as lib from '../../kit/pdf-lib/pdf-lib.esm.min.js';
 
 const sample = name => readFileSync(new URL(`samples/${name}`, import.meta.url));
 
-export default ({ test, expect, serve, room, longer }) => test.describe('editor/fill-pdf', () => {
+export default ({ test, expect, serve, room, longer, buildTools }) => test.describe('editor/fill-pdf', () => {
   let site;
   test.beforeAll(async () => { site = await serve('dist'); });
   test.afterAll(() => site?.close());
@@ -488,7 +488,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     for (const part of ['kit', 'lib', 'editor/fill-pdf']) cpSync(part, join(box, part), { recursive: true });
     const file = join(dir, 'kept.ts'), code = readFileSync(file, 'utf8'), on = code.replace('KEEPS: boolean = false;', 'KEEPS: boolean = true;');
     if (code !== on) writeFileSync(file, on); else expect(code, 'the switch is one line').toContain('KEEPS: boolean = true;');
-    const { buildTools } = await import('../../tools/site.mjs'); await buildTools(box, join(box, 'out'));
+    await buildTools(box, join(box, 'out'));
     const own = await serve(join(box, 'out')), context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' }), page = await context.newPage(), store = () => page.evaluate(() => localStorage['hikite.fill-pdf'] ?? null);
     const start = async () => { await page.goto(`${own.origin}/fill-pdf/`, { waitUntil: 'networkidle' }); await page.locator('#pick').setInputFiles({ name: 'lines.pdf', buffer: sample('lines.pdf'), mimeType: '' }); await expect(page.locator('main')).toHaveAttribute('data-now', 'ready', { timeout: 25_000 }); await page.getByRole('button', { name: 'Sign', exact: true }).click(); };
     try {

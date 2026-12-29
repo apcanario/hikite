@@ -91,10 +91,6 @@ People look for the task and not for the suite. No page is written by hand.
 
 Never done for any test up to now. Memory of large files too.
 
-### 24-hikite-editor-date-and-sign-a-pdf · hikite editor: date and sign a PDF (S · blocked by 23-hikite-editor-fill-in-a-pdf-form)
-
-The signature is a picture and no certified one, and the page says so. Tested in the research.
-
 ### 25-one-person-who-is-not-pedro-signs-a-form · One person who is not Pedro signs a form (S · needs Pedro · blocked by 24-hikite-editor-date-and-sign-a-pdf)
 
 The measure of "done" for the first version (docs/idea.md, 8, proposed).
@@ -233,6 +229,26 @@ Found in HK-23. pdf-lib cannot write in a file that is encrypted, also when it o
 
 Found in HK-23. The page of a PDF is a picture (canvas): its fields are read aloud by their names under it, but the words of the page are not. pdf.js gives the words with their places.
 
+### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S)
+
+Found in HK-24. The editor home shows "Sign a PDF" as off, with the word "later", and the search does too. The tool `fill-pdf` signs now, but a line goes on only with a tool of its own id (`sign-pdf`). Either the line goes out, or a tool.json can say that it does a second line too.
+
+### 121-keep-a-signature-on-the-device-the-sentence-of-t · Keep a signature on the device: the sentence of the page about privacy, then the switch (S · needs Pedro)
+
+Built and tested in HK-24, and switched off with one line, `KEEPS` in `editor/fill-pdf/kept.ts`: `tests/privacy.test.mjs` is red when it is on and the page does not say it. The sentence that is missing in "What stays on your device", after the one about the last twelve files: "It keeps a signature only when you ask for it, and you can take it away with one press."
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "Yes to the sentence about the signature", or your own words.
+You see: "Keep on this device" where one signs, and the sentence in the page about privacy.
+Minutes: 2
+
+### 122-a-test-of-the-converter-misses-a-short-state-whe · A test of the converter misses a short state when the machine is busy (S)
+
+Found in HK-24. "while a new file is read nothing can be done with the old one, and Stop does not bring it back" was red one time while four parts of the suite ran beside each other: the state "working" was over before the test looked. Alone it passes 6 of 6.
+
 ## Done
 
 ### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · closed 2026-12-29)
@@ -341,6 +357,10 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 24-hikite-editor-date-and-sign-a-pdf · hikite editor: date and sign a PDF (S · blocked by 23-hikite-editor-fill-in-a-pdf-form · closed 2026-12-29)
+
+The signature is a picture and no certified one, and the page says so. Tested in the research.
 
 ### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 33-armory-stage-box-with-handles-page-strip-signatu · closed 2026-12-29)
 

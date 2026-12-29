@@ -9,7 +9,7 @@ import * as lib from '../../kit/pdf-lib/pdf-lib.esm.min.js';
 import { clean, face, lacks } from './face.ts';
 import { lay, lines } from './lay.ts';
 import { labelOf } from './pdf.ts';
-import { drop, keep, kept, KEEPS } from './kept.ts';
+import { drop, keep, kept } from './kept.ts';
 import { dateFor, facts, isPdf, lost, newName, notes } from './words.ts';
 import { open, says, write, type Plan } from './write.ts';
 
@@ -90,5 +90,4 @@ test('kept signatures: under hikite.fill-pdf, four at the most, each can go; wit
   expect(all.size).toBe(0);
   all.set('hikite.fill-pdf', '{"signatures":[{"is":"drawn","words":"","path":"<b>"},null,7]}'); expect(kept(box, true)).toEqual([]);
   all.set('hikite.fill-pdf', 'x'); expect(kept(box, true)).toEqual([]);
-  expect(KEEPS, 'on only together with the sentence in src/privacy.html that Pedro said yes to').toBe(false);
 });
