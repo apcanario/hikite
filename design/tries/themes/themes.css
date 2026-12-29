@@ -1,0 +1,18 @@
+/* Eight colour schemes to choose from: four light, none with pure white; four dark, black only in the big area and dark greys around it.
+   Three levels: --big (the open door, the lanes, the page one writes on), --ground, --field (what one presses).
+   Made by a script: the lines have 3 to 1 on the ground; the icons have at least the contrast on the big area that they had on white. */
+:root[data-scheme="l1"] { color-scheme: light; --big: #f3efe6; --ground: #ebe6db; --field: #e2dccf; --ink: #1c1a17; --soft: #58534a; --rule: #87847d; --i-coral: #ed6255; --i-aqua: #16a2c7; --i-sun: #ee991a; } /* bone */
+:root[data-scheme="l2"] { color-scheme: light; --big: #efeeeb; --ground: #e6e5e1; --field: #dcdbd6; --ink: #191918; --soft: #53524e; --rule: #848381; --i-coral: #eb6255; --i-aqua: #16a1c7; --i-sun: #ed991a; } /* stone */
+:root[data-scheme="l3"] { color-scheme: light; --big: #ebeef0; --ground: #e2e6e8; --field: #d7dcdf; --ink: #15181a; --soft: #4b5358; --rule: #818485; --i-coral: #eb6155; --i-aqua: #16a1c5; --i-sun: #ec981a; } /* fog */
+:root[data-scheme="l4"] { color-scheme: light; --big: #e3ded4; --ground: #d9d3c7; --field: #cec7b9; --ink: #1a1815; --soft: #48433a; --rule: #7a7670; --i-coral: #da5b4f; --i-aqua: #1595b8; --i-sun: #dc8d18; } /* dusk */
+:root[data-scheme="d1"] { color-scheme: dark; --big: #000000; --ground: #19191a; --field: #242425; --ink: #ebe9e4; --soft: #aaa8a3; --rule: #656565; --i-coral: #ff8474; --i-aqua: #4fcbea; --i-sun: #ffc04d; } /* graphite */
+:root[data-scheme="d2"] { color-scheme: dark; --big: #080706; --ground: #1c1a18; --field: #282522; --ink: #ece6da; --soft: #b1a99c; --rule: #676564; --i-coral: #ff8474; --i-aqua: #4fcbea; --i-sun: #ffc04d; } /* charcoal */
+:root[data-scheme="d3"] { color-scheme: dark; --big: #050708; --ground: #181b1e; --field: #23272b; --ink: #e5e9eb; --soft: #a3abb0; --rule: #646669; --i-coral: #ff8474; --i-aqua: #4fcbea; --i-sun: #ffc04d; } /* slate */
+:root[data-scheme="d4"] { color-scheme: dark; --big: #0f0f0f; --ground: #272727; --field: #333333; --ink: #e3e1dc; --soft: #b9b7b2; --rule: #707070; --i-coral: #ff8474; --i-aqua: #4fcbea; --i-sun: #ffc04d; } /* smoke */
+:root[data-scheme] .icon.s-c { --k: var(--i-coral); } :root[data-scheme] .icon.s-e { --k: var(--i-aqua); } :root[data-scheme] .icon.s-m { --k: var(--i-sun); }
+:root[data-scheme] :is(.panel[data-open], .app, .lanes, .clips, .iconset) { background: var(--big); }
+:root[data-scheme] .cr { background: none; } :root[data-scheme] .cr .nm { background: var(--ground); } :root[data-scheme] .cr .notes[aria-pressed="true"] { background: color-mix(in srgb, var(--k) 13%, var(--big)); }
+/* the page one writes on is the big area too: no bright sheet in the dark */
+:root[data-scheme] :is(.paper, .mini) { background: var(--big); color: var(--ink); } :root[data-scheme] .orig { background: var(--field); border-color: var(--rule); } :root[data-scheme] .orig :is(h1, p) { color: var(--ink); }
+:root[data-scheme] .paper mark { background: light-dark(#a9dcea, #1b5566); color: inherit; }
+:root[data-scheme] .form u { border-color: var(--rule); color: var(--soft); } :root[data-scheme] .grid span { border-color: var(--rule); }
