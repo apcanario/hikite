@@ -30,6 +30,26 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     return { doc, out, key };
   }
 
+  test('a first visit fetches no engine, also not for the offline store; from its first use on a form opens and is written with no network', async ({ browser }) => {
+    const t = await open(browser, { serviceWorkers: 'allow' }), all = []; t.page.context().on('request', r => all.push(r.url()));
+    const heavy = list => list.filter(u => /pdf\.min|pdf\.worker|pdf-lib|openjpeg|jbig2|Foxit|Liberation/.test(u));
+    const kept = () => t.page.evaluate(async () => (await Promise.all((await caches.keys()).map(async n => (await (await caches.open(n)).keys()).map(r => r.url)))).flat());
+    await t.page.evaluate(() => navigator.serviceWorker.ready);
+    expect((await kept()).length, 'the shell is there').toBeGreaterThan(5);
+    expect([heavy([...t.asked, ...all]), heavy(await kept())]).toEqual([[], []]);
+    await t.give('fields.pdf');
+    await t.at('ready');
+    await expect.poll(async () => heavy(await kept()).length).toBe(8);
+    await t.page.context().setOffline(true);
+    await t.page.reload({ waitUntil: 'networkidle' });
+    await t.give('fields.pdf');
+    await t.at('ready');
+    await t.press('First field'); await t.page.keyboard.insertText('Ana'); await t.press('Done');
+    expect((await t.make()).bytes.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(t.errors).toEqual([]);
+    await t.close();
+  });
+
   test('a form with fields, by finger on a phone: text with Polish letters, a choice, ticks; saved, and nothing leaves the device', async ({ browser }) => {
     const t = await open(browser, { hasTouch: true, isMobile: true }), before = sample('fields.pdf'), n = t.asked.length;
     expect(t.asked.some(u => /pdf\.|pdf-lib|Liberation/.test(u)), 'no engine comes with the page').toBe(false);
@@ -65,14 +85,14 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     for (const [words, y] of [['Rua do Açúcar 12', 115], ['Rwanda road +0', 149], ['Αθήνα София', 183]]) { await t.press('Text'); await t.spot(134, y); await t.page.keyboard.type(words); }
     await t.press('Tick'); await t.spot(61, 252);
     await t.press('Tick'); await t.spot(61, 276); await t.page.getByRole('radio', { name: 'Cross' }).click();
-    const boxes = await t.page.locator('[data-el="box"]').evaluateAll(all => all.map(b => [b.ariaLabel, b.dataset.turn, Math.round(Number(b.dataset.y) + Number(b.dataset.high) / 2)]));
+    const boxes = await t.page.locator('#desk [data-el="box"]').evaluateAll(all => all.map(b => [b.ariaLabel, b.dataset.turn, Math.round(Number(b.dataset.y) + Number(b.dataset.high) / 2)]));
     expect(boxes.map(b => b.slice(0, 2))).toEqual([['Rua do Açúcar 12', '0'], ['Rwanda road +0', '0'], ['Αθήνα София', '0'], ['A tick', '0'], ['A cross', '0']]);
     for (const [i, y] of [115, 149, 183, 252, 276].entries()) expect(Math.abs(boxes[i][2] - y)).toBeLessThan(3);
     await t.make();
     await expect(t.page.locator('.result .lost')).toHaveText('Nothing is lost.');
     await t.press('Change it again');
     await t.at('ready');
-    await expect(t.page.locator('[data-el="box"]')).toHaveCount(5);
+    await expect(t.page.locator('#desk [data-el="box"]')).toHaveCount(5);
     expect(t.errors).toEqual([]);
     await t.close();
   });
@@ -99,7 +119,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     const t = await open(browser);
     await t.give('lines.pdf'); await t.at('ready');
     await t.press('Text');
-    const box = t.page.locator('[data-el="box"]');
+    const box = t.page.locator('#desk [data-el="box"]');
     await box.focus(); await t.page.keyboard.type('Rory r');
     await expect(box).toHaveAttribute('aria-label', 'Rory r');
     await expect(box).toHaveAttribute('data-turn', '0');
@@ -204,7 +224,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
   });
 
   test('all by key: a field, a tick, a text that is moved with the arrows, undo and redo', async ({ browser }) => {
-    const t = await open(browser), key = t.page.keyboard, box = t.page.locator('[data-el="box"]');
+    const t = await open(browser), key = t.page.keyboard, box = t.page.locator('#desk [data-el="box"]');
     await t.give('fields.pdf'); await t.at('ready');
     await t.page.getByRole('button', { name: 'First field' }).focus(); await key.press('Enter');
     await key.type('Marta'); await key.press('Enter');

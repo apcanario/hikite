@@ -6,5 +6,5 @@
   "takes": ["application/pdf"],
   "gives": ["application/pdf"],
   "next": "Fill it in",
-  "load": ["pdf-lib", "pdfjs", "Liberation Sans"]
+  "load": ["pdf-lib", "pdfjs", "face"]
 }

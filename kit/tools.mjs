@@ -21,7 +21,7 @@ export function faults(tool, part, folder) {
   if (part === 'create') return need(/^\.\.\/[a-z0-9-]+\/$/.test(tool.address ?? ''), 'address: ../<repo>/'), bad;
   need(!('address' in tool), 'address: only a tool of create/ has one');
   for (const key of ['takes', 'gives']) need(list(tool[key]) && tool[key].every(t => TYPE.test(t)), `${key}: a list of file types, as image/jpeg`);
-  need(Array.isArray(tool.load), 'load: the engines that come with the first use, or an empty list');
+  need(Array.isArray(tool.load), 'load: the engines that come with the first use, each the name of its folder, in the tool or in kit/, or an empty list');
   return bad;
 }
 
@@ -38,6 +38,7 @@ export function find(root) {
       try { tool = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { bad.push(`${part}/${entry.name}/tool.json: ${e.message}`); continue; }
       bad.push(...faults(tool, part, entry.name));
       if (part !== 'create' && !existsSync(join(dir, entry.name, 'index.html'))) bad.push(`${part}/${entry.name}: no index.html`);
+      if (part !== 'create' && Array.isArray(tool.load)) for (const name of tool.load) if (!/^[\w-]+$/.test(name) || ![join(dir, entry.name), join(root, 'kit')].some(d => existsSync(join(d, name)))) bad.push(`${part}/${entry.name}/tool.json: load: "${name}" is no folder of this tool, nor of kit/`);
       if (tools.some(t => t.id === tool.id)) bad.push(`${part}/${entry.name}: the id "${tool.id}" is taken. The address has no part in it, so an id stands once`);
       tools.push({ part, ...tool, address: tool.address ?? `${tool.id}/` });
     }

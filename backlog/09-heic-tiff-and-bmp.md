@@ -2,7 +2,7 @@
 id: 09-heic-tiff-and-bmp
 type: code
 size: M
-state: ready
+state: done
 blocked_by: [07-the-result-page]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: each one turns into JPEG, PNG, WebP and PDF; TIFF and BMP are also written
 claim:
+closed: 2026-12-29
 ---
 
 # HEIC, TIFF and BMP

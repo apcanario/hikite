@@ -12,32 +12,16 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="stylesheet" href="/src/home.css">
+  <!-- the list of tools, as tools.json: the page draws itself from it, and its load waits for it -->
+  <script defer src="./tools.js" vite-ignore></script>
   <script type="module" src="/src/main.ts"></script>
 </head>
 <body class="house" data-section="make">
-  <header>
-    <a class="back" href="./" aria-label="Back to hikiteOS"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-    <h1>create</h1>
-    <form data-part="combobox" data-el="combobox" data-asks role="search">
-      <label class="unseen" data-el="label" for="need">What do you need?</label>
-      <svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M15.5 15.5L21 21"/></svg>
-      <input data-el="input" id="need" type="text" placeholder="What do you need?" enterkeyhint="search">
-      <input data-el="value" name="need" hidden>
-      <div data-el="box" id="found" popover="manual"><ul data-el="list"></ul><div data-el="said"><p data-el="wait" hidden>One moment</p><p data-el="none" hidden>No tool does that yet</p></div></div>
-    </form>
-    <button type="button" class="more" id="more" data-opens="menu"><span class="unseen">Menu</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-  </header>
+  <!-- bar name="create" back="./" to="hikiteOS" -->
   <main>
     <div class="apps" id="rows"></div>
     <button type="button" data-part="button" data-kind="main" data-wide data-sign="own" class="main" id="main" disabled><span>Go on</span><span class="later">later</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
   </main>
-  <div data-cell="sheet"><dialog data-part="sheet" data-el="sheet" class="leaf menu" id="menu">
-    <h2 data-el="heading" class="name">Menu</h2><button type="button" data-el="close" class="close" aria-label="Close the menu"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <div data-el="body">
-      <section class="last" id="last" hidden><h3>Last on this device</h3><ul class="rows" data-place></ul></section>
-      <ul class="rows"><li><a class="row" href="privacy.html">Privacy<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></li><li><a class="row" href="info.html">Info<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></li></ul>
-    </div>
-  </dialog></div>
   <div data-cell="sheet"><dialog data-part="sheet" data-el="sheet" class="leaf hello" id="hello">
     <h2 data-el="heading" class="name">Free, no account. Your files stay on your device.</h2><button type="button" data-el="close" class="close" aria-label="Close this note"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <div data-el="body"><a class="row" href="privacy.html">Privacy<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>

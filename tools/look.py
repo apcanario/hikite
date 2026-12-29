@@ -61,6 +61,8 @@ def parts_of(page: Path) -> list[str]:
     texts = [page, *(sorted((ROOT / "src").glob("*.*")) if page == ROOT / "index.html" else page.parent.glob("*.ts"))]
     code = "".join(f.read_text("utf-8") for f in texts if f.suffix == ".ts" and not f.name.endswith(".test.ts"))
     texts += [ROOT / "kit" / n for n in sorted(set(re.findall(r"""from '(?:\.\./)+kit/([\w-]+\.ts)'""", code)))]
+    if "<!-- bar " in page.read_text("utf-8"):  # kit/bar.mjs puts it in
+        texts.append(ROOT / "kit/bar.html")
     # data-part="x" in markup, and dataset.part = 'x' in code
     return sorted({n for f in texts if f.suffix in (".html", ".ts") for n in re.findall(r"""data-part="([\w-]+)"|dataset\.part = '([\w-]+)'""", f.read_text("utf-8")) for n in n if n})
 

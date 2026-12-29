@@ -23,6 +23,8 @@ HK-43 (29 December 2026): the list Last on this device stands in the menu, twelv
 
 HK-44 (29 December 2026) takes this work out of this item: the paragraph "What stays on your device" is written new, with the site at a web address, in its pull request. Pedro said yes to its first words on 29 December 2026: "Privacy text ok" (relayed by the conductor). The same evening he said yes to more exact words, and those stand in the page: item 100.
 
+HK-09 (29 December 2026): one more sentence is not whole now: "The files of the page are kept so that it opens with no network." An engine, as the one for HEIC, is kept only after its first use. Still true for the page itself.
+
 ## For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
