@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="tdm-reservation" content="1">
+  <title>Fill in a PDF · hikite editor</title>
+  <meta name="description" content="Write and tick in a PDF form, with fields or with lines only. The file stays on your device.">
+  <meta name="theme-color" content="#e6e5e1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#19191a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2318aed6' stroke-width='2'%3E%3Cpath d='M4.5 3h15v18h-15zM8.300 12.300l2.700 2.700 4.700-5.700'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./look.css">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body data-section="edit">
+<header data-part="top-bar" data-el="top-bar">
+<a data-el="skip" href="#content">To the content</a>
+<a data-el="name" href="../editor.html">editor</a>
+<button type="button" data-el="open" popovertarget="pages" data-away>Menu</button>
+<nav data-el="fold" id="pages" aria-label="Pages"><a data-el="link" href="../">All tools</a><a data-el="link" href="../privacy.html">Privacy</a></nav>
+</header>
+<main id="content" data-now="start">
+<p id="live" class="unseen" role="status"></p>
+<h1 class="unseen">Fill in a PDF</h1>
+<div data-part="upload" data-el="upload" id="tool" data-paste="page" data-wrong-type="This is no PDF" data-too-large="Too large">
+<div data-part="handles" data-el="handles" id="desk">
+<div data-part="field" data-el="field" id="place">
+<label data-el="label" class="unseen" for="file">PDF</label>
+<div data-el="area" id="area">
+<input data-el="input" id="file" type="file" tabindex="-1">
+<label data-el="call" class="unseen" for="file">Choose a PDF, or drop it here</label>
+<div data-part="stage" data-el="stage" id="sheet" hidden>
+<div data-el="view" id="view" role="group" tabindex="0" aria-label="The page"><div data-el="work"><canvas id="paper" role="img" aria-label="The page"></canvas></div><div id="over" data-mode="light" data-section="edit" aria-hidden="true"><svg id="marks" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+<div data-el="foot" role="group" aria-label="The view"><button type="button" data-part="button" data-el="less" data-sign="minus" aria-label="Smaller"></button><button type="button" data-part="button" data-el="more" data-sign="plus" aria-label="Larger"></button><div data-el="moves" role="group" aria-label="Move the page"><button type="button" data-part="button" data-el="left" data-sign="left" aria-label="To the left"></button><button type="button" data-part="button" data-el="up" data-sign="up" aria-label="Up"></button><button type="button" data-part="button" data-el="down" data-sign="down" aria-label="Down"></button><button type="button" data-part="button" data-el="right" data-sign="right" aria-label="To the right"></button></div></div>
+</div>
+<p id="nope" aria-hidden="true" hidden></p>
+<section id="have" class="panel" aria-labelledby="have-title">
+<div class="head"><svg data-own viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3h15v18h-15zM8.300 12.300l2.700 2.700 4.700-5.700"/></svg><h2 id="have-title">fill in</h2><p>I have</p></div>
+<div class="formats"><button type="button" data-part="button" value="choose"><b>PDF</b> <span>with fields, or with lines only</span><i aria-hidden="true"></i></button></div>
+</section>
+<section id="leaf" class="panel" aria-label="Why not" hidden></section>
+</div>
+</div>
+<section id="panel" aria-label="What you fill in" data-off>
+<div id="about" class="face"><p id="name"></p><p id="facts"></p><ul id="notes" aria-label="Good to know"></ul></div>
+<form id="write" class="face" hidden>
+<div data-part="field" data-el="field" data-kind="one"><label data-el="label" for="one">Text</label><input data-el="input" id="one" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="next"><p data-el="hint"></p><p data-el="error" hidden></p></div>
+<div data-part="field" data-el="field" data-kind="many"><label data-el="label" for="many">Text</label><textarea data-el="input" id="many" rows="2" autocomplete="off"></textarea><p data-el="hint"></p><p data-el="error" hidden></p></div>
+<div data-part="select" data-el="select" data-kind="pick"><label data-el="label" for="pick-one">Choose</label><select data-el="input" id="pick-one"></select><p data-el="hint"></p></div>
+<div data-kind="tick"><p class="label" id="tick-label"></p><button type="button" data-part="button" id="tick" aria-pressed="false" aria-describedby="tick-label">Tick</button></div>
+<div data-kind="shape"><p class="label" id="shape-label">A mark for a box</p><div data-part="choice" data-el="choice" id="shape" aria-labelledby="shape-label"><button type="button" data-el="item" value="tick" aria-checked="true">Tick</button><button type="button" data-el="item" value="cross" aria-checked="false">Cross</button></div></div>
+</form>
+<div id="numbers" data-el="numbers" role="group" aria-label="Place and size" class="face" hidden>
+<div data-part="field" data-el="field"><label data-el="label" for="x">From the left</label><div data-part="number-field" data-el="number-field"><input data-el="input" id="x" type="number" step="any" data-by="2" data-number="x" inputmode="decimal"><button type="button" data-el="less" tabindex="-1" aria-label="To the left"></button><button type="button" data-el="more" tabindex="-1" aria-label="To the right"></button></div></div>
+<div data-part="field" data-el="field"><label data-el="label" for="y">From the top</label><div data-part="number-field" data-el="number-field"><input data-el="input" id="y" type="number" step="any" data-by="2" data-number="y" inputmode="decimal"><button type="button" data-el="less" tabindex="-1" aria-label="Up"></button><button type="button" data-el="more" tabindex="-1" aria-label="Down"></button></div></div>
+<div data-part="field" data-el="field"><label data-el="label" for="wide">Width</label><div data-part="number-field" data-el="number-field"><input data-el="input" id="wide" type="number" step="any" data-by="2" data-number="wide" inputmode="decimal"><button type="button" data-el="less" tabindex="-1" aria-label="Less wide"></button><button type="button" data-el="more" tabindex="-1" aria-label="Wider"></button></div></div>
+<div data-part="field" data-el="field" id="letters-field"><label data-el="label" for="letters">Letters</label><div data-part="number-field" data-el="number-field"><input data-el="input" id="letters" type="number" min="5" max="72" step="1" inputmode="numeric"><button type="button" data-el="less" tabindex="-1" aria-label="Smaller letters"></button><button type="button" data-el="more" tabindex="-1" aria-label="Larger letters"></button></div></div>
+</div>
+<div class="keys" id="keys-about"><button type="button" data-part="button" value="choose">Another file</button><button type="button" data-part="button" value="first">First field</button></div>
+<div class="keys" id="keys-field" hidden><button type="button" data-part="button" value="before">Before</button><button type="button" data-part="button" value="after">Next</button><button type="button" data-part="button" value="close">Done</button></div>
+<div class="keys" id="keys-mark" hidden><button type="button" data-part="button" value="place" aria-pressed="false">Place</button><button type="button" data-part="button" value="delete">Delete</button><button type="button" data-part="button" value="close">Done</button></div>
+</section>
+<div data-part="field" data-el="field" id="turn" data-off><label data-el="label" for="page">Page</label><div data-part="number-field" data-el="number-field"><input data-el="input" id="page" type="number" min="1" max="1" step="1" value="1" inputmode="numeric" autocomplete="off"><button type="button" data-el="less" tabindex="-1" aria-label="The page before"></button><button type="button" data-el="more" tabindex="-1" aria-label="The next page"></button></div><p data-el="hint" id="of"></p></div>
+<div id="tools" role="group" aria-label="Tools" data-off><button type="button" data-part="button" value="text">Text</button><button type="button" data-part="button" value="mark">Tick</button><div data-part="undo" data-el="undo" id="steps" aria-label="Steps"><button type="button" data-part="button" data-el="back" aria-disabled="true">Undo</button><button type="button" data-part="button" data-el="forward" aria-disabled="true">Redo</button><output data-el="said" data-undone="Undone: {step}" data-redone="Redone: {step}" data-first="Nothing more to undo" data-last="Nothing more to redo" data-failed="That did not work: {step}"></output></div></div>
+<p data-el="told" data-text="{name}: {x} from the left, {y} from the top, {wide} wide"></p>
+</div>
+<div data-part="progress" data-el="progress" id="way" hidden data-off><span data-el="label" class="unseen"></span><span data-el="value" aria-hidden="true"></span><progress data-el="bar" max="100" value="0" hidden></progress><p data-el="said" role="status"><span data-el="start" hidden><span data-el="of"></span> <span>Writing the new PDF. Then it is opened once, to check it. The original stays as it is.</span></span><span data-el="done" hidden><span data-el="of"></span> Ready</span><span data-el="failed" hidden><span data-el="of"></span> <span data-el="why"></span></span></p></div>
+<ul data-el="rows" aria-label="PDF" class="unseen" data-off><li data-el="row" data-progress="way" hidden><span data-el="size"></span></li></ul>
+<p id="note">Give a form with fields, or one with lines only. It stays on your device.</p>
+<button type="button" data-part="button" id="more" value="choose" data-off>Another file</button>
+<button type="button" data-part="button" id="stop" value="stop" data-off>Stop</button>
+<button type="button" data-part="button" data-kind="main" data-wide id="main" value="choose">Choose a PDF</button>
+</div>
+<input type="file" id="pick" accept="application/pdf,.pdf" aria-label="Choose a PDF" hidden>
+</main>
+</body>
+</html>
