@@ -551,5 +551,7 @@ test.describe('front/example/: the parts of the first converter', () => {
 
 // The result page of all tools
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer });
+// The site in the folder /hikite/, as it is published
+(await import('./address.page.mjs')).default({ test, expect, serve, planted });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
 for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer });

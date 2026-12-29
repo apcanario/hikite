@@ -20,6 +20,10 @@ Two things from 29 December 2026, when Pedro took his address off the page about
 - [ ] The page has a way to write to him again: a law on privacy asks for a contact.
 - [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
 
+From HK-44, when the site got its address before this item:
+- [ ] Take `noindex` out: `tools/noindex.mjs`, its two uses in `vite.config.ts` and `tools/site.mjs`, step 6 of "Add a tool" in `AGENTS.md`, the test in `tests/address.page.mjs`, and the words about it in `README.md` and `docs/NEXT.md`.
+- [ ] Pages is on already then: only the visibility and the ruleset are left of the action below.
+
 ## For Pedro
 Device: laptop
 App: the browser, github.com/apcanario/hikite
