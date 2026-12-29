@@ -33,7 +33,7 @@ test('a new tool changes no file of an old one', async () => {
   tool('three');
   await buildTools(box, out);
   const after = prints(out);
-  for (const [file, print] of Object.entries(before)) if (file !== 'tools.json') expect(after[file], file).toBe(print);
+  for (const [file, print] of Object.entries(before)) if (!/^tools\.js(on)?$/.test(file)) expect(after[file], file).toBe(print);
   expect(JSON.parse(readFileSync(join(out, 'tools.json'), 'utf8')).map(t => t.id)).toEqual(['one', 'three', 'two']);
 });
 

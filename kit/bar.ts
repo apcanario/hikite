@@ -11,8 +11,8 @@ export interface Recent { name: string; at: number; tool: Tool }
 const at = (id: string) => document.getElementById(id)!;
 const iconOf = (t: Tool, tools: Tool[]) => { const s = shown(t.part, tools).find(l => l.id === t.id), w = ways(tools).find(x => x.tool === t); return s?.icon ?? s?.door ?? w?.door ?? t.part; };
 
-/** The list that the build has made from each tool.json. */
-export const toolsOf = (root: string): Promise<Tool[]> => fetch(`${root}tools.json`).then(r => r.json());
+/** The list that the build has made from each tool.json. A home has it as a script (tools.js); a tool, and a home where that did not load, asks for tools.json. */
+export const toolsOf = async (root: string): Promise<Tool[]> => (globalThis as { hikiteTools?: Tool[] }).hikiteTools ?? fetch(`${root}tools.json`).then(r => r.json());
 /** Makes the search and the recent files work. `root`: the way from this page to the homes. `changed` hears the recent files each time they are read. No list: it did not load, and the search says so. The page calls mount() of lib/core.js itself. */
 export function bar(list: Tool[] | null, root = '', changed: (list: Recent[]) => void = () => {}): void {
   const tools = list ?? [];

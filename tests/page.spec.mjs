@@ -480,20 +480,13 @@ test('the doors: on a phone one is open; on a desk the pressed one takes room an
   await page.close(); site.close();
 });
 
-test('a home asks for the list of tools at once and one time, and does not wait for its code first', async ({ browser }) => {
+test('a home is drawn when it says that it is loaded, also when the list of tools comes late or not as a script', async ({ browser }) => {
   const site = await serve('dist'), context = await known(await browser.newContext({ serviceWorkers: 'block' })), page = await context.newPage();
-  let asked = 0, go;
-  page.on('request', r => { if (r.url().endsWith('/tools.json')) asked++; });
-  await context.route('**/*.js', async r => { await new Promise(ok => { go = ok; }); await r.continue(); });
-  for (const home of HOMES) {
-    asked = 0; go = null;
-    const gone = page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
-    await expect.poll(() => !!go, `${home}: its code is held back`).toBe(true);
-    await expect.poll(() => asked, { message: `${home}: the list comes all the same`, timeout: 1000 }).toBe(1);
-    const free = setInterval(() => go(), 20); await gone; clearInterval(free);
-    await expect(page.locator('main .row').first()).toBeVisible();
-    expect(asked, home).toBe(1);
-  }
+  await page.addInitScript(() => addEventListener('load', () => { window.rows = document.querySelectorAll('main .row').length; }));
+  await context.route('**/tools.js', async r => { await new Promise(ok => setTimeout(ok, 500)); await r.continue(); });
+  for (const home of HOMES) { await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'load' }); expect(await page.evaluate(() => window.rows), home).toBeGreaterThan(3); }
+  await context.unroute('**/tools.js'); await context.route('**/tools.js', r => r.abort());
+  await page.goto(site.origin); await expect(page.locator('main .row').first()).toBeVisible();
   await context.close(); site.close();
 });
 

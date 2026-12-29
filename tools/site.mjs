@@ -30,6 +30,12 @@ function shell(dir, engines = {}, more = []) {
     .replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(list)).replace('__ENGINES__', JSON.stringify(Object.fromEntries(Object.entries(engines).map(([name, all]) => [name, all.map(at)])))).replace('__FIRST__', 'network'));
 }
 
+/** The list of tools: tools.json for the tools, and tools.js for the homes. A script holds back the load of a page, so a home is never empty when it says that it is loaded. */
+function listOf(dir, tools) {
+  writeFileSync(join(dir, 'tools.json'), JSON.stringify(tools, null, 1) + '\n');
+  writeFileSync(join(dir, 'tools.js'), `globalThis.hikiteTools = ${JSON.stringify(tools)};\n`);
+}
+
 /** Builds the tools of `root` into `out`. */
 export async function buildTools(root, out) {
   const tools = find(root);
@@ -41,7 +47,7 @@ export async function buildTools(root, out) {
     });
     shell(join(out, id), enginesOf(join(out, id), join(root, part, id), join(root, 'kit'), load), ['../tools.json']);
   }
-  writeFileSync(join(out, 'tools.json'), JSON.stringify(tools, null, 1) + '\n');
+  listOf(out, tools);
   return tools;
 }
 
@@ -50,7 +56,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   find(here); // a fault in a tool.json ends the build before it writes
   await build({ root: here, logLevel: 'warn' });
   cpSync(join(here, 'LICENSE'), join(dist, 'LICENSE.txt'));
-  writeFileSync(join(dist, 'tools.json'), JSON.stringify(find(here), null, 1) + '\n');
+  listOf(dist, find(here));
   shell(dist); // before the tools: the home keeps its own files only
   const tools = await buildTools(here, dist);
   console.log(`build: dist/ (the home, ${tools.filter(t => t.part !== 'create').length} tools, ${tools.filter(t => t.part === 'create').length} addresses)`);

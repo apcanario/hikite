@@ -95,11 +95,12 @@ const make = (tag: string, words: string, name = '') => Object.assign(document.c
 let worker: Worker | null = null;
 const rest = () => { worker?.terminate(); worker = null; };
 /** Asks the worker, and gives its answers. The one before is over: nobody waits for it. */
-function ask(question: Ask, heard: (answer: Exclude<Answer, { used: string }>) => void): void {
+function ask(question: Ask, heard: (answer: Exclude<Answer, { used: string }> | { bad: 'off' }) => void): void {
   rest();
   const mine = worker = new Worker(new URL('./work.ts', import.meta.url), { type: 'module' });
-  mine.onmessage = ({ data }: MessageEvent<Answer>) => { if ('used' in data) keep(data.used); else if (worker === mine) heard(data); };
-  mine.onerror = () => { if (worker === mine) heard({ bad: 'large' }); };
+  let spoke = false; // one that never spoke did not load
+  mine.onmessage = ({ data }: MessageEvent<Answer>) => { spoke = true; if ('used' in data) keep(data.used); else if (worker === mine) heard(data); };
+  mine.onerror = () => { if (worker === mine) heard({ bad: spoke ? 'large' : 'off' }); };
   mine.postMessage(question);
 }
 let address = '';
@@ -148,7 +149,7 @@ async function take(next: Item): Promise<void> {
         return no(is, !says ? refusal(is, next.file.size) : says.not ? unread(says.not) : refusal(is, next.file.size, says));
       }
       rest();
-      if (!('clear' in answer)) return no(is, 'bad' in answer && answer.bad === 'heic' ? WHY.heic : refusal(is, next.file.size, 'bad' in answer && answer.bad === 'large' && says ? says : undefined));
+      if (!('clear' in answer)) return no(is, 'bad' in answer && (answer.bad === 'heic' || answer.bad === 'off' || answer.bad === 'unread') ? WHY[answer.bad] : refusal(is, next.file.size, 'bad' in answer && answer.bad === 'large' && says ? says : undefined));
       if (!says) return;
       const good = next.file.slice(0, next.file.size, says.type); // with its true type
       clearTimeout(slow);
@@ -163,7 +164,7 @@ async function take(next: Item): Promise<void> {
       go('ready');
       if (next.file.name !== given) remember('pictures', next.file.name);
     });
-  } catch { if (mine === turn) no('', 'The browser could not read this file. Try it again, or copy it to this device first.'); }
+  } catch { if (mine === turn) no('', WHY.unread); }
 }
 function choose(kind: Goal): void {
   if (!facts) return;
@@ -216,7 +217,7 @@ function walk(goal: number, end?: () => void): void {
   };
   tick(start);
 }
-const WHY = { broken: 'The browser could not open the picture.', large: 'There is not enough room in this browser for a picture of this size.', wrong: 'The new file was not right when it was opened again, so it is not kept.', heic: 'The part that opens a HEIC did not load. Go online one time and try again: then it stays on this device.', webp: 'The part that writes a WebP did not load. Go online one time and try again: then it stays on this device.' };
+const WHY = { unread: 'The browser could not read this file. Try it again, or copy it to this device first.', off: 'A part of hikite did not load. Look at your connection, open this page again, and give the file again.', broken: 'The browser could not open the picture.', large: 'There is not enough room in this browser for a picture of this size.', wrong: 'The new file was not right when it was opened again, so it is not kept.', heic: 'The part that opens a HEIC did not load. Go online one time and try again: then it stays on this device.', webp: 'The part that writes a WebP did not load. Go online one time and try again: then it stays on this device.' };
 function back(why: string): void { stopWalk(); rest(); failed(item, why); go('ready'); way.removeAttribute('data-off'); }
 function start(): void {
   if (!item || !facts) return;
