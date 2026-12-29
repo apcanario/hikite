@@ -97,10 +97,6 @@ People look for the task and not for the suite. No page is written by hand.
 
 Never done for any test up to now. Memory of large files too.
 
-### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 08-pdf-pages-in-and-out, 33-armory-stage-box-with-handles-page-strip-signatu)
-
-"Just that, nothing more." Tested on 28 December: fields, text on top and Portuguese accents work with pdf-lib. It needs a font of its own, for letters such as the Polish ones. A real form from an office is a sample.
-
 ### 24-hikite-editor-date-and-sign-a-pdf · hikite editor: date and sign a PDF (S · blocked by 23-hikite-editor-fill-in-a-pdf-form)
 
 The signature is a picture and no certified one, and the page says so. Tested in the research.
@@ -219,6 +215,14 @@ Minutes: 2
 
 Found in HK-43. A tool page has its own bar (converter/pictures/): on a phone a button Menu with All tools and Privacy, and no recent files and no Info. The pages privacy and info have a bar with the name only.
 
+### 95-fill-in-a-pdf-that-is-locked-against-changes · Fill in a PDF that is locked against changes (M · blocked by 23-hikite-editor-fill-in-a-pdf-form)
+
+Found in HK-23. pdf-lib cannot write in a file that is encrypted, also when it opens with no password. Many forms of offices are so: they allow to fill in and forbid other changes (sample: editor/fill-pdf/samples/dd-0293-locked.pdf). Today the page says it plainly and stops. The key for an empty password can be worked out in the browser; what the maker allows (the bits of /P) must be read first and kept to.
+
+### 96-fill-in-a-pdf-the-words-of-the-page-for-a-screen · Fill in a PDF: the words of the page for a screen reader (S)
+
+Found in HK-23. The page of a PDF is a picture (canvas): its fields are read aloud by their names under it, but the words of the page are not. pdf.js gives the words with their places.
+
 ## Done
 
 ### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S · closed 2026-12-29)
@@ -282,6 +286,12 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 33-armory-stage-box-with-handles-page-strip-signatu · closed 2026-12-29)
+
+"Just that, nothing more." Tested on 28 December: fields, text on top and Portuguese accents work with pdf-lib. It needs a font of its own, for letters such as the Polish ones. A real form from an office is a sample.
+
+Done in HK-23: `editor/fill-pdf/`. A form with fields, and one with lines only, by finger, mouse and key. Its blocker 08 was lifted by the planner: the two were built side by side. Open, as items of their own: 95 (forms that are locked against changes) and 96 (the words of the page for a screen reader). A real phone with its keyboard, Safari, Firefox and Acrobat: 22.
 
 ### 07-the-result-page · The result page (M · blocked by 06-first-converter-pictures · closed 2026-12-29)
 

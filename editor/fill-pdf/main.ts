@@ -385,6 +385,8 @@ function closer(x: number, y: number, wide: number, high: number): void {
   look(sheet, { zoom: now.zoom * want / now.scale, x: Math.min(1, (x + wide / 2) / size.wide), y: Math.min(1, (y + high / 2) / size.high) });
   void ink(want);
 }
+// the keyboard of a phone takes half of the window: the field that is on stays large enough to read, and in view
+new ResizeObserver(() => { if (field && field.page === page && document.activeElement === entry && content.dataset.now === 'ready') near(field, false); }).observe(view);
 function step(by: number): void { const all = order(), next = all[field ? all.indexOf(field) + by : 0]; if (next) choose(next); }
 /** Nothing is on: the words of the file are back. */
 function close(focus = true): void {

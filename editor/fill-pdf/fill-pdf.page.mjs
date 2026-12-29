@@ -77,6 +77,24 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     await t.close();
   });
 
+  test('by finger: three quick ticks are three ticks and come no nearer; with the keyboard up one still reads the field', async ({ browser }) => {
+    const t = await open(browser, { hasTouch: true, isMobile: true });
+    await t.give('fields.pdf'); await t.at('ready');
+    for (const x of [178, 288, 398]) await t.spot(x, 242, true);
+    await expect(t.page.locator('#marks path')).toHaveCount(3);
+    await expect(t.page.getByRole('button', { name: 'Smaller', exact: true })).toHaveAttribute('aria-disabled', 'true');
+    await t.spot(350, 122, true);
+    await expect(t.page.locator('#one')).toBeFocused();
+    await t.page.setViewportSize({ width: 390, height: 500 }); // as a browser does it for the keyboard
+    await expect(t.page.getByRole('button', { name: 'Text' })).toBeHidden();
+    await expect.poll(() => t.page.evaluate(() => document.getElementById('over').getBoundingClientRect().width / 595)).toBeGreaterThan(.8);
+    const [spot, view] = [await t.page.locator('.now .spot').boundingBox(), await t.page.locator('#view').boundingBox()];
+    expect(spot.y).toBeGreaterThanOrEqual(view.y); expect(spot.y + spot.height).toBeLessThanOrEqual(view.y + view.height);
+    await t.page.keyboard.press('Enter');
+    await expect(t.page.getByRole('textbox', { name: 'Street' })).toBeFocused();
+    await t.close();
+  });
+
   test('letters typed on a box go into it, and never turn it', async ({ browser }) => {
     const t = await open(browser);
     await t.give('lines.pdf'); await t.at('ready');
