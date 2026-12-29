@@ -14,7 +14,7 @@ The rules of the look: `DESIGN.md`. Here they are values for the parts of armory
 ## Use it in a page
 1. Write the markup of armory: `data-part` and `data-el`, with no class. The contract is `lib/<part>.json`.
 2. One of the twelve stands in a `<div data-cell="<part>">` with the boxes and classes of `markup/<part>.html`; the example has four of them.
-3. Link `./look.css` and run `npm run look`. It makes that file from the parts that the page names: about 55 kB for the home, 9 kB sent.
+3. Link `./look.css` and run `npm run look`. It makes that file from the parts that the page names, also in the code that it takes from `kit/`: about 55 kB for the home, 9 kB sent.
 4. Where things stand is the CSS of the page. It takes colours and letters from names: `--a-page`, `--a-ink`, `--a-quiet`, `--a-line`, `--a-over` (the large area), `--a-control` (what one presses), `--a-tone` (the colour of the section, for a sign), `--a-font-data` (facts).
 
 Two attributes are of hikite:

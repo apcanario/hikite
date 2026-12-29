@@ -11,6 +11,7 @@ Each tool says what it is. The home, the search and the next step after a result
 | `name`, `does` | What people read: the name, and one line |
 | `words` | What people type to find it |
 | `takes`, `gives` | File types, as `image/heic`. Every pair must work. The same type to itself does not count. If a pair does not work, make two tools |
+| `next` | Optional: what a person reads when this tool is a next step after a result, as "Put it on a poster" |
 | `load` | The engines that come with the first use, never with the page |
 | `address` | Only in `create/`: the app in its own repo, as `../vdo/` |
 
@@ -25,6 +26,22 @@ The homes show all that is planned, and what is not built is off: it says "later
 
 ## Last on this device
 `last.ts`. A notice of the homes: it is seen only after a person opened a file or made something, and its X closes it until there is a newer one. The homes write the file that they give to a tool. A tool calls `remember('<its id>', '<name of the file or the work>')` for a file that a person opens in the tool itself, or a work that is saved. The newest stands first, and a press opens the tool. The key is `hikite.last`, a list of `{ tool, name, at }`. The name stays on the device; the page about privacy is read again before the first tool goes in. What a person has closed stands in `hikite.closed`.
+
+## The result page
+`result.ts`, with `result.css`; the choice of the steps is `steps.ts`. The last screen of each tool: the door over the new file and the original, its name and measures, what was lost, Save, the next steps, another file. A second tool uses it with no change here (`result.page.mjs` plants one).
+
+```ts
+const page = resultPage(box, { id: 'pictures', another: file => file ? take(file) : choose() });
+await page.show({ file, was, size: '1,500 by 1,000', lost: ['A little detail'], seen: true });
+page.hide(); // when the next file comes
+```
+- `box` is the element of the tool that it lies over; the parent of `box` has a height. While the page is open `box` is inert. The tool calls `mount(document)` of `lib/core.js` itself.
+- **The tool checks first:** the page says "Opened and checked", so `show` comes only after the tool has opened its own result. `file` is a `File` with its true type and a name that is not that of the original; `was` has its true type too.
+- `lost`: what this one file loses, in the words from before the work. Empty: "Nothing is lost."
+- `seen`: both are pictures. If this browser cannot draw one of them, the type stands there in large letters and Save works all the same. `show` gives false when `hide` or a newer result came first.
+- `another` gets a file that is dropped or pasted, or nothing: then the tool opens its window for files. Until the next file is there, the result stays.
+- **The next steps** are read from `tools.json`: at most three tools whose `takes` has the type of the new file. First what the tool itself cannot do, then what takes just this type, then the order of the list. The tool of the result is no step, nor is the way back to the type of the original. A tool with no `takes` cannot get the file and is not shown: today that is so for all of create.
+- The words: "Turn it into a PDF" for a converter, `next` when the tool has it, else "Open it in <name>". The file goes on by `pass.ts`; when that fails, the page stays and says so.
 
 ## look/
 The fonts of the look, with their licences. `npm run look` copies them from `front/fonts/`, so a tool finds all that it needs in its own folder, in `kit/` and in `lib/`. The look itself stands in `look.css` beside each page: a new tool brings its own and changes no other.

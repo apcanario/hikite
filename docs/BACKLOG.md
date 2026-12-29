@@ -35,10 +35,6 @@ Minutes: 2
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
 
-### 07-the-result-page · The result page (M · blocked by 06-first-converter-pictures)
-
-The most important screen: here a person goes on or leaves. It goes into kit/, because every tool needs it. A tool checks its own result before it says "done", and never writes over the original.
-
 ### 08-pdf-pages-in-and-out · PDF: pages in and out (M · blocked by 07-the-result-page)
 
 pdf-lib (MIT) and pdf.js (Apache-2.0). Two or three folders in converter/, by the rule "every pair must work".
@@ -137,7 +133,7 @@ Minutes: about 10
 
 ### 41-the-drawing-of-a-button-comes-only-with-a-part-t · The drawing of a button comes only with a part that holds one (S)
 
-Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. The tool names compare in a comment as a way round. If armory draws the button from names first (AR-22, item 38), this is over.
+Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. A tool with the result page (item 07) has compare from `kit/result.ts`, so no comment is needed there any more; a page with buttons alone still has the fault. If armory draws the button from names first (AR-22, item 38), this is over.
 
 ### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S)
 
@@ -268,6 +264,12 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 07-the-result-page · The result page (M · blocked by 06-first-converter-pictures · closed 2026-12-29)
+
+The most important screen: here a person goes on or leaves. It goes into kit/, because every tool needs it. A tool checks its own result before it says "done", and never writes over the original.
+
+Built: `kit/result.ts`, `kit/steps.ts`; how a tool uses it: `kit/README.md`. The check of the result stays in the tool, for each type is opened in its own way. With the tools of today no next step is shown, for no second tool takes a picture: the first one comes with 08 (PDF) by its `tool.json` alone.
 
 ### 06-first-converter-pictures · First converter: pictures (M · blocked by 31-the-door-as-a-front-for-armory, 32-armory-doors-compare-file-preview-upload-and-pro · closed 2026-12-29)
 

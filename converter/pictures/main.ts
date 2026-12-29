@@ -1,5 +1,4 @@
-// The page of the tool: the format first, then the file, then what it can become and what is lost, then the work, then Save. DESIGN.md has the movement.
-// The drawing of a button comes only with a part that holds one (tools/look.py, backlog 41). It is data-part="compare", which the result page (item 07) needs here.
+// The page of the tool: the format first, then the file, then what it can become and what is lost, then the work. The result has its own page, kit/result.ts. DESIGN.md has the movement.
 import '../../lib/button.js';
 import '../../lib/choice.js';
 import '../../lib/field.js';
@@ -10,6 +9,7 @@ import { sizeOf } from '../../lib/file-preview.js';
 import { arrived, failed, went } from '../../lib/upload.js';
 import { remember } from '../../kit/last.ts';
 import { passed } from '../../kit/pass.ts';
+import { resultPage } from '../../kit/result.ts';
 import { named, read, type Facts, type Kind } from './file.ts';
 import { about, count, isTooLarge, KINDS, NAME, newName, others, refusal } from './words.ts';
 import licence1 from './webp/LICENSE-jSquash.txt?url&no-inline';
@@ -29,11 +29,12 @@ const CURVE = getComputedStyle(document.documentElement).getPropertyValue('--a-e
 const photo = Object.assign(new Image(), { id: 'photo', alt: '' });
 let item: Item | null = null, facts: Facts | null = null, own = '', clear = false, to: Kind = 'image/png', turn = 0;
 let given = ''; // the name of the file that a home gave: the home has written it to the last list
-let made: { file: Blob; name: string } | null = null;
 
 // ---- the movement: only edges move
 // what stands under the stage on each screen. `data-off` is of this page: the library uses `hidden` for the rows and the progress, as a file comes
-const SHOWS: Record<Now, HTMLElement[]> = { start: [at('note'), main], reading: [rows, more, main], ready: [become, rows, more, main], unread: [rows, main], working: [way, stop], result: [rows, way, more, main] };
+const SHOWS: Record<Now, HTMLElement[]> = { start: [at('note'), main], reading: [rows, more, main], ready: [become, rows, more, main], unread: [rows, main], working: [way, stop], result: [] };
+/** The last screen. What a person drops there comes in here. */
+const result = resultPage(tool, { id: 'pictures', another: f => f ? bring(f) : pick(KINDS) });
 let lent = false; // "Another file" has the focus only while a file is read
 const slides = new Map<HTMLElement, Animation>();
 function slide(el: HTMLElement, from: string, goal: string, end?: () => void, time = TIME): void {
@@ -55,9 +56,11 @@ function panel(el: HTMLElement, on: boolean, side: number): void {
 function go(next: Now): void {
   const blocks = [...new Set(Object.values(SHOWS).flat())], old = new Map(blocks.filter(b => b.getClientRects().length).map(b => [b, b.getBoundingClientRect()])), high = stage.getBoundingClientRect().height, focused = document.activeElement as HTMLElement | null;
   content.dataset.now = next;
+  if (next !== 'result') result.hide();
   // a new press takes over in the middle of a slide: the places of before are read, now those of rest count
   for (const b of [...blocks, said]) { slides.get(b)?.cancel(); slides.delete(b); }
   for (const b of blocks) b.toggleAttribute('data-off', !SHOWS[next].includes(b));
+  if (next === 'result') return; // its page lies over all of this
   const foot = tool.getBoundingClientRect().bottom, wide = matchMedia('(min-width: 900px)').matches;
   for (const b of blocks) if (b.getClientRects().length) {
     const top = b.getBoundingClientRect().top, from = `0px ${(old.get(b)?.top ?? foot) - top}px`;
@@ -69,7 +72,7 @@ function go(next: Now): void {
   panel(at('have'), next === 'start', -1);
   panel(leaf, next === 'ready' || next === 'unread', 1);
   // the focus stays with what one can press now. While a file is read that is "Another file", and after it the choice again
-  if (next === 'reading' && focused && [main, stop].includes(focused as HTMLButtonElement) || next === 'reading' && focused?.closest('#stage')) { lent = true; more.focus({ preventScroll: true }); return; }
+  if (next === 'reading' && focused && [main, stop].includes(focused as HTMLButtonElement) || next === 'reading' && focused?.closest('#stage, .result')) { lent = true; more.focus({ preventScroll: true }); return; }
   if (lent && focused === more) (next === 'ready' ? become.querySelector<HTMLElement>('[aria-checked="true"]') : main)?.focus({ preventScroll: true });
   lent = false;
   if (focused && focused !== document.body && !focused.checkVisibility() || focused?.closest('[inert]')) (next === 'working' ? stop : next === 'ready' ? become.querySelector<HTMLElement>('[aria-checked="true"]') : main)?.focus({ preventScroll: true });
@@ -120,7 +123,7 @@ async function take(next: Item): Promise<void> {
   const mine = ++turn, working = content.dataset.now === 'working';
   stopWalk(); rest();
   // from here nothing goes with what is known of the file before
-  item = next; made = null; facts = null; own = '';
+  item = next; facts = null; own = '';
   way.toggleAttribute('data-off', true);
   at('name').textContent = next.file.name;
   size.textContent = sizeOf(size, next.file.size);
@@ -221,22 +224,12 @@ function start(): void {
     if (!('done' in answer)) return;
     rest();
     walk(1, () => {
-      made = { file: answer.done, name: newName(from.name, to) };
-      show(made.file);
-      at('name').textContent = made.name;
-      size.textContent = `${name}, ${count(answer.width)} by ${count(answer.height)}, ${sizeOf(size, made.file.size)}`;
+      if (!facts) return;
+      const { lost } = about(facts, clear, to), was = from.slice(0, from.size, facts.type);
       arrived(item);
-      main.value = 'save'; main.textContent = `Save ${name}`;
-      go('result');
+      void result.show({ file: new File([answer.done], newName(from.name, to), { type: to }), was, size: `${count(answer.width)} by ${count(answer.height)}`, lost, seen: true }).then(is => { if (is) { go('result'); photo.remove(); } }); // one picture less in memory: show() brings it back
     });
   });
-}
-function save(): void {
-  if (!made) return;
-  // a download: the browser never writes it over a file that is there
-  const url = URL.createObjectURL(made.file), link = Object.assign(document.createElement('a'), { href: url, download: made.name });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 // ---- what one presses
@@ -253,7 +246,6 @@ tool.addEventListener('click', e => {
   else if (button === more || button.value === 'choose') pick(KINDS);
   else if (button.value === 'convert') start();
   else if (button.value === 'stop') back('Stopped. The original is not changed.');
-  else if (button.value === 'save') save();
 });
 // the licences go out with the engine
 for (const href of [licence1, licence2]) document.head.append(Object.assign(document.createElement('link'), { rel: 'license', href }));

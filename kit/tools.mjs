@@ -19,6 +19,7 @@ export function faults(tool, part, folder) {
   if (part === 'create') return need(/^\.\.\/[a-z0-9-]+\/$/.test(tool.address ?? ''), 'address: ../<repo>/'), bad;
   need(!('address' in tool), 'address: only a tool of create/ has one');
   for (const key of ['takes', 'gives']) need(list(tool[key]) && tool[key].every(t => TYPE.test(t)), `${key}: a list of file types, as image/jpeg`);
+  need(!('next' in tool) || typeof tool.next === 'string' && tool.next.trim(), 'next: what a person reads when this tool is a next step, as "Put it on a poster"');
   need(Array.isArray(tool.load), 'load: the engines that come with the first use, or an empty list');
   return bad;
 }

@@ -77,10 +77,13 @@ const HOMES = ['index', 'converter', 'editor', 'create'];
 async function planted(tools) {
   const box = mkdtempSync(join(resolve('node_modules'), '.planted-')), out = join(box, 'out');
   cpSync('create', join(box, 'create'), { recursive: true }); cpSync('kit', join(box, 'kit'), { recursive: true }); cpSync('dist', out, { recursive: true });
-  for (const { part, ...tool } of tools) {
+  // a tool that brings its own page and code takes the parts and a look with it
+  if (tools.some(t => t.main)) cpSync('lib', join(box, 'lib'), { recursive: true });
+  for (const { part, html, main, ...tool } of tools) {
     const dir = join(box, part, tool.id);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'tool.json'), JSON.stringify({ does: `does ${tool.id}`, words: [tool.id], load: [], ...tool }));
+    if (main) { writeFileSync(join(dir, 'index.html'), html); writeFileSync(join(dir, 'main.ts'), main); cpSync('converter/pictures/look.css', join(dir, 'look.css')); continue; }
     writeFileSync(join(dir, 'index.html'), '<!doctype html><title>planted</title><p id="got">nothing</p><script type="module" src="./main.ts"></script>');
     writeFileSync(join(dir, 'main.ts'), "import { passed } from '../../kit/pass.ts';\nconst file = await passed();\ndocument.getElementById('got')!.textContent = file ? `${file.name} ${file.type} ${await file.text()} ${location.hash}` : 'no file';\n");
   }
@@ -403,5 +406,7 @@ test.describe('front/example/: the parts of the first converter', () => {
   });
 });
 
+// The result page of all tools
+(await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
 for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer });
