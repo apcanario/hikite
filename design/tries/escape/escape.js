@@ -70,12 +70,12 @@ function render() {
 }
 
 // ---- time: the breath, the notes of escape itself ----
-let run0 = 0, clockT = 0, last = performance.now(), due = 0, seed = 1; const rnd = () => { const x = Math.sin(seed++ * 91.7) * 43758.5; return x - Math.floor(x); };
+let run0 = 0, clockT = 0, sceneT = 0, last = performance.now(), due = 0, seed = 1; const rnd = () => { const x = Math.sin(seed++ * 91.7) * 43758.5; return x - Math.floor(x); };
 const phases = () => S.mode === 'breathe' && S.need ? NEEDS[S.need].phases : NEEDS.unwind.phases;
 function breathAt(t) { const ps = phases(), whole = ps.reduce((a, p) => a + p[1], 0), ins = ps.filter(p => p[0] === 'in').reduce((a, p) => a + p[1], 0); let x = t % whole, at = 0; const size = x < ins ? x / ins : 1 - (x - ins) / (whole - ins); for (const p of ps) { if (x < at + p[1]) return { word: p[2], size }; at += p[1]; } return { word: ps[0][2], size }; }
 const heard = []; // the last notes, for the scene
 function light(n, hand) {
-  heard.push({ n, t: 40 + clockT }); if (heard.length > 10) heard.shift();
+  if (!quiet()) heard.push({ n, t: 40 + sceneT }); if (heard.length > 10) heard.shift();
   for (const box of [pan, bands]) { const i = box.querySelector(`[data-n="${n}"] .hit`); i.style.setProperty('--hitc', hand ? 'var(--sun)' : 'color-mix(in srgb, var(--rule) 58%, var(--field))'); i.toggleAttribute('data-hand', hand);
     i.getAnimations().forEach(a => a.cancel()); if (still.matches) { i.animate([{ clipPath: 'none' }, { clipPath: 'none' }], 500); continue; } i.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)', offset: .11, easing: 'linear' }, { clipPath: 'inset(0 0 0 0)', offset: .2 }, { clipPath: 'inset(100% 0 0 0)' }], { duration: n < 0 ? 1500 : 1150, easing: 'linear' }); }
 }
@@ -84,7 +84,7 @@ function notes(now) {
   light(rnd() < .16 ? -1 : Math.floor(rnd() * 8), false);
 }
 // ---- the pictures ----
-const canvas = $('.scene'), g = canvas.getContext('2d'); let big, sun, base, change = null, shown = 'tide';
+const canvas = $('.scene'), g = canvas.getContext('2d'); let big, sun, base, change = null, shown = 'tide', held = ''; const quiet = () => S.motion === 'low' || still.matches; // less motion: the pictures stand still, only the breath goes on
 const probe = v => { const e = el('i', ''); e.style.cssText = `position:absolute;color:${v}`; app.append(e); const c = getComputedStyle(e).color; e.remove(); return c.match(/[\d.]+/g).slice(0, 3).map(Number); };
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), css = c => `rgb(${c.map(Math.round).join(' ')})`;
 function tones() {
@@ -93,19 +93,24 @@ function tones() {
   if (id !== 'hikite') { const c = PALETTES[id].slice(1).map(hex), at = i => c[i % c.length]; base = { T: [css(mix(B, at(0), .22)), css(mix(B, at(0), light ? .55 : .7)), css(mix(at(1), I, .12)), css(mix(at(2), I, light ? .1 : .3))], sun: css(mix(at(c.length - 1), I, light ? 0 : .45)) }; }
 }
 function fit() { const k = Math.min(2, devicePixelRatio || 1); for (const c of [canvas, ...document.querySelectorAll('.hole canvas')]) { const w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k); if (w && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; } } }
-// while the door stands, only its opening is drawn
-function draw(name) { g.save(); const k = canvas.width / canvas.clientWidth; g.setTransform(k, 0, 0, k, 0, 0); if (!S.hush && performance.now() - moved > 900) { const r = $('.see').getBoundingClientRect(); g.beginPath(); g.rect(r.left - 1, r.top, r.width + 2, r.height); g.clip(); } g.fillStyle = big; g.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight); g.save(); SCENES[name](g, { w: canvas.clientWidth, h: canvas.clientHeight, t: 40 + clockT, size: breathAt(clockT).size, notes: heard, big, ...base }); g.restore(); g.restore(); }
+// while the door stands, only its opening is drawn; while a scene slides over another one, each only where it is seen
+function draw(name, from = 0, to = canvas.clientHeight) {
+  const w = canvas.clientWidth, h = canvas.clientHeight, k = canvas.width / w, part = { x: 0, y: from, w, h: to - from }; if (part.h <= 0) return;
+  if (!S.hush && performance.now() - moved > 900) { const r = $('.see').getBoundingClientRect(); part.x = r.left - 1; part.w = r.width + 2; }
+  const calm = quiet(), key = [name, w, h, k, part.x, part.w, big, base.T, base.sun].join(); if (calm && !change && key === held) return; held = change ? '' : key; // a picture that stands still is drawn one time
+  g.save(); g.setTransform(k, 0, 0, k, 0, 0); g.beginPath(); g.rect(part.x, part.y, part.w, part.h); g.clip(); SCENES[name](g, { w, h, t: 40 + sceneT, size: calm ? .5 : breathAt(clockT).size, notes: calm ? [] : heard, big, part, ...base }); g.restore();
+}
 const sceneNow = () => S.scene === 'mood' ? MOODS[S.mood].scene : S.scene;
 // another scene slides over the old one, from the foot
 function newScene() { const to = sceneNow(); if (to === shown) return; const from = shown; shown = to; change = { from, at: 0 }; move('scene', [0], [1], ([v]) => { if (change) change.at = v; }, { time: 900, end: () => { change = null; } }); }
 function frame(now) {
   if (now - last < 30) { requestAnimationFrame(frame); return; } // 30 pictures a second, as esc
-  const dt = Math.min(.1, (now - last) / 1000); last = now; const slow = S.motion === 'low' || still.matches ? .5 : 1, live = app.hasAttribute('data-live');
-  if (S.playing && !app.inert) clockT += dt * (S.need ? 1 : slow); notes(now); fit();
+  const dt = Math.min(.1, (now - last) / 1000); last = now; const live = app.hasAttribute('data-live');
+  if (S.playing && !app.inert) { clockT += dt; if (!quiet()) sceneT += dt; } notes(now); fit();
   if (live || change || performance.now() - leftAt < 900) {
-    if (change) { draw(change.from); const w = canvas.clientWidth, h = canvas.clientHeight, y = h * (1 - change.at); g.save(); g.beginPath(); g.rect(0, y, w, h); g.clip(); draw(shown); g.restore(); g.fillStyle = base.T[3]; g.fillRect(0, y, w, 1); } else draw(shown);
+    if (change) { const k = canvas.width / canvas.clientWidth, y = Math.round(canvas.height * (1 - change.at)); draw(change.from, 0, y / k); draw(shown, y / k); g.fillStyle = base.T[3]; g.fillRect(0, y, canvas.width, Math.ceil(k)); } else draw(shown);
   }
-  if (wide.matches || S.side === 'sounds') for (const b of document.querySelectorAll('[data-amb]')) { const c = b.querySelector('canvas'), x = c.getContext('2d'), k = c.width / (c.clientWidth || 1); if (!c.width) continue; x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = big; x.fillRect(0, 0, c.clientWidth, c.clientHeight); LANES[b.dataset.amb](x, { w: c.clientWidth, h: c.clientHeight, t: 20 + clockT, much: S.bg, big, ...base }); }
+  if (wide.matches || S.side === 'sounds') for (const b of document.querySelectorAll('[data-amb]')) { const c = b.querySelector('canvas'), x = c.getContext('2d'), k = c.width / (c.clientWidth || 1); if (!c.width) continue; x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = big; x.fillRect(0, 0, c.clientWidth, c.clientHeight); LANES[b.dataset.amb](x, { w: c.clientWidth, h: c.clientHeight, t: 20 + sceneT, much: S.bg, big, ...base }); }
   if (S.mode === 'breathe' && S.need && !S.done) {
     const t = clockT - run0, b = breathAt(t), rest = NEEDS[S.need].min * 60 - t; $('.level').style.setProperty('--size', b.size.toFixed(4)); if ($('.said').textContent !== b.word) $('.said').textContent = b.word;
     const s = Math.max(0, Math.ceil(rest)), text = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left`; if ($('.left').textContent !== text) $('.left').textContent = text; if (rest <= 0) { S.done = true; if (S.need === 'sleep') S.playing = false; render(); }
