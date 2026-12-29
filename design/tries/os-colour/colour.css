@@ -47,3 +47,9 @@
 :is(.paper, .mini) { background: var(--big); color: var(--ink); } .orig { background: var(--field); border-color: var(--rule); } .orig :is(h1, p) { color: var(--ink); }
 .paper mark { background: light-dark(#a9dcea, #1b5566); color: inherit; }
 .form u { border-color: var(--rule); color: var(--soft); } .grid span { border-color: var(--rule); }
+/* the letters (Pedro, 29 December 2026, one of six sets): DM Sans for words, large ones light; Space Mono for what a machine says: formats, numbers, small facts */
+@font-face { font-family: "Space Mono"; font-weight: 400; src: url(fonts/space-mono-latin-400-normal.woff2); }
+:root { --mono: "Space Mono", monospace; }
+:is(.word, .fmt, .app, .paper h1, .vibe .name, .secs button, .synth h2, .st-title) { font-weight: 300; letter-spacing: -.04em; } :is(.app, .secs) small { letter-spacing: 0; }
+:is(.fmt, .trans, output, .lane small, .cr small, .secs small, .facts, .file) { font-family: var(--mono); letter-spacing: -.02em; } .trans button { font-family: "DM Sans", sans-serif; }
+.house .fmt { font-weight: 400; font-size: 24px; } .house :is(.lane, .cr, .secs) small { font-size: 12px; } .house :is(.trans, .facts, .file) { font-size: 14px; } .house output { font-size: 16px; }
