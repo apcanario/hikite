@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Converter, file first</title>
+<link rel="stylesheet" href="../../../lib/lib.css"><link rel="stylesheet" href="../../../lib/hang.css"><link rel="stylesheet" href="../../../lib/combobox.css">
+<link rel="stylesheet" href="../../directions/shared/base.css"><link rel="stylesheet" href="../os/door.css"><link rel="stylesheet" href="../os-colour/colour.css"><link rel="stylesheet" href="turn.css">
+<script type="module" src="turn.js"></script>
+</head>
+<body>
+<main class="house turn conv" data-now="start">
+<header><a class="back" href="../os-colour/converter.html" aria-label="Back"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><b>converter</b><div class="search" data-part="combobox" data-el="combobox"><label class="unseen" data-el="label" for="need">What do you need?</label><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M15.5 15.5L21 21"/></svg><input data-el="input" id="need" type="text" placeholder="What do you need?" autocomplete="off"><input data-el="value" name="need" hidden><div data-el="box" id="tools" popover="manual"><ul data-el="list"><li data-el="option" data-value="HEIC to JPEG">HEIC to JPEG</li><li data-el="option" data-value="Word to PDF">Word to PDF</li><li data-el="option" data-value="Sign a PDF">Sign a PDF</li><li data-el="option" data-value="Write a text">Write a text</li><li data-el="option" data-value="Make a beat">Make a beat</li><li data-el="option" data-value="Make a poster">Make a poster</li><li data-el="option" data-value="RAR to ZIP">RAR to ZIP</li><li data-el="option" data-value="MOBI to EPUB">MOBI to EPUB</li></ul><div data-el="said"><p data-el="none" hidden>No tool does that yet</p></div></div></div></header>
+<h1 class="unseen">Converter</h1>
+<section class="stagebox">
+<div class="sheet" data-at="ready unread"></div>
+<div data-at="working result"><div class="raw"></div><div class="done"></div><span class="line"></span></div>
+<span class="pct" data-at="working" aria-hidden="true"><span data-pct>62</span></span>
+<div class="leaf l"></div>
+<div class="leaf r"><p data-at="ready">can become</p><p data-at="unread">hikite cannot read this file</p><div data-at="ready"><div class="to" data-big>JPEG</div><div class="why" data-why aria-live="polite"></div></div></div>
+<span class="slot" data-at="start"><i></i></span>
+<div class="compare" data-at="result" data-part="slider" data-el="slider"><label class="unseen" data-el="label" for="cmp">Slide to compare</label><input data-el="input" id="cmp" type="range" min="6" max="94" value="78"><span class="grip"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div>
+<span class="tag" data-at="result" data-big>JPEG</span><span class="tag of" data-at="result" data-of>HEIC</span>
+</section>
+<section class="side">
+<div data-at="ready"><div class="become" data-at="ready" data-part="choice" data-el="choice" aria-label="Can become"></div><p><span class="name" data-name></span><br><span data-size></span></p><a class="more" data-part="link" href="../os-colour/converter.html"><span>Another file</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></a><button class="main" type="button" data-part="button" data-go="working"><span><span data-do>Convert to JPEG</span></span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></div>
+<div data-at="unread"><p><span class="name" data-name></span><br><span data-size></span></p><p data-help></p><a class="main" data-part="link" href="../os-colour/converter.html"><span>See what hikite reads</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
+<div data-at="working"><p>Making <span data-want>JPEG</span>. Then it is opened once, to check it. The <span data-of>HEIC</span> stays as it is.</p><button class="more" type="button" data-part="button" data-go="ready"><span>Stop</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div data-at="result"><p><span class="name" data-new></span><br>Opened and checked.</p><button class="main" type="button" data-part="button" data-go="result"><span>Save <span data-want>JPEG</span></span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M5 10l7 7 7-7M4 21h16"/></svg></button><nav class="next" aria-label="Next" data-sign='<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>'></nav><a class="more" data-part="link" href="../os-colour/converter.html"><span>Convert another file</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></a></div>
+</section>
+</main>
+</body>
+</html>

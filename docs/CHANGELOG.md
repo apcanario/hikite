@@ -17,6 +17,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - groove in the try: the lines of the rows meet, on a phone and on a desktop. Approved by Pedro on 29 December 2026.
 - The light and dark colours, chosen by Pedro from eight schemes: stone and graphite, in all screens of the try.
 - The letters, chosen by Pedro from six sets: DM Sans for words, Space Mono for formats, numbers and small facts.
+- How the converter starts, approved by Pedro: the formats and what they can become come first, then the file, then the choice: `design/tries/file-first/`.
 - Notes for the case study from the design stage, and board item 37: the colour scheme and the font styles.
 - The list of the parts that armory lacks for hikite, in the order of the build: board item 27.
 - The backlog has an order by priority (`docs/NEXT.md`), and new items for the parts of armory and for the look as a front (31 to 36).

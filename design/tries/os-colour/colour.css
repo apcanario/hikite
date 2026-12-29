@@ -53,3 +53,8 @@
 :is(.word, .fmt, .app, .paper h1, .vibe .name, .secs button, .synth h2, .st-title) { font-weight: 300; letter-spacing: -.04em; } :is(.app, .secs) small { letter-spacing: 0; }
 :is(.fmt, .trans, output, .lane small, .cr small, .secs small, .facts, .file) { font-family: var(--mono); letter-spacing: -.02em; } .trans button { font-family: "DM Sans", sans-serif; }
 .house .fmt { font-weight: 400; font-size: 24px; } .house :is(.lane, .cr, .secs) small { font-size: 12px; } .house :is(.trans, .facts, .file) { font-size: 14px; } .house output { font-size: 16px; }
+/* the start of the converter: each button says what one gives and all that it can become */
+.fmt > span { display: grid; gap: 2px; } .house .fmt { font-size: 20px; line-height: 1.15; min-height: 62px; padding-block: 0; gap: 2px; background: var(--field); } .panel[data-open] .fmt { background: var(--big); } .fmt small { font-size: 12px; line-height: 14px; text-wrap: balance; }
+.many .in nav { flex: none; }
+@media (min-width: 900px) { .house .fmt { min-height: 66px; } }
+@media (max-width: 379px) { .house .fmt { padding-block: 5px; } }
