@@ -8,7 +8,7 @@ Order, by priority:
 4. The first editor: 23 (fill in a PDF), 24 (sign it)
 5. The proof: 20 (a file to hikite poster), 22 (phone, Safari, Firefox), 25 (one other person), 26 (go public)
 6. The other converters, side by side, in this order: 19 (ZIP, RAR), 18 (XLSX), 11 (SVG), 15 (Markdown), 14 (PPTX), 17 (PDF to text), 16 (EPUB), 10 (PSD), 12 (EPS, AI)
-Pedro first: 43 (his yes to the new paragraph of the page about privacy, in the pull request of HK-44), 100 (the same paragraph, more exact), 60 (the words of the page info), 40 (the look of the six create apps, only on his word). For the look: the pictures of 06 in its pull request; 30 holds what is left of the movement. Later: 39 (the icon of the app), 36, 34, 35
-The address: https://apcanario.github.io/hikite/, as soon as Pedro has switched Pages on; each merge into `main` publishes, but for the files in the list of `pages.yml` (101). `noindex` stands on each page until 26
+Pedro first: 100 (the paragraph about what stays on the device, more exact), 60 (the words of the page info), 40 (the look of the six create apps, only on his word). For the look: the pictures of 06 in its pull request; 30 holds what is left of the movement. Later: 39 (the icon of the app), 36, 34, 35
+The address: https://apcanario.github.io/hikite/, Pages is on (Pedro, 29 December 2026); each merge into `main` publishes, but for the files in the list of `pages.yml` (101). `noindex` stands on each page until 26
 Where: rows of the planner; 38 and 52 in toolkit, the rest in hikite
 Notes:

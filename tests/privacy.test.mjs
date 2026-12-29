@@ -11,7 +11,6 @@ const parts = [...page.matchAll(/<h2>(.*?)<\/h2>([^]*?)(?=<h2>|<\/main>)/g)].map
 const part = name => parts.find(p => p.name === name) ?? { html: '', text: '' };
 
 const APPROVED = {
-  // proposed on 29 December 2026 (HK-44): these words wait for Pedro's yes, in the pull request
   'What stays on your device': "Your files. The work is done on your device, and no file is sent anywhere. When you open a file from the home, your browser keeps a copy until the tool takes it. The names of the last files that you opened are kept too, for the list in the menu. The files of the page are kept so that it opens with no network. To delete all of this, clear the data of the site.",
   'What I collect': "I will never gather your data. I will never use this app, or anything that you make with it, to train AI or large language models. This holds for everything that I publish. The company that hosts this page can see your IP address, as with any site. I do not use it.",
   'Changes': "That promise does not change. If another part of this page changes, the new text comes to this address with a new date.",

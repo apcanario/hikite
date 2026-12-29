@@ -14,7 +14,7 @@ claim:
 
 # The paragraph about what stays on the device can be more exact
 
-Found by HK-44, when each sentence of the paragraph "What stays on your device" was looked up in the code. The words in the page wait for the yes of Pedro; these are not in it.
+Found by HK-44, when each sentence of the paragraph "What stays on your device" was looked up in the code. Pedro said yes to the words that stand in the page; the more exact ones below are not in it.
 
 - A copy is also kept when a result goes on to another tool (`kit/result.ts`), not only when a file is opened from the home. Today no tool takes a result, so it does not happen yet.
 - A copy that no tool takes stays. It goes the next time that a file is passed on, when it is more than a day old (`kit/pass.ts`).

@@ -11,7 +11,7 @@ Free tools for files, in the browser. No account, and your files never leave you
 
 Today: hikiteOS and the homes of converter, editor and create, with all that is planned. The six apps of create are on. The first converter, pictures, is on. The rest says "later" until its tool is in: no editor is in it yet. Below that, the look as a theme of armory (`front/`), and the checks that keep one tool from changing another.
 
-The address: https://apcanario.github.io/hikite/, from the day that Pages is switched on. Each merge into `main` publishes there, but not one that changes only files in the list `paths-ignore` of `.github/workflows/pages.yml`. Until item 26, go public, each page asks search machines not to list it.
+The address: https://apcanario.github.io/hikite/. Each merge into `main` publishes there, but not one that changes only files in the list `paths-ignore` of `.github/workflows/pages.yml`. Until item 26, go public, each page asks search machines not to list it.
 
 How it is built: `AGENTS.md`. Why like this: `docs/decisions/`. What is next: `docs/NEXT.md`.
 Licence: MIT, for the code. The design, the icons, the words and the name are not in it: all rights reserved (`src/privacy.html`). Copies in `lib/` come from `apcanario/toolkit`, MIT.
