@@ -229,6 +229,26 @@ Found in HK-23. pdf-lib cannot write in a file that is encrypted, also when it o
 
 Found in HK-23. The page of a PDF is a picture (canvas): its fields are read aloud by their names under it, but the words of the page are not. pdf.js gives the words with their places.
 
+### 103-speed-up-the-gate-page · Speed up the gate: page (S)
+
+Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
+
+### 104-the-page-about-privacy-a-tool-opens-with-no-netw · The page about privacy: a tool opens with no network, but its work needs one first use (S · needs Pedro)
+
+Found in HK-09. The page says: "It keeps the pages too, so that they open with no network." That is true for the pages. The part that opens a HEIC or a PDF is kept only after its first use, so with no network a page can open and its work not go; the tool then says so in plain words. The sentence is not changed.
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "The sentence about no network stays", or your own words for it.
+You see: this item closed, or the page about privacy with the new sentence.
+Minutes: 2
+
+### 105-a-half-filled-pdf-form-ask-before-the-page-is-le · A half-filled PDF form: ask before the page is left (S)
+
+Found in HK-09. The bar gives more ways out of the page: the search and the recent files. `editor/fill-pdf/` has no question before that, and what was written is gone. Partly older: the first bar had links too.
+
 ### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S)
 
 Found in HK-24. The editor home shows "Sign a PDF" as off, with the word "later", and the search does too. The tool `fill-pdf` signs now, but a line goes on only with a tool of its own id (`sign-pdf`). Either the line goes out, or a tool.json can say that it does a second line too.

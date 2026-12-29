@@ -8,15 +8,15 @@ import engineAt from './libwebp/webp_enc.js?url';
 import wasmAt from './libwebp/webp_enc.wasm?url';
 
 export type Ask = { do: 'look'; file: Blob } | { do: 'turn'; file: Blob; to: Goal; clear: boolean; p3: boolean };
-/** step: how many of the four are done. bad: `broken` does not open, `large` has no room here, `wrong` the result is not what it should be, `heic` and `webp` the engine for it did not load. */
+/** step: how many of the four are done. bad: `broken` does not open, `large` has no room here, `wrong` the result is not what it should be, `heic` and `webp` the engine for it did not load, `unread` the browser does not give the bytes. */
 /** says: what the file says of itself, before it is opened. It is read here, for a broken or a crafted one can take long. */
 /** view: how it looks, when a browser cannot draw the file itself. */
 /** used: the engine that has just done its work. */
-export type Answer = { used: string } | { says: Facts | null } | { clear: boolean; view?: Blob } | { step: number } | { done: Blob; width: number; height: number; view?: Blob } | { bad: 'broken' | 'large' | 'wrong' | 'heic' | 'webp' };
+export type Answer = { used: string } | { says: Facts | null } | { clear: boolean; view?: Blob } | { step: number } | { done: Blob; width: number; height: number; view?: Blob } | { bad: 'broken' | 'large' | 'wrong' | 'heic' | 'webp' | 'unread' };
 
 const QUALITY = .92, SMALL = 16;
 const tell = (answer: Answer) => postMessage(answer);
-class Bad extends Error { why: 'broken' | 'large' | 'wrong' | 'heic' | 'webp'; constructor(why: Bad['why']) { super(why); this.why = why; } }
+class Bad extends Error { why: 'broken' | 'large' | 'wrong' | 'heic' | 'webp' | 'unread'; constructor(why: Bad['why']) { super(why); this.why = why; } }
 const there = (at: string) => new URL(at, self.location.href).href;
 /** The picture of a file, upright. A browser opens most of them itself; HEIC and TIFF are opened here. `p3`: the colours in it are those of Display P3. */
 async function open(file: Blob, p3 = false): Promise<ImageBitmap> {
@@ -122,7 +122,7 @@ async function turn({ file, to, p3, clear: any }: Extract<Ask, { do: 'turn' }>):
 onmessage = async ({ data }: MessageEvent<Ask>) => {
   try {
     if (data.do === 'turn') return await turn(data);
-    const says = await read(new Uint8Array(await data.file.arrayBuffer()));
+    const says = await read(new Uint8Array(await data.file.arrayBuffer().catch(() => { throw new Bad('unread'); })));
     tell({ says });
     if (!says || says.not || isTooLarge(says)) return;
     const picture = await open(data.file.slice(0, data.file.size, says.type), says.p3), seen = says.alpha && isClear(picture), view = isOwn(says.type) ? await viewOf(picture, seen) : undefined;

@@ -159,6 +159,21 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.close();
   });
 
+  test('a good file is not called broken when the browser cannot read it, or when a part of hikite does not load', async ({ browser }) => {
+    const t = await open(browser, { worker: "Blob.prototype.arrayBuffer = () => Promise.reject(new DOMException('gone', 'NotReadableError'));\n" });
+    await t.give('photo.jpg', sample('photo.jpg'));
+    await expect(t.leaf).toContainText('The browser could not read this file. Try it again');
+    await t.close();
+    const no = await open(browser);
+    await no.page.context().route('**/work-*.js', r => r.abort());
+    await no.give('photo.jpg', sample('photo.jpg'));
+    await expect(no.leaf).toContainText('A part of hikite did not load.');
+    await no.page.context().unroute('**/work-*.js');
+    await no.give('photo.jpg', sample('photo.jpg'));
+    await no.turn('PNG');
+    await no.close();
+  });
+
   test('when libwebp does not load it says so, and not that there is no room', async ({ browser }) => {
     for (const what of ['**/webp_enc-*.js', '**/webp_enc-*.wasm']) {
       const t = await open(browser, { worker: NO_WEBP });

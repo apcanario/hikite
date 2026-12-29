@@ -480,6 +480,16 @@ test('the doors: on a phone one is open; on a desk the pressed one takes room an
   await page.close(); site.close();
 });
 
+test('a home is drawn when it says that it is loaded, also when the list of tools comes late or not as a script', async ({ browser }) => {
+  const site = await serve('dist'), context = await known(await browser.newContext({ serviceWorkers: 'block' })), page = await context.newPage();
+  await page.addInitScript(() => addEventListener('load', () => { window.rows = document.querySelectorAll('main .row').length; }));
+  await context.route('**/tools.js', async r => { await new Promise(ok => setTimeout(ok, 500)); await r.continue(); });
+  for (const home of HOMES) { await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'load' }); expect(await page.evaluate(() => window.rows), home).toBeGreaterThan(3); }
+  await context.unroute('**/tools.js'); await context.route('**/tools.js', r => r.abort());
+  await page.goto(site.origin); await expect(page.locator('main .row').first()).toBeVisible();
+  await context.close(); site.close();
+});
+
 test('the words of the search field are whole on a phone, in each home', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage());
   for (const home of HOMES) for (const width of [320, 340, 360, 375, 390, 412, 430]) {
