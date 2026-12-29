@@ -1,10 +1,11 @@
 // The built page in Chromium. Yours: write a test here for each thing that a person can do.
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { serve, verifySite } from 'toolkit/verify';
 import { build } from 'vite';
+import { find } from '../kit/tools.mjs';
 
 // The rule pack, five widths in both themes. A rule that finds nothing to read is red, unless `allowEmpty` names it: put it in
 // when the page has no such thing, take it out when it has. verify-report.json says which rule was red, and where.
@@ -164,3 +165,6 @@ test.describe('front/example/: the parts of the first converter', () => {
     await page.close();
   });
 });
+
+// Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
+for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer });
