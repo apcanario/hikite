@@ -1,6 +1,6 @@
 # escape in hikite: a drawing to press
 
-29 December 2026, on Pedro's order: "Can you send an agent design how esc is going to look like in hikite? Remember, the standalone apps live on, but they will have the hikite version in the OS ui kit". So esc keeps its repo, its address and its look; this is the second one, later in `create/`. **Not approved yet.** It is a drawing: nothing sounds, nothing is saved, and the notes that light by themselves are made up. In create only groove and escape lead somewhere. Looked at beside it: esc 0.29, live, and its `docs/SPEC.md`.
+29 December 2026, on Pedro's order: "Can you send an agent design how esc is going to look like in hikite? Remember, the standalone apps live on, but they will have the hikite version in the OS ui kit". And at 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So it is **one app with two themes**: one repo, one engine, one markup on the base of armory. esc keeps its address and its look; this is what it looks like with the theme of hikite. **Not approved yet.** It is a drawing: nothing sounds, nothing is saved, and the notes that light by themselves are made up. In create only groove and escape lead somewhere. Looked at beside it: esc 0.29, live, and its `docs/SPEC.md`.
 
 Open `index.html` through a server (`npx vite design/tries/escape`, or any file server at the root of the repo). `?theme=light` or `?theme=dark` holds one of the two.
 
@@ -36,6 +36,42 @@ The pull of a sliding door is what one does here. The round handpan is on the do
 | Haptics, stop after, play starts, motion, auto-hide in See | Settings, one row each with what is chosen |
 | Sleep | Three places, as in esc: the mood, the card (the sound fades), "stop after". The mood and the card are dark always |
 | The line on medical devices, the privacy policy | The foot of the settings |
+
+## What gives each part: theme, slot or missing
+**THEME:** values alone give it. **SLOT:** the layout of esc needs a named place for it. **MISSING:** armory has no part or form for it yet. Read against esc 0.29 and its `lib/`; an estimate from reading, nothing is built.
+
+| Screen | Part | | Which |
+|---|---|---|---|
+| All | Colours, letters, lines, light and dark; Sleep always dark | THEME | esc has one mode, hikite two; `data-mode` holds a box dark |
+| All | The bar: back | SLOT | `bar start`; empty in esc |
+| All | The bar: the name | SLOT | `name`: "esc" or "escape", also in the line on medical devices |
+| All | The bar: the menu | THEME | the settings button of esc, with another sign |
+| All | Title and scale | THEME | |
+| All | Six moods | SLOT | `moods`: a row of six, two rows of three, or a column |
+| All | Listen, Play, Breathe | THEME | part choice, the same order |
+| All | Start and Pause | SLOT | `play`: a field of its own under the modes, with a word |
+| All, desktop | Moods, door, scene, side | SLOT | `columns`: esc has one stage and one row of controls |
+| Playing | **The handpan:** form, places, targets, colours | THEME | the part handpan fixes the places for every look |
+| Playing | The handpan: the same size in Play on a desktop | SLOT | `stage`: in esc its size follows the mode |
+| Playing | The handpan: a plate goes through the field at a note | MISSING | a form of the hit in part handpan. Today a look needs rules or a drawing of its own |
+| Playing | Slide, nine bands | THEME | part bands; its lowest band is higher than the drawn one |
+| Playing | **The scene** beside the pan while the controls show | SLOT | `opening`, and a switch: esc draws the scene in See only |
+| Playing | The scene: the door that opens over it, with the pull | MISSING | a door over a living picture. Part doors opens one of several texts |
+| See | The scene: its colours | THEME | the palette "hikite" |
+| See | The scene: six flat drawings, no soft discs under them | SLOT | `drawings`: part scenes takes them from the app, so esc must choose the set by theme |
+| See | Controls that go by a touch and after 5 s | THEME | part hidden-controls |
+| Breathe | Four cards | THEME | the same order and words |
+| Breathe | The level in the ring, the words over it | MISSING | a form "level" of part breath-ring. Today the ring grows and shrinks in each look |
+| Sounds | A screen of its own on a phone, a side on a desktop | SLOT | `sounds`: in esc they stand in the settings |
+| Sounds | Six small doors with a picture in each | MISSING | a choice of many with a picture that opens |
+| Sounds | Background, pace, next | THEME | part slider, with its word |
+| Settings | A door from the right | THEME | part sheet, as the menu of the homes |
+| Settings | One row for each, with what is chosen; one open at a time | MISSING | a disclosure that shows its value, and that the theme of esc can keep open |
+| Settings | Colour: "hikite" as the first | SLOT | `first colour`, given by the theme |
+| All | The movement: plates of words, blocks that leave to their edges, cards one after the other | MISSING | names for the movement of a plate and of a screen (`DESIGN.md` says so too: "a page does not" slide) |
+| Create | The way back | MISSING | the same: a slide from page to page. The home itself is of hikite |
+
+Where the order of esc works it stands: title, handpan, moods, modes, play. Two things have another place, the sounds and See, and both are a SLOT.
 
 ## The scenes in a flat look
 - **Four steps of tone and one colour.** No glow, no gradient, nothing see-through.

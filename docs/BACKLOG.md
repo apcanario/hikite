@@ -157,13 +157,13 @@ Found by HK-44: "a door slides as DESIGN.md says" (tests/page.spec.mjs) was red 
 
 The cause, shown on 4d9c011: in some loads (2 of 60) `front/example/` slides its doors by itself, when the style is drawn before the code has set the open door. A press just before that slide ends turns it round, and Chromium then makes the new slide a little shorter (679.4 ms was measured). A person sees nothing of the difference, but may see the slide at the load. Look also if the homes do it.
 
-### 111-escape-in-create-with-the-engine-of-esc-as-a-pin · escape in create, with the engine of esc as a pinned copy (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
+### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
 
-After the yes of item 110. The engine (engine/ and engines/ of apcanario/esc) comes as a pinned copy with a lock. The standalone app keeps its repo, address and look.
+After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine.
 
 - The cost of the scenes is not measured on a real phone. In a browser without a graphics card, at twice the pixels, Rings and Ink took 24 ms a picture at 390 px, and Rings 80 ms at 1440 px. esc allows 12 ms at half the pixels: measure first, then draw fewer marks or fewer pixels.
 - Seen on a real phone, Safari and a screen reader.
-- armory has the round handpan and the breath ring as instruments; the level in the ring and the small doors of the sounds are new there.
+- First the lines MISSING of that table, in armory; then the lines SLOT, in esc; then the theme.
 
 ## Inbox
 
