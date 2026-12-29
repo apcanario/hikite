@@ -1,0 +1,56 @@
+/* groove on one grid.
+   Phone: 4 columns (4 beats, 4 sections, 4 controls) and 18 rows of one height. A lane is 2 rows, Drop is 2 rows.
+   Desktop: 10 columns and a side of 2. Rows: 2 for the title, 3 for each lane, 2 for the sections; the side ends its blocks on the same lines.
+   Every word and sign starts at the same distance from its column line. A note sits on one of 16 steps. */
+.g { --p: 14px; --u: max(45px, 100dvh / 18); display: grid; height: 100dvh; min-height: 640px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: var(--u) var(--u) minmax(0, 1fr) var(--u) var(--u) calc(2 * var(--u)) calc(2 * var(--u)); overflow: hidden; }
+.g .row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; border-bottom: 1px solid var(--rule); }
+.g .c { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 0 0 var(--p); text-align: left; white-space: nowrap; font-size: 16px; line-height: 1.2; color: var(--ink); border-left: 1px solid var(--rule); }
+.g .c:first-child, .g .views .c:nth-child(4n + 1) { border-left-color: transparent; }
+.g button.c, .g a.c { background: var(--field); } .g .soft { color: var(--soft); }
+.g .sign { width: 20px; height: 20px; stroke: var(--soft); } .g .drop .sign { width: 32px; height: 32px; stroke: var(--on); }
+.g .home { font-weight: 500; font-size: 18px; gap: 4px; } .g .home .sign { margin-left: -5px; }
+.g .name { grid-column: 2 / 4; font-weight: 300; font-size: 30px; letter-spacing: -.035em; }
+.g .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; padding: 0; } .g .pair .c { padding: 0; justify-content: center; }
+.g .rec i { width: 14px; height: 14px; flex: none; border: 2px solid var(--hot); border-radius: 50%; }
+.g .secs2 .c { gap: 6px; font-weight: 300; font-size: 24px; } .g .secs2 small { font-weight: 400; font-size: 14px; }
+.g .views { grid-template-rows: 1fr 1fr; } .g .views .c:nth-child(n + 5) { border-top: 1px solid var(--rule); }
+.g .drop { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 0; align-items: center; min-height: 0; } .g .drop > span { grid-column: 1 / 4; padding-left: calc(var(--p) + 1px); } .g .drop .sign { margin-left: calc(var(--p) - 4px); }
+/* the lanes: a third for the words, then three lines of notes */
+.g .field { position: relative; grid-column: 1 / -1; display: grid; grid-auto-rows: minmax(0, 1fr); }
+.g .lane2 { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 1fr 2fr; min-width: 0; padding: 0; text-align: left; border-bottom: 1px solid var(--rule); }
+.g .lane2 .c { background: var(--field); } .g .lane2 b { grid-row: 2; border-left: 1px solid var(--rule); } .g .lane2 b:nth-of-type(1) { border-left-color: transparent; }
+.g .n { position: absolute; inset: calc(100% / 3) 0 0; pointer-events: none; }
+.g .n i { position: absolute; left: calc(var(--x) * 6.25% + 1px); width: calc(var(--w) * 6.25% - 1px); top: calc(var(--r) * 100% / 3 + 1px); height: calc(100% / 3 - 2px); background: var(--k); }
+.g .now { --t: .5; position: absolute; top: 0; bottom: 0; left: calc(100% * var(--t)); width: 1px; background: var(--ink); pointer-events: none; animation: run 1.94s linear infinite; }
+.g .now i { position: absolute; top: 40%; left: -6px; width: 13px; height: calc(100% / 15); border: 1px solid var(--ink); background: var(--ground); }
+.g[data-stopped] .now { animation: none; } @media (prefers-reduced-motion: reduce) { .g .now { animation: none; } }
+.g .wide { display: none; }
+.g button.c:active, .g a.c:active, .g .lane2:active .c { background: var(--ground); }
+@media (max-width: 359px) { .g .c { font-size: 14px; gap: 5px; } .g .name { font-size: 26px; } .g .home { font-size: 16px; } .g .secs2 .c { font-size: 20px; } .g .secs2 small { font-size: 13px; } }
+@media (max-width: 374px) { .g { --p: 10px; } }
+@media (max-width: 359px) { .g { --p: 8px; } }
+@media (min-width: 900px) {
+  .g { --p: 16px; --side: max(240px, 100vw / 6); min-height: 700px; grid-template-columns: repeat(10, minmax(0, 1fr)) var(--side); grid-template-rows: max(45px, 100dvh / 20) 2fr repeat(5, 3fr) 2fr; }
+  .g .narrow { display: none; } .g .wide { display: grid; } .g .c.wide { display: flex; }
+  .g .title { grid-column: 1 / 11; } .g .title .dice { order: 0; } .g .title .prev { order: 1; } .g .title .name { order: 2; grid-column: 3 / 10; font-size: 44px; } .g .title .next { order: 3; }
+  .g .top .c:last-child { border-right: 1px solid var(--rule); }
+  .g .hits { grid-column: 1; grid-row: 3 / 9; grid-template-rows: subgrid; } .g .hits .c { border: solid var(--rule); border-width: 0 0 1px; } .g .hits .c:last-child { border-bottom: 0; }
+  .g .clips2 { position: relative; grid-column: 2 / 11; grid-row: 3 / 8; grid-template: subgrid / subgrid; }
+  .g .clips2 .row { grid-template-columns: subgrid; } .g .clips2 .nm { display: grid; align-content: center; justify-items: start; gap: 2px; border-left-color: var(--rule); } .g .clips2 small { font-size: 14px; }
+  .g .clip { position: relative; grid-column: span 2; border-left: 1px solid var(--rule); box-shadow: none; padding: 0; } .g .clip[aria-pressed="true"] { background: color-mix(in srgb, var(--k) 13%, var(--ground)); }
+  .g .clip .n { inset: calc(100% / 6) 0; }
+  .g .now { left: calc(100% * (3 + 2 * var(--t)) / 9); } .g .now i { top: calc(40% + 100% / 60 - 14px); height: 28px; }
+  .g .secs2 { grid-column: 2 / 11; grid-row: 8; border-bottom: 0; } .g .secs2 .c { grid-column: span 2; font-size: 30px; gap: 10px; } .g .secs2 .c.wide { grid-column: span 1; font-weight: 400; font-size: 16px; gap: 8px; border-left-color: var(--rule); }
+  .g .edge { grid-column: 11; grid-row: 2 / 8; display: grid; grid-template-rows: subgrid; border-left: 1px solid var(--rule); }
+  .g .edge > * { min-height: 0; border-bottom: 1px solid var(--rule); } .g .edge h2 { display: flex; align-items: center; padding-left: var(--p); font-weight: 300; font-size: 30px; letter-spacing: -.03em; color: var(--ink); }
+  .g .four4 { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); } .g .four4 .c { border-left: 0; } .g .four4 .c:nth-child(even) { border-left: 1px solid var(--rule); } .g .four4 .c:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  .g .faders { grid-row: span 2; display: grid; grid-auto-rows: minmax(0, 1fr); }
+  .g .faders .sl { padding: 10px var(--p) 0; } .g .faders .sl + .sl { border-top: 1px solid var(--rule); } .g .faders output { font-size: 16px; line-height: inherit; } .g .faders input { left: var(--p); width: calc(100% - 2 * var(--p)); height: 44px; bottom: -4px; }
+  .g .drop { grid-column: 11; grid-row: 8; grid-template-columns: 1fr 1fr; border-left: 1px solid var(--rule); } .g .drop > span { grid-column: 1; padding-left: var(--p); }
+}
+@media (min-width: 900px) and (max-width: 1199px) { .g { --p: 8px; } .g .c, .g .secs2 .c.wide { font-size: 15px; gap: 5px; } .g .title .name { font-size: 40px; } }
+/* a sign starts where a word starts: the empty edge of its box is taken off */
+.g .pair .c { width: 100%; min-width: 0; } .g .title .dice .sign { margin-left: -3px; } .g .lane2 .sign, .g .title .next .sign { margin-left: -7px; } .g .title .prev .sign { margin-left: -6px; } .g [data-play] .sign { margin-left: -6px; } .g .pair .c .sign { margin-left: 0; }
+.g .drop .sign { margin-left: calc(var(--p) - 5px); }
+@media (max-width: 899px) { .g .secs2 .c:nth-child(2) { border-left-color: transparent; } }
+.g .pair { gap: 0; } @media (max-width: 359px) { .g .home { font-size: 15px; gap: 1px; } }
