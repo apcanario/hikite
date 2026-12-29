@@ -21,6 +21,8 @@ His approved text says: "Today this is a list of tools, and it opens no file." W
 
 Pedro, 29 December 2026: "When both notices on the homepage are closed they stau closed, the privacy agreement and other info live in a dedicated info page." That page is a row of the planner; the sentence goes with the text to wherever it stands then.
 
+HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. The page says nothing of these names yet; the proposed sentence does.
+
 #### For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
@@ -204,6 +206,22 @@ Found in HK-28. The homes give the chosen file to the tool (`kit/pass.ts`) and s
 ### 52-armory-doors-that-are-all-open-and-upright-names · Armory: doors that are all open, and upright names in the rule pack (S)
 
 Found in HK-28. 1: the part `doors` keeps one open and closes the rest. The approved desktop has all open: `src/main.ts` does that with data-controlled. 2: the rule `collide` of the verify pack takes each letter of an upright name as a line of a headline. The names of the doors are therefore headings by role and no h2. Both belong to toolkit.
+
+### 60-the-words-of-the-page-info · The words of the page info (S · needs Pedro)
+
+Found in HK-43. The page info stands with approved lines only: those of the homes, the copyright and the licences. Proposed words stand in the pull request of HK-43, under The words.
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "Yes to the words of the page info", or your own words.
+You see: the page info with these words.
+Minutes: 2
+
+### 61-one-menu-in-the-tool-pages-too · One menu in the tool pages too (S)
+
+Found in HK-43. A tool page has its own bar (converter/pictures/): on a phone a button Menu with All tools and Privacy, and no recent files and no Info. The pages privacy and info have a bar with the name only.
 
 ## Done
 

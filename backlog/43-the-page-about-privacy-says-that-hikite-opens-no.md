@@ -18,6 +18,8 @@ His approved text says: "Today this is a list of tools, and it opens no file." W
 
 Pedro, 29 December 2026: "When both notices on the homepage are closed they stau closed, the privacy agreement and other info live in a dedicated info page." That page is a row of the planner; the sentence goes with the text to wherever it stands then.
 
+HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. The page says nothing of these names yet; the proposed sentence does.
+
 ## For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.

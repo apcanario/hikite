@@ -13,6 +13,7 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
 - Whatever else can be pressed has the lighter ground and a thin sign in colour. Words alone look read only.
 - Fields meet, and a line parts them, 1 px, from edge to edge. Nothing floats, no round corner, no shadow.
 - **A vertical line of one row stands on the line of the next** when both are near each other. Move the line, not the design: groove, 29 December 2026.
+- **No notice in a home** (Pedro, 29 December 2026: "No need to crowd the homepage with notices"). The panels take the whole width, and the main action is one low row at the foot, also on a desktop. What is not a tool stands in the one menu, at the right end of the bar.
 - Large words are light; the picture is large and the actions are under the thumb.
 - **Colour is the section:** coral converts, aqua blue edits, yellow-orange makes. It is on the icon and on the filled action, never on words. The values: `design/tries/os-colour/colour.css`.
 - **What is not built yet** is there and plainly off: no ground, no sign, quiet words that one can still read, and the word "later". The filled field is empty until it can do something (Pedro, 29 December 2026: "just with things disabled until they are built and added").
@@ -37,6 +38,7 @@ Approved on 29 December 2026: the Japanese sliding door, "slide over and under e
 - 0.68 s for a block. A new press takes over in the middle of a slide. A person who asks for less motion gets none.
 - **On a desktop** all columns stay open: the pressed one takes room from its neighbours, a neighbour keeps the room of its own name, a second press gives it back.
 - **In groove** the pressed instrument grows and the others get low; what stands beside a lane keeps in line with it. New notes slide over the old ones, lane by lane.
+- **The menu** is a door that comes from the right, **the pop-up** one that comes from the foot; each goes back the way it came.
 - **A line belongs to its block** and moves with it, at the edge that one sees.
 - All screens, phone and desktop: `design/tries/motion/all.html`. Not looked at yet: a real phone, Safari.
 

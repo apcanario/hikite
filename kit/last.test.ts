@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { last, remember } from './last.ts';
+import { forget, last, remember } from './last.ts';
 
 const kept = new Map<string, string>();
 beforeEach(() => { kept.clear(); vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) }); });
@@ -13,6 +13,14 @@ test('empty until a tool writes to it; then the newest first, and the same name 
   for (let i = 0; i < 20; i++) remember('one', `n${i}`);
   expect(last().length).toBe(12);
   vi.useRealTimers();
+});
+
+test('what is taken off the list is gone, that one alone, until it is opened again', () => {
+  remember('one', 'a'); remember('two', 'a'); remember('one', 'b');
+  forget('one', 'a');
+  expect(last().map(l => l.tool + l.name).sort()).toEqual(['oneb', 'twoa']);
+  remember('one', 'a');
+  expect(last().length).toBe(3);
 });
 
 test('what is broken, foreign or cannot be read is no fault of the page', () => {

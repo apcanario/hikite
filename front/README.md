@@ -14,7 +14,7 @@ The rules of the look: `DESIGN.md`. Here they are values for the parts of armory
 ## Use it in a page
 1. Write the markup of armory: `data-part` and `data-el`, with no class. The contract is `lib/<part>.json`.
 2. One of the twelve stands in a `<div data-cell="<part>">` with the boxes and classes of `markup/<part>.html`; the example has four of them.
-3. Link `./look.css` and run `npm run look`. It makes that file from the parts that the page names: about 55 kB for the home, 9 kB sent.
+3. Link `./look.css` and run `npm run look`. It makes that file from the parts that the page names: about 76 kB for the home; its whole sheet is 89 kB, 15 kB sent.
 4. Where things stand is the CSS of the page. It takes colours and letters from names: `--a-page`, `--a-ink`, `--a-quiet`, `--a-line`, `--a-over` (the large area), `--a-control` (what one presses), `--a-tone` (the colour of the section, for a sign), `--a-font-data` (facts).
 
 Two attributes are of hikite:
@@ -37,4 +37,4 @@ A token must not have a name that armory uses inside a part (`--on`, `--ink`, `-
 `python3 <toolkit>/ui/take.py --into lib`, the same commit in `package.json`, `npm install`, `npm run look`. `npm test` is red when the two commits differ.
 
 ## Pictures
-`pictures/`: the home before and after, and the parts, on a phone and a desk, light and dark (29 December 2026). They show the state of that day; the page to press is `example/`. `homes-*.jpg`: hikiteOS and the three homes, approved beside built: on the phone above and below, on a desk left and right.
+`pictures/`: the home before and after, and the parts, on a phone and a desk, light and dark (29 December 2026). They show the state of that day; the page to press is `example/`. `homes-*.jpg`: hikiteOS and the three homes, approved beside built on 29 December 2026, before the menu: on the phone above and below, on a desk left and right. `side-menu-*.jpg`: the same homes before and after the menu (before above), and the menu, the pop-up and info.
