@@ -38,4 +38,4 @@ A token must not have a name that armory uses inside a part (`--on`, `--ink`, `-
 
 ## Pictures
 `pictures/`: the home before and after, and the parts, on a phone and a desk, light and dark (29 December 2026). They show the state of that day; the page to press is `example/`. `homes-*.jpg`: hikiteOS and the three homes, approved beside built on 29 December 2026, before the menu: on the phone above and below, on a desk left and right. `side-menu-*.jpg`: the same homes before and after the menu (before above), and the menu, the pop-up and info.
-`search-words-phone.png`: the bar of the homes at 360 and 390 px, before and after the search words had their room.
+`search-words-phone.png`: the bar of the homes at 320, 360 and 390 px, before and after the search words had their room.

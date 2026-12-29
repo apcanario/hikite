@@ -438,7 +438,7 @@ test('the doors: on a phone one is open; on a desk the pressed one takes room an
 
 test('the words of the search field are whole on a phone, in each home', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage());
-  for (const home of HOMES) for (const width of [360, 375, 390, 412, 430]) {
+  for (const home of HOMES) for (const width of [320, 340, 360, 375, 390, 412, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
     const [words, room] = await page.locator('#need').evaluate(e => {

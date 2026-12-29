@@ -106,7 +106,8 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 @media (max-width: 359px) { @container (max-height: 690px) { .format { min-height: 52px; padding-block: 4px 8px; } .format .word { font-size: 11px; line-height: 12px; } .format b { font-size: 18px; line-height: 20px; } button.format .sign { top: 5px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] { gap: 8px; padding-block: 10px 12px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon { width: 32px; height: 32px; } .doors [data-el="body"] > p { padding-bottom: 6px; } } }
 /* a phone: the bar gives the search the room for its whole words. What one writes stays at 16 px, or iOS zooms the page */
 @media (max-width: 439px) { .house h1 { padding: 0 8px; font-size: 17px; } :is(.back, .more, .menu > .close) { width: 44px; } .house [data-part="combobox"] > .sign { left: 8px; top: calc(50% - 9px); width: 18px; height: 18px; } .house [data-part="combobox"] > [data-el="input"] { padding: 0 4px 0 32px; } .house [data-part="combobox"] > [data-el="input"]::placeholder { font-size: 15px; } }
-@media (max-width: 359px) { :root:root[data-home="converter"] .doors { --door-strip: 44px; } }
+/* the smallest phone has room for the words or for the sign of the search: the words stay */
+@media (max-width: 359px) { .house h1 { padding: 0 6px; font-size: 16px; } .house [data-part="combobox"] > .sign { display: none; } .house [data-part="combobox"] > [data-el="input"] { padding: 0 8px; } .house [data-part="combobox"] > [data-el="input"]::placeholder { font-size: 14px; } :root:root[data-home="converter"] .doors { --door-strip: 44px; } }
 
 /* where the part makes a column at the side of it, the pop-up stays as low as its words */
 @media (min-width: 640px) { .house .hello { inset: auto 0 0 auto; height: auto; border-top: 1px solid var(--soft); } }
