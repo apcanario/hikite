@@ -156,7 +156,7 @@ function light(g, f) {
   S.clear(sea);
   const deep = f.h - sea, go = f.t / 7, cut = go % 1, many = 44, shine = [];
   for (let i = 0; i < many; i++) {
-    const q = (i + cut) / (many - 1), d = q ** 1.4, id = i - Math.floor(go), a = 1 + 5 * d, len = 90 + 210 * d, w = r * (.62 + .5 * d) * (.62 + .5 * hash(id, 1, 5)) * (1 + .22 * Math.sin(f.t * .7 + id * 2.1)), mid = x0 + r * .16 * Math.sin(id * 1.9 + f.t * .23);
+    const q = (i + cut) / (many - 1), d = q ** 1.4, id = i - Math.floor(go), rise = clamp(q * 9), a = rise + 5 * d, len = 90 + 210 * d, w = rise * r * (.62 + .5 * d) * (.62 + .5 * hash(id, 1, 5)) * (1 + .22 * Math.sin(f.t * .7 + id * 2.1)), mid = x0 + r * .16 * Math.sin(id * 1.9 + f.t * .23);
     const y = x => sea + deep * 1.03 * d + a * (Math.sin(TAU * x / len + id * .5 + f.t * .35) + .5 * Math.sin(TAU * x / (len * 1.7) - id * .31 - f.t * .21));
     trace(S.line(f.T[id % 3 === 0 ? 3 : 2], 1.5), n, X, k => y(X(k)), () => 1);
     shine.push(() => { const l = S.line(f.sun, 2 + 3.4 * d); for (let k = 0; k <= 16; k++) { const x = mid - w + 2 * w * k / 16; l[k ? 'lineTo' : 'moveTo'](x, y(x)); } });
