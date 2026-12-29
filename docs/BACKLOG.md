@@ -245,6 +245,10 @@ Found in HK-23. pdf-lib cannot write in a file that is encrypted, also when it o
 
 Found in HK-23. The page of a PDF is a picture (canvas): its fields are read aloud by their names under it, but the words of the page are not. pdf.js gives the words with their places.
 
+### 103-speed-up-the-gate-page · Speed up the gate: page (S)
+
+Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
+
 ## Done
 
 ### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · closed 2026-12-29)

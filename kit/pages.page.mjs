@@ -28,7 +28,8 @@ export async function openTool({ browser, site, id, expect, worker = '', ...more
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block', ...more }), page = await context.newPage(), asked = [], errors = [];
   page.on('filechooser', () => {}); page.on('request', r => asked.push(r.url())); page.on('pageerror', e => errors.push(e.message));
   if (worker) await context.route('**/work-*.js', async route => { const r = await route.fetch(); await route.fulfill({ response: r, body: worker + await r.text() }); });
-  await page.goto(`${site.origin}/${id}/`, { waitUntil: 'networkidle' });
+  await page.goto(`${site.origin}/${id}/`);
+  await expect(page.locator('#main')).toBeVisible();
   const at = now => expect(page.locator('main')).toHaveAttribute('data-now', now, { timeout: 60_000 });
   const t = {
     page, context, asked, errors, at, main: page.locator('#main'), note: page.locator('#note'), said: page.locator('#strip [data-el="said"]'), tiles: page.locator('#strip [data-el="page"]:not([hidden])'),
