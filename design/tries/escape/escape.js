@@ -26,6 +26,7 @@ const SETS = [
 ];
 const S = { mood: 'calm', mode: 'listen', playing: false, need: null, done: false, see: false, hush: false, side: null, bg: .7, rate: .3, amb: new Set(['rain', 'waves']), colour: 'hikite', scene: 'mood', pad: 'circle', haptics: 'full', end: '0', start: 'sound', motion: 'normal', autohide: 'on' };
 const asked = new URLSearchParams(location.search).get('theme'); // ?theme=light or dark, to look at one of the two
+if (asked) root.dataset.theme = asked;
 
 // ---- the parts that are many ----
 const cells = (box, list, name) => { for (const [v, html, cls = ''] of list) box.append(el('button', `key cell ${cls}`, html, { role: 'radio', 'data-pick': name, value: v })); };
@@ -63,7 +64,7 @@ function render() {
   // what lies under something takes no key
   const under = S.side && !wide.matches; for (const s of ['.door', '.see', '.moods', '.modes']) $(s).inert = !!under; $('.breath').inert = !!under || !run; $('.round').inert = S.done; pan.inert = S.mode === 'breathe' || S.pad === 'slide'; bands.inert = S.mode === 'breathe'; $('.needs').inert = !!run; $('.side.sounds').inert = wide.matches && S.side === 'settings';
   // Sleep is dark, whatever the device says, as the Night of esc
-  const night = S.mood === 'sleep' || run && S.need === 'sleep', want = night ? 'dark' : asked ?? ''; // on .esc alone: create keeps the light of the device
+  const night = S.mood === 'sleep' || run && S.need === 'sleep', want = night ? 'dark' : ''; // on .esc alone: create keeps the light of the device
   if (want !== dark) { const first = dark === null; dark = want; const put = () => { app.style.colorScheme = want; tones(); }; if (first || app.inert || still.matches || !document.startViewTransition || getComputedStyle(app).colorScheme === want) put(); else document.startViewTransition(put); }
 }
 
@@ -75,10 +76,10 @@ const heard = []; // the last notes, for the scene
 function light(n, hand) {
   heard.push({ n, t: 40 + clockT }); if (heard.length > 10) heard.shift();
   for (const box of [pan, bands]) { const i = box.querySelector(`[data-n="${n}"] .hit`); i.style.setProperty('--hitc', hand ? 'var(--sun)' : 'color-mix(in srgb, var(--rule) 58%, var(--field))'); i.toggleAttribute('data-hand', hand);
-    i.getAnimations().forEach(a => a.cancel()); i.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)', offset: .11, easing: 'linear' }, { clipPath: 'inset(0 0 0 0)', offset: .2 }, { clipPath: 'inset(100% 0 0 0)' }], { duration: n < 0 ? 1500 : 1150, easing: 'linear' }); }
+    i.getAnimations().forEach(a => a.cancel()); if (still.matches) { i.animate([{ clipPath: 'none' }, { clipPath: 'none' }], 500); continue; } i.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)', offset: .11, easing: 'linear' }, { clipPath: 'inset(0 0 0 0)', offset: .2 }, { clipPath: 'inset(100% 0 0 0)' }], { duration: n < 0 ? 1500 : 1150, easing: 'linear' }); }
 }
 function notes(now) {
-  if (!S.playing || S.mode === 'play' || now < due) return; const r = MOODS[S.mood].rate * (.7 + S.rate); due = now + 1000 / r * (.6 + .8 * rnd());
+  if (!S.playing || app.inert || S.mode === 'play' || now < due) return; const r = MOODS[S.mood].rate * (.7 + S.rate); due = now + 1000 / r * (.6 + .8 * rnd());
   light(rnd() < .16 ? -1 : Math.floor(rnd() * 8), false);
 }
 // ---- the pictures ----
@@ -99,7 +100,7 @@ function newScene() { const to = sceneNow(); if (to === shown) return; const fro
 function frame(now) {
   if (now - last < 30) { requestAnimationFrame(frame); return; } // 30 pictures a second, as esc
   const dt = Math.min(.1, (now - last) / 1000); last = now; const slow = S.motion === 'low' || still.matches ? .5 : 1, live = app.hasAttribute('data-live');
-  if (S.playing) clockT += dt * (S.need ? 1 : slow); notes(now); fit();
+  if (S.playing && !app.inert) clockT += dt * (S.need ? 1 : slow); notes(now); fit();
   if (live || change || performance.now() - leftAt < 900) {
     if (change) { draw(change.from); const w = canvas.clientWidth, h = canvas.clientHeight, y = h * (1 - change.at); g.save(); g.beginPath(); g.rect(0, y, w, h); g.clip(); draw(shown); g.restore(); g.fillStyle = base.T[3]; g.fillRect(0, y, w, 1); } else draw(shown);
   }
@@ -113,7 +114,7 @@ function frame(now) {
 // ---- presses ----
 let leftAt = 0, moved = 0, idle = 0;
 const wait = () => { clearTimeout(idle); if (S.see && !S.hush && S.autohide === 'on' && !S.side) idle = setTimeout(() => { moved = performance.now(); S.hush = true; render(); }, 5000); };
-function set(change) { const was = app.hasAttribute('data-live'); if ('hush' in change || 'see' in change) moved = performance.now(); Object.assign(S, change); if ('colour' in change || 'mood' in change) tones(); render(); newScene(); if (was && !app.hasAttribute('data-live')) leftAt = performance.now(); wait(); }
+function set(change) { const was = app.hasAttribute('data-live'); if ('hush' in change && change.hush !== S.hush || 'see' in change && change.see !== S.see) moved = performance.now(); Object.assign(S, change); if ('colour' in change || 'mood' in change) tones(); render(); newScene(); if (was && !app.hasAttribute('data-live')) leftAt = performance.now(); wait(); }
 const buzz = ms => { if (S.haptics !== 'off') navigator.vibrate?.(S.haptics === 'light' ? ms / 2 : ms); };
 function start(on) { if (on && S.start !== 'sound' && !S.playing) set({ playing: true, mode: 'breathe', ...(S.start === 'see' ? { see: true, hush: true } : {}) }); else set({ playing: on }); buzz(20); }
 function need(id) { run0 = clockT; $('.level').style.setProperty('--size', 0); set({ need: id, done: false, playing: true }); }
@@ -150,9 +151,11 @@ for (const box of [pan, bands]) {
 }
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => fingers.delete(e.pointerId));
 // back to create: escape leaves as it is, to the right, and is put back when nobody sees it, and create lies there. The sound stops. A press on escape brings it in again
+const reset = () => { clearTimeout(home.t); home.t = 0; set({ playing: false, side: null, see: false, hush: false, need: null, done: false, mode: 'listen' }); };
 function home(away, now) {
+  if (!away && home.t) reset(); // in again before it was put back
   if (now) app.style.transition = 'none'; clearTimeout(home.t); if (!away) app.removeAttribute('data-rest'); void app.offsetWidth; app.toggleAttribute('data-away', away); app.inert = away; $('#create').inert = !away; if (!now) (away ? $('#create .app[data-to-escape]') : $('.go')).focus({ preventScroll: true });
-  if (away) home.t = setTimeout(() => { app.setAttribute('data-rest', ''); set({ playing: false, side: null, see: false, hush: false, need: null, done: false, mode: 'listen' }); }, now ? 0 : 720);
+  if (away) home.t = setTimeout(() => { app.setAttribute('data-rest', ''); reset(); }, now ? 0 : 720);
   if (now) requestAnimationFrame(() => { app.style.transition = ''; }); if (!now) history.replaceState(null, '', `${location.pathname}${location.search}#${away ? 'create' : 'first'}`);
 }
 $('#create').addEventListener('click', e => { if (e.target.closest('[data-to-escape]')) { e.preventDefault(); home(false); } else if (e.target.closest('[href="#create"]')) e.preventDefault(); });
