@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="tdm-reservation" content="1">
+<title>hikite escape, a drawing to press</title>
+<link rel="stylesheet" href="../../../lib/lib.css"><link rel="stylesheet" href="../../directions/shared/base.css"><link rel="stylesheet" href="../os/door.css"><link rel="stylesheet" href="../os-colour/colour.css"><link rel="stylesheet" href="escape.css">
+<script type="module" src="escape.js"></script>
+</head>
+<body>
+<!-- The home of create, with the parts and words of the built one. It lies under escape: going back slides escape away. -->
+<main class="house make" id="create">
+<header><a class="back" href="../os-colour/index.html" aria-label="Back"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><b>create</b><span class="ask"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M15.5 15.5L21 21"/></svg>What do you need?</span><button type="button" class="bars" aria-label="Menu"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></header>
+<section class="apps"><a class="app" href="../os-colour/groove.html"><svg class="icon s-m" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M10.5 14a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0zM10.7 6.7a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z"/><path d="M4 3h16v18h-16zM8 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"/></svg><span>groove<small>Beats and jams</small></span></a><a class="app" href="#create"><svg class="icon s-m" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7 4.5h4v9.5h-4zM13 4.5h4v9.5h-4z"/><path d="M3 4.5h18v15.5h-18zM9 14v6M15 14v6"/></svg><span>chords<small>Music that plays itself</small></span></a><a class="app" href="#first" data-to-escape><svg class="icon s-m" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M2 13h6v8h-6zM16 13h6v8h-6z"/><path d="M4 14v-1.500a8 8 0 0 1 16 0V14"/></svg><span>escape<small>Sound to calm down</small></span></a><a class="app" href="#create"><svg class="icon s-m" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7.5 6h9v7.5h-9z"/><path d="M4.5 3h15v18h-15zM8 17h8"/></svg><span>poster<small>Words and photos</small></span></a><a class="app" href="#create"><svg class="icon s-m" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 20.500L10.600 4h2.800l7.100 16.500M6.300 14.500h11.400"/></svg><span>fonts<small>Your own letters</small></span></a><a class="app" href="#create"><svg class="icon s-m" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M9.500 7.500v9l7.500-4.500z"/><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z"/></svg><span>video<small>Films that follow a sound</small></span></a></section>
+<a class="main" href="#first" data-to-escape><span>Go on with escape</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></a>
+</main>
+
+<main class="esc" id="escape">
+<canvas class="scene" aria-hidden="true"></canvas>
+<header><a class="back key" href="#create" aria-label="Back to create"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><b>escape</b><button type="button" class="key to-sounds" data-open="sounds" aria-expanded="false">sounds</button><span class="room"></span><button type="button" class="key bars" data-open="settings" aria-expanded="false" aria-label="Settings"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></header>
+<nav class="moods" aria-label="Melody mood" role="radiogroup"></nav>
+<section class="door" aria-label="Handpan">
+  <div class="title" aria-live="polite"></div>
+  <div class="pan" role="group" aria-label="Handpan"></div>
+  <div class="layer bands" role="group" aria-label="Handpan, slide"></div>
+  <div class="layer needs" role="group" aria-label="What do you need?"></div>
+  <div class="layer rest"><i></i></div>
+</section>
+<section class="breath"><button type="button" class="round" aria-label="Stop"><i class="level"></i><b class="said"></b><span class="left"></span></button><button type="button" class="key again">again</button></section>
+<button type="button" class="see" aria-pressed="false"><i class="leaf"></i><span>See</span></button>
+<span class="slot" aria-hidden="true"><i></i></span>
+<div class="modes" role="radiogroup" aria-label="Mode"></div>
+<button type="button" class="main go"><span class="pause"><span>Pause</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg></span><span class="start"><span>Start</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span></button>
+<aside class="side sounds" aria-label="Sounds"><button type="button" class="done key"><span>done</span></button><div class="body"><h2>sounds, any mix</h2><div class="lanes6"></div>
+  <div class="line" data-of="bg"><label for="bg">background</label><span class="now"></span><input id="bg" type="range" min="0" max="100" value="70"><i class="knob"></i></div>
+  <div class="line" data-of="rate"><label for="rate">pace of change</label><span class="now"></span><input id="rate" type="range" min="0" max="100" value="30"><i class="knob"></i></div>
+  <button type="button" class="key next" aria-label="Next pattern"><span>next</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></aside>
+<aside class="side settings" aria-label="Settings"><button type="button" class="done key"><span>done</span></button><div class="body"><h2>Settings</h2><div class="sets"></div><p class="note">escape guides a pace. It is not a medical device. <a href="https://apcanario.github.io/esc/privacy.html">Privacy policy</a></p></div></aside>
+<button type="button" class="wake" aria-label="Back to the controls" hidden></button>
+</main>
+</body></html>
