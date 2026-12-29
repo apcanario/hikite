@@ -1,14 +1,16 @@
 // hikiteOS and the homes of converter, editor and create. What stands in them comes from tools.json and src/planned.ts; no tool is named here.
 import '../lib/combobox.js';
 import '../lib/doors.js';
-import { last, remember } from '../kit/last.ts';
+import '../lib/sheet.js';
+import { forget, last, remember } from '../kit/last.ts';
 import { pass } from '../kit/pass.ts';
 import { mount } from '../lib/core.js';
+import { toast } from '../lib/toast.js';
 import { DOORS, PARTS, type Door } from './planned.ts';
 import { accept, front, search, shown, toolFor, ways, type Shown, type Tool, type Way } from './tools.ts';
 
 const ICONS = import.meta.glob<string>('../design/icons/line/*.svg', { query: '?raw', import: 'default', eager: true });
-const SIGNS = { go: 'M4 12h16M13 5l7 7-7 7', add: 'M12 4v16M4 12h16' };
+const SIGNS = { go: 'M4 12h16M13 5l7 7-7 7', add: 'M12 4v16M4 12h16', off: 'M5 5l14 14M19 5L5 19' };
 const home = document.documentElement.dataset.home!, at = (id: string) => document.getElementById(id)!;
 
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, more: { class?: string; text?: string } = {}, ...inside: (Node | string)[]): HTMLElementTagNameMap[K] {
@@ -99,14 +101,12 @@ function doorsOf(box: HTMLElement, list: Door[], rows: (d: Door) => Node[]): voi
 }
 
 /** The filled field: on when there is something that it can do. */
-const main = at('main') as HTMLButtonElement, note = at('note');
+const main = at('main') as HTMLButtonElement;
 function files(tools: Tool[]): (only?: Way) => void {
   const input = document.getElementById('file') as HTMLInputElement | null, takers = tools.filter(t => t.part !== 'create' && (home === 'os' || t.part === home) && t.takes?.length && (t.part === 'editor' || t.gives?.length));
   const on = !!input && takers.some(t => home === 'editor' || t.part === 'converter'); // hikiteOS opens a file from the first converter on
   let asked: Tool | undefined;
   main.disabled = !on;
-  const { off } = note.dataset;
-  if (!takers.length && off && !('said' in note.dataset)) note.textContent = off;
   const choose = (only?: Way) => { asked = only?.tool; input!.accept = accept(takers, only?.name); input!.value = ''; input!.click(); };
   if (on) main.addEventListener('click', () => choose());
   input?.addEventListener('change', async () => {
@@ -120,35 +120,53 @@ function files(tools: Tool[]): (only?: Way) => void {
   return choose;
 }
 
-/** Two notices, each with an X: the last file, and the line "Free". What is closed stays closed on this device; the last file comes back with a newer one. */
-const CLOSED = 'hikite.closed';
-function closed(): { free?: boolean; last?: Record<string, number> } { try { return JSON.parse(localStorage.getItem(CLOSED) ?? '{}') ?? {}; } catch { return {}; } }
-function closes(box: HTMLElement, what: () => ReturnType<typeof closed> | null): void {
-  box.querySelector('.close')!.addEventListener('click', () => {
-    const more = what();
-    if (more) try { localStorage.setItem(CLOSED, JSON.stringify({ ...closed(), ...more })); } catch { /* no storage: it is closed until the next load */ }
-    document.querySelector<HTMLElement>('.door [data-el="name"], .apps a')?.focus({ preventScroll: true });
-    const gone = () => { box.hidden = true; box.classList.remove('goes'); };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return gone();
-    // its place gets lower and what is above it slides over it, as a door does
-    box.classList.add('goes');
-    box.animate([{ height: `${box.offsetHeight}px` }, { height: '0px' }], { duration: 680, easing: getComputedStyle(box).getPropertyValue('--a-ease').trim() || 'ease' }).finished.then(gone, gone);
-  });
-}
-const free = document.getElementById('free'), lastBox = at('last');
-/** A message takes the place of the line, also when that one is closed. Its X closes the message, and not the line for good. */
-function say(text: string): void { if (free) free.hidden = false; note.textContent = text; note.dataset.said = ''; }
-if (free) { free.hidden = !!closed().free; closes(free, () => 'said' in note.dataset ? null : { free: true }); }
+/** Words about what just happened: a plate over the panels, until a person closes it. */
+function say(text: string): void { toast(at('said'), text, main); }
 
-/** The works of this home, the newest first. */
-function worksOf(tools: Tool[]) {
-  return last().flatMap(l => { const tool = tools.find(t => t.id === l.tool && (home === 'os' || t.part === home)); return tool ? [{ ...l, tool }] : []; });
+/** The line about hikite comes one time on a device. Closed in any way, or left by its link, it never comes again: `free` in `hikite.closed`. */
+const CLOSED = 'hikite.closed', hello = at('hello') as HTMLDialogElement, menu = at('menu') as HTMLDialogElement;
+function greet(): void {
+  const known = () => { try { return !!JSON.parse(localStorage.getItem(CLOSED) ?? '{}')?.free; } catch { return false; } };
+  const never = () => { try { localStorage.setItem(CLOSED, '{"free":true}'); } catch { /* no storage: it is closed until the next load */ } };
+  if (known()) return;
+  hello.addEventListener('close', never);
+  hello.querySelector('a')!.addEventListener('click', () => { never(); hello.close(); });
+  hello.showModal();
 }
+
+/** The recent files of this device, in the menu of each home; and the filled field of create goes on with the newest one of its own. */
 function lastOf(tools: Tool[], icon: (t: Tool) => string): void {
-  const all = worksOf(tools), gone = closed().last ?? {}, own = all.filter(l => l.at > (gone[l.tool.part] ?? 0)).slice(0, 3);
-  lastBox.querySelector('ul')!.replaceChildren(...own.map(l => { const li = row(l.name, l.tool.address, icon(l.tool)); li.dataset.section = PARTS.find(p => p.id === l.tool.part)!.section; return li; }));
-  lastBox.hidden = !own.length;
-  if (home === 'create' && all[0]) { main.disabled = false; main.dataset.long = ''; main.querySelector('span')!.textContent = `Go on with ${all[0].name}`; main.onclick = () => { location.href = all[0].tool.address; }; }
+  const box = at('last'), list = box.querySelector('ul')!, all = () => last().flatMap(l => { const tool = tools.find(t => t.id === l.tool); return tool ? [{ ...l, tool }] : []; });
+  const field = () => {
+    if (home !== 'create') return;
+    const newest = all().find(l => l.tool.part === 'create');
+    main.disabled = !newest; main.toggleAttribute('data-long', !!newest);
+    main.querySelector('span')!.textContent = newest ? `Go on with ${newest.name}` : 'Go on';
+    main.onclick = newest ? () => { location.href = newest.tool.address; } : null;
+  };
+  const line = (l: ReturnType<typeof all>[number]) => {
+    const li = row(l.name, l.tool.address, icon(l.tool)), off = make('button', { class: 'close' }, drawing('sign', 'off'));
+    li.dataset.section = PARTS.find(p => p.id === l.tool.part)!.section;
+    off.type = 'button'; off.setAttribute('aria-label', `Take ${l.name} off the list`);
+    off.addEventListener('click', () => {
+      forget(l.tool.id, l.name); field();
+      const others = [...list.children].filter(o => o !== li && !(o as HTMLElement).inert), next = others.find(o => li.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING) ?? others.at(-1);
+      (next ?? menu).querySelector<HTMLElement>('.close')!.focus({ preventScroll: true });
+      li.inert = true;
+      const gone = () => { li.remove(); box.hidden = !list.children.length; };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return gone();
+      // its place gets lower and what is under it slides over it, as a door does
+      li.animate([{ height: `${li.offsetHeight}px` }, { height: '0px' }], { duration: 680, easing: getComputedStyle(li).getPropertyValue('--a-ease').trim() || 'ease' }).finished.then(gone, gone);
+    });
+    li.append(off);
+    return li;
+  };
+  const draw = () => { list.replaceChildren(...all().map(line)); box.hidden = !list.children.length; field(); };
+  draw();
+  at('more').addEventListener('click', draw); // another window can have opened a file since
+  // a person came back, and the browser kept the page as it was
+  addEventListener('pagehide', () => menu.close());
+  addEventListener('pageshow', e => { if (e.persisted) draw(); });
 }
 
 function find(tools: Tool[]): void {
@@ -188,10 +206,8 @@ else if (home === 'converter') { const all = ways(tools); doorsOf(at('doors'), D
 else if (home === 'editor') { const all = shown('editor', tools); doorsOf(at('doors'), DOORS.editor, d => inDoor(all, d.id)); }
 else at('rows').replaceWith(Object.assign(make('ul', { class: 'apps' }, ...shown('create', tools).map(l => row(l.name, l.address, l.icon ?? 'create', l.does)))));
 lastOf(tools, iconOf);
-// by part: the X in one home does not close what stands in another one and was not seen here
-closes(lastBox, () => ({ last: { ...closed().last, ...Object.fromEntries(worksOf(tools).reverse().map(l => [l.tool.part, l.at])) } }));
-addEventListener('pageshow', e => { if (e.persisted) lastOf(tools, iconOf); }); // a person came back, and the browser kept the page as it was
 find(tools);
 mount(document);
+greet();
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 console.log('release: page ready'); // the emulator smoke waits for this line: keep it where the first screen is drawn

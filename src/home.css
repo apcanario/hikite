@@ -3,14 +3,14 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-:root { --mono: var(--a-font-data); --row: 52px; --side: 16px; --bar: 56px; }
+:root { --mono: var(--a-font-data); --row: 52px; --side: 16px; --bar: 56px; --act: 80px; }
 body { margin: 0; background: var(--a-page); color: var(--a-ink); font: var(--a-weight) 16px/1.45 var(--a-font); }
 :focus-visible { outline: 2px solid var(--a-focus); outline-offset: -4px; }
 h1, h2, p, ul { margin: 0; padding: 0; } ul { list-style: none; } a { color: inherit; text-decoration: none; } button { font: inherit; color: inherit; }
 .icon { flex: none; width: 26px; height: 26px; color: var(--a-tone); stroke-width: 2.4; overflow: visible; }
 .sign { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--a-quiet); stroke-width: 1.5; }
 
-/* The page is as high as the window: a bar, the doors, and the side with the one filled field */
+/* The page is as high as the window: a bar, the doors, and one low row with the filled field */
 .house { display: grid; grid-template: var(--bar) minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
 .house > main { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-height: 0; }
 .house > header { display: flex; border-bottom: 1px solid var(--a-line); }
@@ -25,6 +25,9 @@ h1, h2, p, ul { margin: 0; padding: 0; } ul { list-style: none; } a { color: inh
 .house [data-part="combobox"] [data-el="option"] + [data-el="option"] { border-top: 1px solid var(--a-line); }
 .house [data-part="combobox"] [data-el="option"][data-now] { background: var(--a-full); color: var(--a-on-full); } .house [data-el="option"][data-now] small { color: inherit; }
 .house [data-part="combobox"] [data-el="option"][aria-disabled="true"] { background: none; color: var(--a-quiet); cursor: default; } .house [data-part="combobox"] [data-el="option"][aria-disabled="true"][data-now] { background: none; color: var(--a-quiet); outline: 2px solid var(--a-focus); outline-offset: -4px; }
+
+/* The one menu: at the right end of the bar, and what it opens has its X in the same place */
+.more { flex: none; display: grid; place-items: center; width: 52px; padding: 0; border: 0; border-left: 1px solid var(--a-line); background: var(--a-control); cursor: pointer; } .more .sign { stroke: var(--a-ink); } .more:active { background: var(--a-full); } .more:active .sign { stroke: var(--a-on-full); }
 
 /* A line. What one presses has the ground of a field and a sign; what is off has neither: its words are quiet, and it says "later" */
 .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--row); padding: 6px var(--side); border: 0; border-top: 1px solid var(--a-line); border-radius: 0; background: var(--a-control); text-align: start; }
@@ -70,20 +73,23 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 .apps .word { flex: none; max-width: 100%; font: 300 30px/1.1 var(--a-font); letter-spacing: -.04em; } .apps .word small { margin-top: 4px; font-weight: 400; } .apps .icon { width: 56px; height: 56px; stroke-width: 1.4; } .apps .sign { display: none; }
 @media (hover: hover) { .apps .row:not([aria-disabled="true"], :active):hover { background: var(--a-control); } }
 
-/* The side: what goes on, a word, and the one filled field */
-.last { position: relative; } .last h2 { font: 400 15px/1.4 var(--a-font); color: var(--a-quiet); }
-.close { flex: none; display: grid; place-items: center; width: 52px; min-height: 44px; padding: 0; border: 0; border-left: 1px solid var(--a-line); border-radius: 0; background: var(--a-control); cursor: pointer; } .close:active { background: var(--a-full); } .close:active .sign { stroke: var(--a-on-full); } .close .sign { width: 20px; height: 20px; } .note .close { align-self: stretch; }
-.goes { overflow: clip; pointer-events: none; }
-.note { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-left: var(--side); color: var(--a-quiet); } .note p { flex: 0 1 36em; min-width: 0; padding: 12px 0; overflow-wrap: anywhere; }
-.note a { flex: none; display: grid; align-items: center; min-width: 44px; min-height: 44px; padding: 0 var(--side); color: var(--a-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-:root:root .house .main { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 80px; background: var(--a-accent); color: var(--a-on-accent); text-align: start; letter-spacing: -.02em; line-height: 1.1; padding: 8px 18px 8px 16px; border: 0; font-size: 28px; overflow-wrap: anywhere; } .main > span:first-child { flex: 1; min-width: 0; text-align: start; } .main .sign { width: 32px; height: 32px; stroke: currentColor; } .main:enabled .later { display: none; } .main[data-long] > span:first-child, .last .word { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } /* the name of a file can be of any length; a screen reader has all of it */
+/* The menu, the pop-up and a message: parts of front/ (sheet, toast), each in its cell. The cell itself takes no room */
+.house > [data-cell] { display: contents; }
+.house .leaf { color: var(--a-ink); } .house .leaf > .name { padding: 10px var(--side); } .house .leaf .rows, .house .leaf li { margin: 0; padding: 0; list-style: none; }
+.house .leaf a.row { justify-content: space-between; } .house .leaf > [data-el="body"] { grid-column: 1 / -1; min-height: 0; border-bottom: 1px solid var(--a-line); }
+.house .menu { inset: 0 0 0 auto; width: min(86%, 420px); height: 100%; max-height: none; border: 0; border-left: 1px solid var(--soft); overflow: hidden; } .house .menu[open] { grid-template-rows: var(--bar) minmax(0, 1fr); }
+.house .menu > .name { padding-block: 0; font-size: 24px; } .house .menu > [data-el="body"] { display: flex; flex-direction: column; border: 0; overflow: hidden auto; padding-bottom: env(safe-area-inset-bottom); } .menu [data-el="body"] > * { flex: none; }
+.menu [data-el="body"] > .rows { border-bottom: 1px solid var(--a-line); }
+.last h3 { margin: 0; padding: 16px var(--side) 10px; border-top: 1px solid var(--a-line); font: 400 15px/1.4 var(--a-font); color: var(--a-quiet); }
+.last li { display: grid; grid-template-columns: minmax(0, 1fr) 52px; overflow: clip; border-top: 1px solid var(--a-line); } .last .row { border: 0; } .last .row > .sign { display: none; }
+.house .hello { padding-bottom: env(safe-area-inset-bottom); } .house .hello > .name { padding-block: 20px; line-height: 1.12; } .house .hello > [data-el="body"] { border: 0; }
+.house .plate { --foot: calc(var(--act) + env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
+.close { flex: none; display: grid; place-items: center; width: 52px; min-height: 44px; padding: 0; border: 0; border-left: 1px solid var(--a-line); border-radius: 0; background: var(--a-control); cursor: pointer; } .close:active { background: var(--a-full); } .close:active .sign { stroke: var(--a-on-full); } .close .sign { width: 20px; height: 20px; }
+:root:root .house .main { display: flex; align-items: center; gap: 16px; width: 100%; min-height: var(--act); background: var(--a-accent); color: var(--a-on-accent); text-align: start; letter-spacing: -.02em; line-height: 1.1; padding: 8px 18px 8px 16px; border: 0; font-size: 28px; overflow-wrap: anywhere; } .main > span:first-child { flex: 1; min-width: 0; text-align: start; } .main .sign { width: 32px; height: 32px; stroke: currentColor; } .main:enabled .later { display: none; } .main[data-long] > span:first-child, .last .word { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } /* the name of a file can be of any length; a screen reader has all of it */
 :root:root .house .main:enabled:active { background: var(--a-full); color: var(--a-on-full); } .main:focus-visible { outline-color: currentColor; }
-:root:root .house .main:disabled { border-top: 1px solid var(--a-line); background: none; color: var(--a-quiet); opacity: 1; cursor: default; } .main:disabled .sign { display: none; } .main .later { font-size: 16px; }
+:root:root .house .main:disabled { background: none; color: var(--a-quiet); opacity: 1; cursor: default; } .main:disabled .sign { display: none; } .main .later { font-size: 16px; }
 
 @media (max-width: 899px) {
-  .last { display: grid; grid-template-columns: minmax(0, 1fr) 52px; border-bottom: 1px solid var(--a-line); } .last li:nth-child(n + 2) { display: none; } .last h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .last .row { border: 0; }
-  .goes { align-content: end; align-items: end; } /* what is above slides over it, and it lies still */
-  :root:not([data-home="os"]) .last { display: none; }
   @container (max-height: 598px) { button.format .sign { top: 5px; } .format { min-height: 52px; } .format b { font-size: 18px; } .format { padding-block: 4px 8px; } .format .word { font-size: 11px; line-height: 12px; } .format b { line-height: 20px; }  }
   @container (max-height: 540px) {
     :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"], :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] { grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 12px 16px; font-size: min(32px, 8.5vw); } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon { width: 32px; height: 32px; }
@@ -93,25 +99,29 @@ button.format { position: relative; } button.format .sign { position: absolute; 
   @container (max-height: 460px) { :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon, .doors [data-el="body"] > p, .mini { display: none; } .mini + .rows { margin-top: auto; } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { padding: 12px 0; font-size: 26px; } .format { min-height: 46px; } }
   @container (max-height: 400px) { :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"]::before { content: none; } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { font-size: 22px; } }
 }
-@media (max-width: 899px) and (max-height: 700px) { :root { --bar: 48px; } :root:root .house .main { min-height: 64px; font-size: 25px; } .note p { padding: 8px 0; font-size: 15px; line-height: 1.35; } .last { --row: 44px; } .apps .icon { width: 44px; height: 44px; } .apps .row { padding: 12px 16px; } .apps .word { font-size: 27px; } }
-@media (max-width: 899px) and (max-height: 590px) { :root { --bar: 45px; } :root:root .house .main { min-height: 56px; font-size: 23px; } :root:not([data-home="os"]) .note { justify-content: end; } :root:not([data-home="os"]) .note p:not([data-said]) { display: none; } .note p { padding: 4px 0; } .apps .icon { width: 36px; height: 36px; } }
+@media (max-width: 899px) and (max-height: 700px) { :root { --bar: 48px; --act: 64px; } :root:root .house .main { font-size: 25px; } .apps .icon { width: 44px; height: 44px; } .apps .row { padding: 12px 16px; } .apps .word { font-size: 27px; } }
+@media (max-width: 899px) and (max-height: 590px) { :root { --bar: 45px; --act: 56px; } :root:root .house .main { font-size: 23px; } .apps .icon { width: 36px; height: 36px; } }
 @media (max-width: 379px) { @container (max-height: 540px) { :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon { display: none; } } }
 /* the smallest phone: the head of an open door gives its air to the formats, so that one more line of them has room */
 @media (max-width: 359px) { @container (max-height: 690px) { .format { min-height: 52px; padding-block: 4px 8px; } .format .word { font-size: 11px; line-height: 12px; } .format b { font-size: 18px; line-height: 20px; } button.format .sign { top: 5px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] { gap: 8px; padding-block: 10px 12px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon { width: 32px; height: 32px; } .doors [data-el="body"] > p { padding-bottom: 6px; } } }
-@media (max-width: 359px) { .house h1 { padding: 0 10px; font-size: 18px; } .back { width: 44px; } .house [data-part="combobox"] > .sign { left: 10px; } .house [data-part="combobox"] > [data-el="input"] { padding: 0 6px 0 38px; } :root:root[data-home="converter"] .doors { --door-strip: 44px; } }
+/* a phone: the bar gives the search the room for its whole words. What one writes stays at 16 px, or iOS zooms the page */
+@media (max-width: 439px) { .house h1 { padding: 0 8px; font-size: 17px; } :is(.back, .more, .menu > .close) { width: 44px; } .house [data-part="combobox"] > .sign { left: 8px; top: calc(50% - 9px); width: 18px; height: 18px; } .house [data-part="combobox"] > [data-el="input"] { padding: 0 4px 0 32px; } .house [data-part="combobox"] > [data-el="input"]::placeholder { font-size: 15px; } }
+@media (max-width: 359px) { :root:root[data-home="converter"] .doors { --door-strip: 44px; } }
 
-/* A desk: all doors are open beside each other, and the side stands at the right */
+/* where the part makes a column at the side of it, the pop-up stays as low as its words */
+@media (min-width: 640px) { .house .hello { inset: auto 0 0 auto; height: auto; border-top: 1px solid var(--soft); } }
+
+/* A desk: all doors are open beside each other, and the row with the filled field is as high as the bar */
 @media (min-width: 900px) {
-  :root { --row: 60px; --side: 24px; --bar: 64px; }
-  .house > main { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 340px; } .back { width: 64px; } .house [data-part="combobox"] > .sign { left: 22px; } .house [data-part="combobox"] > [data-el="input"] { padding-left: 56px; }
-  .side { display: flex; flex-direction: column; justify-content: end; min-height: 0; border-left: 1px solid var(--a-line); } .last { flex: 0 1 auto; min-height: 0; margin-bottom: auto; overflow: auto; border-bottom: 1px solid var(--a-line); } .last h2 { padding: 20px 24px 12px; } .last .close { position: absolute; top: 0; right: 0; width: 64px; height: 54px; } #free { display: grid; grid-template-columns: minmax(0, 1fr) 64px; border-top: 1px solid var(--a-line); padding-top: 0; } #free p { padding-top: 20px; } #free a { justify-self: start; } .note .close { grid-area: 1 / 2 / 3; width: 64px; }
-  .note { flex-wrap: wrap; padding-top: 8px; } .note p { flex: 1 0 100%; padding: 12px 24px 0 0; } .note a { margin-left: -24px; padding: 0 24px; } .note, .side > .main { flex: none; } :root:root .house .main { min-height: 112px; padding: 8px 24px; }
-  :root:root .house .doors { border: 0; } :root:root .house .doors > .door { flex: 1 1 0; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); background: none; } :root:root .house .doors > .door > [data-el="body"] { width: auto; }
+  :root { --row: 60px; --side: 24px; --bar: 64px; --act: 64px; }
+  :is(.back, .more, .leaf .close) { width: 64px; } .last li { grid-template-columns: minmax(0, 1fr) 64px; } .house [data-part="combobox"] > .sign { left: 22px; } .house [data-part="combobox"] > [data-el="input"] { padding-left: 56px; }
+  :root:root .house .main { padding: 8px 20px 8px 24px; font-size: 25px; }
+  :root:root .house .doors > .door { flex: 1 1 0; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); background: none; } :root:root .house .doors > .door > [data-el="body"] { width: auto; }
   :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] { display: grid; justify-items: start; align-content: start; gap: 28px; width: 100%; padding: 24px; font-size: clamp(40px, 4.6vw, 68px); cursor: pointer; }
   :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [data-el="name"] { font-size: clamp(21px, 2.3vw, 36px); }
   :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] > .icon { width: 72px; height: 72px; stroke-width: 1.25; } :root:root .house .doors > .door > [data-el="head"] > [data-el="name"]::before { content: none; } .doors .word { white-space: normal; } .doors [data-el="name"] > .word { white-space: nowrap; }
   .doors [data-el="body"] > p { padding-bottom: 16px; } :root:root[data-home="converter"] .doors .rows { margin-top: 0; border-bottom: 1px solid var(--a-line); } .format { min-height: 66px; } .mini { min-height: 230px; margin: auto 24px 24px; font-size: 15px; }
-  .apps { grid-template-columns: repeat(3, 1fr); border: 0; } .apps .row { padding: 28px; } .apps .word { font-size: 48px; } .apps .word small { font-size: 16px; } .apps .icon { width: 112px; height: 112px; stroke-width: 1; }
+  .apps { grid-template-columns: repeat(3, 1fr); } .apps .row { padding: 28px; } .apps .word { font-size: 48px; } .apps .word small { font-size: 16px; } .apps .icon { width: 112px; height: 112px; stroke-width: 1; }
   @container (max-height: 760px) {
     :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] { grid-template-columns: auto 1fr; align-items: center; gap: 16px; padding: 18px 24px; font-size: clamp(32px, 3.4vw, 52px); } :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] > .icon { width: 44px; height: 44px; stroke-width: 1.75; } .mini { min-height: 180px; }
     :root:root:not([data-home="os"]) .doors > .door > [data-el="head"] > [data-el="name"] { grid-template-columns: 1fr; gap: 8px; padding-block: 16px 15px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [data-el="name"] { font-size: clamp(21px, 1.9vw, 30px); } :root:root:not([data-home="os"]) .doors > .door > [data-el="head"] > [data-el="name"] > .icon { width: 36px; height: 36px; }
@@ -120,12 +130,16 @@ button.format { position: relative; } button.format .sign { position: absolute; 
   @container (max-height: 500px) { .mini, :root:root[data-home="converter"] .doors [data-el="body"] > p { display: none; } }
 }
 @media (min-width: 900px) and (max-width: 1199px) { :root:root .house .doors { --side: 16px; } :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] { padding-inline: 16px !important; } :root:root .house .doors .mini { padding: 8px 10px; font-size: 12px; line-height: 1.35; margin-inline: 16px; } :root:root .house .doors .mini.grid { padding: 0; } }
-@media (min-width: 900px) and (max-height: 700px) { :root:root .house .main { min-height: 80px; } .last { --row: 48px; } .last h2 { min-height: 44px; padding-block: 12px 8px; } .last .close { height: 44px; } .apps .icon { width: 72px; height: 72px; } .apps .row { padding: 20px 24px; } .apps .word { font-size: 38px; } }
+@media (min-width: 900px) and (max-height: 700px) { .apps .icon { width: 72px; height: 72px; } .apps .row { padding: 20px 24px; } .apps .word { font-size: 38px; } }
 
 /* The movement: only edges move (DESIGN.md). A door by the part and front/; on a desk the same slide. From home to home the new page slides over the old one, and going back the old one slides away. */
 @media (prefers-reduced-motion: no-preference) {
   @media (min-width: 900px) { :root:root .house .doors > .door { transition: flex-grow var(--slide); } }
   @view-transition { navigation: auto; }
+  /* the menu comes from the side and the pop-up from the foot, and each goes back the way it came. The shade behind them does not fade */
+  :root:root .house .leaf { --out: 100% 0; animation: none; translate: var(--out); transition: translate var(--slide-time, .68s) var(--a-ease), display var(--slide-time, .68s) allow-discrete, overlay var(--slide-time, .68s) allow-discrete; }
+  :root:root .house .hello { --out: 0 100%; } :root:root .house .leaf[open] { translate: none; } @starting-style { :root:root .house .leaf[open] { translate: var(--out); } }
+  .house .leaf:not([open]) { display: none; pointer-events: none; } .house .leaf:not([open])::backdrop { display: none; }
 }
 ::view-transition-group(root) { animation: none; } ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 :root:not([data-home="os"])::view-transition-new(root) { animation: come var(--slide-time, .68s) var(--a-ease) both; }

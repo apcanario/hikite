@@ -286,6 +286,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
   test('the home turns it on, gives it the file, and shows what was opened last', async ({ browser }) => {
     const t = await open(browser, { viewport: { width: 1440, height: 900 } }), { page } = t, last = () => page.evaluate(() => JSON.parse(localStorage.getItem('hikite.last') ?? '[]').map(l => `${l.tool} ${l.name}`));
     await page.goto(`${site.origin}/converter.html`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Close this note' }).click();
     for (const name of ['JPEG', 'PNG', 'WebP']) await expect(page.getByRole('button', { name: new RegExp(`^${name}`) })).toBeEnabled();
     const [window] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: /^PNG/ }).click()]);
     await window.setFiles({ name: 'boat.png', mimeType: 'image/png', buffer: sample('see-through.png') });
@@ -302,6 +303,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     expect(await last(), 'a file that did not open is not in it').toHaveLength(2);
     await page.getByRole('link', { name: 'converter' }).click();
     await expect(page).toHaveURL(/converter\.html$/);
+    await page.getByRole('button', { name: 'Menu' }).click();
     await expect(page.getByRole('link', { name: /photo\.jpg/ })).toBeVisible();
     expect(t.errors).toEqual([]);
     await t.close();
