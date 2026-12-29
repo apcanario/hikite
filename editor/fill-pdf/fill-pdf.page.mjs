@@ -568,8 +568,9 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     await t.press('Change it again'); await t.at('ready');
     await longer(t.page); expect(await room(t.page), 'the tools, longer words').toEqual([]);
     // a browser draws a letter a little wider than another one does: a word has 2 px to spare in its key
-    expect(await t.page.locator('#row > button').evaluateAll(all => all.filter(b => b.checkVisibility()).flatMap(b => { const r = document.createRange(); r.selectNodeContents(b); return r.getBoundingClientRect().width > b.getBoundingClientRect().width - 2 ? [b.textContent] : []; })), 'each word has room in its key').toEqual([]);
-    await t.page.locator('[value="first"]').click(); expect(await room(t.page), 'a field, longer words').toEqual([]);
+    const tight = () => t.page.locator('#row > button').evaluateAll(all => all.filter(b => b.checkVisibility()).flatMap(b => { const r = document.createRange(); r.selectNodeContents(b); return r.getBoundingClientRect().width > b.getBoundingClientRect().width - 2 ? [b.textContent] : []; }));
+    expect(await tight(), 'each word has room in its key').toEqual([]);
+    await t.page.locator('[value="first"]').click(); expect(await room(t.page), 'a field, longer words').toEqual([]); expect(await tight(), 'also in the row of a field').toEqual([]);
     if (await t.page.locator('#close').isVisible()) await t.page.locator('#close').click();
     await t.page.locator('[value="text"]').click(); await t.page.locator('[value="place"]').click(); expect(await room(t.page), 'the numbers, longer words').toEqual([]);
     await t.page.locator('#close').click(); await t.page.locator('[value="sign"]').click(); expect(await room(t.page), 'where one signs, longer words').toEqual([]);

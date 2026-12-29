@@ -119,7 +119,7 @@ main:not([data-now="working"]) #way > [data-el="value"], main:not([data-now="wor
   #panel > .face:not(#about) { min-height: 82px; padding-block: 6px 8px; } #about > .text { max-height: 20vh; padding-block: 6px 8px; } #write label, .label { font-size: 14px; } #ink { gap: 8px; padding-block: 8px; }
 }
 @media (max-width: 379px) { #tool #keys-about button { font-size: 14px; } #tool #row > [data-for="about"]:not(#page-key) { font-size: 13px; } #tool #row > #page-key { font-size: 12px; } #tool #numbers label { font-size: 13px; } #tool #numbers { gap: 6px; } }
-@media (max-width: 339px) { #tool #row > [data-for="about"]:not(#page-key) { font-size: 12px; } }
+@media (max-width: 339px) { #tool #row > button { font-size: 15px; } #tool #row > [data-for="about"]:not(#page-key) { font-size: 12px; } }
 @media (min-width: 900px) {
   #tool { --side: 340px; --row: 52px; grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--side); align-content: end; }
   #desk > :is(#place, #cover) { grid-area: 1 / 1 / span 20; border-inline-end: 1px solid var(--a-line); } #tool > :not(#desk), #desk > #under { grid-column: 2; }
@@ -135,4 +135,4 @@ main:not([data-now="working"]) #way > [data-el="value"], main:not([data-now="wor
   #row > #steps { grid-column: 1 / -1; } #tool #steps [data-part="button"] { gap: 10px; } #tool #steps [data-part="button"] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } #steps > [data-el="said"] { padding-inline: 24px; }
   #way > [data-el="said"] { padding: 16px 24px 20px; } #way > [data-el="value"] { font-size: 96px; padding: 12px 20px 16px; } #tool > #note { padding: 16px 24px; } #tool > :is(#more, #stop) { min-height: 60px; padding-inline: 24px; } #tool > #main { min-height: 112px; padding-inline: 24px; }
 }
-@media (min-width: 900px) and (max-height: 700px) { #tool { --row: 46px; } #tool #row > :is([value="text"], [value="mark"], [value="date"], [value="sign"]) { grid-column: span 2; } #row > #steps { grid-column: span 4; } #tool #steps [data-part="button"] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .head { display: flex; align-items: center; gap: 16px; } .head h2 { margin: 0; } .head p { margin: 0 0 0 auto; } #tool > #main { min-height: 80px; } #have .formats > button { min-height: 120px; } }
+@media (min-width: 900px) and (max-height: 700px) { #tool { --row: 46px; } #tool #row > :is([value="text"], [value="mark"], [value="date"], [value="sign"]) { grid-column: span 2; font-size: 15px; } #row > #steps { grid-column: span 4; } #tool #steps [data-part="button"] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .head { display: flex; align-items: center; gap: 16px; } .head h2 { margin: 0; } .head p { margin: 0 0 0 auto; } #tool > #main { min-height: 80px; } #have .formats > button { min-height: 120px; } }
