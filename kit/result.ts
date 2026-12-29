@@ -19,6 +19,8 @@ export interface Result {
   lost: string[];
   /** Both are pictures that a browser shows: then the door lies over them. */
   seen: boolean;
+  /** Pictures that stand in for them on the door, for a type that no browser draws, as HEIC and TIFF. Save and the next steps take the file itself. */
+  look?: { file?: Blob; was?: Blob };
 }
 /** `show` waits until both pictures can be drawn, and gives false when hide() or a newer result came before that. */
 export interface ResultPage { show(result: Result): Promise<boolean>; hide(): void }
@@ -120,7 +122,7 @@ export function resultPage(over: HTMLElement, { id, another }: { id: string; ano
       let { seen } = next;
       if (seen) {
         // what this browser cannot draw is saved all the same: then its type stands there in large letters
-        seen = await draw([file, was]);
+        seen = await draw([next.look?.file ?? file, next.look?.was ?? was]);
         if (mine !== result) return false;
         if (!seen) free();
       }

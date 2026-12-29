@@ -1,10 +1,15 @@
 // What a file says of itself, from its bytes. Its name and the type that the browser gives are not asked: both can lie.
-export type Kind = 'image/jpeg' | 'image/png' | 'image/webp';
+import { heic } from './heic.ts';
+import { tiff } from './tiff.ts';
+
+/** What goes in, and what comes out. */
+export type Kind = 'image/heic' | 'image/jpeg' | 'image/png' | 'image/webp' | 'image/tiff' | 'image/bmp';
+export type Goal = Exclude<Kind, 'image/heic'> | 'application/pdf';
 export interface Facts {
   type: Kind; width: number; height: number;
   /** It can hold see-through parts. If it does, only its dots say. */
   alpha: boolean;
-  /** It moves: an APNG or an animated WebP. */
+  /** It moves: an APNG, an animated WebP, a HEIC with a film. */
   moves: boolean;
   /** A phone put a short film, or the extra brightness of HDR, into the photo. */
   live: boolean; hdr: boolean;
@@ -15,9 +20,15 @@ export interface Facts {
   turn: number;
   /** More colours than sRGB, or 16 bits for each. */
   wide: boolean; deep: boolean;
+  /** Its colours are those of Display P3, as a phone writes them. Only for what this tool opens itself. */
+  p3: boolean;
+  /** How many pictures or pages it holds. */
+  pages: number;
+  /** What it is, when it is of a kind that this tool does not read: "a TIFF that is packed as a fax". */
+  not: string;
 }
-const text = (b: Uint8Array, from: number, to: number) => { let s = ''; for (let i = from; i < Math.min(to, b.length); i++) s += String.fromCharCode(b[i]!); return s; };
-const view = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength);
+export const text = (b: Uint8Array, from: number, to: number) => { let s = ''; for (let i = from; i < Math.min(to, b.length); i++) s += String.fromCharCode(b[i]!); return s; };
+export const view = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength);
 
 /** The name of what is in the bytes, for a file that this tool does not read too. */
 export function named(b: Uint8Array): string {
@@ -29,6 +40,7 @@ export function named(b: Uint8Array): string {
   if (at(0, 'GIF8')) return 'GIF';
   if (at(0, 'BM')) return 'BMP';
   if (at(0, 'II*\0') || at(0, 'MM\0*')) return 'TIFF';
+  if (at(0, 'II+\0') || at(0, 'MM\0+')) return 'BigTIFF';
   if (at(0, '%PDF')) return 'PDF';
   if (at(0, '8BPS')) return 'PSD';
   if (at(0, 'PK\x03\x04')) return 'ZIP';
@@ -37,9 +49,9 @@ export function named(b: Uint8Array): string {
 }
 
 /** Tags that say how the picture is stored, and nothing of a person: size, dots for each inch, version, colour space. */
-const FORM = new Set([0x100, 0x101, 0x102, 0x103, 0x106, 0x111, 0x115, 0x116, 0x117, 0x11a, 0x11b, 0x11c, 0x128, 0x201, 0x202, 0x212, 0x213, 0x214, 0x9000, 0x9101, 0x9102, 0xa000, 0xa001, 0xa002, 0xa003, 0xa005]);
+const FORM = new Set([0xfe, 0xff, 0x10a, 0x11d, 0x129, 0x13d, 0x13e, 0x13f, 0x140, 0x142, 0x143, 0x144, 0x145, 0x14a, 0x152, 0x153, 0x15b, 0x2bc, 0x8773, 0x100, 0x101, 0x102, 0x103, 0x106, 0x111, 0x115, 0x116, 0x117, 0x11a, 0x11b, 0x11c, 0x128, 0x201, 0x202, 0x212, 0x213, 0x214, 0x9000, 0x9101, 0x9102, 0xa000, 0xa001, 0xa002, 0xa003, 0xa005]);
 /** EXIF: a small TIFF. A broken one says nothing, and the picture is still good. */
-function exif(b: Uint8Array, f: Facts): void {
+export function exif(b: Uint8Array, f: Facts): void {
   if (text(b, 0, 6) === 'Exif\0\0') b = b.subarray(6);
   const v = view(b), little = b[0] === 0x49;
   const each = (at: number, does: (tag: number, value: number) => void) => {
@@ -63,7 +75,7 @@ function exif(b: Uint8Array, f: Facts): void {
     });
   } catch { /* it has no head */ }
 }
-function xmp(words: string, f: Facts): void {
+export function xmp(words: string, f: Facts): void {
   f.notes = true;
   if (/MotionPhoto|MicroVideo/.test(words)) f.live = true;
   if (/hdrgm:|HDRGainMap/.test(words)) f.hdr = true;
@@ -72,7 +84,7 @@ function xmp(words: string, f: Facts): void {
   if (/tiff:(Make|Model)/.test(words)) f.camera = true;
 }
 /** A profile that is not sRGB. Its name stands in it in letters of one or two bytes. */
-const isWide = (words: string) => !/sRGB/.test(words.replaceAll('\0', ''));
+export const isWide = (words: string) => !/sRGB/.test(words.replaceAll('\0', ''));
 
 function jpeg(b: Uint8Array, f: Facts): void {
   const v = view(b);
@@ -129,13 +141,21 @@ function webp(b: Uint8Array, f: Facts): void {
     at = end + (size & 1);
   }
 }
-const READERS: Record<string, [Kind, (b: Uint8Array, f: Facts) => void | Promise<void>]> = { JPEG: ['image/jpeg', jpeg], PNG: ['image/png', png], WebP: ['image/webp', webp] };
+/** The size, and if it can be see-through. A height below zero says that the first row stands first. */
+function bmp(b: Uint8Array, f: Facts): void {
+  const v = view(b), head = v.getUint32(14, true);
+  if (head === 12) { f.width = v.getUint16(18, true); f.height = v.getUint16(20, true); return; }
+  f.width = v.getInt32(18, true); f.height = Math.abs(v.getInt32(22, true));
+  f.alpha = head >= 56 && v.getUint32(66, true) !== 0;
+  f.wide = head >= 108 && /^(DEBM|KNIL)$/.test(text(b, 70, 74)); // a profile of its own
+}
+const READERS: Record<string, [Kind, (b: Uint8Array, f: Facts) => void | Promise<void>]> = { JPEG: ['image/jpeg', jpeg], PNG: ['image/png', png], WebP: ['image/webp', webp], HEIC: ['image/heic', heic], TIFF: ['image/tiff', tiff], BMP: ['image/bmp', bmp] };
 
-/** The facts of a JPEG, a PNG or a WebP. null: it is none of them, or it does not say how large it is. */
+/** The facts of a picture that this tool knows. null: it is none of them, or it does not say how large it is. */
 export async function read(b: Uint8Array): Promise<Facts | null> {
   const reader = READERS[named(b)];
   if (!reader) return null;
-  const f: Facts = { type: reader[0], width: 0, height: 0, alpha: false, moves: false, live: false, hdr: false, date: false, place: false, camera: false, notes: false, turn: 1, wide: false, deep: false };
+  const f: Facts = { type: reader[0], width: 0, height: 0, alpha: false, moves: false, live: false, hdr: false, date: false, place: false, camera: false, notes: false, turn: 1, wide: false, deep: false, p3: false, pages: 1, not: '' };
   try { await reader[1](b, f); } catch { /* it ends in the middle of its head */ }
-  return f.width && f.height ? f : null;
+  return f.width > 0 && f.height > 0 || f.not ? f : null;
 }

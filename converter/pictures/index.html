@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="tdm-reservation" content="1">
-  <title>JPEG, PNG and WebP · hikite converter</title>
-  <meta name="description" content="Turn a JPEG, a PNG or a WebP into another one of the three. The file stays on your device.">
+  <title>Pictures: HEIC, JPEG, PNG, WebP, TIFF and BMP · hikite converter</title>
+  <meta name="description" content="Turn a HEIC, JPEG, PNG, WebP, TIFF or BMP into another one of them, or into a PDF. The file stays on your device.">
   <meta name="theme-color" content="#e6e5e1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#19191a" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eb6255' stroke-width='2'%3E%3Cpath fill='%23eb6255' stroke='none' d='M6.500 15.500a5.500 5.500 0 0 1 11 0z'/%3E%3Cpath d='M3 3h18v18h-18zM3 15.500h18'/%3E%3C/svg%3E">
@@ -22,7 +22,7 @@
 </header>
 <main id="content" data-now="start">
 <p id="live" class="unseen" role="status"></p>
-<h1 class="unseen">JPEG, PNG and WebP turn into each other</h1>
+<h1 class="unseen">HEIC, JPEG, PNG, WebP, TIFF and BMP turn into each other, or into a PDF</h1>
 <div data-part="upload" data-el="upload" id="tool" data-paste="page" data-wrong-type="This is no picture" data-too-large="Too large">
 <div data-part="field" data-el="field" id="stage">
 <label data-el="label" class="unseen" for="file">Picture</label>
@@ -33,9 +33,12 @@
 <section id="have" class="panel" aria-labelledby="have-title">
 <div class="head"><svg data-own viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M6.500 15.500a5.500 5.500 0 0 1 11 0z"/><path d="M3 3h18v18h-18zM3 15.500h18"/></svg><h2 id="have-title">pictures</h2><p>I have</p></div>
 <div class="formats">
-<button type="button" data-part="button" value="image/jpeg"><b>JPEG</b> <span>to PNG WebP</span><i aria-hidden="true"></i></button>
-<button type="button" data-part="button" value="image/png"><b>PNG</b> <span>to JPEG WebP</span><i aria-hidden="true"></i></button>
-<button type="button" data-part="button" value="image/webp"><b>WebP</b> <span>to JPEG PNG</span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/heic"><b>HEIC</b> <span>to JPEG PNG WebP TIFF BMP PDF</span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/jpeg"><b>JPEG</b> <span>to PNG WebP TIFF BMP PDF</span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/png"><b>PNG</b> <span>to JPEG WebP TIFF BMP PDF</span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/webp"><b>WebP</b> <span>to JPEG PNG TIFF BMP PDF</span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/tiff"><b>TIFF</b> <span>to JPEG PNG WebP BMP PDF</span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/bmp"><b>BMP</b> <span>to JPEG PNG WebP TIFF PDF</span><i aria-hidden="true"></i></button>
 </div>
 </section>
 <section id="leaf" class="panel" aria-label="Can become" hidden><div id="plates"></div></section>

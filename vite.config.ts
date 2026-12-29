@@ -9,6 +9,7 @@ const homes = ['converter', 'editor', 'create', 'info'].map(id => new URL(`./${i
 export default defineConfig({
   base: './', // the same files work at the root, in a folder of GitHub Pages and in the Android app
   plugins: [...plugins, licences],
+  assetsInclude: ['**/*.heic', '**/*.tif'], // samples of the tests
   build: { modulePreload: { polyfill: false }, rolldownOptions: { input: [input, homes].flat() } },
   test: { include: ['{src,kit,converter,editor}/**/*.test.ts', 'tests/**/*.test.mjs'] },
 });
