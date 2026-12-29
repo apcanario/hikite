@@ -19,7 +19,7 @@ The text above this heading belongs to the shared process (toolkit `template/`).
 ## What stands where
 | Folder | What |
 |---|---|
-| `converter/<id>/`, `editor/<id>/` | one tool, whole: page, code, tests, samples |
+| `converter/<id>/`, `editor/<id>/` | one tool, whole: page, code, tests, samples. The first one, to look at: `converter/pictures/` |
 | `create/<id>/` | the address of an app in another repo. No code |
 | `kit/` | what all tools share: `tool.json` and its check, and the fonts (`kit/README.md`) |
 | `front/` | the look as a theme of armory, its few own rules, and a page of its parts to press (`front/README.md`) |
@@ -30,7 +30,7 @@ The text above this heading belongs to the shared process (toolkit `template/`).
 **To work on one tool, read three things:** this file, `kit/README.md` and the folder of that tool. No more.
 
 ## Add a tool
-1. Make `converter/<id>/` or `editor/<id>/` with `tool.json`, `index.html`, `main.ts` and a test, `<name>.test.ts`, with a small real sample file in `samples/`.
+1. Make `converter/<id>/` or `editor/<id>/` with `tool.json`, `index.html`, `main.ts` and a test, `<name>.test.ts`, with a small real sample file in `samples/`. Tests of the built page in the browser: `<id>.page.mjs`, found by `tests/page.spec.mjs`.
 2. The page has the mark `tdm-reservation` in its head and a link to `../privacy.html`, as `index.html` has.
 3. Its markup is that of armory (`data-part`, `lib/<part>.json`), and it links `./look.css`. `npm run look` makes that file from the parts that the page names. No colour and no font stands in a tool: names `--a-...` (`front/README.md`).
 4. It imports from its own folder, `kit/` and `lib/` only. An engine comes with the first use (`await import`), never with the page.
@@ -63,4 +63,4 @@ In the same pull request as the change, each time:
 - Files never leave the device. No account, no counter, no call to another address.
 - A tool never writes over the original. It checks its result before it says "done", and says what is lost before the work starts.
 - All names in small letters: hikite converter, hikite editor, hikite create. Only hikiteOS has capitals.
-- No real tool is built before the armory slices are finished (Pedro, 28 December 2026).
+- Tools are built now, beside the armory slices. Pedro, 29 December 2026: "Let's have the first converter and the baseline app built and more of armory done". It takes the place of his rule of 28 December, to wait for the slices.

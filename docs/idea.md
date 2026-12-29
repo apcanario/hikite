@@ -56,4 +56,4 @@ Tools for companies. YouTube to MP3. PDF to Word with its layout.
 None.
 
 ## 12. Status
-The foundation was ordered on 28 December 2026. The tools wait until the armory slices are finished.
+The foundation was ordered on 28 December 2026. The first converter was built on 29 December 2026, on Pedro's word, beside the armory slices.

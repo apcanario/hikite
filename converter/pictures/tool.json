@@ -1,0 +1,9 @@
+{
+  "id": "pictures",
+  "name": "pictures",
+  "does": "JPEG, PNG and WebP turn into each other",
+  "words": ["picture", "photo", "image", "jpeg", "jpg", "png", "webp", "convert", "screenshot"],
+  "takes": ["image/jpeg", "image/png", "image/webp"],
+  "gives": ["image/jpeg", "image/png", "image/webp"],
+  "load": ["libwebp"]
+}

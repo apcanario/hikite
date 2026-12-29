@@ -1,10 +1,11 @@
 // The built page in Chromium. Yours: write a test here for each thing that a person can do.
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { serve, verifySite } from 'toolkit/verify';
 import { build } from 'vite';
+import { find } from '../kit/tools.mjs';
 import { buildTools } from '../tools/site.mjs';
 
 // The rule pack, five widths in both themes. A rule that finds nothing to read is red, unless `allowEmpty` names it: put it in
@@ -99,7 +100,7 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   expect((await create.locator('a[href^="../"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
   for (const name of ['HEIC to JPEG later', 'Word to PDF later', 'PDF to pictures later', 'Text later', 'PDF later']) await expect(page.getByRole('link', { name, exact: true, disabled: true })).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Open a file later', disabled: true })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Open a file', exact: true }), 'on since the first converter').toBeEnabled();
   await expect(page.locator('#last'), 'no file was opened: its place is not there').toBeHidden();
   await page.goto(`${site.origin}/create.html`);
   await expect(page.locator('.apps a[href]')).toHaveCount(6);
@@ -114,7 +115,7 @@ test('what is off takes no press and no key, and its words can be read', async (
       await page.goto(`${site.origin}/${home}.html`);
       await expect(page.locator('.row').first()).toBeVisible();
       const off = page.locator(`main ${OFF}, main :disabled`), many = await off.count(), url = page.url();
-      expect(many, home).toBe({ index: 6, converter: 23, editor: 6, create: 1 }[home]);
+      expect(many, home).toBe({ index: 5, converter: 19, editor: 6, create: 1 }[home]);
       let opened = 0; page.on('filechooser', () => opened++);
       for (let i = 0; i < many; i++) {
         const one = off.nth(i);
@@ -401,3 +402,6 @@ test.describe('front/example/: the parts of the first converter', () => {
     await page.close();
   });
 });
+
+// Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
+for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer });
