@@ -1,10 +1,11 @@
 // The built page in Chromium. Yours: write a test here for each thing that a person can do.
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { serve, verifySite } from 'toolkit/verify';
 import { build } from 'vite';
+import { buildTools } from '../tools/site.mjs';
 
 // The rule pack, five widths in both themes. A rule that finds nothing to read is red, unless `allowEmpty` names it: put it in
 // when the page has no such thing, take it out when it has. verify-report.json says which rule was red, and where.
@@ -28,6 +29,7 @@ for (const [screen, viewport] of Object.entries(SCREENS)) for (const colorScheme
       await context.setOffline(true);
       await page.reload({ waitUntil: 'networkidle' });
       expect(await page.locator('body').innerText()).toBe(words);
+      for (const home of HOMES.slice(1)) { await page.goto(`${site.origin}/${home}.html`); await expect(page.locator('.row').first(), `${home} with no network`).toBeVisible(); }
       expect(bad, 'with no network').toEqual([]);
     } finally { await context.close(); site.close(); }
   });
@@ -41,19 +43,6 @@ test('each page has the mark that keeps its words from the training of AI, and a
     expect(head, `${file}: the mark in the head`).toContain('<meta name="tdm-reservation" content="1">');
     if (file !== 'privacy.html') expect(body, `${file}: a link to privacy.html`).toMatch(/<a [^>]*href="(\.\.?\/)*privacy\.html"[^>]*>\s*\w/);
   }
-});
-
-test('the home shows each tool of tools.json, and the search finds one', async ({ browser }) => {
-  const site = await serve('dist'), page = await browser.newPage(), tools = JSON.parse(readFileSync('dist/tools.json', 'utf8'));
-  await page.goto(site.origin);
-  await expect(page.locator('#list a')).toHaveCount(tools.length);
-  expect(await page.locator('#list a').evaluateAll(a => a.map(x => x.getAttribute('href')))).toEqual(tools.map(t => t.address));
-  await page.getByLabel('What do you need?').fill('typeface');
-  await expect(page.locator('#list a')).toHaveCount(1);
-  await page.getByLabel('What do you need?').fill('nothing like this');
-  await expect(page.locator('#none')).toBeVisible();
-  await page.close();
-  site.close();
 });
 
 /** What is wrong with the room: a page that goes out at the side, words that are cut at a side or at the foot, and a target under 44 px.
@@ -82,33 +71,281 @@ const longer = page => page.evaluate(() => {
   return new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 50))));
 });
 
-test('the bar: one button for the pages on a phone, the pages themselves on a desk, and nothing is cut with words 40 percent longer', async ({ browser }) => {
-  const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+const HOMES = ['index', 'converter', 'editor', 'create'];
+/** A copy of the built home with tools planted beside it: the files of the home stay as they are, and tools.json is made by the real build. */
+async function planted(tools) {
+  const box = mkdtempSync(join(resolve('node_modules'), '.planted-')), out = join(box, 'out');
+  cpSync('create', join(box, 'create'), { recursive: true }); cpSync('kit', join(box, 'kit'), { recursive: true }); cpSync('dist', out, { recursive: true });
+  for (const { part, ...tool } of tools) {
+    const dir = join(box, part, tool.id);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'tool.json'), JSON.stringify({ does: `does ${tool.id}`, words: [tool.id], load: [], ...tool }));
+    writeFileSync(join(dir, 'index.html'), '<!doctype html><title>planted</title><p id="got">nothing</p><script type="module" src="./main.ts"></script>');
+    writeFileSync(join(dir, 'main.ts'), "import { passed } from '../../kit/pass.ts';\nconst file = await passed();\ndocument.getElementById('got')!.textContent = file ? `${file.name} ${file.type} ${await file.text()} ${location.hash}` : 'no file';\n");
+  }
+  await buildTools(box, out);
+  for (const f of HOMES) expect(readFileSync(join(out, `${f}.html`), 'utf8'), `${f}.html is not changed`).toBe(readFileSync(`dist/${f}.html`, 'utf8'));
+  const site = await serve(out);
+  return { origin: site.origin, end: () => { site.close(); rmSync(box, { recursive: true, force: true }); } };
+}
+const OFF = '[aria-disabled="true"]';
+
+test('hikiteOS: the three doors, the six apps of create at their addresses, and the rest is off and says so', async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), tools = JSON.parse(readFileSync('dist/tools.json', 'utf8'));
+  await page.goto(site.origin);
+  const doors = page.locator('.door'), create = doors.nth(2);
+  await expect(doors.getByRole('heading', { level: 2 })).toHaveText(['converter', 'editor', 'create']);
+  await expect(create.locator('a[href^="../"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
+  expect((await create.locator('a[href^="../"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
+  for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
+  for (const name of ['HEIC to JPEG later', 'Word to PDF later', 'PDF to pictures later', 'Text later', 'PDF later']) await expect(page.getByRole('link', { name, exact: true, disabled: true })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Open a file later', disabled: true })).toHaveCount(1);
+  await expect(page.locator('#last'), 'no file was opened: its place is not there').toBeHidden();
+  await page.goto(`${site.origin}/create.html`);
+  await expect(page.locator('.apps a[href]')).toHaveCount(6);
+  await expect(page.getByRole('button', { name: 'Go on later' })).toBeDisabled();
+  await page.close(); site.close();
+});
+
+test('what is off takes no press and no key, and its words can be read', async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   try {
-    await page.goto(site.origin);
-    const menu = page.getByRole('button', { name: 'Menu' }), pages = page.getByRole('navigation', { name: 'Pages' });
-    await expect(page.locator('header button:visible')).toHaveCount(1);
-    await expect(pages).toBeHidden();
-    await menu.click();
-    await expect(pages.getByRole('link')).toHaveText(['create', 'Privacy']);
-    const bar = await page.locator('header').boundingBox(), box = await pages.boundingBox();
-    expect(Math.abs(box.y - bar.y - bar.height), 'it hangs on the bar').toBeLessThan(8);
-    await pages.getByRole('link', { name: 'create' }).click();
-    await expect(pages).toBeHidden();
-    await expect(page.locator('#create')).toBeInViewport();
-    await page.getByLabel('What do you need?').fill('nothing like this');
-    await menu.click();
-    await pages.getByRole('link', { name: 'create' }).click();
-    await expect(page.locator('#create'), 'the search gives the section back').toBeInViewport();
-    for (const width of [320, 390, 768, 1280]) {
-      await page.setViewportSize({ width, height: 844 });
-      await page.goto(site.origin);
-      await expect(page.locator('header button:visible')).toHaveCount(width < 700 ? 1 : 0);
-      expect(await room(page), `${width} px`).toEqual([]);
-      await longer(page);
-      expect(await room(page), `${width} px, longer words`).toEqual([]);
+    for (const home of HOMES) {
+      await page.goto(`${site.origin}/${home}.html`);
+      await expect(page.locator('.row').first()).toBeVisible();
+      const off = page.locator(`main ${OFF}, main :disabled`), many = await off.count(), url = page.url();
+      expect(many, home).toBe({ index: 6, converter: 23, editor: 6, create: 1 }[home]);
+      let opened = 0; page.on('filechooser', () => opened++);
+      for (let i = 0; i < many; i++) {
+        const one = off.nth(i);
+        await expect(one).toContainText('later');
+        await one.click({ force: true });
+        expect(await one.evaluate(e => { e.focus(); return document.activeElement === e; }), `${home}: ${await one.innerText()} takes the focus`).toBe(false);
+      }
+      const stops = [];
+      await page.evaluate(() => { document.activeElement?.blur(); });
+      for (let i = 0; i < 40; i++) { await page.keyboard.press('Tab'); stops.push(await page.evaluate(() => !!document.activeElement.closest('[aria-disabled="true"], :disabled'))); }
+      expect(stops.some(Boolean), `${home}: Tab goes to nothing that is off`).toBe(false);
+      expect(page.url()).toBe(url); expect(opened).toBe(0);
     }
   } finally { await page.close(); site.close(); }
+});
+
+test('a tool.json alone turns a tool on: its formats, its pair in hikiteOS, the filled field and the search; and the file goes with it', async ({ browser }) => {
+  const site = await planted([{ part: 'converter', id: 'planted', name: 'Photos', takes: ['image/heic', 'image/jpeg', 'image/png'], gives: ['image/jpeg', 'image/png'] }]);
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' }), page = await context.newPage();
+  try {
+    await page.goto(site.origin);
+    await expect(page.getByRole('link', { name: 'HEIC to JPEG' })).toHaveAttribute('href', 'planted/');
+    await expect(page.getByRole('link', { name: 'Photos' })).toHaveAttribute('href', 'planted/');
+    await expect(page.getByRole('link', { name: 'Word to PDF later', disabled: true })).toHaveCount(1);
+    const open = page.getByRole('button', { name: 'Open a file' });
+    await expect(open).toBeEnabled();
+    let window = page.waitForEvent('filechooser');
+    await open.click();
+    await (await window).setFiles({ name: 'cup.png', mimeType: 'image/png', buffer: Buffer.from('the bytes') });
+    await expect(page.locator('#got')).toHaveText('cup.png image/png the bytes');
+    expect(page.url()).toBe(`${site.origin}/planted/`);
+
+    await page.goto(`${site.origin}/converter.html`);
+    await expect(page.locator('button.format')).toHaveText([/^HEIC ?to JPEG PNG ?later WebP TIFF BMP PDF$/, /^JPEG ?to PNG ?later WebP TIFF BMP PDF$/, /^PNG ?to JPEG ?later WebP TIFF BMP PDF$/]);
+    await expect(page.locator(`.format${OFF}`)).toHaveCount(19);
+    await expect(page.locator('#note')).toHaveText('Press what you have, or give any file from this list. It stays on your device.');
+    window = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'HEIC: choose a file' }).click();
+    expect(await page.locator('#file').getAttribute('accept')).toBe('image/heic,image/heif,.heic,.heif');
+    await (await window).setFiles({ name: 'IMG_1.HEIC', mimeType: '', buffer: Buffer.from('x') });
+    await expect(page.locator('#got')).toContainText('IMG_1.HEIC');
+
+    await page.goto(`${site.origin}/converter.html`);
+    window = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Choose a file', exact: true }).click();
+    await (await window).setFiles({ name: 'a.fig', mimeType: '', buffer: Buffer.from('x') });
+    await expect(page.getByText('hikite cannot read this file yet: a.fig')).toBeVisible();
+
+    const ask = page.getByRole('combobox', { name: 'What do you need?' });
+    await ask.fill('iphone jpeg');
+    await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG');
+    await ask.fill('heic to jpeg');
+    await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG');
+    await ask.press('Tab');
+    await page.waitForTimeout(300);
+    expect(page.url(), 'a person who only leaves the field stays on the page').toBe(`${site.origin}/converter.html`);
+    await ask.fill('png to jpeg');
+    await ask.press('Enter');
+    await page.waitForURL(`${site.origin}/planted/`);
+    await page.goto(`${site.origin}/converter.html`);
+    await ask.fill('iphone jpeg');
+    await page.getByRole('option').first().click();
+    await page.waitForURL(`${site.origin}/planted/`);
+  } finally { await context.close(); site.end(); }
+});
+
+test('a tool of the editor turns on its line, its door in hikiteOS and "Open a document"', async ({ browser }) => {
+  const site = await planted([{ part: 'editor', id: 'sign-pdf', name: 'Sign a PDF', takes: ['application/pdf'], gives: ['application/pdf'] }]);
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), page = await context.newPage();
+  try {
+    await page.goto(site.origin);
+    await page.getByRole('button', { name: 'editor' }).click();
+    await page.getByRole('link', { name: 'PDF', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'pdf' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('link', { name: 'Sign a PDF', exact: true })).toHaveAttribute('href', 'sign-pdf/');
+    await expect(page.getByRole('link', { name: 'Join and split later', disabled: true })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Open a document' })).toBeEnabled();
+    await page.goto(site.origin);
+    await expect(page.getByRole('button', { name: 'Open a file later' }), 'off until the first converter is in').toBeDisabled();
+  } finally { await context.close(); site.end(); }
+});
+
+test('the search finds what is there and names what comes later; what is off is not picked', async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 390, height: 844 } }), ask = page.getByRole('combobox', { name: 'What do you need?' });
+  await page.goto(site.origin);
+  await ask.fill('typeface');
+  await expect(page.getByRole('option')).toHaveText([/^fonts Make your own typeface/]);
+  await ask.fill('mobi to epub');
+  await expect(page.getByRole('option').first()).toHaveText('MOBI to EPUB later');
+  await ask.press('Enter');
+  await expect(page.getByRole('option').first(), 'the first answer is off, so Enter opens nothing and the list stays').toBeVisible();
+  await ask.fill('mobi epub');
+  await expect(page.getByRole('option').first()).toHaveText('MOBI to EPUB later');
+  await expect(page.getByRole('option').first()).toHaveAttribute('aria-disabled', 'true');
+  const url = page.url();
+  await page.getByRole('option').first().click({ force: true });
+  expect(page.url()).toBe(url);
+  await ask.fill('nothing like this');
+  await expect(page.getByText('No tool does that yet')).toBeVisible();
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(ask, 'words that are looked for are never wrong').not.toHaveAttribute('aria-invalid', 'true');
+  await page.close(); site.close();
+});
+
+test('"Last on this device" shows what a tool has written, and create goes on with it', async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(site.origin);
+  await page.evaluate(() => localStorage.setItem('hikite.last', JSON.stringify([{ tool: 'groove', name: '<b>slow</b> one', at: 2 }, { tool: 'gone', name: 'no tool', at: 3 }, { tool: 'poster', name: 'flat', at: 1 }, 'x', null])));
+  await page.reload();
+  await expect(page.locator('#last a')).toHaveText(['<b>slow</b> one', 'flat']);
+  await expect(page.locator('#last a').first()).toHaveAttribute('href', '../groovebox/');
+  await page.goto(`${site.origin}/create.html`);
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/groovebox/', r => r.fulfill({ body: 'groove' }));
+  await page.getByRole('button', { name: 'Go on with <b>slow</b> one' }).click();
+  await page.waitForURL(`${site.origin}/groovebox/`);
+  expect(errors).toEqual([]);
+  await page.goto(`${site.origin}/editor.html`);
+  await expect(page.locator('#last')).toBeHidden();
+  await page.close(); site.close();
+});
+
+for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 844 }, desk: { width: 1440, height: 900 } })) test(`${screen}: the two notices: not there, there, closed, and still closed after a new load`, async ({ browser }) => {
+  const site = await planted([{ part: 'converter', id: 'planted', name: 'Photos', takes: ['image/png'], gives: ['image/jpeg'] }]);
+  const context = await browser.newContext({ viewport, serviceWorkers: 'block' }), page = await context.newPage(), doors = () => page.locator('#doors').evaluate(d => d.clientHeight);
+  const line = page.getByText('Free, no account. Your files stay on your device.'), file = page.locator('#last').getByRole('link', { name: 'cup.png' });
+  const open = async name => { const window = page.waitForEvent('filechooser'); await page.getByRole('button', { name: 'Open a file' }).click(); await (await window).setFiles({ name, mimeType: 'image/png', buffer: Buffer.from('x') }); await expect(page.locator('#got')).toContainText(name); await page.goBack(); };
+  try {
+    await page.goto(site.origin);
+    await expect(page.getByRole('link', { name: 'Photos' })).toBeVisible();
+    await expect(line).toBeVisible();
+    await expect(page.locator('#last')).toBeHidden();
+    await open('cup.png');
+    await expect(file).toBeVisible();
+    await expect(line).toBeVisible();
+    for (const name of ['Close the last file', 'Close this note']) {
+      const x = page.getByRole('button', { name }), box = await x.boundingBox(), before = await doors();
+      expect(Math.min(box.width, box.height), name).toBeGreaterThanOrEqual(44);
+      await x.click();
+      expect(await page.evaluate(() => document.getAnimations().filter(a => !(a instanceof CSSTransition)).map(a => a.effect.getComputedTiming().duration))).toEqual([680]);
+      await expect(x).toBeHidden();
+      if (screen === 'phone') expect(await doors(), 'the room goes to the panels').toBeGreaterThan(before + 40);
+    }
+    await page.reload();
+    await expect(page.getByRole('link', { name: 'Photos' })).toBeVisible();
+    await expect(line).toBeHidden();
+    await expect(page.locator('#last')).toBeHidden();
+    await open('new.png');
+    await expect(page.locator('#last a'), 'a newer file brings only itself back').toHaveText(['new.png']);
+    await expect(line).toBeHidden();
+  } finally { await context.close(); site.end(); }
+});
+
+test('the doors: on a phone one is open; on a desk the pressed one takes room and a second press gives it back; nothing moves for a person who asks for less', async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const widths = () => page.locator('.door').evaluateAll(d => d.map(x => Math.round(x.getBoundingClientRect().width)));
+  const slides = () => page.evaluate(() => [...document.querySelectorAll('.door')].flatMap(d => d.getAnimations().filter(a => a.transitionProperty === 'flex-grow').map(a => a.effect.getComputedTiming().duration)));
+  await page.goto(site.origin);
+  await expect(page.getByRole('link', { name: 'groove' })).toBeHidden();
+  await page.getByRole('button', { name: 'create' }).click();
+  expect((await slides()).every(t => t === 680) && (await slides()).length).toBe(2);
+  await expect(page.getByRole('link', { name: 'groove' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'All formats' })).toBeHidden();
+  await expect.poll(widths).toEqual([64, 64, 262]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByRole('link', { name: 'All formats' })).toBeVisible();
+  await expect.poll(async () => { const [a, b, c] = await widths(); return Math.max(a, b, c) - Math.min(a, b, c); }).toBeLessThan(2);
+  const editor = page.getByRole('button', { name: 'editor' });
+  await editor.click();
+  await expect(editor).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => { const [a, b, c] = await widths(); return b > a + 100 && b > c + 100; }).toBe(true);
+  expect(await room(page), 'the neighbours keep the room of their names').toEqual([]);
+  await editor.click();
+  await expect(editor).toHaveAttribute('aria-pressed', 'false');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await editor.click();
+  expect(await slides()).toEqual([]);
+  await page.close(); site.close();
+});
+
+test('the homes fit the window, nothing is cut also with words 40 percent longer, and there is no menu to open', async ({ browser }) => {
+  test.slow();
+  const site = await serve('dist'), page = await browser.newPage();
+  try {
+    for (const home of HOMES) for (const [width, height] of [[320, 640], [360, 560], [390, 844], [768, 1024], [1024, 540], [1024, 768], [1280, 800], [1440, 900]]) {
+      const at = `${home}, ${width} by ${height} px`;
+      await page.setViewportSize({ width, height });
+      await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
+      await expect(page.locator('header button:visible')).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), `${at}: the page is as high as the window`).toBeLessThan(1);
+      await expect(page.locator('#main'), at).toBeInViewport({ ratio: 1 });
+      expect.soft(await room(page), at).toEqual([]);
+      const broken = await page.locator('.door [data-el="name"] .word').evaluateAll(all => all.filter(w => { const r = document.createRange(); r.selectNodeContents(w); return r.getClientRects().length > 1; }).map(w => w.textContent));
+      await expect(page.getByRole('link', { name: 'Privacy' }), at).toBeVisible();
+      expect.soft(broken, `${at}: the name of a door stands in one line`).toEqual([]);
+      await longer(page);
+      expect.soft(await room(page), `${at}, longer words`).toEqual([]);
+    }
+    await page.evaluate(name => localStorage.setItem('hikite.last', JSON.stringify([1, 2, 3].map(at => ({ tool: 'groove', name: `${at} ${name}`, at })))), 'a long name of a work '.repeat(9));
+    for (const [width, height] of [[320, 640], [360, 560], [390, 844], [1024, 540], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(site.origin, { waitUntil: 'networkidle' });
+      await expect(page.locator('#last a').first()).toBeVisible();
+      await expect(page.locator('#main')).toBeInViewport({ ratio: 1 });
+      expect.soft(await page.evaluate(() => { const x = document.querySelector('#last .close').getBoundingClientRect(), a = document.querySelector('#last a').getBoundingClientRect(); return Math.min(x.right - a.left, a.right - x.left, x.bottom - a.top, a.bottom - x.top); }), `${width} by ${height} px: the X lies over no line`).toBeLessThan(2);
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThan(1);
+    }
+  } finally { await page.close(); site.close(); }
+});
+
+test('the X closes what one sees, and a message is no notice', async ({ browser }) => {
+  const site = await planted([{ part: 'converter', id: 'planted', name: 'Photos', takes: ['image/png'], gives: ['image/jpeg'] }]);
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage();
+  try {
+    await page.goto(site.origin);
+    await page.evaluate(() => localStorage.setItem('hikite.last', JSON.stringify([{ tool: 'groove', name: 'beat', at: 9 }, { tool: 'planted', name: 'old.png', at: 1 }])));
+    await page.goto(`${site.origin}/converter.html`);
+    await expect(page.locator('#last a')).toHaveText(['old.png']);
+    await page.getByRole('button', { name: 'Close the last file' }).click();
+    await expect(page.locator('#last')).toBeHidden();
+    await page.goto(site.origin);
+    await expect(page.locator('#last a')).toHaveText(['beat']);
+    const window = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Open a file' }).click();
+    await (await window).setFiles({ name: 'a.fig', mimeType: '', buffer: Buffer.from('x') });
+    await expect(page.locator('#note')).toHaveText('hikite cannot read this file yet: a.fig');
+    await page.getByRole('button', { name: 'Close this note' }).click();
+    await page.reload();
+    await expect(page.locator('#note')).toHaveText('Free, no account. Your files stay on your device.');
+    await expect(page.locator('#note')).toBeVisible();
+  } finally { await page.context().close(); site.end(); }
 });
 
 test.describe('front/example/: the parts of the first converter', () => {
