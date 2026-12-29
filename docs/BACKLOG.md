@@ -151,14 +151,6 @@ Minutes: about 10
 
 Pedro asked for a try on 28 December 2026: design/tries/os/. His verdict: "this is the way to go". The details are items of their own. A text editor for Word files is a product of its own: what a DOCX holds must come back out unharmed. That is not tested.
 
-### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S)
-
-Pedro, 29 December 2026: "Now we just need to pick the color scheme for light and dark mode and the final font styles. Tomorrow". He chooses in the chat of the design stage, from pictures of the real screens.
-
-Fixed already: coral, aqua and yellow-orange for the sections ("Right"). To choose: the grounds, fields, lines and words in light and dark, the five colours of the lanes in groove, and the fonts with their sizes and weights. DM Sans is a working value.
-
-Done: the colours, "Stone and graphite" (29 December 2026). Open: the font styles.
-
 ## Inbox
 
 ### 29-converter-give-the-file-first-and-it-says-what-i · Converter: give the file first, and it says what it can become (S)
@@ -194,6 +186,14 @@ The rows in the backlog of armory: AR-23.8, waits. The planner reports each slic
 A test before the editor, as item 04 was one: ten public DOCX files are opened, changed by one word and saved. What is lost? A text editor for Word files is a product of its own; the screen of the try proves nothing about this.
 
 ## Done
+
+### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S · closed 2026-12-29)
+
+Pedro, 29 December 2026: "Now we just need to pick the color scheme for light and dark mode and the final font styles. Tomorrow". He chooses in the chat of the design stage, from pictures of the real screens.
+
+Fixed already: coral, aqua and yellow-orange for the sections ("Right"). To choose: the grounds, fields, lines and words in light and dark, the five colours of the lanes in groove, and the fonts with their sizes and weights. DM Sans is a working value.
+
+Done: the colours, "Stone and graphite" (29 December 2026). The letters, "2. dm sans and mono" (29 December 2026).
 
 ### 27-parts-that-armory-lacks-for-hikite · Parts that armory lacks for hikite (M · closed 2026-12-28)
 

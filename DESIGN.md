@@ -24,7 +24,7 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
 ## Approved, and still open
 - **Approved on 29 December 2026:** the icons, the colour for each section, and groove ("That's it."). Pictures: `design/approved/`.
 - **Approved too:** light and dark, **stone and graphite**. Never pure white: "the white doesn't blind the eyes". Three levels: the one big area (lightest in the light, black in the dark), the ground around it, and the fields one presses. The page one writes on is dark in the dark. Values: `design/tries/os-colour/colour.css`. They take the place of the first colours in `design/directions/` and in the older pictures.
-- **Open, Pedro chooses:** the final font styles (board item 37). Until then DM Sans is a working value.
+- **Approved too:** the letters. **DM Sans** for words, light (300) in the large ones. **Space Mono** for what a machine says: formats, numbers, small facts. Names and actions stay in DM Sans, also beside numbers: "morph", "record".
 
 ## Never
 - A red point or a red circle, except to record: "looks like record and not start or convert".

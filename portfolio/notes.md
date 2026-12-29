@@ -36,3 +36,4 @@ The night of 28 to 29 December 2026, UTC. The chat and the pictures of every ref
 - 01:42 His rule for the work: "fine-tune the grid alignment at a micro level, not macro". Lines move by a few pixels, and are measured in the picture.
 - 01:46 "That's it." Next: the colour scheme for light and dark, and the font styles.
 - 09:24, the next morning: he gives the purpose of the colours, not a palette: "The purpose is that the white doesn't blind the eyes." Eight schemes with a switch, in the real screens. He takes the light of one pair and the dark of another: "Stone and graphite". (design/tries/os-colour/colour.css)
+- 09:31: six sets of letters from his own references, with a switch in the real screens. He takes DM Sans with a mono: words are words, and facts look like facts. The look is complete: door, icons, colours, letters. (DESIGN.md, design/approved/)
