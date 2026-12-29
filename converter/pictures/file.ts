@@ -36,6 +36,8 @@ export function named(b: Uint8Array): string {
   return '';
 }
 
+/** Tags that say how the picture is stored, and nothing of a person: size, dots for each inch, version, colour space. */
+const FORM = new Set([0x100, 0x101, 0x102, 0x103, 0x106, 0x111, 0x115, 0x116, 0x117, 0x11a, 0x11b, 0x11c, 0x128, 0x201, 0x202, 0x212, 0x213, 0x214, 0x9000, 0x9101, 0x9102, 0xa000, 0xa001, 0xa002, 0xa003, 0xa005]);
 /** EXIF: a small TIFF. A broken one says nothing, and the picture is still good. */
 function exif(b: Uint8Array, f: Facts): void {
   if (text(b, 0, 6) === 'Exif\0\0') b = b.subarray(6);
@@ -43,21 +45,31 @@ function exif(b: Uint8Array, f: Facts): void {
   const each = (at: number, does: (tag: number, value: number) => void) => {
     for (let n = v.getUint16(at, little), i = 0; i < n; i++) { const e = at + 2 + i * 12; does(v.getUint16(e, little), v.getUint16(e + 2, little) === 3 ? v.getUint16(e + 8, little) : v.getUint32(e + 8, little)); }
   };
+  const pages: number[] = [];
+  const part = (at: number, does: (tag: number, value: number) => void) => { try { each(at, does); } catch { /* cut or broken: what was read stands, and the next part has its own turn */ } };
   try {
-    each(v.getUint32(4, little), (tag, value) => {
+    part(v.getUint32(4, little), (tag, value) => {
       if (tag === 0x112) f.turn = value >= 1 && value <= 8 ? value : 1;
       else if (tag === 0x132) f.date = true;
       else if (tag === 0x10f || tag === 0x110) f.camera = true;
-      else if (tag === 0x10e || tag === 0x131 || tag === 0x13b || tag === 0x8298) f.notes = true;
-      else if (tag === 0x8769) each(value, own => { if (own === 0x9003 || own === 0x9004) f.date = true; });
-      else if (tag === 0x8825) each(value, own => { if (own === 2 || own === 4) f.place = true; });
+      else if (tag === 0x8769 || tag === 0x8825) pages.push(tag, value);
+      else if (!FORM.has(tag)) f.notes = true;
     });
-  } catch { /* cut or broken: what was read stands */ }
+    for (let i = 0; i < pages.length; i += 2) part(pages[i + 1]!, own => {
+      if (pages[i] === 0x8825) { if (own === 2 || own === 4) f.place = true; }
+      else if (own >= 0x9003 && own <= 0x9012 || own >= 0x9290 && own <= 0x9292) f.date = true;
+      else if (own === 0x9286 || own === 0x927c || own === 0xa420 || own === 0xa430) f.notes = true;
+      else if (!FORM.has(own)) f.camera = true; // the lens, the light, a serial number
+    });
+  } catch { /* it has no head */ }
 }
 function xmp(words: string, f: Facts): void {
   f.notes = true;
   if (/MotionPhoto|MicroVideo/.test(words)) f.live = true;
   if (/hdrgm:|HDRGainMap/.test(words)) f.hdr = true;
+  if (/GPSLatitude|GPSLongitude/.test(words)) f.place = true;
+  if (/DateTimeOriginal|CreateDate|DateCreated/.test(words)) f.date = true;
+  if (/tiff:(Make|Model)/.test(words)) f.camera = true;
 }
 /** A profile that is not sRGB. Its name stands in it in letters of one or two bytes. */
 const isWide = (words: string) => !/sRGB/.test(words.replaceAll('\0', ''));
@@ -79,7 +91,13 @@ function jpeg(b: Uint8Array, f: Facts): void {
     at = end;
   }
 }
-function png(b: Uint8Array, f: Facts): void {
+/** The profile in a PNG is packed, and the name before it is free words. One that does not open counts as wide: what is not known is said. */
+async function unpacked(b: Uint8Array): Promise<string> {
+  const open = new Blob([b.slice(b.indexOf(0) + 2)]).stream().pipeThrough(new DecompressionStream('deflate'));
+  const all = new Uint8Array(await new Response(open).arrayBuffer().catch(() => new ArrayBuffer(0)));
+  return text(all, 0, 20_000);
+}
+async function png(b: Uint8Array, f: Facts): Promise<void> {
   const v = view(b);
   for (let at = 8; at + 12 <= b.length;) {
     const size = v.getUint32(at), name = text(b, at + 4, at + 8), from = at + 8, end = from + size;
@@ -87,7 +105,7 @@ function png(b: Uint8Array, f: Facts): void {
     else if (name === 'tRNS') f.alpha = true;
     else if (name === 'acTL') f.moves = v.getUint32(from) > 1;
     else if (name === 'eXIf') exif(b.subarray(from, end), f);
-    else if (name === 'iCCP') f.wide = isWide(text(b, from, Math.min(end, from + 80)));
+    else if (name === 'iCCP') f.wide = isWide(await unpacked(b.subarray(from, end)));
     else if (name === 'tIME') f.date = true;
     else if (/^[tiz](EXt|TXt)$/.test(name)) { const words = text(b, from, end); if (words.startsWith('XML:com.adobe.xmp')) xmp(words, f); else f.notes = true; }
     else if (name === 'IEND') return;
@@ -107,13 +125,13 @@ function webp(b: Uint8Array, f: Facts): void {
     at = end + (size & 1);
   }
 }
-const READERS: Record<string, [Kind, (b: Uint8Array, f: Facts) => void]> = { JPEG: ['image/jpeg', jpeg], PNG: ['image/png', png], WebP: ['image/webp', webp] };
+const READERS: Record<string, [Kind, (b: Uint8Array, f: Facts) => void | Promise<void>]> = { JPEG: ['image/jpeg', jpeg], PNG: ['image/png', png], WebP: ['image/webp', webp] };
 
 /** The facts of a JPEG, a PNG or a WebP. null: it is none of them, or it does not say how large it is. */
-export function read(b: Uint8Array): Facts | null {
+export async function read(b: Uint8Array): Promise<Facts | null> {
   const reader = READERS[named(b)];
   if (!reader) return null;
   const f: Facts = { type: reader[0], width: 0, height: 0, alpha: false, moves: false, live: false, hdr: false, date: false, place: false, camera: false, notes: false, turn: 1, wide: false, deep: false };
-  try { reader[1](b, f); } catch { /* it ends in the middle of its head */ }
+  try { await reader[1](b, f); } catch { /* it ends in the middle of its head */ }
   return f.width && f.height ? f : null;
 }

@@ -10,23 +10,27 @@ import { sizeOf } from '../../lib/file-preview.js';
 import { arrived, failed, went } from '../../lib/upload.js';
 import { named, read, type Facts, type Kind } from './file.ts';
 import { about, count, isTooLarge, KINDS, NAME, newName, others, refusal } from './words.ts';
+import licence1 from './webp/LICENSE-jSquash.txt?url&no-inline';
+import licence2 from './webp/LICENSE-libwebp.txt?url&no-inline';
 import type { Answer, Ask } from './work.ts';
 
-type Now = 'start' | 'ready' | 'unread' | 'working' | 'result';
+type Now = 'start' | 'reading' | 'ready' | 'unread' | 'working' | 'result';
 interface Item { file: File; row: HTMLElement }
 const at = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const content = at('content'), tool = at('tool'), stage = at('stage'), file = at<HTMLInputElement>('file'), photo = at<HTMLImageElement>('photo'), leaf = at('leaf'), become = at('become'), main = at<HTMLButtonElement>('main'), more = at('more'), stop = at('stop'), way = at('way'), said = way.querySelector<HTMLElement>('[data-el="said"]')!;
+const content = at('content'), tool = at('tool'), stage = at('stage'), file = at<HTMLInputElement>('file'), picker = at<HTMLInputElement>('pick'), live = at('live'), leaf = at('leaf'), become = at('become'), main = at<HTMLButtonElement>('main'), more = at('more'), stop = at('stop'), way = at('way'), said = way.querySelector<HTMLElement>('[data-el="said"]')!;
 const rows = tool.querySelector<HTMLElement>('[data-el="rows"]')!, size = tool.querySelector<HTMLElement>('[data-el="size"]')!;
 const still = matchMedia('(prefers-reduced-motion: reduce)'), TIME = 680, PLATE = 520;
 /** The curve of the door: front/design/tokens.json, as the look has it. */
 const CURVE = getComputedStyle(document.documentElement).getPropertyValue('--a-ease').trim() || 'ease';
 
+/** The picture of the stage. It stands in the page only while there is one. */
+const photo = Object.assign(new Image(), { id: 'photo', alt: '' });
 let item: Item | null = null, facts: Facts | null = null, own = '', clear = false, to: Kind = 'image/png', turn = 0;
 let made: { file: Blob; name: string } | null = null;
 
 // ---- the movement: only edges move
 // what stands under the stage on each screen. `data-off` is of this page: the library uses `hidden` for the rows and the progress, as a file comes
-const SHOWS: Record<Now, HTMLElement[]> = { start: [at('note'), main], ready: [become, rows, more, main], unread: [rows, main], working: [way, stop], result: [rows, way, more, main] };
+const SHOWS: Record<Now, HTMLElement[]> = { start: [at('note'), main], reading: [rows, more, main], ready: [become, rows, more, main], unread: [rows, main], working: [way, stop], result: [rows, way, more, main] };
 const slides = new Map<HTMLElement, Animation>();
 function slide(el: HTMLElement, from: string, goal: string, end?: () => void, time = TIME): void {
   slides.get(el)?.cancel();
@@ -47,6 +51,8 @@ function panel(el: HTMLElement, on: boolean, side: number): void {
 function go(next: Now): void {
   const blocks = [...new Set(Object.values(SHOWS).flat())], old = new Map(blocks.filter(b => b.getClientRects().length).map(b => [b, b.getBoundingClientRect()])), high = stage.getBoundingClientRect().height, focused = document.activeElement as HTMLElement | null;
   content.dataset.now = next;
+  // a new press takes over in the middle of a slide: the places of before are read, now those of rest count
+  for (const b of [...blocks, said]) { slides.get(b)?.cancel(); slides.delete(b); }
   for (const b of blocks) b.toggleAttribute('data-off', !SHOWS[next].includes(b));
   const foot = tool.getBoundingClientRect().bottom, wide = matchMedia('(min-width: 900px)').matches;
   for (const b of blocks) if (b.getClientRects().length) {
@@ -88,8 +94,7 @@ let address = '';
 function show(blob: Blob | null): void {
   const last = address;
   address = blob ? URL.createObjectURL(blob) : '';
-  if (address) photo.src = address; else photo.removeAttribute('src');
-  photo.hidden = !blob;
+  if (address) { photo.src = address; if (!photo.isConnected) at('nope').before(photo); } else { photo.remove(); photo.removeAttribute('src'); }
   if (last) URL.revokeObjectURL(last);
 }
 function refuse(is: string, why: string): void {
@@ -99,21 +104,29 @@ function refuse(is: string, why: string): void {
   at('nope').hidden = false;
   plate(make('p', 'hikite cannot turn this file', 'small'), make('p', why, 'why'));
   leaf.ariaLabel = 'Why not';
+  live.textContent = `hikite cannot turn this file. ${why}`;
   main.disabled = false; main.value = 'choose'; main.textContent = 'Choose another';
   main.dataset.plus = '';
   go('unread');
 }
 async function take(next: Item): Promise<void> {
-  const mine = ++turn;
+  const mine = ++turn, working = content.dataset.now === 'working';
   stopWalk(); rest();
-  item = next; made = null;
+  // from here nothing goes with what is known of the file before
+  item = next; made = null; facts = null; own = '';
+  way.toggleAttribute('data-off', true);
   at('name').textContent = next.file.name;
+  size.textContent = sizeOf(size, next.file.size);
+  const reads = () => { show(null); at('nope').hidden = true; main.value = ''; main.disabled = true; main.textContent = 'Opening the file'; live.textContent = 'Opening the file'; go('reading'); };
+  // most files are read in a moment: only a slow one has a screen for it
+  const slow = setTimeout(() => { if (mine === turn && !facts && content.dataset.now !== 'unread') reads(); }, 300);
+  if (working) reads();
   try {
     // the first bytes say what it is: a film of 4 GB is not read for that
     const is = named(new Uint8Array(await next.file.slice(0, 1024).arrayBuffer()));
     if (mine !== turn) return;
     if (!Object.values(NAME).includes(is)) return refuse(is, refusal(is, next.file.size));
-    const says = read(new Uint8Array(await next.file.arrayBuffer()));
+    const says = await read(new Uint8Array(await next.file.arrayBuffer()));
     if (mine !== turn) return;
     if (!says) return refuse(is, refusal(is, next.file.size));
     if (isTooLarge(says)) return refuse(is, refusal(is, next.file.size, says));
@@ -121,6 +134,7 @@ async function take(next: Item): Promise<void> {
     ask({ do: 'look', file: good, alpha: says.alpha }, answer => {
       rest();
       if (!('clear' in answer)) return refuse(is, refusal(is, next.file.size, 'bad' in answer && answer.bad === 'large' ? says : undefined));
+      clearTimeout(slow);
       facts = says; clear = answer.clear; own = is;
       at('nope').hidden = true;
       show(good);
@@ -131,24 +145,40 @@ async function take(next: Item): Promise<void> {
       choose(to);
       go('ready');
     });
-  } catch { if (mine === turn) refuse('', 'The browser could not read this file. Try it again, or copy it to this device first.'); }
+  } catch { clearTimeout(slow); if (mine === turn) refuse('', 'The browser could not read this file. Try it again, or copy it to this device first.'); }
 }
 function choose(kind: Kind): void {
+  if (!facts) return;
   to = kind;
-  const { good, lost, no } = about(facts!, clear, kind), name = make('p', NAME[kind], 'to'), words = make('div', '', 'why');
+  const { good, lost, no } = about(facts, clear, kind), name = make('p', NAME[kind], 'to'), words = make('div', '', 'why');
   words.append(make('p', no || good));
   if (!no) {
     words.append(make('p', lost.length ? 'Lost' : 'Nothing is lost.', 'small'));
     if (lost.length) { const list = make('ul', ''); list.append(...lost.map(l => make('li', l))); words.append(list); }
   }
   plate(make('p', 'can become', 'small'), name, words);
+  live.textContent = `${NAME[kind]}. ${no || good}${no ? '' : lost.length ? ` Lost: ${lost.join('. ')}.` : ' Nothing is lost.'}`;
   main.value = 'convert'; main.disabled = !!no; main.textContent = `Convert to ${NAME[kind]}`;
   delete main.dataset.plus;
 }
-/** Opens the window with the files. A format shows only its own kind there; what comes in is judged by its bytes, never by its name. */
-function pick(kinds: Kind[]): void { file.accept = kinds.join(); file.click(); }
-// before the library looks: it would ask the name. A drop and a paste too, for not each browser says that the window was closed
-for (const type of ['input', 'change', 'drop', 'paste']) addEventListener(type, () => { file.accept = ''; }, true);
+/** Opens the window with the files. A format shows only its own kind there; what comes in is judged by its bytes, never by its name.
+    It is a window of its own: the input of the library keeps its file, and an input says nothing when the same file is picked twice. */
+function pick(kinds: Kind[]): void { picker.accept = kinds.join(); picker.click(); }
+/** The library leaves out a file that it holds already. Here it is read again: it can become the other type now. */
+function isSame(f: File | undefined): f is File { const was = item?.file; return !!f && !!was && f.name === was.name && f.size === was.size && f.lastModified === was.lastModified; }
+picker.addEventListener('change', () => {
+  const [one] = picker.files ?? [], box = new DataTransfer();
+  if (!one) return;
+  picker.value = '';
+  if (isSame(one)) return void take(item!);
+  box.items.add(one);
+  file.files = box.files;
+  file.dispatchEvent(new Event('input', { bubbles: true }));
+});
+addEventListener('drop', e => { if (isSame(e.dataTransfer?.files[0])) void take(item!); }, true);
+addEventListener('paste', e => { if (isSame(e.clipboardData?.files[0])) void take(item!); }, true);
+// a press on the picture: the input of the library lies there, and takes a drop alone (app.css)
+at('area').addEventListener('click', e => { if (!(e.target as Element).closest('.panel') && content.dataset.now !== 'working') pick(KINDS); });
 
 // ---- the work
 let frame = 0;
@@ -217,4 +247,6 @@ tool.addEventListener('click', e => {
   else if (button.value === 'stop') back('Stopped. The original is not changed.');
   else if (button.value === 'save') save();
 });
+// the licences go out with the engine
+for (const href of [licence1, licence2]) document.head.append(Object.assign(document.createElement('link'), { rel: 'license', href }));
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

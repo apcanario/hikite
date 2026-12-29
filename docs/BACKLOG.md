@@ -3,9 +3,29 @@
 
 ## Waiting
 
-### 06-first-converter-pictures · First converter: pictures (M · blocked by 31-the-door-as-a-front-for-armory, 32-armory-doors-compare-file-preview-upload-and-pro · waits for toolkit: the armory slices are finished)
+### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M · needs Pedro)
 
-The first real tool. It shows what kit/ needs: the saving, the check of the result, the loading of an engine. Only what two tools need goes into kit/.
+Later, and only on Pedro's word. First groove, by its approved pictures (design/approved/groove-*). Then drawings of the other five, poster, video, fonts, chords and escape, for his yes. The planner holds it as its rows HK-40 to HK-42.5. The apps stand in their own repos (docs/plans/move-the-apps.md).
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "Begin the look of the six create apps, with groove."
+You see: later, pictures of groove in the new look, and then drawings of the other five for your yes.
+Minutes: 2
+
+### 43-the-page-about-privacy-says-that-hikite-opens-no · The page about privacy says that hikite opens no file (S · needs Pedro)
+
+His approved text says: "Today this is a list of tools, and it opens no file." With the first converter (item 06) that is no longer true. The promise after it is still true: the work is done on the device and the file is not sent. Proposed: "Your files. When a tool opens one, the work is done on your device and the file is not sent anywhere." and the rest as it is. Before the site goes public (26).
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "Yes to the new sentence of the page about privacy", or your own words for it.
+You see: the page about privacy with that sentence and a new date.
+Minutes: 2
 
 ## Ready
 
@@ -117,6 +137,14 @@ Minutes: about 10
 
 Pedro asked for a try on 28 December 2026: design/tries/os/. His verdict: "this is the way to go". The details are items of their own. A text editor for Word files is a product of its own: what a DOCX holds must come back out unharmed. That is not tested.
 
+### 41-the-drawing-of-a-button-comes-only-with-a-part-t · The drawing of a button comes only with a part that holds one (S)
+
+Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. The tool names compare in a comment as a way round. If armory draws the button from names first (AR-22, item 38), this is over.
+
+### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S)
+
+Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
+
 ## Inbox
 
 ### 30-polish-the-look-icons-and-interactions · Polish the look: icons and interactions (M)
@@ -220,6 +248,14 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 06-first-converter-pictures · First converter: pictures (M · blocked by 31-the-door-as-a-front-for-armory, 32-armory-doors-compare-file-preview-upload-and-pro · closed 2026-12-29)
+
+The first real tool. It shows what kit/ needs: the saving, the check of the result, the loading of an engine. Only what two tools need goes into kit/.
+
+It no longer waits for the armory slices. Pedro, 29 December 2026: "Let's have the first converter and the baseline app built and more of armory done".
+
+Built: `converter/pictures/`. Nothing went into kit/ yet: the check of the result, the saving and the loading of an engine stand in the tool until a second one needs them (item 07).
 
 ### 05-read-the-page-about-privacy-and-the-licence-befo · Read the page about privacy and the licence before the repo is public (S · closed 2026-12-29)
 

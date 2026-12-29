@@ -1,0 +1,14 @@
+# pictures
+JPEG, PNG and WebP turn into each other, on the device.
+
+| File | What |
+|---|---|
+| `file.ts` | what a file says of itself, from its bytes: type, size, see-through, movement, date, place, colours. Its name is not asked |
+| `words.ts` | what one reads: what each type is good for, what this file loses in it, why a file is refused, the name of the new one |
+| `work.ts` | the work, in a worker: open, draw, write, open again and check |
+| `main.ts`, `app.css` | the screens and the door |
+| `webp/` | libwebp, for a browser that cannot write WebP. It has its licences |
+| `pictures.test.ts`, `pictures.page.mjs` | the tests of the logic, and of the built page in the browser |
+| `samples/`, `shots/` | the sample files; the screens beside the approved ones, 29 December 2026 |
+
+Known: more than 268 million dots do not go, and WebP holds 16,383 on a side. A picture is written in sRGB with 8 bits. Not seen yet: Safari, Firefox, a real phone (item 22).

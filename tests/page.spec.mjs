@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { serve, verifySite } from 'toolkit/verify';
 import { build } from 'vite';
-import { find } from '../kit/tools.mjs';
+import { PARTS, find } from '../kit/tools.mjs';
 
 // The rule pack, five widths in both themes. A rule that finds nothing to read is red, unless `allowEmpty` names it: put it in
 // when the page has no such thing, take it out when it has. verify-report.json says which rule was red, and where.
@@ -91,7 +91,7 @@ test('the bar: one button for the pages on a phone, the pages themselves on a de
     await expect(page.locator('header button:visible')).toHaveCount(1);
     await expect(pages).toBeHidden();
     await menu.click();
-    await expect(pages.getByRole('link')).toHaveText(['create', 'Privacy']);
+    await expect(pages.getByRole('link')).toHaveText([...PARTS.filter(part => find('.').some(t => t.part === part)), 'Privacy']);
     const bar = await page.locator('header').boundingBox(), box = await pages.boundingBox();
     expect(Math.abs(box.y - bar.y - bar.height), 'it hangs on the bar').toBeLessThan(8);
     await pages.getByRole('link', { name: 'create' }).click();

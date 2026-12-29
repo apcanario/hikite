@@ -1,14 +1,14 @@
 // What a person does with this tool, in the built page in Chromium. tests/page.spec.mjs finds this file and gives it what all pages share.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 
 const sample = name => readFileSync(new URL(`samples/${name}`, import.meta.url));
 const MIME = { JPEG: 'image/jpeg', PNG: 'image/png', WebP: 'image/webp' }, END = { JPEG: 'jpg', PNG: 'png', WebP: 'webp' };
 /** A real PNG of one bit for each dot, black at the left and white at the right: small as a file, however large the picture is. */
-function wide(width, height) {
+function wide(width, height, white = .5) {
   const piece = (name, data) => { const b = Buffer.alloc(12 + data.length); b.writeUInt32BE(data.length); b.write(name, 4, 'latin1'); data.copy(b, 8); b.writeUInt32BE(crc32(b.subarray(4, 8 + data.length)), 8 + data.length); return b; };
   const head = Buffer.alloc(13); head.writeUInt32BE(width); head.writeUInt32BE(height, 4); head[8] = 1;
-  const row = Buffer.alloc(1 + Math.ceil(width / 8)); row.fill(255, row.length >> 1);
+  const row = Buffer.alloc(1 + Math.ceil(width / 8)); row.fill(255, Math.max(1, Math.floor(row.length * white)));
   return Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), piece('IHDR', head), piece('IDAT', deflateSync(Buffer.concat(Array(height).fill(row)), { level: 1 })), piece('IEND', Buffer.alloc(0))]);
 }
 
@@ -20,13 +20,14 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
   /** A page with the tool. `worker`: code that runs in the worker before its own, to play another browser. */
   async function open(browser, { worker = '', ...more } = {}) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block', ...more }), page = await context.newPage(), asked = [], errors = [];
+    page.on('filechooser', () => {}); // the browser tells of a window from now on: a listener that comes with the press can come too late
     page.on('request', r => asked.push(r.url())); page.on('pageerror', e => errors.push(e.message));
     if (worker) await context.route('**/work-*.js', async route => { const r = await route.fetch(); await route.fulfill({ response: r, body: worker + await r.text() }); });
     await page.goto(`${site.origin}/pictures/`, { waitUntil: 'networkidle' });
     const at = now => expect(page.locator('main')).toHaveAttribute('data-now', now, { timeout: 25_000 });
     return {
       page, asked, errors, at, main: page.locator('#main'), leaf: page.locator('#leaf'),
-      give: (name, buffer, mimeType = '') => page.locator('#file').setInputFiles({ name, buffer, mimeType }),
+      give: (name, buffer, mimeType = '') => page.locator('#pick').setInputFiles({ name, buffer, mimeType }),
       async turn(to) { await at('ready'); await page.getByRole('radio', { name: to }).click(); await page.getByRole('button', { name: `Convert to ${to}` }).click(); await at('result'); },
       async save() { const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /^Save/ }).click()]); return { name: d.suggestedFilename(), bytes: readFileSync(await d.path()) }; },
       /** Opens the bytes in the page: how large, and the colour of some dots (0 to 1 from the left and the top). */
@@ -79,7 +80,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     const t = await open(browser);
     await t.give('photo.jpg', sample('photo.jpg'));
     await t.at('ready');
-    await expect(t.leaf.getByRole('listitem')).toHaveText(['The date, place and camera in the file', 'The mark that turns it: the picture itself is turned']);
+    await expect(t.leaf.getByRole('listitem')).toHaveText(['The date, place and camera in the file', 'The mark that turns it: the picture stays as you see it here']);
     await t.close();
   });
 
@@ -193,7 +194,78 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.page.evaluate(b => { const data = new DataTransfer(); data.items.add(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], 'dropped.webp')); const on = document.querySelector('.formats button'); for (const type of ['dragenter', 'dragover', 'drop']) on.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data })); }, sample('picture.webp').toString('base64'));
     await t.at('ready');
     await expect(t.page.locator('#name')).toHaveText('dropped.webp');
+    const again = t.page.waitForEvent('filechooser');
+    await t.page.mouse.click(60, 300); // the picture itself is a place for the next file
+    expect(await (await again).element().getAttribute('id')).toBe('pick');
     await t.close();
+  });
+
+  test('while a new file is read nothing can be done with the old one, and Stop does not bring it back', async ({ browser }) => {
+    const slow = `{ const own = self.createImageBitmap; let n = 0; self.createImageBitmap = async f => { const d = f.type === 'image/png' ? 900 : 0; await new Promise(ok => setTimeout(ok, d)); return own.call(self, f); }; OffscreenCanvas.prototype.convertToBlob = () => new Promise(() => {}); }\n`;
+    const t = await open(browser, { worker: slow });
+    await t.give('photo.jpg', sample('photo.jpg'));
+    await t.at('ready');
+    await t.give('moves.png', sample('moves.png'));
+    await t.main.click({ force: true, noWaitAfter: true });
+    await t.at('reading');
+    await expect(t.main).toBeDisabled();
+    await t.at('ready');
+    await expect(t.leaf.getByText('The movement: only the first picture stays')).toBeVisible();
+    await expect(t.page.getByRole('radio')).toHaveText(['JPEG', 'WebP']);
+    await t.give('photo.jpg', sample('photo.jpg'));
+    await expect(t.page.locator('#name')).toHaveText('photo.jpg');
+    await t.at('ready');
+    await t.main.click();
+    await t.at('working');
+    await t.give('moves.png', sample('moves.png'));
+    await t.at('reading');
+    await expect(t.page.getByRole('button', { name: 'Stop' })).toBeHidden();
+    await t.at('ready');
+    await expect(t.leaf.getByText('The movement: only the first picture stays')).toBeVisible();
+    await t.close();
+  });
+
+  test('the same file again: after a result it can become the other type, after a refusal it is read again', async ({ browser }) => {
+    const t = await open(browser), path = new URL('samples/photo.jpg', import.meta.url).pathname, box = test.info().outputPath('bad.png');
+    await t.page.locator('#pick').setInputFiles(path);
+    await t.turn('PNG');
+    await t.page.locator('#pick').setInputFiles(path);
+    await t.at('ready');
+    await expect(t.page.locator('#name')).toHaveText('photo.jpg');
+    await expect(t.page.locator('[data-el="size"]')).toHaveText('12 kB');
+    await t.turn('WebP');
+    expect((await t.save()).name).toBe('photo.webp');
+    writeFileSync(box, 'no picture');
+    for (let i = 0; i < 2; i++) { await t.page.locator('#pick').setInputFiles(box); await t.at('unread'); await expect(t.page.locator('#live')).toContainText('no picture'); await t.page.evaluate(() => { document.getElementById('live').textContent = ''; }); }
+    await t.close();
+  });
+
+  test('an empty result of a white picture is found too', async ({ browser }) => {
+    const t = await open(browser, { worker: `{ const own = OffscreenCanvas.prototype.convertToBlob; OffscreenCanvas.prototype.convertToBlob = function (o) { const c = new OffscreenCanvas(this.width, this.height); c.getContext('2d'); return own.call(c, o); }; }\n` });
+    await t.give('white.png', wide(8, 8, 0));
+    await t.at('ready');
+    await t.page.getByRole('radio', { name: 'WebP' }).click();
+    await t.main.click();
+    await expect(t.page.getByText('The new file was not right')).toBeVisible();
+    await t.close();
+  });
+
+  test('what is lost, and why a file does not go, is heard', async ({ browser }) => {
+    const t = await open(browser), live = t.page.locator('#live');
+    await t.give('see-through.png', sample('see-through.png'));
+    await t.at('ready');
+    await t.page.getByRole('radio', { name: 'JPEG' }).click();
+    await expect(live).toContainText('JPEG. Small, and opens everywhere. Lost: See-through parts: they turn white. A little detail.');
+    await t.give('a.pdf', Buffer.from('%PDF-1.7'));
+    await expect(live).toContainText('Inside, this file is PDF.');
+    await expect(live).toHaveAttribute('role', 'status');
+    await t.close();
+  });
+
+  test('the licences of libwebp go out with it', async () => {
+    const out = readdirSync('dist/pictures', { recursive: true }).map(f => `dist/pictures/${f}`).filter(f => /LICENSE.*\.txt$/.test(f)).map(f => readFileSync(f, 'utf8')).join();
+    expect(out).toMatch(/Apache License/);
+    expect(out).toMatch(/Redistributions in binary form/);
   });
 
   test('once it was open it works with no network', async ({ browser }) => {

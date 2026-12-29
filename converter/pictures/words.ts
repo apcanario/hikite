@@ -33,7 +33,7 @@ export function about(f: Facts, clear: boolean, to: Kind): About {
   if (f.deep) lost.push('The finest steps between colours');
   const facts = [f.date && 'date', f.place && 'place', f.camera && 'camera', f.notes && 'notes'].filter(w => typeof w === 'string');
   if (facts.length) lost.push(`The ${list(facts)} in the file`);
-  if (f.turn > 1) lost.push('The mark that turns it: the picture itself is turned');
+  if (f.turn > 1) lost.push('The mark that turns it: the picture stays as you see it here');
   return { good: GOOD[to], lost, no: '' };
 }
 

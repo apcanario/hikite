@@ -21,6 +21,7 @@
 <nav data-el="fold" id="pages" aria-label="Pages"><a data-el="link" href="../">All tools</a><a data-el="link" href="../privacy.html">Privacy</a></nav>
 </header>
 <main id="content" data-now="start">
+<p id="live" class="unseen" role="status"></p>
 <h1 class="unseen">JPEG, PNG and WebP turn into each other</h1>
 <div data-part="upload" data-el="upload" id="tool" data-paste="page" data-wrong-type="This is no picture" data-too-large="Too large">
 <div data-part="field" data-el="field" id="stage">
@@ -28,14 +29,13 @@
 <div data-el="area" id="area">
 <input data-el="input" id="file" type="file" tabindex="-1">
 <label data-el="call" class="unseen" for="file">Choose a picture, or drop it here</label>
-<img id="photo" alt="" hidden>
 <p id="nope" aria-hidden="true" hidden></p>
 <section id="have" class="panel" aria-labelledby="have-title">
 <div class="head"><svg data-own viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M6.500 15.500a5.500 5.500 0 0 1 11 0z"/><path d="M3 3h18v18h-18zM3 15.500h18"/></svg><h2 id="have-title">pictures</h2><p>I have</p></div>
 <div class="formats">
-<button type="button" data-part="button" value="image/jpeg"><b>JPEG</b> <span>to PNG WebP</span></button>
-<button type="button" data-part="button" value="image/png"><b>PNG</b> <span>to JPEG WebP</span></button>
-<button type="button" data-part="button" value="image/webp"><b>WebP</b> <span>to JPEG PNG</span></button>
+<button type="button" data-part="button" value="image/jpeg"><b>JPEG</b> <span>to PNG WebP</span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/png"><b>PNG</b> <span>to JPEG WebP</span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="image/webp"><b>WebP</b> <span>to JPEG PNG</span><i aria-hidden="true"></i></button>
 </div>
 </section>
 <section id="leaf" class="panel" aria-label="Can become" hidden><div id="plates"></div></section>
@@ -49,6 +49,7 @@
 <button type="button" data-part="button" id="stop" value="stop" data-off>Stop</button>
 <button type="button" data-part="button" data-kind="main" data-wide id="main" value="choose">Choose a picture</button>
 </div>
+<input type="file" id="pick" aria-label="Choose a picture" hidden>
 </main>
 </body>
 </html>

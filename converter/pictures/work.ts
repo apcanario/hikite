@@ -30,15 +30,16 @@ function isClear(picture: ImageBitmap): boolean {
   }
   return false;
 }
-/** The picture on 16 by 16 dots, on white: enough to see that a result is empty or another picture. */
-function small(picture: ImageBitmap): Uint8ClampedArray {
+/** The picture on 16 by 16 dots: enough to see that a result is empty or another picture. On white for the colours; without it for what is see-through. */
+function small(picture: ImageBitmap, white = true): Uint8ClampedArray {
   const [, pen] = sheet(SMALL, SMALL);
-  pen.fillStyle = '#fff'; pen.fillRect(0, 0, SMALL, SMALL);
+  if (white) { pen.fillStyle = '#fff'; pen.fillRect(0, 0, SMALL, SMALL); }
   pen.imageSmoothingQuality = 'medium';
   pen.drawImage(picture, 0, 0, SMALL, SMALL);
   return pen.getImageData(0, 0, SMALL, SMALL).data;
 }
-const apart = (a: Uint8ClampedArray, b: Uint8ClampedArray) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]!), 0) / (SMALL * SMALL * 3);
+const mean = (a: Uint8ClampedArray, b: Uint8ClampedArray, which: (i: number) => boolean) => { let sum = 0, n = 0; for (let i = 0; i < a.length; i++) if (which(i)) { sum += Math.abs(a[i]! - b[i]!); n++; } return sum / n; };
+const colours = (i: number) => i % 4 < 3, clear = (i: number) => i % 4 === 3;
 
 async function write(canvas: OffscreenCanvas, pen: OffscreenCanvasRenderingContext2D, to: Kind): Promise<Blob> {
   const own = await canvas.convertToBlob({ type: to, quality: QUALITY }).catch(() => { throw new Bad('large'); });
@@ -53,7 +54,7 @@ async function write(canvas: OffscreenCanvas, pen: OffscreenCanvasRenderingConte
 }
 
 async function turn(file: Blob, to: Kind): Promise<void> {
-  const picture = await open(file), { width, height } = picture, before = small(picture); // upright: the browser follows the mark that turns it
+  const picture = await open(file), { width, height } = picture, before = small(picture), through = small(picture, false); // upright: the browser follows the mark that turns it
   tell({ step: 1 });
   const [canvas, pen] = sheet(width, height, to !== 'image/jpeg');
   if (to === 'image/jpeg') { pen.fillStyle = '#fff'; pen.fillRect(0, 0, width, height); }
@@ -64,10 +65,11 @@ async function turn(file: Blob, to: Kind): Promise<void> {
   canvas.width = canvas.height = 1; // its room is needed for the check
   tell({ step: 3 });
   // the result is opened again: its bytes say the type and the size, and it shows the same picture
-  const says = read(new Uint8Array(await made.arrayBuffer()));
+  const says = await read(new Uint8Array(await made.arrayBuffer()));
   if (says?.type !== to || says.width !== width || says.height !== height) throw new Bad('wrong');
   const again = await open(made).catch(() => { throw new Bad('wrong'); });
-  if (again.width !== width || again.height !== height || apart(before, small(again)) > 24) throw new Bad('wrong');
+  if (again.width !== width || again.height !== height || mean(before, small(again), colours) > 24) throw new Bad('wrong');
+  if (to !== 'image/jpeg' && mean(through, small(again, false), clear) > 8) throw new Bad('wrong');
   again.close();
   tell({ step: 4 });
   tell({ done: made, width, height });
@@ -76,8 +78,8 @@ async function turn(file: Blob, to: Kind): Promise<void> {
 onmessage = async ({ data }: MessageEvent<Ask>) => {
   try {
     if (data.do === 'turn') return await turn(data.file, data.to);
-    const picture = await open(data.file), clear = data.alpha && isClear(picture);
+    const picture = await open(data.file), seen = data.alpha && isClear(picture);
     picture.close();
-    tell({ clear });
+    tell({ clear: seen });
   } catch (e) { tell({ bad: e instanceof Bad ? e.why : 'large' }); }
 };
