@@ -1,14 +1,11 @@
 /* Where things stand in this tool. Colours, letters and lines are names of the look (look.css). The ids have more weight than the look. */
+@import '../../kit/bar.css';
 * { box-sizing: border-box; }
 [hidden], [data-off] { display: none !important; }
 .unseen { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html, body { height: 100%; }
 body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; margin: 0; background: var(--a-page); color: var(--a-ink); font: var(--a-weight) var(--a-size)/1.4 var(--a-font); }
 :focus-visible { outline: 2px solid var(--a-focus); outline-offset: -4px; }
-/* on a phone the pages fold into one button, also when they would have room */
-[data-part="top-bar"] { position: relative; z-index: 3; }
-[data-part="top-bar"] > [data-el="open"] { margin-inline-start: auto; }
-@media (max-width: 699px) { [data-part="top-bar"][data-row] > nav:not([popover]) { min-width: 100vw; } }
 main { min-height: 0; overflow: clip; }
 
 /* the place of the page, and the blocks under it that meet. On a desk they stand at the foot of a column beside it */

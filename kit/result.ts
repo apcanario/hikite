@@ -19,6 +19,8 @@ export interface Result {
   lost: string[];
   /** Both are pictures that a browser shows: then the door lies over them. */
   seen: boolean;
+  /** Pictures that stand in for them on the door, for a type that no browser draws, as HEIC and TIFF. Save and the next steps take the file itself. */
+  look?: { file?: Blob; was?: Blob };
   /** For a file that is no picture, as a PDF: a picture of the new one and one of the original, and a name for each. The door lies over these, and all of each is seen. */
   pages?: { pictures: [Blob, Blob]; names: [string, string] };
 }
@@ -129,7 +131,7 @@ export function resultPage(over: HTMLElement, { id, another, back }: { id: strin
       let seen = next.seen || !!pages;
       if (seen) {
         // what this browser cannot draw is saved all the same: then its type stands there in large letters
-        seen = await draw(pages?.pictures ?? [file, was]);
+        seen = await draw(pages?.pictures ?? [next.look?.file ?? file, next.look?.was ?? was]);
         if (mine !== result) return false;
         if (!seen) free();
       }

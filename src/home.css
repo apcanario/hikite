@@ -1,42 +1,17 @@
 /* hikiteOS and the three homes: where things stand. The drawing: design/tries/os-colour/ and design/approved/. Colours, letters and lines are names of the look (front/). */
 @import './look.css'; /* here and not in the page: the build puts the sheet that pages share last, and these rules come after it */
+@import '../kit/bar.css'; /* the bar, the menu, a line, a sign */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-:root { --mono: var(--a-font-data); --row: 52px; --side: 16px; --bar: 56px; --act: 80px; }
+:root { --mono: var(--a-font-data); --act: 80px; }
 body { margin: 0; background: var(--a-page); color: var(--a-ink); font: var(--a-weight) 16px/1.45 var(--a-font); }
 :focus-visible { outline: 2px solid var(--a-focus); outline-offset: -4px; }
 h1, h2, p, ul { margin: 0; padding: 0; } ul { list-style: none; } a { color: inherit; text-decoration: none; } button { font: inherit; color: inherit; }
-.icon { flex: none; width: 26px; height: 26px; color: var(--a-tone); stroke-width: 2.4; overflow: visible; }
-.sign { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--a-quiet); stroke-width: 1.5; }
 
 /* The page is as high as the window: a bar, the doors, and one low row with the filled field */
 .house { display: grid; grid-template: var(--bar) minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
 .house > main { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-height: 0; }
-.house > header { display: flex; border-bottom: 1px solid var(--a-line); }
-.house h1 { display: grid; align-items: center; padding: 0 var(--side); border-right: 1px solid var(--a-line); font-weight: 500; font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
-.back { flex: none; display: grid; place-items: center; width: 52px; border-right: 1px solid var(--a-line); background: var(--a-control); }
-.house [data-part="combobox"] { position: relative; flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-content: stretch; min-width: 0; }
-.house [data-part="combobox"] > .sign { position: absolute; left: 14px; top: calc(50% - 10px); width: 21px; height: 21px; pointer-events: none; }
-.house [data-part="combobox"] > [data-el="input"] { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; padding: 0 12px 0 46px; border: 0; background: none; font-size: 16px; text-overflow: ellipsis; }
-.house [data-part="combobox"] > [data-el="input"]:focus-visible { outline-offset: -4px; }
-.house [data-part="combobox"] > [data-el="box"] { padding: 0; --pick-high: min(60dvh, 480px); }
-.house [data-part="combobox"] [data-el="option"] { display: flex; align-items: center; gap: 12px; min-height: var(--row); padding: 6px var(--side); border-radius: 0; background: var(--a-control); opacity: 1; }
-.house [data-part="combobox"] [data-el="option"] + [data-el="option"] { border-top: 1px solid var(--a-line); }
-.house [data-part="combobox"] [data-el="option"][data-now] { background: var(--a-full); color: var(--a-on-full); } .house [data-el="option"][data-now] small { color: inherit; }
-.house [data-part="combobox"] [data-el="option"][aria-disabled="true"] { background: none; color: var(--a-quiet); cursor: default; } .house [data-part="combobox"] [data-el="option"][aria-disabled="true"][data-now] { background: none; color: var(--a-quiet); outline: 2px solid var(--a-focus); outline-offset: -4px; }
-
-/* The one menu: at the right end of the bar, and what it opens has its X in the same place */
-.more { flex: none; display: grid; place-items: center; width: 52px; padding: 0; border: 0; border-left: 1px solid var(--a-line); background: var(--a-control); cursor: pointer; } .more .sign { stroke: var(--a-ink); } .more:active { background: var(--a-full); } .more:active .sign { stroke: var(--a-on-full); }
-
-/* A line. What one presses has the ground of a field and a sign; what is off has neither: its words are quiet, and it says "later" */
-.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--row); padding: 6px var(--side); border: 0; border-top: 1px solid var(--a-line); border-radius: 0; background: var(--a-control); text-align: start; }
-.word { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-small { display: block; color: var(--a-quiet); font-size: 14px; line-height: 1.35; letter-spacing: 0; }
-.later { flex: none; color: var(--a-quiet); font: 400 14px/1.35 var(--a-font); letter-spacing: 0; }
-.row[aria-disabled="true"] { background: none; color: var(--a-quiet); cursor: default; } .row[aria-disabled="true"] .icon { color: inherit; }
-:is(a, button).row:not([aria-disabled="true"]) { cursor: pointer; } .row:not([aria-disabled="true"]):active { background: var(--a-full); color: var(--a-on-full); } .row:not([aria-disabled="true"]):active :is(small, .icon) { color: inherit; } .row:not([aria-disabled="true"]):active .sign { stroke: currentColor; }
-@media (hover: hover) { .row:not([aria-disabled="true"], :active):hover { background: var(--a-over); } }
 .format { align-items: start; min-height: 62px; padding-block: 8px 5px; } .format .sign { align-self: center; }
 /* the name, "later" and what it becomes are lines of one block of words */
 .format .word { font: 400 12px/14px var(--mono); letter-spacing: -.02em; text-wrap: pretty; } .format b { font: 400 20px/23px var(--mono); letter-spacing: -.02em; } .format small { display: inline; font: inherit; letter-spacing: inherit; }
@@ -73,19 +48,10 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 .apps .word { flex: none; max-width: 100%; font: 300 30px/1.1 var(--a-font); letter-spacing: -.04em; } .apps .word small { margin-top: 4px; font-weight: 400; } .apps .icon { width: 56px; height: 56px; stroke-width: 1.4; } .apps .sign { display: none; }
 @media (hover: hover) { .apps .row:not([aria-disabled="true"], :active):hover { background: var(--a-control); } }
 
-/* The menu, the pop-up and a message: parts of front/ (sheet, toast), each in its cell. The cell itself takes no room */
-.house > [data-cell] { display: contents; }
-.house .leaf { color: var(--a-ink); } .house .leaf > .name { padding: 10px var(--side); } .house .leaf .rows, .house .leaf li { margin: 0; padding: 0; list-style: none; }
-.house .leaf a.row { justify-content: space-between; } .house .leaf > [data-el="body"] { grid-column: 1 / -1; min-height: 0; border-bottom: 1px solid var(--a-line); }
-.house .menu { inset: 0 0 0 auto; width: min(86%, 420px); height: 100%; max-height: none; border: 0; border-left: 1px solid var(--soft); overflow: hidden; } .house .menu[open] { grid-template-rows: var(--bar) minmax(0, 1fr); }
-.house .menu > .name { padding-block: 0; font-size: 24px; } .house .menu > [data-el="body"] { display: flex; flex-direction: column; border: 0; overflow: hidden auto; padding-bottom: env(safe-area-inset-bottom); } .menu [data-el="body"] > * { flex: none; }
-.menu [data-el="body"] > .rows { border-bottom: 1px solid var(--a-line); }
-.last h3 { margin: 0; padding: 16px var(--side) 10px; border-top: 1px solid var(--a-line); font: 400 15px/1.4 var(--a-font); color: var(--a-quiet); }
-.last li { display: grid; grid-template-columns: minmax(0, 1fr) 52px; overflow: clip; border-top: 1px solid var(--a-line); } .last .row { border: 0; } .last .row > .sign { display: none; }
+/* The pop-up of the first opening and a message. The menu, and what the pop-up has from it: kit/bar.css */
 .house .hello { padding-bottom: env(safe-area-inset-bottom); } .house .hello > .name { padding-block: 20px; line-height: 1.12; } .house .hello > [data-el="body"] { border: 0; }
 .house .plate { --foot: calc(var(--act) + env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
-.close { flex: none; display: grid; place-items: center; width: 52px; min-height: 44px; padding: 0; border: 0; border-left: 1px solid var(--a-line); border-radius: 0; background: var(--a-control); cursor: pointer; } .close:active { background: var(--a-full); } .close:active .sign { stroke: var(--a-on-full); } .close .sign { width: 20px; height: 20px; }
-:root:root .house .main { display: flex; align-items: center; gap: 16px; width: 100%; min-height: var(--act); background: var(--a-accent); color: var(--a-on-accent); text-align: start; letter-spacing: -.02em; line-height: 1.1; padding: 8px 18px 8px 16px; border: 0; font-size: 28px; overflow-wrap: anywhere; } .main > span:first-child { flex: 1; min-width: 0; text-align: start; } .main .sign { width: 32px; height: 32px; stroke: currentColor; } .main:enabled .later { display: none; } .main[data-long] > span:first-child, .last .word { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } /* the name of a file can be of any length; a screen reader has all of it */
+:root:root .house .main { display: flex; align-items: center; gap: 16px; width: 100%; min-height: var(--act); background: var(--a-accent); color: var(--a-on-accent); text-align: start; letter-spacing: -.02em; line-height: 1.1; padding: 8px 18px 8px 16px; border: 0; font-size: 28px; overflow-wrap: anywhere; } .main > span:first-child { flex: 1; min-width: 0; text-align: start; } .main .sign { width: 32px; height: 32px; stroke: currentColor; } .main:enabled .later { display: none; } .main[data-long] > span:first-child { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } /* the name of a file can be of any length; a screen reader has all of it */
 :root:root .house .main:enabled:active { background: var(--a-full); color: var(--a-on-full); } .main:focus-visible { outline-color: currentColor; }
 :root:root .house .main:disabled { background: none; color: var(--a-quiet); opacity: 1; cursor: default; } .main:disabled .sign { display: none; } .main .later { font-size: 16px; }
 
@@ -99,23 +65,19 @@ button.format { position: relative; } button.format .sign { position: absolute; 
   @container (max-height: 460px) { :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon, .doors [data-el="body"] > p, .mini { display: none; } .mini + .rows { margin-top: auto; } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { padding: 12px 0; font-size: 26px; } .format { min-height: 46px; } }
   @container (max-height: 400px) { :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"]::before { content: none; } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { font-size: 22px; } }
 }
-@media (max-width: 899px) and (max-height: 700px) { :root { --bar: 48px; --act: 64px; } :root:root .house .main { font-size: 25px; } .apps .icon { width: 44px; height: 44px; } .apps .row { padding: 12px 16px; } .apps .word { font-size: 27px; } }
-@media (max-width: 899px) and (max-height: 590px) { :root { --bar: 45px; --act: 56px; } :root:root .house .main { font-size: 23px; } .apps .icon { width: 36px; height: 36px; } }
+@media (max-width: 899px) and (max-height: 700px) { :root { --act: 64px; } :root:root .house .main { font-size: 25px; } .apps .icon { width: 44px; height: 44px; } .apps .row { padding: 12px 16px; } .apps .word { font-size: 27px; } }
+@media (max-width: 899px) and (max-height: 590px) { :root { --act: 56px; } :root:root .house .main { font-size: 23px; } .apps .icon { width: 36px; height: 36px; } }
 @media (max-width: 379px) { @container (max-height: 540px) { :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon { display: none; } } }
 /* the smallest phone: the head of an open door gives its air to the formats, so that one more line of them has room */
 @media (max-width: 359px) { @container (max-height: 690px) { .format { min-height: 52px; padding-block: 4px 8px; } .format .word { font-size: 11px; line-height: 12px; } .format b { font-size: 18px; line-height: 20px; } button.format .sign { top: 5px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] { gap: 8px; padding-block: 10px 12px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon { width: 32px; height: 32px; } .doors [data-el="body"] > p { padding-bottom: 6px; } } }
-/* a phone: the bar gives the search the room for its whole words. What one writes stays at 16 px, or iOS zooms the page */
-@media (max-width: 439px) { .house h1 { padding: 0 8px; font-size: 17px; } :is(.back, .more, .menu > .close) { width: 44px; } .house [data-part="combobox"] > .sign { left: 8px; top: calc(50% - 9px); width: 18px; height: 18px; } .house [data-part="combobox"] > [data-el="input"] { padding: 0 4px 0 32px; } .house [data-part="combobox"] > [data-el="input"]::placeholder { font-size: 15px; } }
-/* the smallest phone has room for the words or for the sign of the search: the words stay */
-@media (max-width: 359px) { .house h1 { padding: 0 6px; font-size: 16px; } .house [data-part="combobox"] > .sign { display: none; } .house [data-part="combobox"] > [data-el="input"] { padding: 0 8px; } .house [data-part="combobox"] > [data-el="input"]::placeholder { font-size: 14px; } :root:root[data-home="converter"] .doors { --door-strip: 44px; } }
+@media (max-width: 359px) { :root:root[data-home="converter"] .doors { --door-strip: 44px; } }
 
 /* where the part makes a column at the side of it, the pop-up stays as low as its words */
 @media (min-width: 640px) { .house .hello { inset: auto 0 0 auto; height: auto; border-top: 1px solid var(--soft); } }
 
 /* A desk: all doors are open beside each other, and the row with the filled field is as high as the bar */
 @media (min-width: 900px) {
-  :root { --row: 60px; --side: 24px; --bar: 64px; --act: 64px; }
-  :is(.back, .more, .leaf .close) { width: 64px; } .last li { grid-template-columns: minmax(0, 1fr) 64px; } .house [data-part="combobox"] > .sign { left: 22px; } .house [data-part="combobox"] > [data-el="input"] { padding-left: 56px; }
+  :root { --act: 64px; }
   :root:root .house .main { padding: 8px 20px 8px 24px; font-size: 25px; }
   :root:root .house .doors > .door { flex: 1 1 0; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); background: none; } :root:root .house .doors > .door > [data-el="body"] { width: auto; }
   :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] { display: grid; justify-items: start; align-content: start; gap: 28px; width: 100%; padding: 24px; font-size: clamp(40px, 4.6vw, 68px); cursor: pointer; }
@@ -137,10 +99,7 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 @media (prefers-reduced-motion: no-preference) {
   @media (min-width: 900px) { :root:root .house .doors > .door { transition: flex-grow var(--slide); } }
   @view-transition { navigation: auto; }
-  /* the menu comes from the side and the pop-up from the foot, and each goes back the way it came. The shade behind them does not fade */
-  :root:root .house .leaf { --out: 100% 0; animation: none; translate: var(--out); transition: translate var(--slide-time, .68s) var(--a-ease), display var(--slide-time, .68s) allow-discrete, overlay var(--slide-time, .68s) allow-discrete; }
-  :root:root .house .hello { --out: 0 100%; } :root:root .house .leaf[open] { translate: none; } @starting-style { :root:root .house .leaf[open] { translate: var(--out); } }
-  .house .leaf:not([open]) { display: none; pointer-events: none; } .house .leaf:not([open])::backdrop { display: none; }
+  :root:root .house .hello { --out: 0 100%; }
 }
 ::view-transition-group(root) { animation: none; } ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 :root:not([data-home="os"])::view-transition-new(root) { animation: come var(--slide-time, .68s) var(--a-ease) both; }

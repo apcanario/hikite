@@ -5,13 +5,14 @@ import '../../lib/field.js';
 import '../../lib/number-field.js';
 import '../../lib/progress.js';
 import '../../lib/select.js';
-import '../../lib/top-bar.js';
 import { mount, sync } from '../../lib/core.js';
 import { boxOf, put } from '../../lib/handles.js';
 import { over, place as look, placeOf, show } from '../../lib/stage.js';
 import { clear as clearSteps, did } from '../../lib/undo.js';
 import { arrived, failed, went } from '../../lib/upload.js';
 import { remember } from '../../kit/last.ts';
+import { bar, toolsOf } from '../../kit/bar.ts';
+import { keep, offline } from '../../kit/offline.ts';
 import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
 import faceAt from './face/LiberationSans-Regular.ttf?url&no-inline';
@@ -145,6 +146,7 @@ async function take(next: Item): Promise<void> {
     if (await mineOpen.onlyXfa()) { if (!late()) no('xfa'); return; }
     if ('bad' in can) return no(can.bad === 'engine' || can.bad.includes('import') ? 'engine' : 'broken');
     if (!('says' in can)) return;
+    for (const engine of ['pdfjs', 'pdf-lib', 'face']) keep(engine); // all three have done their work
     if (can.says.locked) return no('locked');
     if (can.says.pages !== mineOpen.pages) return no('broken');
     const { fields, values: were, sums, signs } = await mineOpen.fields(true);
@@ -658,6 +660,7 @@ tool.addEventListener('click', e => {
 // a press on Before and Next leaves the focus where one writes, and with it the keyboard of a phone
 panel.addEventListener('mousedown', e => { if ((e.target as Element).closest('[value="before"], [value="after"]')) e.preventDefault(); });
 document.head.append(Object.assign(document.createElement('link'), { rel: 'license', href: licenceAt }));
-if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+offline();
+void toolsOf('../').catch(() => null).then(tools => bar(tools, '../'));
 // a file that a person chose in a home comes with the page
 void passed().then(from => { if (from && !item) { given = from.name; bring(from); } });

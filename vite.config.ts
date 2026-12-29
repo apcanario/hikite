@@ -1,5 +1,6 @@
 // The build (tools/build.mjs) and the unit tests. From the template; `include` and the homes are ours.
 import { defineConfig } from 'vitest/config';
+import { plugin as bar } from './kit/bar.mjs';
 import { plugin as licences } from './tools/licences.mjs';
 import { plugin as noindex } from './tools/noindex.mjs';
 import { input, plugins } from './tools/privacy.mjs';
@@ -9,7 +10,8 @@ const homes = ['converter', 'editor', 'create', 'info'].map(id => new URL(`./${i
 
 export default defineConfig({
   base: './', // the same files work at the root, in a folder of GitHub Pages and in the Android app
-  plugins: [...plugins, licences, noindex],
+  plugins: [...plugins, bar, licences, noindex],
+  assetsInclude: ['**/*.heic', '**/*.tif'], // samples of the tests
   build: { modulePreload: { polyfill: false }, rolldownOptions: { input: [input, homes].flat() } },
   test: { include: ['{src,kit,converter,editor}/**/*.test.ts', 'tests/**/*.test.mjs'] },
 });

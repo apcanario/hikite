@@ -2,7 +2,7 @@
 id: 42-the-offline-shell-takes-the-engines-with-the-fir
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches: tools/site.mjs, tools/sw.js
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: an engine that tool.json names in load is kept for offline when it is first used, and a first visit does not fetch it
 claim:
+closed: 2026-12-29
 ---
 
 # The offline shell takes the engines with the first visit
