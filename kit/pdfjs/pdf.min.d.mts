@@ -14,7 +14,7 @@ export interface Annotation {
 export interface RenderTask { promise: Promise<void>; cancel(): void }
 export interface PDFPage {
   view: number[]; rotate: number;
-  getViewport(options: { scale: number }): Viewport; getAnnotations(options?: { intent?: string }): Promise<Annotation[]>;
+  getViewport(options: { scale: number; offsetX?: number; offsetY?: number }): Viewport; getAnnotations(options?: { intent?: string }): Promise<Annotation[]>;
   getTextContent(): Promise<{ items: ({ str: string } | { type: string })[] }>;
   render(options: { canvas: HTMLCanvasElement; viewport: Viewport; annotationMode?: number; background?: string }): RenderTask; cleanup(): boolean;
 }

@@ -114,13 +114,15 @@ export async function open(data: ArrayBuffer): Promise<Open> {
     async onlyXfa() { const { info } = await doc.getMetadata(); return !!info.IsXFAPresent && !info.IsAcroFormPresent; },
     async words(at) { return (await pageOf(at)).getTextContent().then(t => t.items.map(i => 'str' in i ? i.str : '').join('').replace(/\s/g, '')).then(plain); },
     async shows(at, { x, y, wide, high }, picture) {
-      const one = await mine.sheet(at), all = document.createElement('canvas');
-      if (!await mine.draw(at, all, Math.min(3, 1800 / Math.max(one.wide, one.high)))) return false;
-      const by = all.width / one.wide, w = Math.max(1, Math.round(wide * by)), h = Math.max(1, Math.round(high * by)), ink = await createImageBitmap(new Blob([picture as Uint8Array<ArrayBuffer>], { type: 'image/png' }));
-      /** The light of each dot, 0 to 255, on white. */
-      const light = (draws: (g: CanvasRenderingContext2D) => void) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true })!; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; draws(g); const { data } = g.getImageData(0, 0, w, h); return Uint8Array.from({ length: w * h }, (_, i) => (data[i * 4]! + data[i * 4 + 1]! + data[i * 4 + 2]!) / 3); };
-      const wanted = light(g => g.drawImage(ink, 0, 0, w, h)), is = light(g => g.drawImage(all, -Math.round(x * by), -Math.round(y * by)));
-      all.width = all.height = 0; ink.close();
+      // only the piece under it is drawn, so large that a thin line has some dots, also of a small signature on a large page
+      const by = Math.max(2, 400 / wide), w = Math.max(1, Math.round(wide * by)), h = Math.max(1, Math.round(high * by)), page = await pageOf(at), ink = await createImageBitmap(new Blob([picture as Uint8Array<ArrayBuffer>], { type: 'image/png' }));
+      const paper = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true })!; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; return { c, g }; };
+      /** The light of each dot, 0 to 255. */
+      const light = (g: CanvasRenderingContext2D) => { const { data } = g.getImageData(0, 0, w, h); return Uint8Array.from({ length: w * h }, (_, i) => (data[i * 4]! + data[i * 4 + 1]! + data[i * 4 + 2]!) / 3); };
+      const made = paper(), own = paper();
+      await page.render({ canvas: made.c, viewport: page.getViewport({ scale: by, offsetX: -x * by, offsetY: -y * by }), annotationMode: lib.AnnotationMode.ENABLE_STORAGE }).promise;
+      own.g.drawImage(ink, 0, 0, w, h); ink.close();
+      const wanted = light(own.g), is = light(made.g);
       let dark = 0, seen = 0;
       // the thin edge of a line can fall between two dots, so its neighbours count too
       wanted.forEach((v, i) => { if (v > 110) return; dark++; for (const o of [0, -1, 1, -w, w]) if ((is[i + o] ?? 255) < 170) { seen++; break; } });

@@ -289,6 +289,7 @@ view.addEventListener('click', e => {
     put(held.box, { x: Math.round(held.kind === 'text' ? x : x - was.wide / 2), y: Math.round(y - was.high * (held.kind === 'sign' ? .7 : .5)) });
     const { x: left, y: top, wide, high } = boxOf(held.box);
     settled(held); drawPut(held); closer(left, top, wide, high); hold(held, !held.date);
+    if (held.kind !== 'text' || held.date) held.box.focus({ preventScroll: true }); // the arrows and Delete are for what was just placed
     return;
   }
   if (under) { if (held?.kind === 'text' && shown === 'mark') entry?.focus({ preventScroll: true }); return; }
@@ -446,11 +447,12 @@ function step(by: number): void { const all = order(), next = all[field ? all.in
 /** Nothing is on: the words of the file are back. */
 function close(focus = true): void {
   settle();
-  const was = field;
+  const was = field, came = shown === 'sign' ? 'sign' : shown === 'page' ? 'page' : !held ? 'first' : held.date ? 'date' : held.kind;
   field = null; held = null; entry = null; delete desk.dataset.box; delete desk.dataset.fresh;
   if (was && was.page === page) drawField(was);
   face('about');
-  if (focus) (was || !order().length ? at('keys-about').querySelector<HTMLElement>('[value="first"]:not([hidden])') ?? view : view).focus({ preventScroll: true });
+  // back to the key that one came from
+  if (focus) ([...under.querySelectorAll<HTMLElement>(`[value="${came}"]`)].find(b => b.checkVisibility()) ?? view).focus({ preventScroll: true });
 }
 
 // ---- a text or a mark beside the fields
@@ -513,7 +515,7 @@ function add(kindOf: Put['kind'], { text = '', ink = null }: { text?: string; in
 }
 /** The date goes into the field that a person pressed, and no box stands over it. */
 function into(p: Put, f: Field, date: string): void {
-  const from = values.get(f.name) ?? '', goes = () => { away(p); set(f.name, date); choose(f); };
+  const from = values.get(f.name) ?? '', goes = () => { away(p); set(f.name, date); choose(f); live.textContent = `The date is in the field ${short(f.label)}. Undo brings back what was there.`; };
   goes();
   did(steps, { words: 'The date', back: () => { set(f.name, from); puts.push(p); if (p.page === page) view.append(p.box); sync(desk); fit(p); hold(p, false); }, forward: goes });
 }
@@ -554,8 +556,10 @@ function keepIt(): void {
   if (now.is === 'empty') return;
   listKept({ kept: 'It stays in this browser until you take it away.', full: 'There is room for four. Take one away first.', failed: 'This browser keeps nothing for hikite.' }[keepInk(localStorage, now as Kept)]);
 }
+// the keyboard of a phone comes up: the name that one types stays in sight
+new ResizeObserver(() => { const on = document.activeElement; if (on instanceof HTMLInputElement && on.type === 'text' && pen.contains(on)) on.scrollIntoView({ block: 'nearest' }); }).observe(pen);
 signature.addEventListener('partchange', () => { if (shown === 'sign') { ready(); listKept(); } });
-function away(p: Put): void { puts = puts.filter(o => o !== p); p.box.remove(); sync(desk); if (held === p) { held = null; entry = null; close(false); } ready(); }
+function away(p: Put): void { puts = puts.filter(o => o !== p); p.box.remove(); sync(desk); if (held === p) { held = null; entry = null; close(false); } if (pdf && p.page !== page) void turnTo(p.page); ready(); }
 desk.addEventListener('partchange', e => {
   if (e.target !== desk) return;
   const { box, from, x, y, wide, high } = (e as CustomEvent).detail, p = puts.find(o => o.box === box);

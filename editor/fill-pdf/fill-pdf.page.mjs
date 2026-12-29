@@ -465,7 +465,7 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     await t.give('fields.pdf'); await t.at('ready');
     await t.press('Date'); await t.spot(350, 152);
     const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    await expect(t.page.getByRole('textbox', { name: 'Street' })).toHaveValue(today); await expect(box).toHaveCount(0);
+    await expect(t.page.getByRole('textbox', { name: 'Street' })).toHaveValue(today); await expect(box).toHaveCount(0); await expect(t.page.locator('#live')).toHaveText('The date is in the field Street. Undo brings back what was there.');
     await t.press('Undo'); await expect(box).toHaveCount(1); await t.press('Redo'); await expect(box).toHaveCount(0);
     const { out } = await read((await t.make()).bytes); expect((out['person.street'] ?? out.street).v).toBe(today);
     await t.close();
@@ -478,6 +478,41 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     await t.press('First field'); await t.press('Next'); await t.page.keyboard.insertText('a'); await t.press('Done'); await t.page.locator('#view').press('0');
     await t.press('Sign'); await t.sign(); await t.press('Put it on the page'); await t.spot(300, 152); await t.press('Done');
     await t.press('Make the PDF'); await expect(t.page.locator('#notes')).toContainText('Move the signature to a free place.'); await t.at('ready');
+    await t.close();
+  });
+
+  test('a small signature on free ground is found, down to the least size', async ({ browser }) => {
+    const t = await open(browser); await t.give('lines.pdf'); await t.at('ready');
+    await t.press('Sign'); await t.sign(); await t.press('Put it on the page'); await t.spot(400, 500);
+    for (const wide of [24, 10]) {
+      await t.press('Place'); await t.page.getByLabel('Width').fill(String(wide)); await t.page.keyboard.press('Enter');
+      await expect(t.page.getByRole('group', { name: 'A signature' })).toHaveAttribute('data-wide', String(wide));
+      await t.make(); await t.press('Change it again'); await t.at('ready'); if (wide > 10) await t.press('Place');
+    }
+    await t.close();
+  });
+
+  for (const [width, height] of [[844, 390], [740, 360], [932, 430], [390, 844], [360, 560], [1440, 900]]) test(`${width} by ${height}: the whole paper of the signature is seen, with its line`, async ({ browser }) => {
+    const t = await open(browser, { viewport: { width, height } }); await t.give('lines.pdf'); await t.at('ready'); await t.press('Sign');
+    const paper = await t.page.locator('#ink [data-el="paper"]').boundingBox(), door = await t.page.locator('#cover').boundingBox();
+    expect(paper.y).toBeGreaterThanOrEqual(door.y); expect(paper.y + paper.height).toBeLessThanOrEqual(door.y + door.height + 1);
+    expect(paper.width, 'large enough for a finger').toBeGreaterThan(250); expect(Math.abs(paper.width / paper.height - 2)).toBeLessThan(.05);
+    expect(await room(t.page)).toEqual([]);
+    if (width === 390) { // the keyboard comes up
+      await t.page.getByRole('radio', { name: 'Type' }).check(); const name = t.page.getByRole('textbox', { name: 'Your name' }); await name.focus(); await t.page.setViewportSize({ width, height: 470 });
+      await expect.poll(async () => { const n = await name.boundingBox(), d = await t.page.locator('#cover').boundingBox(); return n.y >= d.y && n.y + n.height <= d.y + d.height; }).toBe(true);
+    }
+    await t.close();
+  });
+
+  test('the focus stays with what one does: the arrows move what was just placed, and the end leads back to the key', async ({ browser }) => {
+    const t = await open(browser), key = t.page.keyboard, box = t.page.locator('#desk [data-el="box"]'), at = name => expect(t.page.getByRole('button', { name, exact: true })).toBeFocused();
+    await t.give('many.pdf'); await t.at('ready');
+    await t.press('Sign'); await t.press('Cancel'); await at('Sign');
+    await t.press('Page 1'); await t.press('Done'); await at('Page 1');
+    for (const name of ['Tick', 'Date']) { await t.press(name); await t.spot(200, 300); await expect(box).toBeFocused(); await key.press('Delete'); await expect(box).toHaveCount(0); await t.press(name); await t.press('Done'); await at(name); await t.press('Undo'); }
+    await t.press('Tick'); await t.press('Done'); await t.press('Page 1'); await t.page.getByRole('spinbutton', { name: 'Page' }).fill('2'); await key.press('Enter'); await expect(t.page.locator('#view')).toHaveAttribute('aria-label', /page 2 of/); await t.press('Done');
+    await t.press('Undo'); await expect(t.page.locator('#view'), 'one sees what goes back').toHaveAttribute('aria-label', /page 1 of/);
     await t.close();
   });
 
