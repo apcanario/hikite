@@ -1,0 +1,28 @@
+// every press, one after the other, with the real movement; and frames of the movement
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright'); import { mkdirSync } from 'fs'; mkdirSync('film', { recursive: true }); const b = await chromium.launch();
+for (const [w, h, th] of [[390, 844, 'light'], [1440, 900, 'dark']]) (await Promise.resolve());
+await Promise.all([[390, 844, 'light'], [1440, 900, 'dark']].map(async ([w, h, th]) => {
+  const c = await b.newContext({ viewport: { width: w, height: h }, colorScheme: th, hasTouch: w < 900 }), p = await c.newPage(), log = []; p.on('pageerror', e => log.push('ERR ' + e.message));
+  await p.goto('http://localhost:8099/design/tries/escape/index.html'); await p.waitForTimeout(400);
+  const st = () => p.evaluate(() => { const a = document.querySelector('.esc'); return Object.fromEntries([...a.attributes].filter(x => x.name.startsWith('data-')).map(x => [x.name.slice(5), x.value === '' && x.name !== 'data-show' ? true : x.value])); });
+  const ok = async (n, f) => { const s = await st(); const good = f(s) ; log.push(`${good ? 'ok ' : 'NO '} ${n}${good ? '' : ' ' + JSON.stringify(s)}`); };
+  const go = async (sel, n, f, ms = 900) => { await p.click(sel, { timeout: 4000 }).catch(e => log.push('NO press ' + sel + ' ' + e.message.split('\n')[3])); await p.waitForTimeout(ms); if (f) await ok(n, f); };
+  await go('.go', 'start opens the door', s => s.playing && s.live);
+  const c0 = await p.evaluate(() => JSON.stringify([...document.querySelectorAll('.tone')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round); })));
+  await go('[data-pick=mood][value=relax]', 'mood', s => s.live); log.push((await p.innerText('.title .plate:last-child')).replace('\n', ' / '));
+  await go('[data-pick=mode][value=play]', 'play shuts the door', s => !s.live && s.playing);
+  const c1 = await p.evaluate(() => JSON.stringify([...document.querySelectorAll('.tone')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round); }))); log.push((c0 === c1 ? 'ok ' : 'NO ') + ' targets stay');
+  const box = await p.locator('.tone[data-n="1"]').boundingBox(); await p.mouse.move(box.x + 20, box.y + 20); await p.mouse.down(); await p.waitForTimeout(100); log.push('hand note ' + await p.evaluate(() => document.querySelector('.pan [data-n="1"] .hit').hasAttribute('data-hand'))); await p.screenshot({ path: `film/hand-${w}.png` }); const b2 = await p.locator('.tone[data-n="3"]').boundingBox(); await p.mouse.move(b2.x + 20, b2.y + 20, { steps: 4 }); log.push('slides on ' + await p.evaluate(() => document.querySelector('.pan [data-n="3"] .hit').hasAttribute('data-hand'))); await p.mouse.up();
+  await go('[data-pick=mode][value=breathe]', 'needs', s => s.show === 'needs'); await go('[data-need=panic]', 'panic runs', s => s.show.includes('run')); await go('.round', 'ring stops', s => s.show === 'needs', 1500);
+  await go('[data-need=sleep]', 'sleep', s => s.show.includes('run'), 1500); log.push('theme ' + await p.evaluate(() => document.documentElement.dataset.theme)); await go('.round', '', null, 1500); await go('[data-pick=mode][value=listen]', 'listen', s => s.live && s.show === '');
+  await go('.see', 'see', s => s.hush); await p.mouse.click(w / 2, h / 2); await p.waitForTimeout(900); await ok('controls back', s => !s.hush); await p.waitForTimeout(4800); await ok('they leave after 5 s', s => s.hush); await p.keyboard.press('Escape'); await p.waitForTimeout(900); await go('.see', 'see off', s => !s.hush && s.live);
+  if (w < 900) await go('.to-sounds', 'sounds', s => s.side === 'sounds'); await go('[data-amb=birds]', '', null); log.push('birds ' + await p.getAttribute('[data-amb=birds]', 'aria-pressed')); await p.fill('#bg', '20'); await p.waitForTimeout(700); log.push('background ' + await p.innerText('.line[data-of=bg] .now')); if (w < 900) await go('.sounds .done', 'done', s => !s.side);
+  await go('.bars.key', 'settings', s => s.side === 'settings'); await go('[data-set=colour] > button', '', null); await go('[data-pick=colour][value=mood]', '', null); await go('[data-set=pad] > button', '', null); await go('[data-pick=pad][value=slide]', 'slide', s => s.show === 'bands'); await go('.settings .done', 'done', s => !s.side); await p.screenshot({ path: `film/after-${w}.png` });
+  await go('.go', 'pause shuts the door', s => !s.playing && !s.live); await go('.esc .back', 'back', s => 'away' in s); log.push('address ' + await p.evaluate(() => location.hash)); await go('#create [data-to-escape]', 'again in', s => !('away' in s));
+  console.log(w, log.join('\n  '));
+  // the frames
+  const film = async (name, hash, sel) => { const q = await c.newPage(); await q.goto(`http://localhost:8099/design/tries/escape/index.html#${hash}`); await q.waitForTimeout(1500); await q.evaluate(() => { document.getAnimations().forEach(a => a.finish?.()); }); await q.evaluate(s => { document.querySelector(s).click(); document.body.offsetWidth; document.getAnimations().forEach(a => a instanceof CSSTransition && a.pause()); }, sel);
+    for (const [i, t] of [130, 270, 420].entries()) { await q.evaluate(t => document.getAnimations().forEach(a => { if (a instanceof CSSTransition) { a.pause(); a.currentTime = t; } }), t); await q.screenshot({ path: `film/${name}-${w}-${i}.png` }); } await q.close(); };
+  await film('start', 'first', '.go'); await film('see', 'playing', '.see'); await film('sounds', w < 900 ? 'playing' : 'playing', w < 900 ? '.to-sounds' : '.bars.key'); await film('breathe', 'playing', '[data-mode=breathe], [value=breathe]'); await film('back', 'playing', '.esc .back');
+  await c.close(); }));
+await b.close();
