@@ -9,4 +9,3 @@
 :is(.more, .fmt, .app):is(:hover, :active), .tab:hover .word { color: var(--ink); }
 .iconset figure { --mine: var(--ink); }
 .paper mark { background: #b9e6f3; } .slide span { background: var(--aqua); } .form svg { stroke: #1787a6; }
-.icon path.both { fill: var(--k); }
