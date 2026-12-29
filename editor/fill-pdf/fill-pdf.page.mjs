@@ -382,6 +382,7 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     await t.give('letter.pdf', Buffer.from('Dear')); await t.at('unread'); await look('a file that does not go', false);
     for (const form of ['va-21-0966.pdf', 'fields.pdf', 'lines.pdf']) {
       await t.give(form); await expect(t.page.locator('#name')).toHaveText(form); await t.at('ready'); await look(`${form}: the file`);
+      if (form === 'lines.pdf') expect((await t.page.getByRole('button', { name: 'Another file' }).boundingBox()).width, 'with one key the words have the rest of the row').toBeLessThan(120);
       if (form !== 'lines.pdf') { await t.press('First field'); for (let i = 0; i < 9; i++) { await look(`${form}: field ${i + 1}`); await t.press('Next'); } await t.press('Done'); }
       await t.press('Page 1'); await look(`${form}: the number of the page`); await t.press('Done');
       for (const name of ['Text', 'Tick', 'Date']) { await t.press(name); await look(`${form}: ${name}`); await t.press('Place'); await look(`${form}: the place of ${name}`); await t.press('Done'); }
@@ -566,6 +567,8 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     await t.press('Done'); await t.press('Make the PDF'); await t.at('result'); await fine('the result');
     await t.press('Change it again'); await t.at('ready');
     await longer(t.page); expect(await room(t.page), 'the tools, longer words').toEqual([]);
+    // a browser draws a letter a little wider than another one does: a word has 2 px to spare in its key
+    expect(await t.page.locator('#row > button').evaluateAll(all => all.filter(b => b.checkVisibility()).flatMap(b => { const r = document.createRange(); r.selectNodeContents(b); return r.getBoundingClientRect().width > b.getBoundingClientRect().width - 2 ? [b.textContent] : []; })), 'each word has room in its key').toEqual([]);
     await t.page.locator('[value="first"]').click(); expect(await room(t.page), 'a field, longer words').toEqual([]);
     if (await t.page.locator('#close').isVisible()) await t.page.locator('#close').click();
     await t.page.locator('[value="text"]').click(); await t.page.locator('[value="place"]').click(); expect(await room(t.page), 'the numbers, longer words').toEqual([]);

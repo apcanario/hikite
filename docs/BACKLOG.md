@@ -269,6 +269,10 @@ Minutes: 2
 
 Found in HK-24. "while a new file is read nothing can be done with the old one, and Stop does not bring it back" was red one time while four parts of the suite ran beside each other: the state "working" was over before the test looked. Alone it passes 6 of 6.
 
+### 123-a-home-changed-on-the-screen-one-time-under-redu · A home changed on the screen one time under reduced motion (S)
+
+Found in HK-24. In one run of the check gate (29 December 2026, commit d548863) the rule pack said for /create.html, light: "the screen changed between two screenshots 600 ms apart under reduced motion". HK-24 changes nothing in that page. Here it did not come again: 12 of 12 runs of the test, and 27 of 27 pairs of pictures, also with the processor 15 times slower. The page draws itself from `tools.js` since HK-09. Keep the two pictures when it is red, for without them nobody sees what moved.
+
 ## Done
 
 ### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · closed 2026-12-29)

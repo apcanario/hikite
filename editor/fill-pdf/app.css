@@ -69,6 +69,7 @@ main { min-height: 0; overflow: clip; }
 #tool #turn { display: grid; grid-column: 1 / 26; grid-template: auto / auto 138px minmax(0, 1fr); align-items: center; gap: 0 10px; margin: 0; padding: 0 0 0 16px; background: var(--a-ground); } #tool #turn[data-off], #row:not([data-face="page"]) > #turn { display: none; }
 #tool #turn > * { grid-row: 1; margin: 0; padding: 0; } #tool #turn > [data-part="number-field"] { grid-column: 2; border-block: 0; } #tool #turn > [data-el="hint"] { grid-column: 3; font: 400 14px/1.4 var(--a-font-data); }
 @media (max-width: 899px) {
+  #tool #row > [data-for="about"]:not(#page-key) { font-size: 15px; }
   #tool #numbers [data-part="number-field"] { grid-template-columns: minmax(0, 1fr); } #numbers [data-part="number-field"] > button { display: none; }
   /* folded: for the eye it is not there, for the keyboard and a screen reader it is. With the focus in it, it lies over the foot of the page and takes no room from it */
   #desk:not([data-face="page"]) #sheet > [data-el="foot"] { position: absolute; inset: auto 0 0; } #desk:not([data-face="page"]) #sheet > [data-el="foot"]:not(:focus-within) { height: 1px; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
@@ -77,7 +78,7 @@ main { min-height: 0; overflow: clip; }
 /* one thing at a time: the file, a field, a text */
 #panel { overflow: clip; }
 #panel > .face { min-height: 90px; max-height: 32vh; margin: 0; padding: 10px 16px 12px; overflow-y: auto; }
-#panel > #about { display: grid; grid-template-columns: 3fr 4fr; min-height: 0; max-height: none; padding: 0; overflow: visible; } #about:has([value="first"][hidden]) { grid-template-columns: 5fr 2fr; } #about > .text { min-width: 0; max-height: 24vh; padding: 10px 12px 12px 16px; overflow-y: auto; } #about > .keys { box-shadow: -1px 0 var(--a-line); }
+#panel > #about { display: grid; grid-template-columns: 3fr 4fr; min-height: 0; max-height: none; padding: 0; overflow: visible; } #panel > #about:has([value="first"][hidden]) { grid-template-columns: 5fr 2fr; } #about > .text { min-width: 0; max-height: 24vh; padding: 10px 12px 12px 16px; overflow-y: auto; } #about > .keys { box-shadow: -1px 0 var(--a-line); }
 #about p, #about ul { margin: 0; padding: 0; list-style: none; } #name { font: 400 14px/1.4 var(--a-font-data); overflow-wrap: anywhere; } #facts { color: var(--a-quiet); font: 400 14px/1.4 var(--a-font-data); letter-spacing: -.02em; } #notes { font-size: 15px; line-height: 1.35; } #notes li { padding-top: 5px; }
 #write > * { display: grid; grid-template: none / minmax(0, 1fr); gap: 4px; margin: 0; } #write label, .label { margin: 0; font: var(--a-weight) 15px/1.35 var(--a-font); overflow-wrap: anywhere; }
 #write :is(input, textarea, select) { width: 100%; min-height: 46px; margin: 0; } #write textarea { height: 66px; resize: none; }
@@ -117,7 +118,8 @@ main:not([data-now="working"]) #way > [data-el="value"], main:not([data-now="wor
   #have .formats > button { min-height: 64px; padding-block: 6px; } .formats b { font-size: 22px; } #tool > #main { min-height: 56px; font-size: 24px; }
   #panel > .face:not(#about) { min-height: 82px; padding-block: 6px 8px; } #about > .text { max-height: 20vh; padding-block: 6px 8px; } #write label, .label { font-size: 14px; } #ink { gap: 8px; padding-block: 8px; }
 }
-@media (max-width: 379px) { #tool #row > [data-for="about"], #tool #keys-about button { font-size: 14px; } #tool #numbers label { font-size: 13px; } #tool #numbers { gap: 6px; } }
+@media (max-width: 379px) { #tool #keys-about button { font-size: 14px; } #tool #row > [data-for="about"]:not(#page-key) { font-size: 13px; } #tool #row > #page-key { font-size: 12px; } #tool #numbers label { font-size: 13px; } #tool #numbers { gap: 6px; } }
+@media (max-width: 339px) { #tool #row > [data-for="about"]:not(#page-key) { font-size: 12px; } }
 @media (min-width: 900px) {
   #tool { --side: 340px; --row: 52px; grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--side); align-content: end; }
   #desk > :is(#place, #cover) { grid-area: 1 / 1 / span 20; border-inline-end: 1px solid var(--a-line); } #tool > :not(#desk), #desk > #under { grid-column: 2; }
@@ -125,7 +127,7 @@ main:not([data-now="working"]) #way > [data-el="value"], main:not([data-now="wor
   .head { padding: 28px 24px; } .head svg { width: 64px; height: 64px; } .head h2 { font-size: 52px; }
   #have .formats > button { min-height: 168px; align-content: end; gap: 22px 16px; padding: 24px; } .formats b { font-size: 56px; } .formats span { font-size: 15px; }
   #leaf { padding: 24px; } #leaf .why { max-width: 30em; font-size: 16px; } #nope { font-size: 104px; }
-  #panel > .face:not(#about) { max-height: 46vh; padding: 16px 24px 18px; } #panel > #about, #about:has([value="first"][hidden]) { grid-template-columns: minmax(0, 1fr); padding: 0; } #about > .text { max-height: 34vh; padding: 16px 24px 18px; } #about > .keys { box-shadow: none; border-top: 1px solid var(--a-line); } #ink { align-content: start; padding: 24px; gap: 20px; }
+  #panel > .face:not(#about) { max-height: 46vh; padding: 16px 24px 18px; } #panel > #about, #panel > #about:has([value="first"][hidden]) { grid-template-columns: minmax(0, 1fr); padding: 0; } #about > .text { max-height: 34vh; padding: 16px 24px 18px; } #about > .keys { box-shadow: none; border-top: 1px solid var(--a-line); } #ink { align-content: start; padding: 24px; gap: 20px; }
   #tool #numbers { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; } #tool #numbers label { font-size: 15px; }
   /* beside the page there is room: the keys of what is on, the number of the page, the tools, and undo with its words */
   #row { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px 0; } #row > *, #row:is([data-face="field"], [data-face="mark"]) > button { grid-column: span 3; } #row[data-face] > :is([value="before"], [value="after"], [value="place"], [value="delete"], #close) { grid-column: span 4; }
