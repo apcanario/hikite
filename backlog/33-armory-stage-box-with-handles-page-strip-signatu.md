@@ -20,6 +20,6 @@ Stage and box are built once, for PDF, slides, pictures and poster. rstr has tes
 The rows in the backlog of armory: AR-23.3 (stage), AR-23.4 (box with handles), AR-23.5 (page strip, signature) and AR-23.6 (undo). The planner reports each slice, and it is ticked here with its pull request:
 - [x] stage (AR-23.3, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved). Its movement is one name, `--stage-glide`, that the theme of hikite can set
 - [ ] box with handles
-- [ ] page strip
-- [ ] signature
+- [x] page strip (AR-23.5, toolkit 205, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+- [x] signature (AR-23.5, toolkit 205, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
 - [ ] undo
