@@ -9,12 +9,30 @@
 :is(.more, .fmt, .app):is(:hover, :active), .tab:hover .word { color: var(--ink); }
 .iconset figure { --mine: var(--ink); }
 .paper mark { background: #b9e6f3; } .slide span { background: var(--aqua); } .form svg { stroke: #1787a6; }
-/* groove: a line of one row stands on the line of the next. One eighth: back, another vibe, stop. One quarter: the words of the lanes, on A | B. Half and three quarters: bar | morph and morph | record, on B | C and C | D. */
+/* groove: a line of one row stands on the line of the next. The phone is cut in eighths.
+   1/8: back, another vibe, stop. 1/4: the words of the lanes, A | B. 3/8: groove | new jam, bpm | bar. 1/2: B | C, bar | morph. 3/4: songs | advanced, C | D, morph | record. 7/8: the next vibe.
+   Words at the left edge start at 16 px. The signs at the right edge share one centre. */
 @media (max-width: 899px) {
-  .jam .back { width: 12.5%; } .jam .vibe { grid-template-columns: 12.5% 12.5% 1fr 52px; } .jam .lane { grid-template-columns: 25% 1fr; } .jam .lanes .head { left: calc(25% + 75% * var(--t, .46)); }
-  .jam .trans { grid-template-columns: 12.5% 1fr auto 25% 25%; } .jam .trans > * { padding: 0 4px; min-width: 0; } .jam .trans > :nth-child(3) { padding: 0 8px; }
-  .jam :is(.back, .vibe button, .trans button) { min-width: 0; }
-  .jam :is(.secs button + button, .trans > * + *) { border-left: 0; } .jam :is(.secs button, .trans > *):not(:last-child) { border-right: 1px solid var(--rule); }
+  .jam .back { width: 12.5%; } .jam header > b { width: 25%; padding: 0; text-align: center; } .jam .heads { flex: none; width: 62.5%; grid-template-columns: 31.5fr 28.5fr 40%; } .jam .heads button { padding: 0; }
+  .jam .stage { grid-template-rows: 56px minmax(0, 1fr) 64px; } .jam .vibe { grid-template-columns: 12.5% 12.5% 1fr 12.5%; } .jam .vibe .name { line-height: 54px; }
+  .jam .lane { grid-template-columns: 25% 1fr; } .jam .lane > span:first-child { padding: 0 0 0 16px; } .jam .lanes .head { left: calc(25% + 75% * var(--t, .46)); }
+  .jam .trans { min-height: 56px; grid-template-columns: 12.5% 25% 12.5% 25% 25%; } .jam .trans > * { padding: 0; min-width: 0; } .jam .trans > :nth-child(3) { gap: 4px; }
+  .jam :is(.back, .vibe button, .trans button, .heads button) { min-width: 0; }
+  .jam :is(.secs button + button, .trans > * + *, .heads button) { border-left: 0; } .jam :is(.secs button, .trans > *, .heads button):not(:last-child) { border-right: 1px solid var(--rule); }
+  .jam .parts button { padding: 0 16px; } .jam .main { padding-right: calc(6.25% - 16px); }
 }
-@media (min-width: 900px) { .jam .back { width: 112px; } .jam .vibe { grid-template-columns: 112px 121px 1fr 64px; } }
-@media (max-width: 379px) { .jam header > b { padding: 0 9px; } .jam .heads button { padding: 0 5px; } }
+@media (max-width: 379px) { .jam .lane > span:first-child { padding-left: 12px; } .jam .trans > * { font-size: 15px; } .jam .trans > :nth-child(3) { gap: 3px; } }
+@media (max-width: 339px) { .jam :is(.heads button, .trans > *) { font-size: 14px; } .jam header > b { font-size: 18px; } }
+/* on a desktop the effects stand one for each lane, and the side ends its blocks on the lines of the lanes; --h is half a lane */
+@media (min-width: 900px) {
+  .jam { --h: calc((max(100dvh, 700px) - 216px) / 10); } .jam .back { width: 112px; } .jam .vibe { grid-template-columns: 112px 121px 1fr 64px; }
+  .jam .punch { grid-template-rows: repeat(5, minmax(0, 1fr)) 80px; }
+  .jam .synth h2 { height: 71px; padding: 0 24px; line-height: 71px; } .jam .side .main { min-height: 80px; height: 80px; }
+  .jam .trans { grid-template-columns: 56px calc(50% - 56px) 50%; } .jam .trans > * + * { border-left: 0; } .jam .trans > :is(:first-child, :nth-child(2), :nth-child(4)) { border-right: 1px solid var(--rule); }
+  .jam .punch button + button { border-top: 0; } .jam .punch button:not(:last-child) { border-bottom: 1px solid var(--rule); }
+}
+@media (min-width: 900px) and (min-height: 820px) {
+  .jam .sounds { grid-auto-rows: minmax(0, 1fr); height: calc(2 * var(--h) + 1px); } .jam .sl ~ .sounds { height: calc(var(--h) + 1px); margin-top: -1px; } .jam .sl { height: var(--h); padding-top: 9px; } .jam .sl input { bottom: -4px; }
+  .jam .trans { grid-auto-rows: var(--h); height: calc(2 * var(--h) + 1px); }
+}
+@media (min-width: 900px) and (max-height: 819px) { .jam .sl { height: 56px; padding-top: 5px; padding-bottom: 0; } .jam .sl input { bottom: -6px; } }
