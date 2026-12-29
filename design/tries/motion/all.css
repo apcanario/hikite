@@ -1,0 +1,18 @@
+/* All screens on one floor. Each one is the approved page; only while something moves do its walls go, so that the picture of before shows below. */
+body { overflow: hidden; } .floor { position: relative; width: 100vw; height: 100dvh; min-height: 640px; overflow: hidden; background: var(--ground); } .floor > .house { position: absolute; inset: 0; min-height: 0; height: 100%; } .floor > [hidden] { display: none; } .floor > .house.jam { min-height: 0; }
+.floor *, .floor *::before, .floor *::after { transition: none !important; } .floor .head { animation: none; }
+.off:not([data-moves]) { background-color: transparent !important; } [data-nav] .head { visibility: hidden; } .head { z-index: 5; } .app[data-moves] { box-shadow: 0 0 0 1px var(--rule); } header, .doors { overflow: hidden; } .doors, .stage, .lanes, .side { position: relative; } header > * { z-index: 1; } .lanes, .clips, .stage { overflow: hidden; } .floor :is(.lanes, .clips) { grid-auto-rows: minmax(0, 1fr); }
+.floor > .house > header { position: relative; z-index: 6; }
+/* a panel that moves takes its line with it, at the edge that one sees */
+.panel[data-moves]::after { content: ""; position: absolute; inset: 0 var(--cut, 0px) 0 0; z-index: 6; pointer-events: none; border-right: 1px solid var(--rule); }
+/* the mark of what is chosen is a small block of its own, and slides */
+.slab { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; background: var(--k, var(--mine)); } .secs, .parts, .styles, .sounds, .become { position: relative; }
+.floor :is(.secs, .parts, .styles, .sounds, .become) [aria-checked="true"] { box-shadow: none; }
+.floor .become { background: var(--field); } .floor .become button { position: relative; z-index: 1; background: none; box-shadow: 0 0 0 1px var(--rule) !important; } .become .slab { z-index: 0; background: var(--big); box-shadow: inset 0 -3px var(--fill); }
+/* the rider: the narrow face of a panel leads its edge */
+.rider { position: absolute !important; top: 0; left: 0; height: 100%; z-index: 5; }
+/* the photo keeps its size while the door around it moves */
+.floor .turn :is(.sheet, .raw, .done) .pic { height: var(--tall, 100%); } .floor .turn .leaf { translate: none !important; } .floor .turn .leaf.l { display: none; } .floor .turn:not([data-now="unread"]) .leaf.r [data-at~="ready"] { display: block; }
+@media (max-width: 899px) { .floor .lane { grid-template-rows: minmax(0, 1fr); } .lanes[data-open] .lane > span:first-child { line-height: 1.15; } }
+@media (min-width: 900px) { .floor .tab { pointer-events: auto !important; cursor: pointer !important; } .floor .doors[data-wide] { grid-template-columns: var(--cols) !important; } .cr .nm { cursor: pointer; } .clips .head { left: calc(120px + (100% - 120px) * (var(--sec, 1) * .25 + .25 * var(--t))) !important; } }
+.finger { position: absolute; z-index: 99; left: 0; top: 0; width: 44px; height: 44px; border: 2px solid var(--ink); outline: 1px solid var(--big); pointer-events: none; }

@@ -62,11 +62,13 @@ function go(now, play) {
 const slide = () => house.style.setProperty('--cmp', one('#cmp').value / 100);
 // #DOCX-new: a file comes in and the door opens on it. #DOCX-ready, -working, -result: one screen, for a picture
 const read = () => { const [what, now] = decodeURIComponent(location.hash.slice(1)).split('-'); take(what); if (['working', 'result', 'ready'].includes(now)) go(now); else { go('start'); requestAnimationFrame(() => requestAnimationFrame(() => go('ready'))); } };
-mount(document); read();
-addEventListener('hashchange', read);
+// in the walk with all screens (design/tries/motion) the movement leads, not the address
+const led = document.documentElement.hasAttribute('data-led');
+if (!led) { mount(document); read(); addEventListener('hashchange', read); }
 one('#cmp').addEventListener('input', slide);
 house.addEventListener('click', e => {
-  const b = e.target.closest('.become button'); if (b) { for (const x of all('.become button')) x.setAttribute('aria-checked', x === b); choose(b.value); return; }
-  const to = e.target.closest('[data-go]'); if (to) go(to.dataset.go, true);
+  const b = e.target.closest('.become button'); if (b && !led) { for (const x of all('.become button')) x.setAttribute('aria-checked', x === b); choose(b.value); return; }
+  const to = e.target.closest('[data-go]'); if (to && !led) go(to.dataset.go, true);
 });
 addEventListener('click', e => { if (e.target.closest('a[href="#"]')) e.preventDefault(); }, true);
+export { take, choose, at, slide, house };
