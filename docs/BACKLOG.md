@@ -153,12 +153,6 @@ Pedro asked for a try on 28 December 2026: design/tries/os/. His verdict: "this 
 
 ## Inbox
 
-### 29-converter-give-the-file-first-and-it-says-what-i · Converter: give the file first, and it says what it can become (S)
-
-Pedro, 28 December 2026: "selecting converters first vs uploading a file and the app deciding what it can convert to". Open question, to be settled later. Now the choice of formats stands beside the button for the file. A page that a person reaches from a search (HEIC to JPEG) knows both formats already.
-
-Settled, 29 December 2026. Pedro: "File first indeed", then on a start that took any file: "they need to know what they can or cannot convert", then: "Yeah, this is the right start". The drawing: `design/tries/file-first/`. The list of pairs there is the proposal of the vault; a pair that fails its test goes off the list.
-
 ### 30-polish-the-look-icons-and-interactions · Polish the look: icons and interactions (M)
 
 Pedro, 28 December 2026: "Some details need polishing, like the icons [...] some interactions". Known already: groove is too wide at 320 px; five strips are the limit on a phone. He names the details later.
@@ -196,6 +190,12 @@ Pedro, 29 December 2026: "Now we just need to pick the color scheme for light an
 Fixed already: coral, aqua and yellow-orange for the sections ("Right"). To choose: the grounds, fields, lines and words in light and dark, the five colours of the lanes in groove, and the fonts with their sizes and weights. DM Sans is a working value.
 
 Done: the colours, "Stone and graphite" (29 December 2026). The letters, "2. dm sans and mono" (29 December 2026).
+
+### 29-converter-give-the-file-first-and-it-says-what-i · Converter: give the file first, and it says what it can become (S · closed 2026-12-29)
+
+Pedro, 28 December 2026: "selecting converters first vs uploading a file and the app deciding what it can convert to". Open question, to be settled later. Now the choice of formats stands beside the button for the file. A page that a person reaches from a search (HEIC to JPEG) knows both formats already.
+
+Settled, 29 December 2026. Pedro: "File first indeed", then on a start that took any file: "they need to know what they can or cannot convert", then: "Yeah, this is the right start". The drawing: `design/tries/file-first/`. The list of pairs there is the proposal of the vault; a pair that fails its test goes off the list.
 
 ### 27-parts-that-armory-lacks-for-hikite · Parts that armory lacks for hikite (M · closed 2026-12-28)
 

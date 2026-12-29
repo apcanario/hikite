@@ -2,7 +2,7 @@
 id: 29-converter-give-the-file-first-and-it-says-what-i
 type: code
 size: S
-state: inbox
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place:
 model:
 done_when:
 claim:
+closed: 2026-12-29
 ---
 
 # Converter: give the file first, and it says what it can become
