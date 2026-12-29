@@ -9,3 +9,12 @@
 :is(.more, .fmt, .app):is(:hover, :active), .tab:hover .word { color: var(--ink); }
 .iconset figure { --mine: var(--ink); }
 .paper mark { background: #b9e6f3; } .slide span { background: var(--aqua); } .form svg { stroke: #1787a6; }
+/* groove: a line of one row stands on the line of the next. One eighth: back, another vibe, stop. One quarter: the words of the lanes, on A | B. Half and three quarters: bar | morph and morph | record, on B | C and C | D. */
+@media (max-width: 899px) {
+  .jam .back { width: 12.5%; } .jam .vibe { grid-template-columns: 12.5% 12.5% 1fr 52px; } .jam .lane { grid-template-columns: 25% 1fr; } .jam .lanes .head { left: calc(25% + 75% * var(--t, .46)); }
+  .jam .trans { grid-template-columns: 12.5% 1fr auto 25% 25%; } .jam .trans > * { padding: 0 4px; min-width: 0; } .jam .trans > :nth-child(3) { padding: 0 8px; }
+  .jam :is(.back, .vibe button, .trans button) { min-width: 0; }
+  .jam :is(.secs button + button, .trans > * + *) { border-left: 0; } .jam :is(.secs button, .trans > *):not(:last-child) { border-right: 1px solid var(--rule); }
+}
+@media (min-width: 900px) { .jam .back { width: 112px; } .jam .vibe { grid-template-columns: 112px 121px 1fr 64px; } }
+@media (max-width: 379px) { .jam header > b { padding: 0 9px; } .jam .heads button { padding: 0 5px; } }

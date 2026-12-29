@@ -14,6 +14,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The look is chosen: B, the door. `DESIGN.md` and `design/approved/`.
 - A try of hikiteOS, the three homes, a text editor and groove in that look, with new icons: `design/tries/os/`. Pedro: "this is the way to go"; the details come later.
 - A line set of 24 icons in the three colours of the sections, in all screens of the try: `design/icons/line/`, `design/tries/os-colour/`. Approved by Pedro on 29 December 2026.
+- groove in the try: the vertical lines of the rows meet.
 - The list of the parts that armory lacks for hikite, in the order of the build: board item 27.
 - The backlog has an order by priority (`docs/NEXT.md`), and new items for the parts of armory and for the look as a front (31 to 36).
 - The parts of armory for hikite run after the last armory slice (`docs/NEXT.md`, items 32 and 33).
