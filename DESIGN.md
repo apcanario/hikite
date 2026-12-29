@@ -28,7 +28,10 @@ Approved on 29 December 2026: the Japanese sliding door, "slide over and under e
 - Progress is the edge of a door, not a bar. New words slide over the old ones as a plate.
 - Going back slides the last blocks away; what was under them is still there.
 - 0.68 s for a block. A new press takes over in the middle of a slide. A person who asks for less motion gets none.
-- Tested for one walk on a phone layout. The desktop, the editor and groove follow the same rules when they are built.
+- **On a desktop** all columns stay open: the pressed one takes room from its neighbours, a neighbour keeps the room of its own name, a second press gives it back.
+- **In groove** the pressed instrument grows and the others get low; what stands beside a lane keeps in line with it. New notes slide over the old ones, lane by lane.
+- **A line belongs to its block** and moves with it, at the edge that one sees.
+- All screens, phone and desktop: `design/tries/motion/all.html`. Not looked at yet: a real phone, Safari.
 
 ## Approved, and still open
 - **Approved on 29 December 2026:** the icons, the colour for each section, and groove ("That's it."). Pictures: `design/approved/`.

@@ -12,7 +12,7 @@ Pedro, 29 December 2026: "the interactions should function like those Japanese s
 
 `slide.js` is the engine, `walk.js` the walk, for a phone only. The work is played, no file is read.
 
-## All screens (`all.html`, waits for approval)
+## All screens (`all.html`, approved by Pedro, 29 December 2026: "Lock it and merge it")
 The same movement on a phone and on a desktop: hikiteOS, converter, a file, editor, a letter, create, groove.
 
 - **Nothing is drawn again.** `all.html` is put together from the approved pages. While something moves, the picture of before lies below as a plane and the new blocks slide over it (`over.js`). At rest it is the approved page.
