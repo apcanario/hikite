@@ -20,10 +20,12 @@ Pedro, 29 December 2026: "When both notices on the homepage are closed they stau
 
 HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. The page says nothing of these names yet; the proposed sentence does.
 
+HK-44 (29 December 2026) takes this work out of this item: the paragraph "What stays on your device" is written new, with the site at a web address, and his yes to its words is asked in the pull request of HK-44. This item closes with that yes. What the paragraph does not say exactly stands in item 100.
+
 ## For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
 Button: none, it is a message.
-Paste: "Yes to the new sentence of the page about privacy", or your own words for it.
+Paste: "Yes to the new words of the page about privacy", or your own words for them.
 You see: the page about privacy with that sentence and a new date.
 Minutes: 2
