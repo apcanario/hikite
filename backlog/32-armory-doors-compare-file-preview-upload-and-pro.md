@@ -18,8 +18,8 @@ waits_for: toolkit: the last armory slice, AR-18.46, is merged
 Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each one is: design/directions/README.md here, and components.md in the vault (system/restructure/reports/tool-os/). Upload: one file fills the place, paste, progress outside its row, save each or all. Progress: gives its share to the look as slider does.
 
 The rows in the backlog of armory: AR-23.1 (doors, compare) and AR-23.2 (file preview, upload, progress). The planner reports each slice, and it is ticked here with its pull request:
-- [ ] doors
-- [ ] compare
+- [x] doors (AR-23.1, toolkit 188 by way of 193, 29 December 2026; Safari and Firefox not proved)
+- [x] compare (AR-23.1, the same)
 - [ ] file preview
 - [ ] upload: one file, paste, progress outside its row, save each or all
 - [ ] progress: gives its share to the look
