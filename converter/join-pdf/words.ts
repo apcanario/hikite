@@ -23,7 +23,7 @@ export function about(goal: Goal, leaves: Pick<Leaf, 'ticked'>[], has: Has[]): A
   const lost = [
     any('signature') && 'The signature: a new file is not signed',
     any('form') && 'The form: what is filled in stays to be read, and nobody can change it',
-    any('outline') && 'The list of chapters', any('links') && 'Links from page to page', any('files') && 'The files in it', 'The title and the author in the file',
+    any('outline') && 'The list of chapters', any('links') && 'Links from page to page', any('files') && 'The files in it', any('answers') && 'Which comment answers which', any('tags') && 'The marks for a screen reader', any('acts') && 'What the file does by itself', 'The title and the author in the file',
   ].filter(w => typeof w === 'string');
   return { good: files.length > 1 ? `${pagesOf(files.length, 'PDF')}, in one ZIP.` : `One PDF with ${pagesOf(files[0]?.length ?? 0)}.`, lost, main };
 }

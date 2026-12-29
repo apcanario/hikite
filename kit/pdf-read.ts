@@ -17,7 +17,9 @@ export interface Pdf {
   /** Of each page, as one sees it: a page that is turned in the file is upright here. In points, 72 for an inch. */
   pages: Size[];
   /** What a new file made from these pages does not have. `guarded`: it opens with no password, and its writer does not want it changed. */
-  has: { outline: boolean; form: boolean; signature: boolean; files: boolean; links: boolean; guarded: boolean };
+  has: { outline: boolean; form: boolean; signature: boolean; files: boolean; links: boolean; answers: boolean; tags: boolean; acts: boolean; guarded: boolean };
+  /** The pages, from 0, that were drawn with a hole: a picture in them is broken. */
+  holes: Set<number>;
   /** A picture of page `at`, from 0, with white under it. `turned`: a turn beside that of the file. `off` ends the work. */
   draw(at: number, scale: number, turned?: number, off?: AbortSignal): Promise<HTMLCanvasElement>;
   close(): void;
@@ -59,41 +61,43 @@ export async function openPdf(file: Blob, off?: AbortSignal, time = OPEN): Promi
 }
 async function facts(doc: PDFDocumentProxy, close: () => void): Promise<Pdf> {
   const pages: Size[] = [], { info } = await doc.getMetadata(), kids = async (what: Promise<unknown>) => { const all = await what.catch(() => null); return !!all && (all instanceof Map ? all.size : Object.keys(all).length) > 0; };
-  let links = false;
+  let links = false, answers = false;
+  const holes = new Set<number>();
   for (let n = 1; n <= doc.numPages; n++) {
     const page = await doc.getPage(n), { width, height } = page.getViewport({ scale: 1 });
     if (!(width > 0 && height > 0)) throw new NoPdf('broken');
     pages.push({ width, height });
-    links ||= (await page.getAnnotations().catch(() => [])).some(a => a.subtype === 'Link' && (a.dest || a.action));
+    const notes = await page.getAnnotations().catch(() => []);
+    links ||= notes.some(a => a.subtype === 'Link' && (a.dest || a.action)); answers ||= notes.some(a => a.inReplyTo);
   }
   if (!pages.length) throw new NoPdf('broken');
   return {
-    pages, close,
-    has: { outline: await kids(doc.getOutline()), files: await kids(doc.getAttachments()), form: !!info.IsAcroFormPresent || !!info.IsXFAPresent, signature: !!info.IsSignaturesPresent, links, guarded: !!info.EncryptFilterName },
+    pages, close, holes,
+    has: { outline: await kids(doc.getOutline()), files: await kids(doc.getAttachments()), form: !!info.IsAcroFormPresent || !!info.IsXFAPresent, signature: !!info.IsSignaturesPresent, links, answers, tags: !!(await doc.getMarkInfo().catch(() => null))?.Marked, acts: await doc.hasJSActions().catch(() => false), guarded: !!info.EncryptFilterName },
     async draw(at, scale, turned = 0, off) {
       off?.throwIfAborted();
       const page = await doc.getPage(at + 1), viewport = page.getViewport({ scale, rotation: page.rotate + turned }), canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(viewport.width)); canvas.height = Math.max(1, Math.round(viewport.height));
       const task = page.render({ canvas, viewport, background: '#fff' }), stop = () => task.cancel();
       off?.addEventListener('abort', stop, { once: true });
-      try { await task.promise; } finally { off?.removeEventListener('abort', stop); page.cleanup(); }
+      try { await task.promise; if ([...page.objs, ...page.commonObjs].some(([id, data]) => /img_/.test(id) && !data)) holes.add(at); } finally { off?.removeEventListener('abort', stop); page.cleanup(); }
       return canvas;
     },
   };
 }
 
-const SMALL = 16;
-/** A picture on 16 by 16 dots, on white, turned by quarters: enough to see that a page is empty or another one. `part`: the part of it that counts, from 0 to 1. */
+/** How large the two pictures are that are compared, on the longer side, and the cells that each is cut into. */
+export const LOOK = 480;
+const CELLS = 64;
+/** A picture in 64 by 64 cells, on white, turned by quarters. `part`: the part of it that counts, from 0 to 1. */
 export function small(picture: CanvasImageSource & { width: number; height: number }, turned = 0, part = { x: 0, y: 0, width: 1, height: 1 }): Uint8ClampedArray {
-  const canvas = document.createElement('canvas'); canvas.width = canvas.height = SMALL;
-  const pen = canvas.getContext('2d', { willReadFrequently: true })!, half = SMALL / 2;
-  pen.fillStyle = '#fff'; pen.fillRect(0, 0, SMALL, SMALL);
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = CELLS;
+  const pen = canvas.getContext('2d', { willReadFrequently: true })!, half = CELLS / 2;
+  pen.fillStyle = '#fff'; pen.fillRect(0, 0, CELLS, CELLS);
   pen.imageSmoothingQuality = 'medium';
   pen.translate(half, half); pen.rotate(turned * Math.PI / 180); pen.translate(-half, -half);
-  pen.drawImage(picture, part.x * picture.width, part.y * picture.height, part.width * picture.width, part.height * picture.height, 0, 0, SMALL, SMALL);
-  return pen.getImageData(0, 0, SMALL, SMALL).data;
+  pen.drawImage(picture, part.x * picture.width, part.y * picture.height, part.width * picture.width, part.height * picture.height, 0, 0, CELLS, CELLS);
+  return pen.getImageData(0, 0, CELLS, CELLS).data;
 }
-/** How far two of them are apart, 0 to 255. */
-export const apart = (a: Uint8ClampedArray, b: Uint8ClampedArray): number => { let sum = 0; for (let i = 0; i < a.length; i++) if (i % 4 < 3) sum += Math.abs(a[i]! - b[i]!); return sum / (a.length * .75); };
 /** Which of `many` pages are looked at in a check: the first, the last, and others between them, `most` in all. */
 export const some = (many: number, most = 12): number[] => many <= most ? Array.from({ length: many }, (_, i) => i) : [...new Set(Array.from({ length: most }, (_, i) => Math.round(i * (many - 1) / (most - 1))))];

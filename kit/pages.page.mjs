@@ -9,6 +9,13 @@ export async function many(n, size = i => i % 3 ? [595, 842] : [420, 300]) {
   for (let i = 0; i < n; i++) { const page = doc.addPage(size(i)); page.node.set(page.node.context.obj('Contents') && nameOf(page, 'Contents'), page.node.context.register(page.node.context.stream(`${(i % 10 / 10).toFixed(2)} .5 .5 rg 0 0 200 900 re f`))); }
   return Buffer.from(await doc.save());
 }
+/** A PDF of one page with these lines of words. A line that begins with /weak is a light grey. */
+export async function textPdf(lines) {
+  const doc = await PDFDocument.create(), page = doc.addPage([595, 842]), { context } = doc;
+  page.node.set(nameOf(page, 'Resources'), context.obj({ Font: { F: { Type: 'Font', Subtype: 'Type1', BaseFont: 'Helvetica' } } }));
+  page.node.set(nameOf(page, 'Contents'), context.register(context.stream(lines.map((l, i) => `BT ${l.startsWith('/weak ') ? '.8' : '0'} g /F 11 Tf 60 ${780 - i * 16} Td (${l.replace('/weak ', '')}) Tj ET`).join('\n'))));
+  return Buffer.from(await doc.save());
+}
 const nameOf = (page, word) => page.node.entries()[0][0].constructor.of(word);
 /** The sizes of the pages as one sees them, and the turn that each has in the file. */
 export async function pagesIn(bytes) {
@@ -52,7 +59,8 @@ export function same({ test, expect, room, longer }, id, siteOf, { files, goal }
   for (const colorScheme of ['light', 'dark']) test(`${colorScheme}: each screen fits the window, nothing is cut with words 40 percent longer, and two things in the strip have 8 px between them`, async ({ browser }) => {
     test.setTimeout(120_000);
     const t = await openTool({ browser, site: siteOf(), id, expect, colorScheme }), bad = { name: 'no.txt', buffer: Buffer.from('Dear Mr Almeida') };
-    for (const [width, height] of [[320, 640], [360, 560], [390, 844], [768, 1024], [1024, 540], [1440, 900]]) {
+    // the dark has the same places as the light, so four sizes are enough there
+    for (const [width, height] of [[320, 640], [390, 844], [1024, 540], [1440, 900], ...colorScheme === 'light' ? [[360, 560], [768, 1024]] : []]) {
       await t.page.setViewportSize({ width, height });
       for (const long of [false, true]) for (const last of ['start', 'unread', 'ready', 'result']) {
         // words that were made longer stay so: then the page begins anew. Without that the screens follow each other

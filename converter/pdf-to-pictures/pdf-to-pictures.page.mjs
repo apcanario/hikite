@@ -1,5 +1,6 @@
 // What a person does with this tool, in the built page in Chromium. tests/page.spec.mjs finds this file and gives it what all pages share.
 import { near, many, openTool, same, sample } from '../../kit/pages.page.mjs';
+import { PDFDocument } from '../../kit/pdf-lib/pdf-lib.esm.min.js';
 import { unzip } from '../../kit/zip.ts';
 
 const MIME = { JPEG: 'image/jpeg', PNG: 'image/png', WebP: 'image/webp' }, END = { JPEG: 'jpg', PNG: 'png', WebP: 'webp' };
@@ -84,6 +85,30 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.give({ name: 'plan.pdf', buffer: await many(1, () => [3370, 4768]) }); await t.at('ready'); await t.work();
     const { size } = await look(t, (await t.save()).bytes, MIME.JPEG, []);
     expect(size[0] * size[1]).toBeLessThan(16_777_216); expect(size[0] * size[1]).toBeGreaterThan(16_000_000);
+    await t.close();
+  });
+
+  test('one PDF at a time: a second one is named, and a bad file does not throw away the pages that are there', async ({ browser }) => {
+    const t = await open(browser);
+    // the window gives one file; a drop can bring two
+    await t.page.evaluate(all => { const data = new DataTransfer(); for (const [name, b] of all) data.items.add(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], name)); document.querySelector('#sheets').parentElement.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data })); }, ['pages.pdf', 'guarded.pdf'].map(f => [f, sample('pdf-to-pictures', f).toString('base64')]));
+    await t.at('ready');
+    await expect(t.note).toContainText('Not opened: guarded.pdf. This tool takes one PDF at a time.');
+    await t.tick(1).check(); await t.tool('delete').click();
+    await t.give({ name: 'letter.txt', buffer: Buffer.from('Dear') });
+    await expect(t.note).toContainText('Not opened: letter.txt. This is no PDF.');
+    await t.at('ready'); await expect(t.tiles).toHaveCount(2);
+    await t.give('guarded.pdf'); await expect(t.note).toContainText('guarded.pdf'); await expect(t.note).not.toContainText('Not opened');
+    await t.close();
+  });
+
+  test('a picture that is broken in the PDF is named: the new one has a hole there', async ({ browser }) => {
+    const doc = await PDFDocument.create(), { context } = doc, node = [doc.addPage([200, 200]), doc.addPage([200, 200])][1].node, name = w => node.entries()[0][0].constructor.of(w);
+    node.set(name('Resources'), context.obj({ XObject: { P: context.register(context.stream('no picture', { Type: 'XObject', Subtype: 'Image', Width: 50, Height: 50, ColorSpace: 'DeviceRGB', BitsPerComponent: 8, Filter: 'JPXDecode' })) } }));
+    node.set(name('Contents'), context.register(context.stream('q 100 0 0 100 50 50 cm /P Do Q')));
+    const t = await open(browser);
+    await t.give({ name: 'scan.pdf', buffer: Buffer.from(await doc.save()) }); await t.at('ready'); await t.work();
+    await expect(t.page.locator('.result .lost')).toContainText('A picture on page 2: it is broken in the PDF');
     await t.close();
   });
 

@@ -2,7 +2,7 @@
 import { Failed, pagesPage, Refused, type Job, type Leaf, type Source } from '../../kit/pages.ts';
 import { named, newName, pagesOf } from '../../kit/pages-words.ts';
 import { isRight, type Must } from '../../kit/pdf-check.ts';
-import { small } from '../../kit/pdf-read.ts';
+import { LOOK, small } from '../../kit/pdf-read.ts';
 import { resultPage, type Result } from '../../kit/result.ts';
 import { place, type Paper } from './paper.ts';
 import { read } from './picture.ts';
@@ -46,7 +46,7 @@ async function make({ goal, leaves, off, step }: Job<Picture>): Promise<Result> 
       worker.postMessage({ paper, pages: leaves.map(l => ({ file: l.source.file, facts: l.source.facts, turned: l.turned })) } satisfies Ask);
     });
   } finally { worker.terminate(); }
-  const must = (l: Leaf<Picture>): Must => { const p = place(paper, l.width, l.height); return { width: p.width, height: p.height, far: l.source.facts.print ? 60 : undefined, part: { x: p.x / p.width, y: p.y / p.height, width: p.w / p.width, height: p.h / p.height }, look: async () => small(await draw(l.source.file, SMALL), l.turned) }; };
+  const must = (l: Leaf<Picture>): Must => { const p = place(paper, l.width, l.height); return { width: p.width, height: p.height, far: l.source.facts.print ? 90 : undefined, part: { x: p.x / p.width, y: p.y / p.height, width: p.w / p.width, height: p.h / p.height }, look: async () => small(await draw(l.source.file, LOOK), l.turned) }; };
   if (!await isRight(made, leaves.map(must), off)) throw new Failed('The new PDF was not right when it was opened again, so it is not kept.');
   const { file } = leaves[0]!.source;
   return { file: new File([made], newName(file.name, '', 'pdf'), { type: 'application/pdf' }), was: file, size: pagesOf(leaves.length), lost: about(paper, leaves.map(l => l.source)).lost, seen: false };

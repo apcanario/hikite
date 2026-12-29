@@ -2,7 +2,7 @@
 import { Failed, pagesPage, type Job, type Leaf } from '../../kit/pages.ts';
 import { count, newName, numbered } from '../../kit/pages-words.ts';
 import { isRight, type Must } from '../../kit/pdf-check.ts';
-import { small } from '../../kit/pdf-read.ts';
+import { LOOK, small } from '../../kit/pdf-read.ts';
 import { readPdf, type PdfSource } from '../../kit/pdf-source.ts';
 import { resultPage, type Result } from '../../kit/result.ts';
 import { zip } from '../../kit/zip.ts';
@@ -17,13 +17,13 @@ async function make({ goal, leaves, off, step }: Job<PdfSource>): Promise<Result
   try {
     await new Promise<void>((ok, no) => {
       off.addEventListener('abort', () => no(off.reason), { once: true });
-      worker.onmessage = ({ data }: MessageEvent<Answer>) => { if ('made' in data) { made.push(data.made); step(.1 + .5 * made.length / files.length); } else if ('end' in data) ok(); else no(new Failed('This PDF is built in a way that hikite cannot write again. Print it as a new PDF in the program that you read it with, and give that one.')); };
+      worker.onmessage = ({ data }: MessageEvent<Answer>) => { if ('made' in data) { made.push(data.made); step(.1 + .5 * made.length / files.length); } else if ('end' in data) ok(); else no('letters' in data ? new Failed('The form in this PDF is filled in with letters that hikite cannot draw yet, and they would be lost. Print it as a new PDF in the program that you read it with, and give that one.') : new Failed('This PDF is built in a way that hikite cannot write again. Print it as a new PDF in the program that you read it with, and give that one.')); };
       worker.onerror = () => no(new Failed('There is not enough room in this browser for files of this size.'));
       worker.postMessage({ files: used.map(s => s.file), outputs: files.map(pages => pages.map(p => ({ source: used.indexOf(p.source), at: p.at, turned: p.turned }))) } satisfies Ask);
       step(.1);
     });
   } finally { worker.terminate(); }
-  const must = (p: Leaf<PdfSource>): Must => ({ width: p.width, height: p.height, look: async () => small(await p.source.draw(p.at, 240, off), p.turned) });
+  const must = (p: Leaf<PdfSource>): Must => ({ width: p.width, height: p.height, look: async () => small(await p.source.draw(p.at, LOOK, off), p.turned) });
   for (const [i, file] of made.entries()) {
     if (!await isRight(file, files[i]!.map(must), off, files.length > 1 ? 2 : 12)) throw new Failed('The new file was not right when it was opened again, so it is not kept.');
     step(.6 + .4 * (i + 1) / made.length);

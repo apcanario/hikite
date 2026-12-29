@@ -1,7 +1,8 @@
 // The pages of a PDF as pictures. The screens are kit/pages.ts; here is what is said and what is done.
 import { Failed, pagesPage, type Job } from '../../kit/pages.ts';
 import { count, newName, numbered } from '../../kit/pages-words.ts';
-import { apart, small } from '../../kit/pdf-read.ts';
+import { small } from '../../kit/pdf-read.ts';
+import { isSame } from '../../kit/pdf-same.ts';
 import { readPdf, type PdfSource } from '../../kit/pdf-source.ts';
 import { resultPage, type Result } from '../../kit/result.ts';
 import { zip } from '../../kit/zip.ts';
@@ -33,13 +34,15 @@ async function make({ goal, leaves, off, step }: Job<PdfSource>): Promise<Result
     off.throwIfAborted();
     // it is opened again: the right type, the right size, the same picture
     const again = await createImageBitmap(data).catch(() => null);
-    if (!again || data.type !== kind || again.width !== canvas.width || again.height !== canvas.height || apart(small(canvas), small(again)) > 24) throw new Failed('A new picture was not right when it was opened again, so nothing is kept.');
+    if (!again || data.type !== kind || again.width !== canvas.width || again.height !== canvas.height || !isSame(small(canvas), small(again))) throw new Failed('A new picture was not right when it was opened again, so nothing is kept.');
     size = `${count(again.width)} by ${count(again.height)}`;
     again.close(); canvas.width = canvas.height = 0;
     made.push({ name: newName(name, leaves.length > 1 ? `-${numbered(leaves.indexOf(page) + 1, leaves.length)}` : '', END[kind]), data });
     step((i + 1) / pages.length);
   }
-  const { lost } = about(kind, leaves), was = source.file;
+  // the engine leaves a picture out that it cannot open, and says nothing
+  const holes = pages.filter(p => source.pdf.holes.has(p.at)).map(p => leaves.indexOf(p) + 1);
+  const lost = [...holes.length ? [`A picture on page ${holes.length > 5 ? `${holes.slice(0, 5).join(', ')} and ${holes.length - 5} more` : holes.join(', ')}: it is broken in the PDF`] : [], ...about(kind, leaves).lost], was = source.file;
   if (made.length === 1) return { file: new File([made[0]!.data], made[0]!.name, { type: kind }), was, size, lost, seen: false };
   return { file: new File([await zip(made)], newName(name, `-${END[kind]}`, 'zip'), { type: 'application/zip' }), was, size: `${count(made.length)} ${NAME[kind]} pictures`, lost, seen: false };
 }

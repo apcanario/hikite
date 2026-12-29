@@ -1,5 +1,5 @@
 // What a person does with this tool, in the built page in Chromium. tests/page.spec.mjs finds this file and gives it what all pages share.
-import { near, many, openTool, pagesIn, same, sample } from '../../kit/pages.page.mjs';
+import { near, many, openTool, pagesIn, same, sample, textPdf } from '../../kit/pages.page.mjs';
 import { unzip } from '../../kit/zip.ts';
 
 const CORAL = [235, 98, 85], GREEN = [42, 157, 143], BLUE = [69, 123, 157], YELLOW = [233, 196, 106];
@@ -130,7 +130,11 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
   test('more than 500 pages do not come in at one time, and that is said', async ({ browser }) => {
     const t = await open(browser);
     await t.give({ name: 'book.pdf', buffer: await many(501) });
-    await expect(t.page.locator('#leaf')).toContainText('hikite takes 500 pages at one time', { timeout: 30_000 });
+    await expect(t.page.locator('#leaf')).toContainText('This file has 501 pages, and hikite takes 500 at one time.', { timeout: 30_000 });
+    await t.give({ name: 'half.pdf', buffer: await many(300) }); await t.at('ready');
+    await t.give({ name: 'more.pdf', buffer: await many(300) }); await expect(t.note).toContainText('Not in it: more.pdf. hikite takes 500 pages at one time, and with this file they are 600.');
+    await t.tool('every').click(); await t.tool('delete').click();
+    await t.give({ name: 'more.pdf', buffer: await many(300) }); await expect(t.tiles, 'what is taken out does not count').toHaveCount(300);
     await t.close();
   });
 
@@ -153,6 +157,36 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
       await expect(t.page.getByRole('button', { name: /^Save/ })).toHaveCount(0);
       await t.close();
     }
+  });
+
+  test('a blank page in the place of a page of text is found too', async ({ browser }) => {
+    const blank = (await textPdf([''])).toString('base64'), t = await open(browser, { worker: `const own = self.postMessage.bind(self); self.postMessage = m => own(m.made ? { made: new Blob([Uint8Array.from(atob('${blank}'), c => c.charCodeAt(0))], { type: 'application/pdf' }) } : m);\n` });
+    // a page full of words, one line, and one line in a weak grey
+    for (const lines of [Array(45).fill('All the words of this line are here to be read'), ['One line'], ['/weak One line']]) {
+      await t.give({ name: 'text.pdf', buffer: await textPdf(lines) }); await expect(t.main).toBeEnabled(); await t.at('ready');
+      if (await t.tiles.count() > 1) { await t.tick(1).check(); await t.tool('delete').click(); }
+      await t.main.click();
+      await expect(t.page.getByText('The new file was not right when it was opened again')).toBeVisible({ timeout: 20_000 });
+    }
+    await t.close();
+  });
+
+  test('a file that is added while others are read joins them', async ({ browser }) => {
+    const t = await open(browser);
+    await t.page.evaluate(() => { const own = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = async function () { await new Promise(ok => setTimeout(ok, 250)); return own.call(this); }; });
+    await t.give('letter.pdf', 'sums.pdf'); await t.at('reading');
+    await t.give({ name: 'third.pdf', buffer: await textPdf(['third']) });
+    await t.at('ready');
+    await expect(t.tiles).toHaveCount(6);
+    await expect(t.note).toContainText('letter.pdf and 2 more');
+    await t.close();
+  });
+
+  test('a file that is dropped on the bar comes in, and the browser does not leave the page', async ({ browser }) => {
+    const t = await open(browser);
+    await t.page.evaluate(b => { const data = new DataTransfer(); data.items.add(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], 'dropped.pdf')); for (const type of ['dragover', 'drop']) document.querySelector('header').dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data })); }, sample('join-pdf', 'sums.pdf').toString('base64'));
+    await t.at('ready'); await expect(t.note).toContainText('dropped.pdf');
+    await t.close();
   });
 
   test('the editor shows "Join and split" too, and the next step goes on with the new file', async ({ browser }) => {

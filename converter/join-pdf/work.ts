@@ -1,10 +1,10 @@
 // The work, in a worker: the page stays quick, and Stop ends it at once. It gets copies of the files and never writes to an original.
 import engineAt from '../../kit/pdf-lib/pdf-lib.esm.min.js?url&no-inline';
-import { open, write, type Take } from './copy.ts';
+import { NoLetters, open, write, type Take } from './copy.ts';
 
 export interface Ask { files: Blob[]; outputs: Take[][] }
-/** One new file after the other, then `end`. `bad`: the engine cannot read or write it. */
-export type Answer = { made: Blob } | { end: true } | { bad: string };
+/** One new file after the other, then `end`. `bad`: the engine cannot read or write it. `letters`: a form has words that it cannot draw. */
+export type Answer = { made: Blob } | { end: true } | { bad: string } | { letters: true };
 const tell = (answer: Answer) => postMessage(answer);
 
 onmessage = async ({ data }: MessageEvent<Ask>) => {
@@ -14,5 +14,5 @@ onmessage = async ({ data }: MessageEvent<Ask>) => {
     for (const file of data.files) docs.push(await open(lib, await file.arrayBuffer()));
     for (const pages of data.outputs) tell({ made: new Blob([(await write(lib, docs, pages)).slice()], { type: 'application/pdf' }) });
     tell({ end: true });
-  } catch (e) { tell({ bad: String(e) }); }
+  } catch (e) { tell(e instanceof NoLetters ? { letters: true } : { bad: String(e) }); }
 };

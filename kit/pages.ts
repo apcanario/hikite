@@ -189,11 +189,17 @@ export function pagesPage<S extends Source>(own: Tool<S>): void {
     main.disabled = false; main.textContent = 'Choose another'; main.dataset.plus = '';
     go('unread');
   }
+  let line: File[] = [];
   async function bring(files: File[]): Promise<void> {
     if (!files.length) return;
+    // files that come while others are read stand in the line behind them
+    if (own.many && reading) { line.push(...files); return; }
+    line = own.many ? [...files] : files.slice(0, 1);
     off.abort();
-    const mine = off = new AbortController(), join = own.many && now() !== 'result' && sources.length > 0, bad: [File, Refused][] = [];
-    if (!join) clear();
+    const mine = off = new AbortController(), join = own.many && now() !== 'result' && sources.length > 0, bad: [File, Refused][] = own.many ? [] : files.slice(1).map(f => [f, new Refused('', 'This tool takes one PDF at a time.')]), after = now() === 'result';
+    if (after) clear();
+    // the pages that are there go when the new file is open, and not before
+    let fresh = !join;
     way.dataset.is = ''; missed = ''; reading = true;
     const wait = () => {
       main.disabled = true; main.textContent = files.length > 1 ? 'Opening the files' : 'Opening the file'; delete main.dataset.plus; nope.hidden = true;
@@ -202,8 +208,9 @@ export function pagesPage<S extends Source>(own: Tool<S>): void {
     };
     // most files are read in a moment: only a slow one has a screen for it
     const slow = join || now() === 'working' || now() === 'result' ? (wait(), 0) : setTimeout(wait, SLOW);
-    let pages = places.size, first = '';
-    for (const file of own.many ? files : files.slice(0, 1)) {
+    const { order } = pagesNow(strip) as { order: string[] };
+    let pages = join ? order.length : 0, first = '';
+    for (const file of line) {
       let source: S;
       try {
         if (!file.size) throw new Refused('', 'This file is empty. Copy it again from where it came.');
@@ -214,8 +221,10 @@ export function pagesPage<S extends Source>(own: Tool<S>): void {
         continue;
       }
       if (mine !== off) { source.close(); break; }
-      if (pages + source.pages.length > MOST) { bad.push([file, new Refused('', `hikite takes ${count(MOST)} pages at one time, and with this file they are ${count(pages + source.pages.length)}. Split it first, or give it alone.`)]); source.close(); continue; }
-      pages += source.pages.length; first ||= file.name;
+      const n = source.pages.length;
+      if (pages + n > MOST) { bad.push([file, new Refused('', n > MOST ? `This file has ${count(n)} pages, and hikite takes ${count(MOST)} at one time. Save a part of it as a new file in the program that you read it with.` : `hikite takes ${count(MOST)} pages at one time, and with this file they are ${count(pages + n)}. Give it alone.`)]); source.close(); continue; }
+      if (fresh) { clear(); fresh = false; }
+      pages += n; first ||= file.name;
       add(source);
     }
     clearTimeout(slow);
@@ -225,7 +234,7 @@ export function pagesPage<S extends Source>(own: Tool<S>): void {
     if (!sources.length) return refuse(bad[0]![1].is, bad[0]![1].message);
     nope.hidden = true; delete main.dataset.plus;
     // what did not come in is said beside what did
-    missed = bad.length ? `Not in it: ${bad.slice(0, 3).map(([f, e]) => `${f.name}. ${e.message}`).join(' ')}${bad.length > 3 ? ` And ${bad.length - 3} more.` : ''}` : '';
+    missed = bad.length ? `${own.many ? 'Not in it' : 'Not opened'}: ${bad.slice(0, 3).map(([f, e]) => `${f.name}. ${e.message}`).join(' ')}${bad.length > 3 ? ` And ${bad.length - 3} more.` : ''}` : '';
     sync(strip);
     main.disabled = false;
     go('ready'); tell(true);
@@ -283,11 +292,11 @@ export function pagesPage<S extends Source>(own: Tool<S>): void {
   main.addEventListener('click', () => { if (now() === 'ready') void start(); else pick(); });
   // emptied at once: an input says nothing when the same file is picked twice
   picker.addEventListener('change', () => { const all = [...picker.files ?? []]; picker.value = ''; void bring(all); });
-  // a file that is dropped anywhere on the page comes in; the page of the result has its own ear
+  // a file that is dropped anywhere on the page comes in, also on the bar: the browser would open it and leave. The page of the result has its own ear
   const area = at('area'), files = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
-  tool.addEventListener('dragover', e => { if (files(e)) { e.preventDefault(); area.dataset.over = ''; } });
-  tool.addEventListener('dragleave', e => { if (!tool.contains(e.relatedTarget as Node | null)) delete area.dataset.over; });
-  tool.addEventListener('drop', e => { delete area.dataset.over; if (files(e)) { e.preventDefault(); void bring([...e.dataTransfer!.files]); } });
+  document.addEventListener('dragover', e => { if (files(e)) { e.preventDefault(); area.dataset.over = ''; } });
+  document.addEventListener('dragleave', e => { if (!e.relatedTarget) delete area.dataset.over; });
+  document.addEventListener('drop', e => { delete area.dataset.over; if (files(e)) { const had = e.defaultPrevented; e.preventDefault(); if (!had) void bring([...e.dataTransfer!.files]); } });
   document.addEventListener('paste', e => { const all = now() === 'result' ? [] : [...e.clipboardData?.files ?? []]; if (all.length) { e.preventDefault(); void bring(all); } });
   addEventListener('resize', () => tell());
   if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -1,14 +1,38 @@
 // Pages of PDFs into a new PDF, by pdf-lib. What pdf-lib leaves to its user is done here: a page that is taken brings no other page with it, what is filled in stays to be read, and a hidden layer stays hidden.
 // The engine is given, so that a unit test can run this with no worker.
-import type { PDFArray, PDFContext, PDFDict, PDFDocument, PDFObject, PDFRef, PDFStream } from '../../kit/pdf-lib/pdf-lib.esm.min.js';
+import type { PDFArray, PDFContext, PDFDict, PDFDocument, PDFField, PDFObject, PDFRef, PDFStream } from '../../kit/pdf-lib/pdf-lib.esm.min.js';
 type Lib = typeof import('../../kit/pdf-lib/pdf-lib.esm.min.js');
 /** Page `at` of file `source`, both from 0, with the turn that a person gave it. */
 export interface Take { source: number; at: number; turned: number }
 
+/** A field holds letters that the font of a form does not have, and its file has no drawing of them. */
+export class NoLetters extends Error {}
+
 export async function open(lib: Lib, bytes: ArrayBuffer): Promise<PDFDocument> {
   const doc = await lib.PDFDocument.load(bytes, { updateMetadata: false });
+  draw(lib, doc);
+  await doc.flush(); // the font of the new drawings goes into the file only now
   settle(lib, doc);
   return doc;
+}
+
+/** The words in a form are often not drawn in the file, or the drawing is old and the reader has to make a new one. The form does not come with a page, so they are drawn here. */
+function draw(lib: Lib, doc: PDFDocument): void {
+  const { PDFName, PDFDict } = lib, N = (word: string) => PDFName.of(word), { context } = doc, own = context.lookup(doc.catalog.get(N('AcroForm')));
+  if (!(own instanceof PDFDict)) return;
+  const all = String(context.lookup(own.get(N('NeedAppearances')))) === 'true', form = doc.getForm();
+  /** Is there a drawing with words in it? */
+  const isDrawn = (field: PDFField) => field.acroField.getWidgets().every(({ dict }) => {
+    const box = context.lookup(dict.get(N('AP'))), one = box instanceof PDFDict ? context.lookup(box.get(N('N'))) : undefined;
+    try { return one instanceof lib.PDFRawStream && /T[jJ]|\bDo\b/.test(latin(lib.decodePDFRawStream(one).decode())); } catch { return false; }
+  });
+  for (const field of form.getFields()) {
+    const words = !!(field.getText || field.getSelected && 'addOptions' in field); // a list too; a box to tick has no words
+    let value = '';
+    try { value = [field.getText?.() ?? (words ? field.getSelected?.() : '') ?? ''].flat().join(''); } catch { continue; } // words with their own look: what is drawn stays
+    if (field.isPassword?.() || !(all && words && value || field.needsAppearancesUpdate())) continue;
+    try { field.defaultUpdateAppearances(form.getDefaultFont()); } catch { if (value.trim() && !isDrawn(field)) throw new NoLetters(value); }
+  }
 }
 
 /** Makes each page stand alone. */
@@ -16,8 +40,6 @@ function settle(lib: Lib, doc: PDFDocument): void {
   const { PDFName, PDFDict, PDFArray, PDFStream } = lib, { context } = doc, N = (word: string) => PDFName.of(word);
   const dict = (o: PDFObject | undefined): PDFDict | undefined => { const one = context.lookup(o); return one instanceof PDFDict ? one : undefined; };
   const word = (o: PDFObject | undefined) => { const one = context.lookup(o); return one instanceof PDFName ? one.asString() : ''; };
-  // a field with no drawing of its value gets one, or its words would be gone with the form
-  if (doc.catalog.has(N('AcroForm'))) try { doc.getForm().updateFieldAppearances(); } catch { /* a letter that the font of the form does not have: what is drawn already stays */ }
   const seen = new Map<PDFObject, number>(), pages = doc.getPages();
   const drawings = (page: PDFDict) => dict(dict((page as unknown as { getInheritableAttribute(k: PDFObject): PDFObject | undefined }).getInheritableAttribute(N('Resources')))?.get(N('XObject')));
   for (const page of pages) { const own = drawings(page.node); if (own) seen.set(own, (seen.get(own) ?? 0) + 1); }
