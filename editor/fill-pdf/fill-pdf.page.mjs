@@ -191,6 +191,18 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     await t.close();
   });
 
+  test('a choice in letters that the typeface has not: said under the list, and no PDF is made with it', async ({ browser }) => {
+    const { doc, out, key } = await read(sample('fields.pdf')), t = await open(browser);
+    out.town.dict.set(key('Opt'), doc.context.obj(['Lisboa', '中文'].map(v => lib.PDFHexString.fromText(v))));
+    await t.give('list.pdf', Buffer.from(await doc.save({ updateFieldAppearances: false }))); await t.at('ready');
+    await t.press('First field'); for (let i = 0; i < 3; i++) await t.press('Next');
+    await t.page.getByLabel('Town').selectOption('中文');
+    await expect(t.page.getByText('hikite cannot write these: 中 文')).toBeVisible();
+    await t.press('Done'); await t.press('Make the PDF'); await t.at('ready');
+    await expect(t.page.getByLabel('Town')).toBeFocused();
+    await t.close();
+  });
+
   test('all by key: a field, a tick, a text that is moved with the arrows, undo and redo', async ({ browser }) => {
     const t = await open(browser), key = t.page.keyboard, box = t.page.locator('[data-el="box"]');
     await t.give('fields.pdf'); await t.at('ready');
@@ -226,6 +238,9 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     out.town.dict.set(key('V'), lib.PDFHexString.fromText('漢字')); out.town.dict.delete(key('I'));
     await t.give('far.pdf', Buffer.from(await doc.save({ updateFieldAppearances: false }))); await expect(t.page.locator('#name')).toHaveText('far.pdf'); await t.at('ready');
     await expect(t.page.locator('#notes'), 'what cannot be drawn is said before').toContainText('Lost: the words of 1 field');
+    await t.press('First field'); for (let i = 0; i < 3; i++) await t.press('Next');
+    await t.page.getByLabel('Town').selectOption('Faro'); await t.make();
+    await expect(t.page.locator('.result .lost'), 'and no more when other words took their place').toHaveText('Nothing is lost.');
     await t.close();
   });
 

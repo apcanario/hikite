@@ -48,7 +48,7 @@ page.hide(); // when the next file comes
 ## Engines that more than one tool uses
 Each with its licences, `LICENSE-<name>.txt`, which the page info shows by itself. Not changed; the `.d.ts` beside each names only what hikite uses. A tool loads them with the first file (`?url` and `await import`), never with the page.
 - `pdf-lib/`: pdf-lib 1.17.1 (MIT) writes a PDF. Inside: pako (MIT and Zlib), UPNG (MIT), its standard fonts (MIT), tslib (0BSD). It cannot open a PDF that is locked.
-- `pdfjs/`: pdf.js 6.5.438 (Apache-2.0), the build for older browsers, draws and reads a PDF. With it: the two decoders for scanned pages (JBIG2, OpenJPEG) and two sign fonts of Foxit (BSD). Left out: qcms, the CMaps for letters of East Asia that are not in the file, and its **Liberation fonts, which are GPL** and not of this repo.
+- `pdfjs/`: pdf.js 6.5.438 (Apache-2.0), the build for older browsers, draws and reads a PDF. Inside: core-js and the small part that calls qcms (both MIT). With it: the two decoders for scanned pages (JBIG2, OpenJPEG) and two sign fonts of Foxit (BSD). Left out: the engine of qcms, the CMaps for letters of East Asia that are not in the file, and its **Liberation fonts, which are GPL** and not of this repo.
 
 ## look/
 The fonts of the look, with their licences. `npm run look` copies them from `front/fonts/`, so a tool finds all that it needs in its own folder, in `kit/` and in `lib/`. The look itself stands in `look.css` beside each page: a new tool brings its own and changes no other.

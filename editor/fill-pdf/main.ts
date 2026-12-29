@@ -153,7 +153,7 @@ async function take(next: Item): Promise<void> {
     pdf = mineOpen; form = from; draws = can.says.draws;
     first = were; values = new Map(were);
     about = { pages: pdf.pages, fields, signed: can.says.signed, second: can.says.second, sums, signs, unseen: 0 };
-    about.unseen = new Set(fields.filter(isUnseen).map(f => f.name)).size;
+    about.unseen = unseen();
     at('name').textContent = from.name;
     at('facts').textContent = facts(about);
     at('notes').replaceChildren(...notes(about).map(n => make('li', n)));
@@ -171,6 +171,7 @@ async function take(next: Item): Promise<void> {
   } catch (e) {
     console.error(String(e), (e as Error).stack);
     (got as Open | null)?.close();
+    if (pdf && pdf === got) shut();
     if (!late()) refuse(e instanceof Error && e.message === 'typeface' ? 'engine' : 'broken');
   }
 }
@@ -218,6 +219,9 @@ function wordsOf(f: Field): string {
 }
 /** Its words are left to the reader to draw, and hikite has not the letters for it. */
 const isUnseen = (f: Field) => draws && f.kind !== 'tick' && same(values.get(f.name), first.get(f.name)) && lacks(own!, wordsOf(f)).length > 0;
+const unseen = () => new Set(about!.fields.filter(isUnseen).map(f => f.name)).size;
+/** The letters of a field that hikite cannot write. */
+const cannot = (not: string[]) => not.length ? `hikite cannot write these: ${not.slice(0, 8).join(' ')}` : '';
 const isOn = (f: Field) => values.get(f.name) === f.on;
 function drawField(f: Field): void {
   const g = marks.querySelector(`[data-id="${f.id}"]`);
@@ -334,6 +338,9 @@ function fill(): void {
     list.multiple = f.several; list.size = f.several ? 3 : 0;
     list.replaceChildren(...f.several ? [] : [new Option('Nothing', '')], ...f.options.filter(o => f.several || o.value || o.words).map(o => new Option(o.words, o.value)));
     for (const o of list.options) o.selected = (is as string[]).includes(o.value) && (f.several || o.value !== '') || !f.several && o.value === '' && !(is as string[]).length;
+    const odd = isUnseen(f) ? '' : cannot(lacks(own!, wordsOf(f)));
+    list.setCustomValidity(odd); at('pick-odd').textContent = odd; at('pick-odd').hidden = !odd;
+    if (odd) list.setAttribute('aria-invalid', 'true'); else list.removeAttribute('aria-invalid');
     return;
   }
   show1(kind(f.many ? 'many' : 'one'), label, String(is), f.most, !f.many);
@@ -356,7 +363,7 @@ function judge(): void {
   if (!entry || !own) return;
   const box = entry.closest<HTMLElement>('[data-kind]')!, not = lacks(own, clean(entry.value)), hint = box.querySelector<HTMLElement>('[data-el="hint"]')!, error = box.querySelector<HTMLElement>('[data-el="error"]')!;
   const cut = !held && field ? laid(field).cut : false, words = cut ? 'Too long: the end is cut off on the page.' : field?.most && !held && entry.value.length >= field.most ? `No more than ${field.most} letters go in here.` : '';
-  entry.setCustomValidity(not.length ? `hikite cannot write these: ${not.slice(0, 8).join(' ')}` : '');
+  entry.setCustomValidity(cannot(not));
   if (hint.textContent !== words) hint.textContent = words;
   hint.hidden = !words || !!not.length;
   error.textContent = entry.validationMessage; error.hidden = !not.length;
@@ -599,9 +606,10 @@ async function start(): Promise<void> {
   settle();
   if (!item || !pdf || !form || !about || !changed()) return;
   // letters that the typeface has not stop the work, and one sees where they are
-  const odd = about.fields.find(f => f.kind === 'text' && !same(values.get(f.name), first.get(f.name)) && lacks(own!, String(values.get(f.name))).length), oddPut = puts.find(p => lacks(own!, p.text).length);
+  const odd = about.fields.find(f => f.kind !== 'tick' && !same(values.get(f.name), first.get(f.name)) && lacks(own!, wordsOf(f)).length), oddPut = puts.find(p => lacks(own!, p.text).length);
   if (odd) return choose(odd, true);
   if (oddPut) { if (shown === 'numbers') face('mark'); return hold(oddPut); }
+  about.unseen = unseen();
   const from = form, mine = ++run, late = () => mine !== run, made = plan(), end = cuts(), open = pdf, was = from.slice(0, from.size, 'application/pdf');
   share = 0; stopWalk(); note('');
   way.removeAttribute('data-is');
