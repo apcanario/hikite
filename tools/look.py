@@ -57,8 +57,10 @@ def pages() -> dict[Path, Path]:
 
 
 def parts_of(page: Path) -> list[str]:
-    """The names in the markup of the page and in the code beside it; the page about privacy has the sheet of the home."""
+    """The names in the markup of the page, in the code beside it and in what that code takes from kit/; the page about privacy has the sheet of the home."""
     texts = [page, *(sorted((ROOT / "src").glob("*.*")) if page == ROOT / "index.html" else page.parent.glob("*.ts"))]
+    code = "".join(f.read_text("utf-8") for f in texts if f.suffix == ".ts" and not f.name.endswith(".test.ts"))
+    texts += [ROOT / "kit" / n for n in sorted(set(re.findall(r"""from '(?:\.\./)+kit/([\w-]+\.ts)'""", code)))]
     # data-part="x" in markup, and dataset.part = 'x' in code
     return sorted({n for f in texts if f.suffix in (".html", ".ts") for n in re.findall(r"""data-part="([\w-]+)"|dataset\.part = '([\w-]+)'""", f.read_text("utf-8")) for n in n if n})
 

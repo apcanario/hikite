@@ -94,10 +94,13 @@ const LINE = 'Free, no account. Your files stay on your device.';
 async function planted(tools) {
   const box = mkdtempSync(join(resolve('node_modules'), '.planted-')), out = join(box, 'out');
   cpSync('create', join(box, 'create'), { recursive: true }); cpSync('kit', join(box, 'kit'), { recursive: true }); cpSync('dist', out, { recursive: true });
-  for (const { part, ...tool } of tools) {
+  // a tool that brings its own page and code takes the parts and a look with it
+  if (tools.some(t => t.main)) cpSync('lib', join(box, 'lib'), { recursive: true });
+  for (const { part, html, main, ...tool } of tools) {
     const dir = join(box, part, tool.id);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'tool.json'), JSON.stringify({ does: `does ${tool.id}`, words: [tool.id], load: [], ...tool }));
+    if (main) { writeFileSync(join(dir, 'index.html'), html); writeFileSync(join(dir, 'main.ts'), main); cpSync('converter/pictures/look.css', join(dir, 'look.css')); continue; }
     writeFileSync(join(dir, 'index.html'), '<!doctype html><title>planted</title><p id="got">nothing</p><script type="module" src="./main.ts"></script>');
     writeFileSync(join(dir, 'main.ts'), "import { passed } from '../../kit/pass.ts';\nconst file = await passed();\ndocument.getElementById('got')!.textContent = file ? `${file.name} ${file.type} ${await file.text()} ${location.hash}` : 'no file';\n");
   }
@@ -433,6 +436,21 @@ test('the doors: on a phone one is open; on a desk the pressed one takes room an
   await page.close(); site.close();
 });
 
+test('the words of the search field are whole on a phone, in each home', async ({ browser }) => {
+  const site = await serve('dist'), page = await known(await browser.newPage());
+  for (const home of HOMES) for (const width of [320, 340, 360, 375, 390, 412, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
+    const [words, room] = await page.locator('#need').evaluate(e => {
+      const of = getComputedStyle(e), hint = getComputedStyle(e, '::placeholder'), pen = document.createElement('canvas').getContext('2d');
+      pen.font = `${hint.fontWeight} ${hint.fontSize} ${hint.fontFamily}`; pen.letterSpacing = hint.letterSpacing === 'normal' ? '0px' : hint.letterSpacing;
+      return [pen.measureText(e.placeholder).width, e.getBoundingClientRect().width - parseFloat(of.paddingLeft) - parseFloat(of.paddingRight)];
+    });
+    expect.soft(room, `${home}, ${width} px: room for "What do you need?"`).toBeGreaterThanOrEqual(words);
+  }
+  await page.close(); site.close();
+});
+
 test('the homes fit the window, nothing is cut also with words 40 percent longer, and there is one menu, also open', async ({ browser }) => {
   test.slow();
   const site = await serve('dist'), page = await known(await browser.newPage());
@@ -531,5 +549,7 @@ test.describe('front/example/: the parts of the first converter', () => {
   });
 });
 
+// The result page of all tools
+(await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
 for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer });

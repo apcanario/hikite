@@ -46,7 +46,8 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
       const t = await open(browser), before = sample(file), n = t.asked.length;
       await t.give(file, before, MIME[from]);
       await t.turn(to);
-      await expect(t.page.getByText('Opened and checked. The original is not changed.')).toBeVisible();
+      await expect(t.page.locator('.result .said')).toBeVisible();
+      await expect(t.page.locator('.result .said')).toContainText('Opened and checked. The original is not changed.');
       const { name, bytes } = await t.save(), was = await t.look(before, MIME[from], dots), is = await t.look(bytes, MIME[to], dots);
       expect(name).toBe(file.replace(/\w+$/, END[to]));
       expect(bytes.subarray(0, 16).toString('latin1')).toMatch({ JPEG: /^\xff\xd8\xff/, PNG: /^\x89PNG/, WebP: /^RIFF....WEBP/s }[to]);
@@ -139,7 +140,8 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await expect(t.page.locator('#name')).toHaveText('large.png');
     await expect(t.leaf).not.toContainText('16,383');
     await t.turn('JPEG');
-    await expect(t.page.getByText('JPEG, 12,000 by 9,000')).toBeVisible();
+    await expect(t.page.locator('.result .data')).toBeVisible();
+    await expect(t.page.locator('.result .data')).toContainText('JPEG, 12,000 by 9,000');
     await t.close();
   });
 
@@ -345,7 +347,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
         if (long) await longer(t.page);
         const name = `${last}, ${width} by ${height}${long ? ', longer words' : ''}`;
         expect(await room(t.page), name).toEqual([]);
-        await expect(t.main, name).toBeInViewport({ ratio: .99 });
+        await expect(last === 'result' ? t.page.getByRole('button', { name: /^Save/ }) : t.main, name).toBeInViewport({ ratio: .99 });
         await expect(t.page.locator('header button:visible')).toHaveCount(width < 700 ? 1 : 0);
       }
     }
