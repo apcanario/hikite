@@ -163,12 +163,12 @@ function river(g, f) {
 function grass(g, f) {
   const C = sides(f.C), t = f.t, u = unit(f), lw = 1.4 * u * f.thick, m = Math.min(f.w, f.h), tall = f.h > f.w, r = m * (tall ? .31 : .29), n = Math.round(clamp(f.w / 390, 1, 3.2) * 52 * f.dense), H = Math.min(f.h * .50, m * 1.1);
   fill(g, C.dark ? C.mass : C.plane, () => g.arc(f.w * (tall ? .60 : .66), f.h * (tall ? .36 : .42), r, 0, TAU));
-  const gust = (x, k) => .34 + .30 * Math.sin(x / (230 * u) - t * .42 + k) + .15 * Math.sin(x / (97 * u) - t * .67 + 2 * k);
+  const gust = (x, k) => .32 + .24 * Math.sin(x / (190 * u) - t * .38 + k) + .15 * Math.sin(x / (97 * u) - t * .67 + 2 * k);
   // rows: the back one is quiet, the front one strong. A blade is one line that bends more towards its tip
   [[C.mass, .78, 1, 1], [C.line, 1, 1.25, 2]].forEach(([c, high, w, row]) => {
     const B = []; for (let i = 0; i < n; i++) { const h = s => hash(i, row, s), x0 = f.w * (1.25 * (i + h(1)) / n - .20), len = H * high * (.45 + .75 * h(2)), P = []; let x = x0, y = f.h + 6, a = -Math.PI / 2 + .10 * (h(3) - .3); const q = 12, b = gust(x0 + len * .3, row) + .30 * h(4);
       P.push([x, y]); for (let k = 1; k <= q; k++) { const z = a + (b + .25) * 1.5 * (k / q) ** 2; x += Math.cos(z) * len / q * 1.15; y += Math.sin(z) * len / q * 1.15; P.push([x, y, z]); } B.push([P, i, len, h]); }
-    line(g, c, lw * w, cut => { for (const [P] of B) { for (let k = 0; k < P.length; k++) g[k ? 'lineTo' : 'moveTo'](P[k][0], P[k][1]); cut(); } });
+    line(g, c, lw * w, cut => { for (const [P] of B) { g.moveTo(P[0][0], P[0][1]); for (let k = 1; k < 12; k++) g.quadraticCurveTo(P[k][0], P[k][1], (P[k][0] + P[k + 1][0]) / 2, (P[k][1] + P[k + 1][1]) / 2); g.lineTo(P[12][0], P[12][1]); cut(); } });
     for (const loud of [0, 1]) line(g, loud ? C.loud : c, lw * w, cut => { for (const [P, i, len, h] of B) { if (i % 3 || (i % 9 === 0) !== !!loud) continue;
       for (let k = 0; k < 8; k++) { const p = P[12 - Math.floor(k / 2)], z = p[2] + (k % 2 ? .34 : -.10) + .05 * k, l = len * (.10 + .012 * k); g.moveTo(p[0], p[1]); g.quadraticCurveTo(p[0] + Math.cos(z) * l * .6, p[1] + Math.sin(z) * l * .6, p[0] + Math.cos(z + .5) * l, p[1] + Math.sin(z + .5) * l); } cut(); } });
   });

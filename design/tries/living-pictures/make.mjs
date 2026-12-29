@@ -1,5 +1,6 @@
 // The pictures, the films and the numbers of this folder, from the one-file page's own code. In the root of the repo:
 //   node design/tries/living-pictures/make.mjs time    (or: time wave)  the time of a frame at 390 px, with the CPU slowed four times
+//   node design/tries/living-pictures/make.mjs check   every button at 390 and 1440 px, the still frame with less motion, no mark cut off
 //   node design/tries/living-pictures/make.mjs sheet   pictures/sheet.jpg, for a phone
 //   node design/tries/living-pictures/make.mjs films   films/<picture>.mp4: 10 s, 30 pictures a second, drawn one by one and packed by ffmpeg (H.264)
 import { spawn } from 'node:child_process';
@@ -26,6 +27,21 @@ if (what === 'time') {
     console.log(`${id.padEnd(9)} ${name.padEnd(12)} middle ${all[30].toFixed(1)}   95 of 100 under ${all[56].toFixed(1)}`);
   }
   for (const id of IDS) { const q = await open(390, 844, 2, `#${id}:stone:dark`), s = await q.context().newCDPSession(q); await s.send('Emulation.setCPUThrottlingRate', { rate: 4 }); const n = await q.evaluate(() => new Promise(r => { let n = 0, a = 0; const f = now => { n++; if (now - a > 3000) r(n / (now - a) * 1000); else requestAnimationFrame(f); }; setTimeout(() => { a = performance.now(); requestAnimationFrame(f); }, 4000); })); console.log(`${id.padEnd(9)} in the page: ${n.toFixed(0)} pictures a second, at ${await q.evaluate(() => window.living.state.ratio)} dots for a px`); await q.close(); }
+}
+if (what === 'check') {
+  const bad = [], say = (ok, s) => { console.log(`${ok ? 'yes' : 'NO '} ${s}`); if (!ok) bad.push(s); }, dots = p => p.evaluate(() => document.querySelector('canvas').toDataURL());
+  await Promise.all([[390, 844], [1440, 900], [320, 560], [1024, 540]].map(async ([w, h]) => {
+    const p = await open(w, h, 1, '#wave:stone:light'), seen = new Set();
+    for (const b of await p.locator('fieldset button').all()) { await b.click(); await p.waitForTimeout(760); const v = await b.getAttribute('value'); if (!['wave', 'stone', 'light', 'fast'].includes(v)) seen.add(await dots(p)); }
+    say(seen.size === 11, `${w} x ${h}: each of the buttons changes the picture`);
+    const low = await p.evaluate(() => [...document.querySelectorAll('fieldset button')].map(b => b.getBoundingClientRect()).filter(r => r.height < (innerWidth < 900 ? 44 : 36) || r.right > innerWidth + .5 || r.left < 0 || r.width < 44).length); say(!low, `${w} x ${h}: no button is too small or outside`);
+    say(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight), `${w} x ${h}: the page fits the window`); await p.close();
+  }));
+  await Promise.all(IDS.map(async id => {
+    const p = await open(390, 844, 1, `#${id}`), a = await dots(p); await p.waitForTimeout(900); say(a !== await dots(p), `${id}: moves`); await p.close();
+    const q = await open(390, 844, 1, `#${id}`, { reducedMotion: 'reduce' }), b = await dots(q); await q.waitForTimeout(900); say(b === await dots(q) && !await q.evaluate(() => window.living.state.moves), `${id}: stands still with less motion`); await q.locator('[value="dusk"]').click(); say(b !== await dots(q) && !await q.evaluate(() => window.living.state.moves), `${id}: still, and a palette changes at once`); await q.close();
+  }));
+  if (bad.length) process.exitCode = 1;
 }
 if (what === 'films') {
   mkdirSync(join(here, 'films'), { recursive: true });

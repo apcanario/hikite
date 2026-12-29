@@ -20,7 +20,7 @@ function grain(w, h, ratio, colour) {
   if (grains.size > 2) grains = new Map();
   const c = document.createElement('canvas'); c.width = w * ratio; c.height = h * ratio; const g = c.getContext('2d'); g.scale(ratio, ratio); g.fillStyle = colour;
   let a = 7; const next = () => (a = a * 16807 % 2147483647) / 2147483647;
-  for (let i = 0; i < w * h / 26; i++) { const x = next() * w, y = next() * h, l = .6 + 1.5 * next() ** 3; g.fillRect(x, y, l * (1 + next()), l); }
+  for (let i = 0; i < w * h / 48; i++) { const x = next() * w, y = next() * h, l = .5 + 1.1 * next() ** 3; g.fillRect(x, y, l * (1 + next()), l); }
   grains.set(key, c); return c;
 }
 // what stands still in a picture, drawn once for this size, these colours and these effects
