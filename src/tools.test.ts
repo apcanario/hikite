@@ -21,6 +21,9 @@ test('a tool takes the place of the line with its id, or of the pair that it doe
   expect(shown('converter', [heic]).map(l => [l.name, l.address])).toEqual([['HEIC to JPEG', 'heic/'], ['heic', 'heic/'], ['Word to PDF', undefined], ['PDF to pictures', undefined]]);
   expect(shown('converter', [tool('converter', 'pages', { takes: ['application/pdf'], gives: ['image/png'] })]).find(l => l.name === 'PDF to pictures')?.address).toBe('pages/');
   expect(shown('converter', [pictures])[0].id).toBe('pictures');
+  const join = tool('converter', 'join-pdf', { takes: ['application/pdf'], gives: ['application/pdf'] });
+  expect(shown('editor', [join]).filter(l => l.address).map(l => [l.id, l.door, l.address]), 'a line of the editor that a converter does').toEqual([['join-pdf', 'pdf', 'join-pdf/']]);
+  expect(shown('converter', [join])[0].address).toBe('join-pdf/');
 });
 
 test('hikiteOS shows each tool that is on, and what is off while there is room', () => {

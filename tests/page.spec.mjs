@@ -119,7 +119,7 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   await expect(create.locator('a[href^="../"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
   expect((await create.locator('a[href^="../"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
-  for (const name of ['HEIC to JPEG later', 'Word to PDF later', 'PDF to pictures later', 'Text later', 'PDF later']) await expect(page.getByRole('link', { name, exact: true, disabled: true })).toHaveCount(1);
+  for (const name of ['HEIC to JPEG later', 'Word to PDF later', 'Text later']) await expect(page.getByRole('link', { name, exact: true, disabled: true })).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Open a file', exact: true }), 'on since the first converter').toBeEnabled();
   await page.goto(`${site.origin}/create.html`);
   await expect(page.locator('.apps a[href]')).toHaveCount(6);
@@ -134,7 +134,7 @@ test('what is off takes no press and no key, and its words can be read', async (
       await page.goto(`${site.origin}/${home}.html`);
       await expect(page.locator('.row').first()).toBeVisible();
       const off = page.locator(`main ${OFF}, main :disabled`), many = await off.count(), url = page.url();
-      expect(many, home).toBe({ index: 5, converter: 19, editor: 6, create: 1 }[home]);
+      expect(many, home).toBe({ index: 3, converter: 18, editor: 5, create: 1 }[home]);
       let opened = 0; page.on('filechooser', () => opened++);
       for (let i = 0; i < many; i++) {
         const one = off.nth(i);
@@ -390,17 +390,18 @@ test('no home holds a notice or a word on privacy, and the panels have the whole
   await page.close(); site.close();
 });
 
-test('info: only words that Pedro said yes to, and each licence whole', async ({ browser }) => {
+// The first paragraph is proposed (item 60): Pedro has not read this. The rest is approved.
+test('info: the proposed first words, then only words that Pedro said yes to, and each licence whole', async ({ browser }) => {
   const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 390, height: 844 } }), plain = t => t.replace(/\s+/g, ' ').trim();
   await page.goto(`${site.origin}/privacy.html`);
   const copyright = await page.locator('section', { has: page.getByRole('heading', { name: 'Copyright' }) }).innerText();
   await page.goto(`${site.origin}/info.html`);
   expect(await page.locator('section', { has: page.getByRole('heading', { name: 'Copyright' }) }).innerText()).toBe(copyright);
-  expect((await page.locator('section').evaluateAll(all => all.slice(0, 4).map(s => s.innerText))).map(plain)).toEqual([`Free tools for files, in the browser. ${LINE} Privacy`, 'converter Any file into another one.',
+  expect((await page.locator('section').evaluateAll(all => all.slice(0, 4).map(s => s.innerText))).map(plain)).toEqual([`hikite opens, changes and makes files in the browser. The work is done on your device. The name is Japanese: the pull of a sliding door. Free tools for files, in the browser. ${LINE} Privacy`, 'converter Any file into another one.',
     'editor Change what is in the file. The original stays as it is until you say so.', 'create Make something new. What you make in one goes on in the next: a beat into a film, a font onto a poster.']);
-  await expect(page.locator('summary')).toHaveText(['hikite', 'jSquash', 'libwebp', 'DM Sans', 'Space Mono']);
+  await expect(page.locator('summary')).toHaveText(['hikite', 'jSquash', 'libwebp', 'DM Sans', 'Space Mono', 'UPNG', 'pako', 'pdf-lib.js', 'Standard Fonts', 'tslib', 'Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms']);
   const texts = await page.locator('details pre').evaluateAll(all => all.map(p => p.textContent));
-  expect(texts.map(plain)).toEqual(['LICENSE', 'converter/pictures/webp/LICENSE-jSquash.txt', 'converter/pictures/webp/LICENSE-libwebp.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt'].map(f => plain(readFileSync(f, 'utf8'))));
+  expect(texts.map(plain)).toEqual(['LICENSE', 'converter/pictures/webp/LICENSE-jSquash.txt', 'converter/pictures/webp/LICENSE-libwebp.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt', ...['UPNG', 'pako', 'pdf-lib.js', 'standard-fonts', 'tslib'].map(n => `kit/pdf-lib/LICENSE-${n}.txt`), ...['Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms'].map(n => `kit/pdfjs/LICENSE-${n}.txt`)].map(f => plain(readFileSync(f, 'utf8'))));
   await page.locator('summary').first().press('Enter');
   await expect(page.locator('details pre').first()).toBeVisible();
   for (const width of [320, 390, 1440]) { await page.setViewportSize({ width, height: 844 }); expect(await room(page), `${width} px`).toEqual([]); }

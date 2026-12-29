@@ -10,8 +10,9 @@ const words = html => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const parts = [...page.matchAll(/<h2>(.*?)<\/h2>([^]*?)(?=<h2>|<\/main>)/g)].map(m => ({ name: words(m[1]), html: m[2], text: words(m[2]) }));
 const part = name => parts.find(p => p.name === name) ?? { html: '', text: '' };
 
+// The first two sentences of the first text are proposed (item 43): Pedro has not read this. The rest is approved.
 const APPROVED = {
-  'What stays on your device': "Your files. Today this is a list of tools, and it opens no file. When a tool opens one, the work is done on your device and the file is not sent anywhere. The files of the page are kept so that it opens with no network. To delete them, clear the data of the site.",
+  'What stays on your device': "Your files, and the names of the last ones that you opened, for the list Last on this device. When a tool opens a file, the work is done on your device and the file is not sent anywhere. The files of the page are kept so that it opens with no network. To delete them, clear the data of the site.",
   'What I collect': "I will never gather your data. I will never use this app, or anything that you make with it, to train AI or large language models. This holds for everything that I publish. The company that hosts this page can see your IP address, as with any site. I do not use it.",
   'Changes': "That promise does not change. If another part of this page changes, the new text comes to this address with a new date.",
   'Copyright': "The code of hikite has the MIT licence, and that licence says what you may do with the code. For all the rest, which is the design, the icons, the words and the name, all rights are reserved. You may not use that work, or any part of it, to train, test or improve AI or machine learning models, and you may not mine it for text and data. This reserves my rights under Article 4(3) of Directive (EU) 2019/790. Parts that come with their own licence keep it.",

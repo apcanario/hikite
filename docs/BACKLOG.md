@@ -23,6 +23,8 @@ Pedro, 29 December 2026: "When both notices on the homepage are closed they stau
 
 HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. The page says nothing of these names yet; the proposed sentence does.
 
+HK-08 (29 December 2026): the proposed sentence stands in the page now, word for word. **Pedro has not read this.** The item stays open for his yes, before the site goes public.
+
 #### For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
@@ -36,10 +38,6 @@ Minutes: 2
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
-
-### 08-pdf-pages-in-and-out · PDF: pages in and out (M · blocked by 07-the-result-page)
-
-pdf-lib (MIT) and pdf.js (Apache-2.0). Two or three folders in converter/, by the rule "every pair must work".
 
 ### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page)
 
@@ -141,6 +139,12 @@ Found with the first converter (item 06). take.py of armory gives the drawing of
 
 Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
 
+### 50-two-tools-for-one-file-ask-what-it-becomes · Two tools for one file: ask what it becomes (S)
+
+Found in HK-28. The homes pass a file to the first tool that takes it, converters before editors. With one tool for a format that is right. With two (JPEG to PNG, JPEG to PDF), or a PDF that one can convert or sign, the second is found only by the search. The approved answer is the screen "can become" of `design/tries/file-first/`. Together with item 07, before the second tool for one format.
+
+HK-08 (29 December 2026): now it is so. The home says that a JPEG becomes a PDF too, and a press on JPEG opens `pictures`, which does not do that. The way to the PDF is the search, the list of tools in hikiteOS, or the next step after a result.
+
 ## Inbox
 
 ### 30-polish-the-look-icons-and-interactions · Polish the look: icons and interactions (M)
@@ -189,10 +193,6 @@ Found on 29 December 2026, when the look became a theme (item 31). Each has a ru
 
 public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
 
-### 50-two-tools-for-one-file-ask-what-it-becomes · Two tools for one file: ask what it becomes (S)
-
-Found in HK-28. The homes pass a file to the first tool that takes it, converters before editors. With one tool for a format that is right. With two (JPEG to PNG, JPEG to PDF), or a PDF that one can convert or sign, the second is found only by the search. The approved answer is the screen "can become" of `design/tries/file-first/`. Together with item 07, before the second tool for one format.
-
 ### 51-each-tool-takes-the-file-of-the-home-and-writes · Each tool takes the file of the home and writes to the last list (S)
 
 Found in HK-28. The homes give the chosen file to the tool (`kit/pass.ts`) and show what a tool writes (`kit/last.ts`). A tool that takes nothing works, but the person chooses the file two times; a file that is opened in the tool itself is then not in the list. The page about privacy says today "this is a list of tools, and it opens no file": that sentence is his, and it changes with the first tool. The create apps can write to the same list from their own repos.
@@ -207,6 +207,8 @@ Found in HK-28. 1: the part `doors` keeps one open and closes the rest. The appr
 
 Found in HK-43. The page info stands with approved lines only: those of the homes, the copyright and the licences. Proposed words stand in the pull request of HK-43, under The words.
 
+HK-08 (29 December 2026): the proposed words stand at the top of the page info now, word for word. **Pedro has not read this.** The item stays open for his yes, before the site goes public.
+
 #### For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
@@ -218,6 +220,18 @@ Minutes: 2
 ### 61-one-menu-in-the-tool-pages-too · One menu in the tool pages too (S)
 
 Found in HK-43. A tool page has its own bar (converter/pictures/): on a phone a button Menu with All tools and Privacy, and no recent files and no Info. The pages privacy and info have a bar with the name only.
+
+### 90-a-pdf-with-a-password-ask-for-it · A PDF with a password: ask for it (S)
+
+Found in HK-08. The page says that the PDF is locked and names a way on. pdf.js opens it with the password; pdf-lib does not, so joining needs another way.
+
+### 91-one-reader-of-pictures-and-one-libwebp-in-kit · One reader of pictures and one libwebp in kit (S)
+
+Found in HK-08. converter/pictures/file.ts and converter/pictures-to-pdf/picture.ts read the same bytes for other questions, and libwebp lies in converter/pictures/webp/ and in kit/webp/. A tool may not change another one, so they stand beside each other.
+
+### 92-from-the-result-back-to-the-pages · From the result back to the pages (S)
+
+Found in HK-08. The pages are still there under the result, but no line leads back. HK-23 builds such a line in kit/result.ts (back); the three PDF tools can use it.
 
 ## Done
 
@@ -282,6 +296,12 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 08-pdf-pages-in-and-out · PDF: pages in and out (M · blocked by 07-the-result-page · closed 2026-12-29)
+
+pdf-lib (MIT) and pdf.js (Apache-2.0). Two or three folders in converter/, by the rule "every pair must work".
+
+HK-08 (29 December 2026): three folders on one shared page, `kit/pages.ts`: `converter/pictures-to-pdf/`, `converter/pdf-to-pictures/` and `converter/join-pdf/`. What is left: 90, 91 and 92.
 
 ### 07-the-result-page · The result page (M · blocked by 06-first-converter-pictures · closed 2026-12-29)
 

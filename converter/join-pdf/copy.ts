@@ -1,0 +1,98 @@
+// Pages of PDFs into a new PDF, by pdf-lib. What pdf-lib leaves to its user is done here: a page that is taken brings no other page with it, what is filled in stays to be read, and a hidden layer stays hidden.
+// The engine is given, so that a unit test can run this with no worker.
+import type { PDFArray, PDFContext, PDFDict, PDFDocument, PDFObject, PDFRef, PDFStream } from '../../kit/pdf-lib/pdf-lib.esm.min.js';
+type Lib = typeof import('../../kit/pdf-lib/pdf-lib.esm.min.js');
+/** Page `at` of file `source`, both from 0, with the turn that a person gave it. */
+export interface Take { source: number; at: number; turned: number }
+
+export async function open(lib: Lib, bytes: ArrayBuffer): Promise<PDFDocument> {
+  const doc = await lib.PDFDocument.load(bytes, { updateMetadata: false });
+  settle(lib, doc);
+  return doc;
+}
+
+/** Makes each page stand alone. */
+function settle(lib: Lib, doc: PDFDocument): void {
+  const { PDFName, PDFDict, PDFArray, PDFStream } = lib, { context } = doc, N = (word: string) => PDFName.of(word);
+  const dict = (o: PDFObject | undefined): PDFDict | undefined => { const one = context.lookup(o); return one instanceof PDFDict ? one : undefined; };
+  const word = (o: PDFObject | undefined) => { const one = context.lookup(o); return one instanceof PDFName ? one.asString() : ''; };
+  // a field with no drawing of its value gets one, or its words would be gone with the form
+  if (doc.catalog.has(N('AcroForm'))) try { doc.getForm().updateFieldAppearances(); } catch { /* a letter that the font of the form does not have: what is drawn already stays */ }
+  const seen = new Map<PDFObject, number>(), pages = doc.getPages();
+  const drawings = (page: PDFDict) => dict(dict((page as unknown as { getInheritableAttribute(k: PDFObject): PDFObject | undefined }).getInheritableAttribute(N('Resources')))?.get(N('XObject')));
+  for (const page of pages) { const own = drawings(page.node); if (own) seen.set(own, (seen.get(own) ?? 0) + 1); }
+  for (const { node: page } of pages) {
+    for (const key of ['B', 'StructParents', 'Tabs', 'AA', 'Metadata', 'PieceInfo', 'AF']) page.delete(N(key));
+    const notes = context.lookup(page.get(N('Annots')));
+    if (notes instanceof PDFArray) {
+      const kept = notes.asArray().filter(ref => {
+        const note = dict(ref);
+        if (!note) return false;
+        const kind = word(note.get(N('Subtype')));
+        if (kind === '/Popup') return false; // the words are in the note that it belongs to
+        if (kind === '/Link') {
+          // a link to the web stays. One to another page would bring that page into the new file, unseen
+          const does = dict(note.get(N('A')));
+          if (word(does?.get(N('S'))) !== '/URI') return false;
+          note.set(N('A'), context.obj({ S: 'URI', URI: does!.get(N('URI')) }));
+        } else note.delete(N('A'));
+        if (kind === '/Widget') {
+          // the drawing of a field, without the field. A locked stamp is shown by each reader
+          const drawn = dict(note.get(N('AP'))), now = drawn && context.lookup(drawn.get(N('N')));
+          const state = now instanceof PDFDict ? now.get(note.get(N('AS')) as never ?? N('Off')) : drawn?.get(N('N'));
+          if (!(context.lookup(state) instanceof PDFStream)) return false;
+          for (const [key] of note.entries()) if (!['/Rect', '/F', '/BS', '/Border', '/OC', '/M', '/NM'].includes(key.asString())) note.delete(key);
+          const flags = context.lookup(note.get(N('F')));
+          note.set(N('Type'), N('Annot')); note.set(N('Subtype'), N('Stamp')); note.set(N('AP'), context.obj({ N: state }));
+          note.set(N('F'), lib.PDFNumber.of((flags instanceof lib.PDFNumber ? flags.asNumber() : 4) | 0b11000000)); // read only, and locked
+        }
+        for (const key of ['P', 'Parent', 'AA', 'Dest', 'Popup', 'StructParent', 'IRT']) note.delete(N(key));
+        return true;
+      });
+      if (kept.length) page.set(N('Annots'), context.obj(kept)); else page.delete(N('Annots'));
+    }
+    prune(page);
+  }
+
+  /** Some writers give all pages one list of pictures. A page would bring the pictures of the others, also of one that a person has deleted. So each page gets its own list, of what it draws. */
+  function prune(page: PDFDict): void {
+    const all = drawings(page), res = dict((page as unknown as { getInheritableAttribute(k: PDFObject): PDFObject | undefined }).getInheritableAttribute(N('Resources')));
+    if (!all || !res || seen.get(all)! < 2) return;
+    const body = context.lookup(page.get(N('Contents'))), streams = body instanceof PDFArray ? body.asArray().map(r => context.lookup(r)) : [body];
+    let words = '';
+    try { for (const s of streams) if (s instanceof lib.PDFRawStream) words += `${latin(lib.decodePDFRawStream(s).decode())}\n`; else if (s) return; } catch { return; } // not read: nothing is left out
+    const named = new Set([...words.matchAll(/\/([^\s/()<>[\]{}%]+)\s+Do\b/g)].map(m => N(m[1]!)));
+    const used = all.entries().filter(([key]) => named.has(key));
+    // a drawing inside it with no list of its own takes from that of the page
+    if (used.some(([, o]) => { const one = context.lookup(o) as PDFStream | undefined; return word(one?.dict?.get(N('Subtype'))) === '/Form' && !one!.dict.has(N('Resources')); })) return;
+    const own = res.clone(context), list = context.obj({}) as PDFDict;
+    for (const [key, o] of used) list.set(key, o);
+    own.set(N('XObject'), list); page.set(N('Resources'), own);
+  }
+}
+const latin = (b: Uint8Array) => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return s; };
+
+/** Writes one PDF of these pages, in this order. */
+export async function write(lib: Lib, docs: PDFDocument[], pages: Take[]): Promise<Uint8Array> {
+  const { PDFName, PDFDict, PDFNumber } = lib, N = (word: string) => PDFName.of(word), out = await lib.PDFDocument.create({ updateMetadata: false });
+  // one copier for each file: what two pages share, as a font, comes one time
+  const copiers = new Map(docs.map(doc => [doc, lib.PDFObjectCopier.for(doc.context, out.context)]));
+  for (const { source, at, turned } of pages) {
+    const doc = docs[source]!, from = doc.getPages()[at]!, node = copiers.get(doc)!.copy(from.node), page = lib.PDFPage.of(node, out.context.register(node), out);
+    out.addPage(page);
+    node.set(N('Rotate'), PDFNumber.of(((from.getRotation().angle + turned) % 360 + 360) % 360));
+  }
+  const used = [...new Set(pages.map(p => docs[p.source]!))], hidden = used.flatMap(doc => layers(doc)), ons = hidden.flatMap(h => h.all);
+  if (ons.length) out.catalog.set(N('OCProperties'), out.context.obj({ OCGs: ons, D: { ON: ons.filter(o => !hidden.some(h => h.off.includes(o))), OFF: hidden.flatMap(h => h.off), Order: ons } }));
+  return out.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
+
+  /** The layers of a file, and which of them are off. Without this list a reader shows all of them. */
+  function layers(doc: PDFDocument): { all: PDFRef[]; off: PDFRef[] } {
+    const { context } = doc, copier = copiers.get(doc)!, list = (o: PDFObject | undefined, c: PDFContext = context) => { const one = c.lookup(o); return one instanceof lib.PDFArray ? (one as PDFArray).asArray() : []; };
+    const all = context.lookup(doc.catalog.get(N('OCProperties')));
+    if (!(all instanceof PDFDict)) return { all: [], off: [] };
+    const now = context.lookup(all.get(N('D'))), state = now instanceof PDFDict ? now : undefined, none = context.lookup(state?.get(N('BaseState'))), on = list(state?.get(N('ON'))), groups = list(all.get(N('OCGs')));
+    const off = none instanceof PDFName && none.asString() === '/OFF' ? groups.filter(g => !on.includes(g)) : list(state?.get(N('OFF')));
+    return { all: groups.map(g => copier.copy(g) as PDFRef), off: off.map(g => copier.copy(g) as PDFRef) };
+  }
+}
