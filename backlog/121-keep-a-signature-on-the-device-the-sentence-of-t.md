@@ -16,7 +16,7 @@ claim:
 
 Built and tested in HK-24, and switched off with one line, `KEEPS` in `editor/fill-pdf/kept.ts`: `tests/privacy.test.mjs` is red when it is on and the page does not say it. The sentence that is missing in "What stays on your device", after the one about the last twelve files: "It keeps a signature only when you ask for it, and you can take it away with one press."
 
-#### For Pedro
+## For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
 Button: none, it is a message.
