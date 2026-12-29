@@ -26,7 +26,7 @@ export const busy = () => running.size;
 // blocks: id -> element. A scene gives each block its place [x, y, w, h]; `from` names the edge where a block comes in and goes out.
 export class Rails {
   constructor(box) { this.box = box; this.at = new Map(); this.depth = 0; }
-  draw = (el, [x, y, w, h]) => { el.style.transform = `translate(${x}px, ${y}px)`; el.style.width = `${w}px`; el.style.height = `${h}px`; };
+  draw = (el, [x, y, w, h]) => { el.style.transform = `translate(${x}px, ${y}px)`; el.style.width = `${w}px`; el.style.height = `${h}px`; el.toggleAttribute('data-end', x + w > this.box.clientWidth - 1); };
   out([x, y, w, h], from) { const W = this.box.clientWidth, H = this.box.clientHeight; return from === 'left' ? [-w, y, w, h] : from === 'right' ? [W, y, w, h] : from === 'top' ? [x, -h, w, h] : [x, H, w, h]; }
   go(scene, depth, now = false) {
     const back = depth < this.depth; this.depth = depth; let n = 0;
