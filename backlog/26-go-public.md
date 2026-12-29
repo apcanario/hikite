@@ -16,6 +16,10 @@ claim:
 
 After the items on privacy, on the phone and on the person. His work contract is read before this.
 
+Two things from 29 December 2026, when Pedro took his address off the page about privacy "for now":
+- [ ] The page has a way to write to him again: a law on privacy asks for a contact.
+- [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
+
 ## For Pedro
 Device: laptop
 App: the browser, github.com/apcanario/hikite

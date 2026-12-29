@@ -41,14 +41,16 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 ### 05-read-the-page-about-privacy-and-the-licence-befo · Read the page about privacy and the licence before the repo is public (S · needs Pedro)
 
-Two things to look at. The sentence on what stays on the phone is new. The page says 'All rights reserved' and no AI training, and the licence MIT allows every use: one of the two must say what holds for the code.
+Pedro read the page on 29 December 2026: "Yes, correct it and remove my email for now". Done: the MIT licence covers the code, and all rights are reserved for the rest; the page says what the host sees; "device" in place of "phone"; no address. Left: his yes to the new words under "What stays on your device" and "Copyright".
+
+When the first tool works, the words under "What stays on your device" are read again: the list "Last on this device" keeps something.
 
 #### For Pedro
 Device: phone
 App: Claude
 Button: Code, new session on this repo
-Paste: Show me each sentence of src/privacy.html, one by one, and the question about the licence. I say yes or what is wrong.
-You see: a short list of sentences, and one question
+Paste: Show me each sentence of src/privacy.html, one by one. I say yes or what is wrong.
+You see: a short list of sentences
 Minutes: about 5
 
 ### 07-the-result-page · The result page (M · blocked by 06-first-converter-pictures)
@@ -138,6 +140,10 @@ Minutes: about 5
 ### 26-go-public · Go public (S · needs Pedro · blocked by 25-one-person-who-is-not-pedro-signs-a-form, 28-hikiteos-and-the-three-homes-in-the-look-of-the)
 
 After the items on privacy, on the phone and on the person. His work contract is read before this.
+
+Two things from 29 December 2026, when Pedro took his address off the page about privacy "for now":
+- [ ] The page has a way to write to him again: a law on privacy asks for a contact.
+- [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
 
 #### For Pedro
 Device: laptop
