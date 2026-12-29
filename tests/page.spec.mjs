@@ -326,37 +326,6 @@ test('the homes fit the window, nothing is cut also with words 40 percent longer
   } finally { await page.close(); site.close(); }
 });
 
-for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 844 }, desk: { width: 1440, height: 900 } })) test(`${screen}: with both notices closed the link to the page about privacy is still there, one time, and opens`, async ({ browser }) => {
-  const site = await serve('dist'), context = await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' }), page = await context.newPage(), link = page.getByRole('link', { name: 'Privacy' });
-  try {
-    await page.goto(site.origin);
-    await page.evaluate(() => localStorage.setItem('hikite.last', JSON.stringify([{ tool: 'groove', name: 'beat', at: 9 }])));
-    await page.reload();
-    await expect(link, 'in the note').toHaveCount(1);
-    await page.getByRole('button', { name: 'Close the last file' }).click();
-    await page.getByRole('button', { name: 'Close this note' }).click();
-    for (const again of [false, true]) {
-      if (again) await page.reload();
-      await expect(page.getByRole('link', { name: 'All formats' })).toBeAttached();
-      await expect(page.locator('#last')).toBeHidden();
-      await expect(page.locator('#free')).toBeHidden();
-      await expect(link).toHaveCount(1);
-      await expect(link).toBeInViewport({ ratio: 1 });
-    }
-    for (const width of [320, 390, 1024, 1440]) for (const long of [false, true]) {
-      await page.setViewportSize({ width, height: viewport.height });
-      await page.reload();
-      await expect(page.getByRole('link', { name: 'All formats' })).toBeAttached();
-      if (long) await longer(page);
-      expect(await room(page), `${width} px${long ? ', longer words' : ''}`).toEqual([]);
-    }
-    await page.reload();
-    await link.click();
-    await expect(page).toHaveURL(/privacy\.html$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy');
-  } finally { await context.close(); site.close(); }
-});
-
 test('the X closes what one sees, and a message is no notice', async ({ browser }) => {
   const site = await planted([{ part: 'converter', id: 'planted', name: 'Photos', takes: ['image/png'], gives: ['image/jpeg'] }]);
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage();

@@ -16,6 +16,8 @@ claim:
 
 His approved text says: "Today this is a list of tools, and it opens no file." With the first converter (item 06) that is no longer true. The promise after it is still true: the work is done on the device and the file is not sent. Proposed: "Your files, and the names of the last ones that you opened, for the list Last on this device. When a tool opens a file, the work is done on your device and the file is not sent anywhere." and the rest as it is. Before the site goes public (26).
 
+Pedro, 29 December 2026: "When both notices on the homepage are closed they stau closed, the privacy agreement and other info live in a dedicated info page." That page is a row of the planner; the sentence goes with the text to wherever it stands then.
+
 ## For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
