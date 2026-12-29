@@ -41,11 +41,18 @@ for (const [screen, viewport] of Object.entries(SCREENS)) for (const colorScheme
       await context.setOffline(true);
       await page.reload({ waitUntil: 'networkidle' });
       expect(await page.locator('body').innerText()).toBe(words);
-      for (const home of HOMES.slice(1)) { await page.goto(`${site.origin}/${home}.html`); await expect(page.locator('.row').first(), `${home} with no network`).toBeVisible(); }
+      for (const home of HOMES.slice(1)) { await page.goto(`${site.origin}/${home}.html`); await expect(page.locator('main .row').first(), `${home} with no network`).toBeVisible(); }
       expect(bad, 'with no network').toEqual([]);
     } finally { await context.close(); site.close(); }
   });
 }
+
+test('no two things of a page have the same id: the bar comes into each page with its own', () => {
+  for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWith('.html'))) {
+    const ids = [...readFileSync(`dist/${file}`, 'utf8').matchAll(/<[^>]*\sid="([^"]+)"/g)].map(m => m[1]);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i), file).toEqual([]);
+  }
+});
 
 test('each page has the mark that keeps its words from the training of AI, and a link to the page about privacy', () => {
   const files = readdirSync('dist', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html'));
@@ -110,6 +117,46 @@ async function planted(tools) {
   return { origin: site.origin, end: () => { site.close(); rmSync(box, { recursive: true, force: true }); } };
 }
 const OFF = '[aria-disabled="true"]';
+const TOOLS = JSON.parse(readFileSync('dist/tools.json', 'utf8')).filter(t => t.part !== 'create');
+
+for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 844 }, desk: { width: 1440, height: 900 } })) test(`${screen}: a tool has the bar and the menu of the homes, in the same place and with the same look, and its ways go to the right pages`, async ({ browser }) => {
+  const site = await serve('dist');
+  // each tool on a device of its own, all at the same time: mostly a page waits, and the test stays inside its time also with many tools
+  await Promise.all(TOOLS.map(async ({ part, address: at }) => {
+  const context = await known(await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' })), page = await context.newPage(), { button, box } = menuOf(page), errors = [];
+  page.on('pageerror', e => { if (!/ViewTransition opt-in/.test(e.message)) errors.push(e.message); });
+  await page.route('**/groovebox/', r => r.fulfill({ body: 'groove' }));
+  // each part of the bar and of the open menu: its place, its colours and its letters
+  const look = () => page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); return [...document.querySelectorAll('header, header :is(.back, .here, form, input, button), #menu, #menu :is(h2, h3, a, button, li, .icon, .word)')].filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return [e.className?.baseVal ?? e.className, r.x, r.y, r.width, r.height, s.color, s.backgroundColor, s.font, s.letterSpacing, s.border].join(' '); }); });
+  await page.goto(`${site.origin}/converter.html`, { waitUntil: 'networkidle' });
+  await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
+  const lookOf = async at => { await page.goto(`${site.origin}/${at}`, { waitUntil: 'networkidle' }); await button.click(); await expect(box).toBeVisible(); return look(); };
+  {
+    const home = await lookOf(`${part}.html`);
+    expect(home.length).toBeGreaterThan(15);
+    expect(await lookOf(at), `${at} beside the home of its part`).toEqual(home);
+    const go = async () => { await page.goto(`${site.origin}/${at}`, { waitUntil: 'networkidle' }); };
+    await go();
+    await expect(page.locator('header button:visible, nav:visible'), 'one menu and no second navigation').toHaveCount(1);
+    await button.focus(); await page.keyboard.press('Enter');
+    await expect(box.getByRole('button', { name: 'Close the menu' })).toBeFocused();
+    await expect(page.locator('#last a')).toHaveText(['boat.heic', '<b>slow</b> one', 'flat']);
+    await page.keyboard.press('Escape');
+    await expect(box).toBeHidden(); await expect(button).toBeFocused();
+    for (const [name, url] of [['Privacy', /\/privacy\.html$/], ['Info', /\/info\.html$/], ['boat.heic', /\/pictures\/$/], ['<b>slow</b> one', /\/groovebox\/$/]]) { await go(); await button.click(); await box.getByRole('link', { name, exact: true }).click(); await expect(page).toHaveURL(url); }
+    await go(); await button.click(); await box.getByRole('button', { name: 'Take flat off the list' }).click();
+    expect(await page.evaluate(() => localStorage.getItem('hikite.last'))).not.toContain('flat');
+    await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
+    await go(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/${part}\\.html$`));
+    const ask = page.getByRole('combobox', { name: 'What do you need?' });
+    await go(); await ask.fill('typeface'); await page.getByRole('option').first().click(); await expect(page).toHaveURL(/\/fnt\/$/);
+    await go(); await ask.fill('heic to jpeg'); await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG'); await ask.press('Enter'); await expect(page).toHaveURL(/\/pictures\/$/);
+  }
+  expect(errors).toEqual([]);
+  await context.close();
+  }));
+  site.close();
+});
 
 test('hikiteOS: the three doors, the six apps of create at their addresses, and the rest is off and says so', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 1440, height: 900 } })), tools = JSON.parse(readFileSync('dist/tools.json', 'utf8'));
@@ -119,7 +166,9 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   await expect(create.locator('a[href^="../"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
   expect((await create.locator('a[href^="../"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
-  for (const name of ['HEIC to JPEG later', 'Word to PDF later', 'Text later']) await expect(page.getByRole('link', { name, exact: true, disabled: true })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/');
+  for (const name of ['Word to PDF later', 'Text later']) await expect(page.getByRole('link', { name, exact: true, disabled: true })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'PDF', exact: true }), 'on since the first editor').toHaveAttribute('href', /.+/);
   await expect(page.getByRole('button', { name: 'Open a file', exact: true }), 'on since the first converter').toBeEnabled();
   await page.goto(`${site.origin}/create.html`);
   await expect(page.locator('.apps a[href]')).toHaveCount(6);
@@ -132,9 +181,9 @@ test('what is off takes no press and no key, and its words can be read', async (
   try {
     for (const home of HOMES) {
       await page.goto(`${site.origin}/${home}.html`);
-      await expect(page.locator('.row').first()).toBeVisible();
+      await expect(page.locator('main .row').first()).toBeVisible();
       const off = page.locator(`main ${OFF}, main :disabled`), many = await off.count(), url = page.url();
-      expect(many, home).toBe({ index: 3, converter: 18, editor: 5, create: 1 }[home]);
+      expect(many, home).toBe({ index: 2, converter: 15, editor: 4, create: 1 }[home]);
       let opened = 0; page.on('filechooser', () => opened++);
       for (let i = 0; i < many; i++) {
         const one = off.nth(i);
@@ -258,7 +307,7 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
       await expect(box, 'not closed yet: it is there again').toBeVisible();
       await close(page, box);
       await expect(box).toBeHidden();
-      for (const home of HOMES) { await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' }); await expect(page.locator('.row').first()).toBeAttached(); await expect(page.locator('dialog[open]'), `${way}: never again, ${home}`).toHaveCount(0); }
+      for (const home of HOMES) { await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' }); await expect(page.locator('main .row').first()).toBeAttached(); await expect(page.locator('dialog[open]'), `${way}: never again, ${home}`).toHaveCount(0); }
       await context.close();
     }
     site.close();
@@ -378,7 +427,7 @@ test('no home holds a notice or a word on privacy, and the panels have the whole
     await page.setViewportSize({ width, height });
     await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
     const at = `${home}, ${width} px`, words = await page.locator('body').innerText();
-    await expect(page.locator('.row:visible').first(), at).toBeVisible();
+    await expect(page.locator('main .row:visible').first(), at).toBeVisible();
     expect(words, at).not.toMatch(/priva|account|your device|this device|cup\.png|until you say so|goes on in the next/i);
     await expect(page.locator('dialog:visible, [popover]:visible, [role="status"]:visible'), at).toHaveCount(0);
     const panels = await page.locator('.doors, .apps').boundingBox(), act = await page.locator('#main').boundingBox(), bar = await page.locator('header').boundingBox();
@@ -390,18 +439,17 @@ test('no home holds a notice or a word on privacy, and the panels have the whole
   await page.close(); site.close();
 });
 
-// The first paragraph is proposed (item 60): Pedro has not read this. The rest is approved.
-test('info: the proposed first words, then only words that Pedro said yes to, and each licence whole', async ({ browser }) => {
+test('info: only words that Pedro said yes to, and each licence whole', async ({ browser }) => {
   const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 390, height: 844 } }), plain = t => t.replace(/\s+/g, ' ').trim();
   await page.goto(`${site.origin}/privacy.html`);
   const copyright = await page.locator('section', { has: page.getByRole('heading', { name: 'Copyright' }) }).innerText();
   await page.goto(`${site.origin}/info.html`);
   expect(await page.locator('section', { has: page.getByRole('heading', { name: 'Copyright' }) }).innerText()).toBe(copyright);
-  expect((await page.locator('section').evaluateAll(all => all.slice(0, 4).map(s => s.innerText))).map(plain)).toEqual([`hikite opens, changes and makes files in the browser. The work is done on your device. The name is Japanese: the pull of a sliding door. Free tools for files, in the browser. ${LINE} Privacy`, 'converter Any file into another one.',
+  expect((await page.locator('section').evaluateAll(all => all.slice(0, 4).map(s => s.innerText))).map(plain)).toEqual([`Free tools for files, in the browser. ${LINE} Privacy`, 'converter Any file into another one.',
     'editor Change what is in the file. The original stays as it is until you say so.', 'create Make something new. What you make in one goes on in the next: a beat into a film, a font onto a poster.']);
-  await expect(page.locator('summary')).toHaveText(['hikite', 'jSquash', 'libwebp', 'DM Sans', 'Space Mono', 'UPNG', 'pako', 'pdf-lib.js', 'Standard Fonts', 'tslib', 'Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms']);
+  await expect(page.locator('summary')).toHaveText(['hikite', 'libheif', 'jSquash', 'libwebp', 'Liberation Sans', 'DM Sans', 'Space Mono', 'UPNG', 'pako', 'pdf-lib.js', 'Standard Fonts', 'tslib', 'Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms']);
   const texts = await page.locator('details pre').evaluateAll(all => all.map(p => p.textContent));
-  expect(texts.map(plain)).toEqual(['LICENSE', 'converter/pictures/webp/LICENSE-jSquash.txt', 'converter/pictures/webp/LICENSE-libwebp.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt', ...['UPNG', 'pako', 'pdf-lib.js', 'standard-fonts', 'tslib'].map(n => `kit/pdf-lib/LICENSE-${n}.txt`), ...['Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms'].map(n => `kit/pdfjs/LICENSE-${n}.txt`)].map(f => plain(readFileSync(f, 'utf8'))));
+  expect(texts.map(plain)).toEqual(['LICENSE', 'converter/pictures/libheif/LICENSE-libheif.txt', 'converter/pictures/libwebp/LICENSE-jSquash.txt', 'converter/pictures/libwebp/LICENSE-libwebp.txt', 'editor/fill-pdf/face/OFL-liberation-sans.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt', ...['UPNG', 'pako', 'pdf-lib.js', 'standard-fonts', 'tslib'].map(n => `kit/pdf-lib/LICENSE-${n}.txt`), ...['Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms'].map(n => `kit/pdfjs/LICENSE-${n}.txt`)].map(f => plain(readFileSync(f, 'utf8'))));
   await page.locator('summary').first().press('Enter');
   await expect(page.locator('details pre').first()).toBeVisible();
   for (const width of [320, 390, 1440]) { await page.setViewportSize({ width, height: 844 }); expect(await room(page), `${width} px`).toEqual([]); }

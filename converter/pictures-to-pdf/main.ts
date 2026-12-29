@@ -62,7 +62,7 @@ async function make({ goal, leaves, off, step }: Job<Picture>): Promise<Result> 
 }
 
 pagesPage<Picture>({
-  id: 'pictures-to-pdf', accept: 'image/jpeg,image/png,image/webp', many: true, result: resultPage,
+  id: 'pictures-to-pdf', accept: 'image/jpeg,image/png,image/webp', many: true, engines: ['pdf-lib', 'pdfjs'], result: resultPage,
   words: { choose: 'Choose pictures', more: 'Add pictures', hint: 'Give one picture or more from this list. They stay on your device.', working: () => 'Making the PDF. Then it is opened once, to check it. The pictures stay as they are.' },
   goals: PAPERS,
   read: open,

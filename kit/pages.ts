@@ -5,10 +5,11 @@ import '../lib/button.js';
 import '../lib/choice.js';
 import '../lib/page-strip.js';
 import '../lib/progress.js';
-import '../lib/top-bar.js';
 import { mount, sync } from '../lib/core.js';
 import { pagesNow, ticked } from '../lib/page-strip.js';
+import { bar as topBar, toolsOf } from './bar.ts';
 import { remember } from './last.ts';
+import { keep, offline } from './offline.ts';
 import { count } from './pages-words.ts';
 import { passed } from './pass.ts';
 import type { Size } from './pdf-read.ts';
@@ -37,6 +38,8 @@ export interface Tool<S extends Source> {
   read(file: File, off: AbortSignal): Promise<S>;
   about(goal: string, leaves: Leaf<S>[]): About;
   make(job: Job<S>): Promise<Result>;
+  /** The engines of tool.json that each work uses: they are kept for the next time, also with no network. */
+  engines: string[];
   /** The page of the result: a tool takes it itself, so that its look has the parts of it. */
   result: typeof resultPage;
 }
@@ -274,6 +277,7 @@ export function pagesPage<S extends Source>(own: Tool<S>): void {
     try {
       const made = await own.make({ goal, leaves: all, off: mine.signal, step: part => { if (mine === off && !mine.signal.aborted) walk(Math.min(.98, part)); } });
       if (mine !== off || mine.signal.aborted) return;
+      for (const engine of own.engines) keep(engine);
       walk(1, () => { if (mine === off && !mine.signal.aborted) void result.show(made).then(is => { if (is) { way.dataset.is = ''; go('result'); } }); });
     } catch (e) {
       if (mine !== off || mine.signal.aborted) return;
@@ -301,7 +305,8 @@ export function pagesPage<S extends Source>(own: Tool<S>): void {
   document.addEventListener('drop', e => { delete area.dataset.over; if (files(e)) { const had = e.defaultPrevented; e.preventDefault(); if (!had) void bring([...e.dataTransfer!.files]); } });
   document.addEventListener('paste', e => { const all = now() === 'result' ? [] : [...e.clipboardData?.files ?? []]; if (all.length) { e.preventDefault(); void bring(all); } });
   addEventListener('resize', () => tell());
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  void toolsOf('../').catch(() => null).then(tools => topBar(tools, '../'));
+  offline();
   // a file that a person chose in a home comes with the page
   void passed().then(from => { if (from && !sources.length && !reading) { given = from.name; void bring([from]); } });
 }

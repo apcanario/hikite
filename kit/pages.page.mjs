@@ -54,42 +54,57 @@ export async function openTool({ browser, site, id, expect, worker = '', ...more
 }
 export const near = (expect, a, b, by = 12) => { for (const [i, v] of b.entries()) expect(Math.abs(a[i] - v), `${a} is near ${b}`).toBeLessThanOrEqual(by); };
 
+/** What is wrong in the strip: two things to press with less than 8 px between them, and a picture that stands out of its tile. */
+const strip = page => page.locator('#strip').evaluate(strip => {
+  const all = [...strip.querySelectorAll('[data-el="bar"] button, [data-el="place"], [data-el="tile"]')].filter(e => e.checkVisibility()).map(e => [e.dataset.el, e.getBoundingClientRect()]), bad = [];
+  for (const [i, [a, x]] of all.entries()) for (const [b, y] of all.slice(i + 1)) { const over = Math.max(x.left - y.right, y.left - x.right), down = Math.max(x.top - y.bottom, y.top - x.bottom); if (Math.max(over, down) < 7.9) bad.push(`${a} and ${b}: ${Math.round(Math.max(over, down))} px`); }
+  for (const p of strip.querySelectorAll('[data-el="page"]')) { const a = p.getBoundingClientRect(), b = p.querySelector('canvas').getBoundingClientRect(); if (b.left < a.left || b.right > a.right || b.top < a.top || b.bottom > a.bottom) bad.push(`the picture of page ${p.textContent.trim()} stands out of its tile`); }
+  return bad;
+});
+
 /** The checks that hold for each tool that works on pages. `files`: samples that go in. `goal`: what is chosen for the work. */
 export function same({ test, expect, room, longer }, id, siteOf, { files, goal }) {
-  for (const colorScheme of ['light', 'dark']) test(`${colorScheme}: each screen fits the window, nothing is cut with words 40 percent longer, and two things in the strip have 8 px between them`, async ({ browser }) => {
+  // one page goes through all screens at each size: light and dark, and the words made longer and put back, are looked at in the same place, for the suite has 10 minutes on GitHub
+  test('light and dark: each screen fits the window, nothing is cut with words 40 percent longer, and two things in the strip have 8 px between them', async ({ browser }) => {
     test.setTimeout(120_000);
-    const t = await openTool({ browser, site: siteOf(), id, expect, colorScheme }), bad = { name: 'no.txt', buffer: Buffer.from('Dear Mr Almeida') };
-    // the dark has the same places as the light, so four sizes are enough there
-    for (const [width, height] of [[320, 640], [390, 844], [1024, 540], [1440, 900], ...colorScheme === 'light' ? [[360, 560], [768, 1024]] : []]) {
-      await t.page.setViewportSize({ width, height });
-      for (const long of [false, true]) for (const last of ['start', 'unread', 'ready', 'result']) {
-        // words that were made longer stay so: then the page begins anew. Without that the screens follow each other
-        if (long || last === 'start') { await t.page.reload(); await expect(t.main).toBeVisible(); }
-        if (last === 'unread') { await t.give(bad); await t.at('unread'); }
-        if (last === 'ready' || last === 'result' && long) { await t.give(...files); await t.at('ready'); await t.goal(goal); await t.tick(1).check(); }
-        if (last === 'result') await t.work();
-        if (long) await longer(t.page);
-        const name = `${last}, ${width} by ${height}${long ? ', longer words' : ''}`;
-        // what scrolls in its own place is not cut
-        expect.soft(await room(t.page), name).toEqual([]);
-        await expect.soft(last === 'result' ? t.page.getByRole('button', { name: /^Save/ }) : t.main, name).toBeInViewport({ ratio: .99 });
-        if (last === 'ready') expect.soft(await t.page.locator('#strip').evaluate(strip => {
-          const all = [...strip.querySelectorAll('[data-el="bar"] button, [data-el="place"], [data-el="tile"]')].filter(e => e.checkVisibility()).map(e => [e.dataset.el, e.getBoundingClientRect()]), near = [];
-          for (const [i, [a, x]] of all.entries()) for (const [b, y] of all.slice(i + 1)) { const over = Math.max(x.left - y.right, y.left - x.right), down = Math.max(x.top - y.bottom, y.top - x.bottom); if (Math.max(over, down) < 7.9) near.push(`${a} and ${b}: ${Math.round(Math.max(over, down))} px`); }
-          for (const p of strip.querySelectorAll('[data-el="page"]')) { const a = p.getBoundingClientRect(), b = p.querySelector('canvas').getBoundingClientRect(); if (b.left < a.left || b.right > a.right || b.top < a.top || b.bottom > a.bottom) near.push(`the picture of page ${p.textContent.trim()} stands out of its tile`); }
-          return near;
-        }), name).toEqual([]);
+    const bad = { name: 'no.txt', buffer: Buffer.from('Dear Mr Almeida') }, sizes = [[320, 640], [360, 560], [390, 844], [768, 1024], [1024, 540], [1440, 900]];
+    await Promise.all([0, 1].map(async half => {
+      const t = await openTool({ browser, site: siteOf(), id, expect });
+      for (const [width, height] of sizes.filter((_, i) => i % 2 === half)) {
+        await t.page.setViewportSize({ width, height });
+        await t.page.reload(); await expect(t.main).toBeVisible();
+        for (const screen of ['start', 'unread', 'ready', 'result']) {
+          if (screen === 'unread') { await t.give(bad); await t.at('unread'); }
+          if (screen === 'ready') { await t.give(...files); await t.at('ready'); await t.goal(goal); await t.tick(1).check(); }
+          if (screen === 'result') await t.work();
+          for (const long of [false, true]) {
+            if (long) { await t.page.evaluate(() => { const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); window.words = []; while (walk.nextNode()) window.words.push([walk.currentNode, walk.currentNode.data]); }); await longer(t.page); }
+            for (const colorScheme of ['light', 'dark']) {
+              await t.page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+              const name = `${screen}, ${width} by ${height}, ${colorScheme}${long ? ', longer words' : ''}`;
+              // what scrolls in its own place is not cut
+              expect.soft(await room(t.page), name).toEqual([]);
+              await expect.soft(screen === 'result' ? t.page.getByRole('button', { name: /^Save/ }) : t.main, name).toBeInViewport({ ratio: .99 });
+              if (screen === 'ready') expect.soft(await strip(t.page), name).toEqual([]);
+            }
+            if (long) await t.page.evaluate(() => { for (const [node, data] of window.words) node.data = data; });
+          }
+        }
       }
-    }
-    expect(t.errors).toEqual([]);
-    await t.close();
+      expect(t.errors).toEqual([]);
+      await t.close();
+    }));
   });
 
   test('once it was used it works with no network', async ({ browser }) => {
     const t = await openTool({ browser, site: siteOf(), id, expect, serviceWorkers: 'allow' });
     await t.page.evaluate(() => navigator.serviceWorker.ready);
+    const kept = () => t.page.evaluate(async () => { const all = []; for (const key of await caches.keys()) for (const r of await (await caches.open(key)).keys()) if (/pdf\.min|pdf\.worker|pdf-lib|cmaps/.test(r.url)) all.push(r.url.split('/').pop().split('.')[0]); return [...new Set(all)]; });
     await t.page.reload({ waitUntil: 'networkidle' });
+    expect([await kept(), t.asked.filter(u => /pdf\.min|pdf-lib|cmaps/.test(u))], 'a first visit gets no engine').toEqual([[], []]);
     await t.give(...files); await t.at('ready'); await t.work();
+    await expect.poll(async () => (await kept()).includes('pdf'), { timeout: 20_000 }).toBe(true);
+    await t.page.waitForTimeout(500);
     await t.context.setOffline(true);
     await t.page.reload({ waitUntil: 'networkidle' });
     await t.give(...files); await t.at('ready'); await t.work();

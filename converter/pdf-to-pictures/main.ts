@@ -1,5 +1,6 @@
 // The pages of a PDF as pictures. The screens are kit/pages.ts; here is what is said and what is done.
 import { Failed, pagesPage, type Job } from '../../kit/pages.ts';
+import { keep } from '../../kit/offline.ts';
 import { count, newName, numbered } from '../../kit/pages-words.ts';
 import { small } from '../../kit/pdf-read.ts';
 import { isSame } from '../../kit/pdf-same.ts';
@@ -18,7 +19,7 @@ async function write(canvas: HTMLCanvasElement, kind: Kind, off: AbortSignal): P
   try {
     return await new Promise<Blob>((ok, no) => {
       off.addEventListener('abort', () => no(off.reason), { once: true });
-      worker.onmessage = ({ data }: MessageEvent<Blob | null>) => data ? ok(data) : no(new Failed('There is not enough room in this browser for a picture of this size.'));
+      worker.onmessage = ({ data }: MessageEvent<Blob | null>) => { if (data) { keep('libwebp'); ok(data); } else no(new Failed('There is not enough room in this browser for a picture of this size.')); };
       worker.onerror = () => no(new Failed('This browser cannot write WebP.'));
       worker.postMessage({ data, width, height, quality: QUALITY * 100 }, [data.buffer]);
     });
@@ -48,7 +49,7 @@ async function make({ goal, leaves, off, step }: Job<PdfSource>): Promise<Result
 }
 
 pagesPage<PdfSource>({
-  id: 'pdf-to-pictures', accept: 'application/pdf,.pdf', many: false, result: resultPage,
+  id: 'pdf-to-pictures', accept: 'application/pdf,.pdf', many: false, engines: ['pdfjs'], result: resultPage,
   words: { choose: 'Choose a PDF', more: 'Another file', hint: 'Give a PDF from this device. It stays on your device.', working: goal => `Making ${NAME[goal as Kind]}. Each picture is opened once, to check it. The PDF stays as it is.` },
   goals: Object.entries(NAME).map(([value, name]) => ({ value, name })),
   read: (file, off) => readPdf(file, off),

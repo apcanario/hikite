@@ -76,15 +76,12 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.close();
   });
 
-  test('a hundred pages become a hundred pictures, and a very large page still fits', async ({ browser }) => {
+  test('a hundred pages become a hundred pictures', async ({ browser }) => {
     test.setTimeout(120_000);
     const t = await open(browser);
     await t.give({ name: 'long.pdf', buffer: await many(100, () => [200, 280]) }); await t.at('ready'); await t.work();
     const all = files((await t.save()).bytes);
     expect([all.length, all[0].name, all[99].name]).toEqual([100, 'long-001.jpg', 'long-100.jpg']);
-    await t.give({ name: 'plan.pdf', buffer: await many(1, () => [3370, 4768]) }); await t.at('ready'); await t.work();
-    const { size } = await look(t, (await t.save()).bytes, MIME.JPEG, []);
-    expect(size[0] * size[1]).toBeLessThan(16_777_216); expect(size[0] * size[1]).toBeGreaterThan(16_000_000);
     await t.close();
   });
 

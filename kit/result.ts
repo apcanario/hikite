@@ -19,6 +19,10 @@ export interface Result {
   lost: string[];
   /** Both are pictures that a browser shows: then the door lies over them. */
   seen: boolean;
+  /** Pictures that stand in for them on the door, for a type that no browser draws, as HEIC and TIFF. Save and the next steps take the file itself. */
+  look?: { file?: Blob; was?: Blob };
+  /** For a file that is no picture, as a PDF: a picture of the new one and one of the original, and a name for each. The door lies over these, and all of each is seen. */
+  pages?: { pictures: [Blob, Blob]; names: [string, string] };
 }
 /** `show` waits until both pictures can be drawn, and gives false when hide() or a newer result came before that. */
 export interface ResultPage { show(result: Result): Promise<boolean>; hide(): void }
@@ -32,8 +36,8 @@ const PAGE = `<div class="view"><div data-part="compare" data-el="compare"><div 
 <div class="foot"><div class="facts" role="group" aria-label="The new file"><h2></h2><p class="data"></p><p class="lost"></p><p class="said"></p></div>
 <button type="button" data-part="button" data-kind="main" data-wide value="save"></button><div class="steps"></div><button type="button" data-part="button" class="line" value="another">Another file</button></div>`;
 
-/** Makes the page over `over`, the box with the tool, and keeps it closed. `id`: that of the tool. `another` gets the file that a person drops here, or nothing: then the tool opens its window for files. */
-export function resultPage(over: HTMLElement, { id, another }: { id: string; another: (file?: File) => void }): ResultPage {
+/** Makes the page over `over`, the box with the tool, and keeps it closed. `id`: that of the tool. `another` gets the file that a person drops here, or nothing: then the tool opens its window for files. `back`: for a tool where one can go on with the same file, the words of that line and what it does. */
+export function resultPage(over: HTMLElement, { id, another, back }: { id: string; another: (file?: File) => void; back?: { words: string; go: () => void } }): ResultPage {
   const page: HTMLElement = Object.assign(document.createElement('section'), { className: 'result', innerHTML: PAGE, hidden: true, ariaLabel: 'The result' });
   const live = Object.assign(document.createElement('p'), { className: 'result-live' });
   live.setAttribute('role', 'status');
@@ -104,6 +108,12 @@ export function resultPage(over: HTMLElement, { id, another }: { id: string; ano
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
     say(`${saved++ ? 'Saved again' : 'Saved'}. Look for ${short(file.name)} in your downloads. It stays here too, until you leave.`);
   }
+  if (back) {
+    const line = Object.assign(document.createElement('button'), { type: 'button', className: 'line', value: 'back', textContent: back.words });
+    line.dataset.part = 'button';
+    line.addEventListener('click', back.go);
+    at('[value="another"]').before(line);
+  }
   // back from the next tool: the browser can bring this page as it was
   addEventListener('pageshow', e => { if (e.persisted && result) say(checked); });
   save.addEventListener('click', keep);
@@ -117,27 +127,30 @@ export function resultPage(over: HTMLElement, { id, another }: { id: string; ano
     async show(next) {
       const { file, was, size, lost } = next, name = nameOf(file.type), old = nameOf(was.type), mine = result = next;
       saved = 0; free();
-      let { seen } = next;
+      const { pages } = next;
+      let seen = next.seen || !!pages;
       if (seen) {
         // what this browser cannot draw is saved all the same: then its type stands there in large letters
-        seen = await draw([file, was]);
+        seen = await draw(pages?.pictures ?? [next.look?.file ?? file, next.look?.was ?? was]);
         if (mine !== result) return false;
         if (!seen) free();
       }
       const high = over.querySelector<HTMLElement>('[data-el="area"]')?.offsetHeight ?? 0, focus = over.contains(document.activeElement) || page.contains(document.activeElement);
       const fresh = blank.cloneNode(true) as HTMLElement;
       door.replaceWith(fresh); door = fresh;
+      const [first, second] = pages?.names ?? [name, old];
+      door.toggleAttribute('data-whole', !!pages);
       door.hidden = !seen; at('.kind').hidden = seen; at('.kind').textContent = name;
       if (seen) {
-        for (const [i, [box, alt]] of [['first', `The new ${name}`], ['second', `The original ${old}`]].entries()) { pictures[i]!.alt = alt!; at(`[data-el="${box}"]`).replaceChildren(pictures[i]!); }
-        at('[data-el="first-name"]').textContent = name; at('[data-el="second-name"]').textContent = old;
-        door.ariaLabel = `${name} and ${old}`; at('[data-el="line"]').ariaLabel = `The door between the new ${name} and the original ${old}`;
+        for (const [i, [box, alt]] of [['first', `The new ${name}`], ['second', pages ? 'The original' : `The original ${old}`]].entries()) { pictures[i]!.alt = alt!; at(`[data-el="${box}"]`).replaceChildren(pictures[i]!); }
+        at('[data-el="first-name"]').textContent = first; at('[data-el="second-name"]').textContent = second;
+        door.ariaLabel = `${first} and ${second}`; at('[data-el="line"]').ariaLabel = `The door between the new ${name} and the original${pages ? '' : ` ${old}`}`;
       }
       at('h2').textContent = short(file.name); at('h2').title = file.name;
       at('.data').textContent = [name, size, sizeOf(page, file.size)].filter(Boolean).join(', ');
       const loss = lost.length ? `Lost: ${lost.join('. ')}.` : 'Nothing is lost.';
       at('.lost').textContent = loss;
-      said.textContent = checked = `Opened and checked. The original is not changed.${seen ? ` Slide the door to see the ${old}.` : ''}`;
+      said.textContent = checked = `Opened and checked. The original is not changed.${seen ? ` Slide the door to see the ${second}.` : ''}`;
       save.textContent = `Save ${name}`;
       drawSteps(next);
       if (!tools.length) void known.then(() => { if (mine === result && tools.length) drawSteps(mine); });

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LINES } from './planned.ts';
-import { accept, front, search, shown, toolFor, ways, type Tool } from './tools.ts';
+import { accept, front, search, shown, toolFor, ways, type Tool } from './shown.ts';
 
 const tool = (part: string, id: string, more: Partial<Tool> = {}): Tool => ({ part, id, name: id, does: `does ${id}`, words: [id], address: `${id}/`, ...more });
 const pictures = tool('converter', 'pictures', { takes: ['image/jpeg', 'image/png'], gives: ['image/jpeg', 'image/png'] });

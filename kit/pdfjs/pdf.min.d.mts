@@ -6,7 +6,7 @@ export class PDFWorker { constructor(options: { port: Worker; verbosity?: number
 export interface Viewport { width: number; height: number; scale: number; rotation: number; transform: number[]; }
 /** One place of a form, or another note on a page. What each kind has: the source of pdf.js, core/annotation.js. */
 export interface Annotation {
-  id: string; subtype: string; dest?: unknown; action?: string; inReplyTo?: string; rect: number[]; rotation?: number; hidden?: boolean; readOnly?: boolean; required?: boolean; password?: boolean;
+  id: string; subtype: string; dest?: unknown; action?: string; inReplyTo?: string; rect: number[]; rotation?: number; hidden?: boolean; fieldFlags?: number; readOnly?: boolean; required?: boolean; password?: boolean;
   fieldType?: 'Tx' | 'Btn' | 'Ch' | 'Sig' | null; fieldName?: string; fieldValue?: unknown; alternativeText?: string;
   multiLine?: boolean; comb?: boolean; maxLen?: number; textAlignment?: number | null; defaultAppearanceData?: { fontSize: number; fontName: string; fontColor: Uint8ClampedArray | null };
   checkBox?: boolean; radioButton?: boolean; pushButton?: boolean; exportValue?: string; buttonValue?: string; combo?: boolean; multiSelect?: boolean; options?: { exportValue: string; displayValue: string }[];

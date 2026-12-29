@@ -1,9 +1,9 @@
 {
   "id": "pictures",
   "name": "pictures",
-  "does": "JPEG, PNG and WebP turn into each other",
-  "words": ["picture", "photo", "image", "jpeg", "jpg", "png", "webp", "convert", "screenshot"],
-  "takes": ["image/jpeg", "image/png", "image/webp"],
-  "gives": ["image/jpeg", "image/png", "image/webp"],
-  "load": ["libwebp"]
+  "does": "HEIC, JPEG, PNG, WebP, TIFF and BMP turn into each other, or into a PDF",
+  "words": ["picture", "photo", "image", "iphone", "heic", "heif", "jpeg", "jpg", "png", "webp", "tiff", "tif", "bmp", "pdf", "convert", "screenshot", "scan"],
+  "takes": ["image/heic", "image/heif", "image/jpeg", "image/png", "image/webp", "image/tiff", "image/bmp"],
+  "gives": ["image/jpeg", "image/png", "image/webp", "image/tiff", "image/bmp", "application/pdf"],
+  "load": ["libheif", "libwebp"]
 }

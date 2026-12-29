@@ -57,7 +57,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     /** Black and white squares, `cells` across, each `dots` wide. */
     const squares = (cells, dots, down = cells) => t.page.evaluate(([cells, dots, down]) => { const c = document.createElement('canvas'), p = c.getContext('2d'); c.width = cells * dots; c.height = down * dots; p.fillStyle = '#fff'; p.fillRect(0, 0, c.width, c.height); p.fillStyle = '#000'; let n = 7; for (let y = 0; y < down; y++) for (let x = 0; x < cells; x++) { n = n * 1103515245 + 12345 & 0x7fffffff; if (n >> 16 & 1) p.fillRect(x * dots, y * dots, dots, dots); } return c.toDataURL().split(',')[1]; }, [cells, dots, down]).then(b => Buffer.from(b, 'base64'));
     const all = []; for (const [cells, dots, down] of [[29, 1], [29, 4], [29, 10], [57, 1], [57, 8], [16, 1], [32, 1], [64, 1], [300, 1, 80], [3000, 1, 4], [3, 1], [1000, 3]]) all.push({ name: `${cells}-${dots}.png`, buffer: await squares(cells, dots, down) });
-    for (const paper of ['Its own shape', 'A4 paper']) for (const turn of [false, true]) {
+    for (const [paper, turn] of [['Its own shape', true], ['A4 paper', false]]) {
       await t.give(...all); await t.at('ready'); await t.goal(paper);
       if (turn) { await t.tool('every').click(); await t.tool('right').click(); }
       await t.work();

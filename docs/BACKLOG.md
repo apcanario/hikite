@@ -35,10 +35,6 @@ Minutes: 3
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
 
-### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page)
-
-HEIC: libheif, LGPL, as a file of its own that can be replaced. A real iPhone photo is a sample: it has tiles. TIFF and BMP: a small reader before a large engine.
-
 ### 10-psd-the-flat-picture-and-each-layer · PSD: the flat picture and each layer (S · blocked by 07-the-result-page)
 
 ag-psd (MIT), tested on 28 December with a made file. A PSD without its flat picture says so.
@@ -91,10 +87,6 @@ People look for the task and not for the suite. No page is written by hand.
 
 Never done for any test up to now. Memory of large files too.
 
-### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 08-pdf-pages-in-and-out, 33-armory-stage-box-with-handles-page-strip-signatu)
-
-"Just that, nothing more." Tested on 28 December: fields, text on top and Portuguese accents work with pdf-lib. It needs a font of its own, for letters such as the Polish ones. A real form from an office is a sample.
-
 ### 24-hikite-editor-date-and-sign-a-pdf · hikite editor: date and sign a PDF (S · blocked by 23-hikite-editor-fill-in-a-pdf-form)
 
 The signature is a picture and no certified one, and the page says so. Tested in the research.
@@ -135,15 +127,13 @@ Minutes: about 10
 
 Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. A tool with the result page (item 07) has compare from `kit/result.ts`, so no comment is needed there any more; a page with buttons alone still has the fault. If armory draws the button from names first (AR-22, item 38), this is over.
 
-### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S)
-
-Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
-
 ### 50-two-tools-for-one-file-ask-what-it-becomes · Two tools for one file: ask what it becomes (S)
 
 Found in HK-28. The homes pass a file to the first tool that takes it, converters before editors. With one tool for a format that is right. With two (JPEG to PNG, JPEG to PDF), or a PDF that one can convert or sign, the second is found only by the search. The approved answer is the screen "can become" of `design/tries/file-first/`. Together with item 07, before the second tool for one format.
 
-HK-08 (29 December 2026): now it is so. The home says that a JPEG becomes a PDF too, and a press on JPEG opens `pictures`, which does not do that. The way to the PDF is the search, the list of tools in hikiteOS, or the next step after a result.
+HK-09 (29 December 2026): HEIC, TIFF, BMP and PDF of one page went into `converter/pictures/`, as the approved page shows them, so each format still has one tool.
+
+HK-08 (29 December 2026): JPEG, PNG and WebP go to a second tool now, `pictures-to-pdf`, for many pictures in one PDF; the home opens `pictures`, which makes a PDF of one. A PDF goes to `pdf-to-pictures` in the converter; `join-pdf` takes it too. The others are found by the search, by the list in hikiteOS, in the editor ("Join and split") and as the next step after a result.
 
 ### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S)
 
@@ -213,7 +203,7 @@ Found in HK-28. 1: the part `doors` keeps one open and closes the rest. The appr
 
 Found in HK-43. The page info stands with approved lines only: those of the homes, the copyright and the licences. Proposed words stand in the pull request of HK-43, under The words.
 
-HK-08 (29 December 2026): the proposed words stand at the top of the page info now, word for word. **Pedro has not read this.** The item stays open for his yes, before the site goes public.
+HK-08 (29 December 2026): the proposed words are not in the page. **Pedro has not read this**, and each merge publishes. With his yes they go in by a row of their own.
 
 #### For Pedro
 Device: phone or computer.
@@ -223,9 +213,17 @@ Paste: "Yes to the words of the page info", or your own words.
 You see: the page info with these words.
 Minutes: 2
 
-### 61-one-menu-in-the-tool-pages-too · One menu in the tool pages too (S)
+### 80-tiff-as-a-fax-ccitt-g3-and-g4 · TIFF as a fax: CCITT G3 and G4 (S)
 
-Found in HK-43. A tool page has its own bar (converter/pictures/): on a phone a button Menu with All tools and Privacy, and no recent files and no Info. The pages privacy and info have a bar with the name only.
+Found in HK-09. The reader of TIFF (`converter/pictures/tiff.ts`) names this kind and refuses it: "packed as a fax". Offices scan black and white pages so. The two code tables and a row that is written from the row before it, no engine.
+
+### 81-a-tiff-or-a-heic-with-many-pictures-all-of-them · A TIFF or a HEIC with many pictures: all of them, or a choice (S)
+
+Found in HK-09. Today only the first one goes, and the page says so before the work. PDF is the goal where it hurts: a scan of ten pages gives a PDF of one. Fits with 08.
+
+### 82-a-real-photo-of-an-iphone-through-the-converter · A real photo of an iPhone through the converter (S)
+
+Found in HK-09. The sample `tiles.heic` has the tiles, the turn and the words of such a photo, and is made by a script. Never put a private photo into the repo. Fits with 22.
 
 ### 90-a-pdf-with-a-password-ask-for-it · A PDF with a password: ask for it (S)
 
@@ -233,11 +231,19 @@ Found in HK-08. The page says that the PDF is locked and names a way on. pdf.js 
 
 ### 91-one-reader-of-pictures-and-one-libwebp-in-kit · One reader of pictures and one libwebp in kit (S)
 
-Found in HK-08. converter/pictures/file.ts and converter/pictures-to-pdf/picture.ts read the same bytes for other questions, and libwebp lies in converter/pictures/webp/ and in kit/webp/. A tool may not change another one, so they stand beside each other.
+Found in HK-08. converter/pictures/file.ts and converter/pictures-to-pdf/picture.ts read the same bytes for other questions, and libwebp lies in converter/pictures/libwebp/ and in kit/libwebp/. A tool may not change another one, so they stand beside each other.
 
 ### 92-from-the-result-back-to-the-pages · From the result back to the pages (S)
 
 Found in HK-08. The pages are still there under the result, but no line leads back. HK-23 builds such a line in kit/result.ts (back); the three PDF tools can use it.
+
+### 95-fill-in-a-pdf-that-is-locked-against-changes · Fill in a PDF that is locked against changes (M · blocked by 23-hikite-editor-fill-in-a-pdf-form)
+
+Found in HK-23. pdf-lib cannot write in a file that is encrypted, also when it opens with no password. Many forms of offices are so: they allow to fill in and forbid other changes (sample: editor/fill-pdf/samples/dd-0293-locked.pdf). Today the page says it plainly and stops. The key for an empty password can be worked out in the browser; what the maker allows (the bits of /P) must be read first and kept to.
+
+### 96-fill-in-a-pdf-the-words-of-the-page-for-a-screen · Fill in a PDF: the words of the page for a screen reader (S)
+
+Found in HK-23. The page of a PDF is a picture (canvas): its fields are read aloud by their names under it, but the words of the page are not. pdf.js gives the words with their places.
 
 ## Done
 
@@ -256,6 +262,12 @@ What was found, and what was proposed first:
 
 Proposed: "Your files. The work is done on your device, and no file is sent anywhere. When you open a file from the home, or send a result on to another tool, your browser keeps a copy until the tool takes it. A copy that no tool takes is deleted when you next pass on a file, if it is more than a day old. The names of the last twelve files that you opened are kept too, each with its tool and the time, for the list in the menu, and you can take each one off. Your browser also remembers that you closed the first note. The files of the home, and of each tool that you open, are kept so that they open with no network. To delete all of this, clear the data of the site. That also deletes what my other apps at the same address keep."
 
+### 61-one-menu-in-the-tool-pages-too · One menu in the tool pages too (S · closed 2026-12-29)
+
+Found in HK-43. A tool page has its own bar (converter/pictures/): on a phone a button Menu with All tools and Privacy, and no recent files and no Info. The pages privacy and info have a bar with the name only.
+
+HK-09 (29 December 2026): one bar in `kit/`, with the search, used by the homes and by each tool. The pages privacy and info keep their bar with the name only.
+
 ### 43-the-page-about-privacy-says-that-hikite-opens-no · The page about privacy says that hikite opens no file (S · closed 2026-12-29)
 
 His approved text says: "Today this is a list of tools, and it opens no file." With the first converter (item 06) that is no longer true. The promise after it is still true: the work is done on the device and the file is not sent. Proposed then, and replaced by the words of HK-44 (below): "Your files, and the names of the last ones that you opened, for the list Last on this device. When a tool opens a file, the work is done on your device and the file is not sent anywhere." and the rest as it is. Before the site goes public (26).
@@ -266,6 +278,8 @@ HK-43 (29 December 2026): the list Last on this device stands in the menu, twelv
 
 HK-44 (29 December 2026) takes this work out of this item: the paragraph "What stays on your device" is written new, with the site at a web address, in its pull request. Pedro said yes to its first words on 29 December 2026: "Privacy text ok" (relayed by the conductor). The same evening he said yes to more exact words, and those stand in the page: item 100.
 
+HK-09 (29 December 2026): one more sentence is not whole now: "The files of the page are kept so that it opens with no network." An engine, as the one for HEIC, is kept only after its first use. Still true for the page itself.
+
 #### For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
@@ -273,6 +287,10 @@ Button: none, it is a message.
 Paste: "Yes to the new words of the page about privacy", or your own words for them.
 You see: nothing new, for the words stand in the page already; this item closes.
 Minutes: 2
+
+### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S · closed 2026-12-29)
+
+Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
 
 ### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S · closed 2026-12-29)
 
@@ -335,6 +353,16 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 33-armory-stage-box-with-handles-page-strip-signatu · closed 2026-12-29)
+
+"Just that, nothing more." Tested on 28 December: fields, text on top and Portuguese accents work with pdf-lib. It needs a font of its own, for letters such as the Polish ones. A real form from an office is a sample.
+
+Done in HK-23: `editor/fill-pdf/`. A form with fields, and one with lines only, by finger, mouse and key. Its blocker 08 was lifted by the planner: the two were built side by side. Open, as items of their own: 95 (forms that are locked against changes) and 96 (the words of the page for a screen reader). A real phone with its keyboard, Safari, Firefox and Acrobat: 22.
+
+### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page · closed 2026-12-29)
+
+HEIC: libheif, LGPL, as a file of its own that can be replaced. A real iPhone photo is a sample: it has tiles. TIFF and BMP: a small reader before a large engine.
 
 ### 08-pdf-pages-in-and-out · PDF: pages in and out (M · blocked by 07-the-result-page · closed 2026-12-29)
 

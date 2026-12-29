@@ -14,4 +14,4 @@ claim:
 
 # One reader of pictures and one libwebp in kit
 
-Found in HK-08. converter/pictures/file.ts and converter/pictures-to-pdf/picture.ts read the same bytes for other questions, and libwebp lies in converter/pictures/webp/ and in kit/webp/. A tool may not change another one, so they stand beside each other.
+Found in HK-08. converter/pictures/file.ts and converter/pictures-to-pdf/picture.ts read the same bytes for other questions, and libwebp lies in converter/pictures/libwebp/ and in kit/libwebp/. A tool may not change another one, so they stand beside each other.

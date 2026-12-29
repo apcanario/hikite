@@ -36,7 +36,7 @@ async function make({ goal, leaves, off, step }: Job<PdfSource>): Promise<Result
 }
 
 pagesPage<PdfSource>({
-  id: 'join-pdf', accept: 'application/pdf,.pdf', many: true, result: resultPage,
+  id: 'join-pdf', accept: 'application/pdf,.pdf', many: true, engines: ['pdf-lib', 'pdfjs'], result: resultPage,
   words: { choose: 'Choose PDFs', more: 'Add a PDF', hint: 'Give one PDF or more from this device. They stay on your device.', working: () => 'Making the new PDF. Then it is opened once, to check it. The original stays as it is.' },
   goals: GOALS,
   read: (file, off) => readPdf(file, off, true),

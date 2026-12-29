@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { FORMATS } from '../src/planned.ts';
+import { FORMATS } from './planned.ts';
 import { nameOf, steps, type Tool } from './steps.ts';
 import { faults } from './tools.mjs';
 

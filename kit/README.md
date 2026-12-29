@@ -12,7 +12,7 @@ Each tool says what it is. The home, the search and the next step after a result
 | `words` | What people type to find it |
 | `takes`, `gives` | File types, as `image/heic`. Every pair must work. The same type to itself does not count. If a pair does not work, make two tools |
 | `next` | Optional: what a person reads when this tool is a next step after a result, as "Put it on a poster" |
-| `load` | The engines that come with the first use, never with the page |
+| `load` | The engines that come with the first use, never with the page. Each is the name of a folder, of the tool or of `kit/` when two tools use it, with the files as they came and their licences |
 | `address` | Only in `create/`: the app in its own repo, as `../vdo/` |
 
 `tools.mjs` checks all of this. A fault stops the build.
@@ -22,10 +22,23 @@ The homes show all that is planned, and what is not built is off: it says "later
 - **The converter:** each format that the tool takes, with what it gives; the formats it does not give yet stand behind "later". The line "HEIC to JPEG" in hikiteOS goes on with any tool that does that pair. "Open a file" and "Choose a file" go on with the first converter.
 - **The editor:** the line with the same `id` (`text`, `sign-pdf`, `join-pdf`, `sheets`, `slides`), also when the tool stands in `converter/`, as `join-pdf`. Any other id stands in the door of the first file that it takes. "Open a document" goes on too.
 - **create:** the line with the same `id`.
-- **No line for it?** It shows all the same, before the first line that is off, and the search finds it by its `words`. A line in `src/planned.ts` gives a place, an icon and a short text; no tool needs one.
+- **No line for it?** It shows all the same, before the first line that is off, and the search finds it by its `words`. A line in `planned.ts` gives a place, an icon and a short text; no tool needs one.
+
+`planned.ts` is that list: all that the approved pages show, in their order. It is no tool, and it says nothing of what works. `shown.ts` says what is on and what is off, from it and `tools.json`, and answers the search.
+
+## The bar and its menu
+One for the homes and for each tool: the way back, the name, the search, and one button that opens the menu from the side with the recent files, Privacy and Info. Its markup stands one time, in `bar.html`; the build puts it where a page says (`bar.mjs`).
+
+```html
+<!-- bar name="converter" as="p" root="../" back="../converter.html" to="converter" -->
+```
+- `name`: what stands in the bar. `as`: its element, `h1` when the page has no other. `root`: the way to the homes. `back` and `to`: where the arrow goes, and the name of that page.
+- The page takes in `bar.css` after `look.css`, and calls `bar(tools, '../')` with the list of `toolsOf('../')` (`bar.ts`). It calls `mount(document)` of `lib/core.js` itself. The search and the menu then work, also for a tool that comes later.
+- These ids are of the bar: `need`, `found`, `menu-open`, `menu`, `last`. A tool uses none of them; a test looks at that.
+- `lines.ts` draws a line with its icon and its sign, for the menu and the homes.
 
 ## Last on this device
-`last.ts`. The recent files, in the menu of the homes: seen only when there is one. The homes write the file that they give to a tool. A tool calls `remember('<its id>', '<name of the file or the work>')` for a file that a person opens in the tool itself, or a work that is saved. The newest stands first, twelve at the most, and a press opens the tool. The X of a line calls `forget(tool, name)`: the name goes from the device, until it is opened again. The key is `hikite.last`, a list of `{ tool, name, at }`: names only, no content. The name stays on the device, and the page about privacy says so. `hikite.closed` holds `{ free: true }` when the pop-up of the first opening was closed.
+`last.ts`. The recent files, in the menu: seen only when there is one. The homes write the file that they give to a tool. A tool calls `remember('<its id>', '<name of the file or the work>')` for a file that a person opens in the tool itself, or a work that is saved. The newest stands first, twelve at the most, and a press opens the tool. The X of a line calls `forget(tool, name)`: the name goes from the device, until it is opened again. The key is `hikite.last`, a list of `{ tool, name, at }`: names only, no content. The name stays on the device, and the page about privacy says so. `hikite.closed` holds `{ free: true }` when the pop-up of the first opening was closed.
 
 ## The result page
 `result.ts`, with `result.css`; the choice of the steps is `steps.ts`. The last screen of each tool: the door over the new file and the original, its name and measures, what was lost, Save, the next steps, another file. A second tool uses it with no change here (`result.page.mjs` plants one).
@@ -39,6 +52,9 @@ page.hide(); // when the next file comes
 - **The tool checks first:** the page says "Opened and checked", so `show` comes only after the tool has opened its own result. `file` is a `File` with its true type and a name that is not that of the original; `was` has its true type too.
 - `lost`: what this one file loses, in the words from before the work. Empty: "Nothing is lost."
 - `seen`: both are pictures. If this browser cannot draw one of them, the type stands there in large letters and Save works all the same. `show` gives false when `hide` or a newer result came first.
+- `look`: for a type that no browser draws (HEIC, TIFF, PDF), a picture of the new file and of the original for the door. Make that of the new file from what you opened to check it.
+- `pages`: for a file that is no picture, as a PDF: a picture of the new one and one of the original, with a name for each. The door lies over them, and all of each page is seen; `seen` is false then.
+- `back`, beside `another`: a line "Change it again" for a tool where one can go on with the same file. The tool gives the words and what it does.
 - `another` gets a file that is dropped or pasted, or nothing: then the tool opens its window for files. Until the next file is there, the result stays.
 - **The next steps** are read from `tools.json`: at most three tools whose `takes` has the type of the new file. First what the tool itself cannot do, then what takes just this type, then the order of the list. The tool of the result is no step, nor is the way back to the type of the original. A tool with no `takes` cannot get the file and is not shown: today that is so for all of create. An app of create that can take a file says so with `takes`.
 - The words: "Turn it into a PDF" for a converter, `next` when the tool has it, else "Open it in <name>". The file goes on by `pass.ts`; when that fails, the page stays and says so.
@@ -54,11 +70,14 @@ page.hide(); // when the next file comes
 ## Engines that more than one tool uses
 Each with its licences, `LICENSE-<name>.txt`, which the page info shows by itself. Not changed; the `.d.ts` beside each names only what hikite uses. A tool loads them with the first file (`?url` and `await import`), never with the page.
 - `pdf-lib/`: pdf-lib 1.17.1 (MIT) writes a PDF. Inside: pako (MIT and Zlib), UPNG (MIT), its standard fonts (MIT), tslib (0BSD). It cannot open a PDF that is locked.
-- `pdfjs/`: pdf.js 6.5.438 (Apache-2.0), the build for older browsers (`legacy/`), draws and reads a PDF. With it: the two decoders for scanned pages (JBIG2, OpenJPEG), two sign fonts of Foxit (BSD), and `cmaps.zip`, the maps of Adobe for letters of East Asia (BSD), 168 files in one, not packed. Left out: the file `qcms_bg.wasm`, and its **Liberation fonts, which are GPL** and not of this repo. A font that is not in a PDF is that of the device.
-- `webp/`: libwebp, as in `converter/pictures/webp/`, for a browser that cannot write WebP.
+- `pdfjs/`: pdf.js 6.5.438 (Apache-2.0), the build for older browsers, draws and reads a PDF. Inside: core-js and the small part that calls qcms (both MIT). With it: the two decoders for scanned pages (JBIG2, OpenJPEG) two sign fonts of Foxit (BSD), and `cmaps.zip`, the maps of Adobe for letters of East Asia that are not in the file (BSD), 168 files in one, not packed. Left out: the engine of qcms, and its **Liberation fonts, which are GPL** and not of this repo. A font that is not in a PDF is that of the device.
+- `libwebp/`: as in `converter/pictures/libwebp/`, for a browser that cannot write WebP.
 
 ## look/
 The fonts of the look, with their licences. `npm run look` copies them from `front/fonts/`, so a tool finds all that it needs in its own folder, in `kit/` and in `lib/`. The look itself stands in `look.css` beside each page: a new tool brings its own and changes no other.
+
+## With no network
+`offline.ts`. A page calls `offline()` when its first screen is drawn: its own files are kept, and it opens with no network from then on. The list of tools is kept too, and made fresh with each visit. The files of an engine that `load` names are not in that store. When an engine has done its work the tool calls `keep('<its name in load>')`, and it is kept too; a new build takes it over. The build finds the files of an engine by their bytes, so take them with `?url&no-inline`; it stops when it finds none. The shell itself: `tools/sw.js`, filled by `tools/site.mjs`.
 
 ## Storage
 All pages of one GitHub account share one storage. A tool keeps its things under `hikite.<id>`, and nothing else but `hikite.last`, by way of `last.ts`. The homes keep `hikite.closed`.

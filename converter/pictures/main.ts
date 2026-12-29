@@ -3,17 +3,19 @@ import '../../lib/button.js';
 import '../../lib/choice.js';
 import '../../lib/field.js';
 import '../../lib/progress.js';
-import '../../lib/top-bar.js';
 import { mount, sync } from '../../lib/core.js';
 import { sizeOf } from '../../lib/file-preview.js';
 import { arrived, failed, went } from '../../lib/upload.js';
 import { remember } from '../../kit/last.ts';
+import { bar, toolsOf } from '../../kit/bar.ts';
+import { keep, offline } from '../../kit/offline.ts';
 import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
-import { named, read, type Facts, type Kind } from './file.ts';
-import { about, count, isTooLarge, KINDS, NAME, newName, others, refusal } from './words.ts';
-import licence1 from './webp/LICENSE-jSquash.txt?url&no-inline';
-import licence2 from './webp/LICENSE-libwebp.txt?url&no-inline';
+import { named, type Facts, type Goal, type Kind } from './file.ts';
+import { about, count, isRead, isTooLarge, KINDS, NAME, newName, others, refusal, unread } from './words.ts';
+import licence1 from './libwebp/LICENSE-jSquash.txt?url&no-inline';
+import licence2 from './libwebp/LICENSE-libwebp.txt?url&no-inline';
+import licence3 from './libheif/LICENSE-libheif.txt?url&no-inline';
 import type { Answer, Ask } from './work.ts';
 
 type Now = 'start' | 'reading' | 'ready' | 'unread' | 'working' | 'result';
@@ -27,7 +29,7 @@ const CURVE = getComputedStyle(document.documentElement).getPropertyValue('--a-e
 
 /** The picture of the stage. It stands in the page only while there is one. */
 const photo = Object.assign(new Image(), { id: 'photo', alt: '' });
-let item: Item | null = null, facts: Facts | null = null, own = '', clear = false, to: Kind = 'image/png', turn = 0;
+let item: Item | null = null, facts: Facts | null = null, own = '', clear = false, to: Goal = 'image/jpeg', picked: Goal | null = null, look: Blob | undefined, turn = 0;
 let given = ''; // the name of the file that a home gave: the home has written it to the last list
 
 // ---- the movement: only edges move
@@ -93,10 +95,10 @@ const make = (tag: string, words: string, name = '') => Object.assign(document.c
 let worker: Worker | null = null;
 const rest = () => { worker?.terminate(); worker = null; };
 /** Asks the worker, and gives its answers. The one before is over: nobody waits for it. */
-function ask(question: Ask, heard: (answer: Answer) => void): void {
+function ask(question: Ask, heard: (answer: Exclude<Answer, { used: string }>) => void): void {
   rest();
   const mine = worker = new Worker(new URL('./work.ts', import.meta.url), { type: 'module' });
-  mine.onmessage = ({ data }: MessageEvent<Answer>) => { if (worker === mine) heard(data); };
+  mine.onmessage = ({ data }: MessageEvent<Answer>) => { if ('used' in data) keep(data.used); else if (worker === mine) heard(data); };
   mine.onerror = () => { if (worker === mine) heard({ bad: 'large' }); };
   mine.postMessage(question);
 }
@@ -136,20 +138,24 @@ async function take(next: Item): Promise<void> {
     // the first bytes say what it is: a film of 4 GB is not read for that
     const is = named(new Uint8Array(await next.file.slice(0, 1024).arrayBuffer()));
     if (mine !== turn) return;
-    if (!Object.values(NAME).includes(is)) return no(is, refusal(is, next.file.size));
-    const says = await read(new Uint8Array(await next.file.arrayBuffer()));
-    if (mine !== turn) return;
-    if (!says) return no(is, refusal(is, next.file.size));
-    if (isTooLarge(says)) return no(is, refusal(is, next.file.size, says));
-    const good = next.file.slice(0, next.file.size, says.type); // with its true type
-    ask({ do: 'look', file: good, alpha: says.alpha }, answer => {
+    if (!isRead(is)) return no(is, refusal(is, next.file.size));
+    let says: Facts | null = null;
+    ask({ do: 'look', file: next.file }, answer => {
+      if ('says' in answer) {
+        says = answer.says;
+        if (says && !says.not && !isTooLarge(says)) return; // it is opened now
+        rest();
+        return no(is, !says ? refusal(is, next.file.size) : says.not ? unread(says.not) : refusal(is, next.file.size, says));
+      }
       rest();
-      if (!('clear' in answer)) return no(is, refusal(is, next.file.size, 'bad' in answer && answer.bad === 'large' ? says : undefined));
+      if (!('clear' in answer)) return no(is, 'bad' in answer && answer.bad === 'heic' ? WHY.heic : refusal(is, next.file.size, 'bad' in answer && answer.bad === 'large' && says ? says : undefined));
+      if (!says) return;
+      const good = next.file.slice(0, next.file.size, says.type); // with its true type
       clearTimeout(slow);
-      facts = says; clear = answer.clear; own = is;
+      facts = says; clear = answer.clear; own = is; look = answer.view;
       at('nope').hidden = true;
-      show(good);
-      if (to === says.type) to = others(says.type)[0]!;
+      show(look ?? good);
+      to = picked && picked !== says.type ? picked : others(says.type)[0]!;
       become.replaceChildren(...others(says.type).map(k => { const b = make('button', NAME[k]) as HTMLButtonElement; b.type = 'button'; b.value = k; b.dataset.el = 'item'; b.setAttribute('aria-checked', String(k === to)); return b; }));
       sync(become);
       leaf.ariaLabel = 'Can become';
@@ -159,7 +165,7 @@ async function take(next: Item): Promise<void> {
     });
   } catch { if (mine === turn) no('', 'The browser could not read this file. Try it again, or copy it to this device first.'); }
 }
-function choose(kind: Kind): void {
+function choose(kind: Goal): void {
   if (!facts) return;
   to = kind;
   const { good, lost, no } = about(facts, clear, kind), name = make('p', NAME[kind], 'to'), words = make('div', '', 'why');
@@ -175,7 +181,9 @@ function choose(kind: Kind): void {
 }
 /** Opens the window with the files. A format shows only its own kind there; what comes in is judged by its bytes, never by its name.
     It is a window of its own: the input of the library keeps its file, and an input says nothing when the same file is picked twice. */
-function pick(kinds: Kind[]): void { picker.accept = kinds.join(); picker.click(); }
+function pick(kinds: Kind[]): void { picker.accept = kinds.map(k => ENDS[k] ?? k).join(); picker.click(); }
+/** Many devices have no type for these, so the ends of their names stand there too. */
+const ENDS: Partial<Record<Kind, string>> = { 'image/heic': 'image/heic,image/heif,.heic,.heif', 'image/tiff': 'image/tiff,.tif,.tiff', 'image/bmp': 'image/bmp,.bmp' };
 /** The library leaves out a file that it holds already. Here it is read again: it can become the other type now. */
 function isSame(f: File | undefined): f is File { const was = item?.file; return !!f && !!was && f.name === was.name && f.size === was.size && f.lastModified === was.lastModified; }
 function bring(one: File): void {
@@ -208,7 +216,7 @@ function walk(goal: number, end?: () => void): void {
   };
   tick(start);
 }
-const WHY = { broken: 'The browser could not open the picture.', large: 'There is not enough room in this browser for a picture of this size.', wrong: 'The new file was not right when it was opened again, so it is not kept.' };
+const WHY = { broken: 'The browser could not open the picture.', large: 'There is not enough room in this browser for a picture of this size.', wrong: 'The new file was not right when it was opened again, so it is not kept.', heic: 'The part that opens a HEIC did not load. Go online one time and try again: then it stays on this device.', webp: 'The part that writes a WebP did not load. Go online one time and try again: then it stays on this device.' };
 function back(why: string): void { stopWalk(); rest(); failed(item, why); go('ready'); way.removeAttribute('data-off'); }
 function start(): void {
   if (!item || !facts) return;
@@ -218,7 +226,7 @@ function start(): void {
   at('making').textContent = `Making ${name}. Then it is opened once, to check it. The ${own} stays as it is.`;
   went(item, 0);
   go('working');
-  ask({ do: 'turn', file: from.slice(0, from.size, facts.type), to }, answer => {
+  ask({ do: 'turn', file: from.slice(0, from.size, facts.type), to, clear, p3: facts.p3 }, answer => {
     if ('step' in answer) return walk(answer.step / 4);
     if ('bad' in answer) return back(`${WHY[answer.bad]} The original is not changed.`);
     if (!('done' in answer)) return;
@@ -226,7 +234,7 @@ function start(): void {
     walk(1, () => {
       if (!facts) return;
       const { lost } = about(facts, clear, to), was = from.slice(0, from.size, facts.type);
-      void result.show({ file: new File([answer.done], newName(from.name, to), { type: to }), was, size: `${count(answer.width)} by ${count(answer.height)}`, lost, seen: true }).then(is => { if (is) { arrived(item); go('result'); photo.remove(); } }); // one picture less in memory: show() brings it back
+      void result.show({ file: new File([answer.done], newName(from.name, to), { type: to }), was, size: `${count(answer.width)} by ${count(answer.height)}`, lost, seen: true, look: { file: answer.view, was: look } }).then(is => { if (is) { arrived(item); go('result'); photo.remove(); } }); // one picture less in memory: show() brings it back
     });
   });
 }
@@ -235,7 +243,7 @@ function start(): void {
 mount(document);
 tool.addEventListener('partchange', e => {
   const { what, items, value } = (e as CustomEvent).detail;
-  if (e.target === become) choose(value);
+  if (e.target === become) choose(picked = value);
   else if (what === 'add' && items[0]) queueMicrotask(() => void take(items[0]));
 });
 tool.addEventListener('click', e => {
@@ -246,8 +254,9 @@ tool.addEventListener('click', e => {
   else if (button.value === 'convert') start();
   else if (button.value === 'stop') back('Stopped. The original is not changed.');
 });
+void toolsOf('../').catch(() => null).then(tools => bar(tools, '../'));
 // the licences go out with the engine
-for (const href of [licence1, licence2]) document.head.append(Object.assign(document.createElement('link'), { rel: 'license', href }));
-if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+for (const href of [licence1, licence2, licence3]) document.head.append(Object.assign(document.createElement('link'), { rel: 'license', href }));
+offline();
 // a file that a person chose in a home comes with the page
 void passed().then(from => { if (from && !item) { given = from.name; bring(from); } });
