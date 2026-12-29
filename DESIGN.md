@@ -1,6 +1,6 @@
 # The look of hikite: the door
 
-Chosen by Pedro on 28 December 2026. The pictures: `design/approved/`. The page that works: `design/directions/B/`. The values stand in its `look.css` and in `design/directions/shared/base.css`; this page repeats none.
+Chosen by Pedro on 28 December 2026. The pictures: `design/approved/`. The parts to press: `front/example/`. The values stand in `front/design/tokens.json` and `front/theme.css`; this page repeats none. The first proposal, with older colours: `design/directions/B/`.
 
 ## Why it looks so
 A hikite is the pull of a sliding door. A screen is panels beside each other with one line from top to bottom. The line does the work: it runs over the photo as the progress, and then one slides it to compare.

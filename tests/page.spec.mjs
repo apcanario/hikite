@@ -56,7 +56,8 @@ test('the home shows each tool of tools.json, and the search finds one', async (
   site.close();
 });
 
-/** What is wrong with the room: a page that goes out at the side, words that are cut, and a target under 44 px. */
+/** What is wrong with the room: a page that goes out at the side, words that are cut at a side or at the foot, and a target under 44 px.
+    Not looked at: what only a screen reader hears; a closed door, which is cut on purpose; the pictures of `stage`; and the words of `call`, which are hidden while a file fills the place. */
 const room = page => page.evaluate(() => {
   const bad = [], name = e => `${e.dataset.el ?? e.localName} "${e.textContent.trim().slice(0, 30)}"`;
   if (document.documentElement.scrollWidth > innerWidth) bad.push(`the page goes ${document.documentElement.scrollWidth - innerWidth} px out at the side`);
@@ -66,6 +67,7 @@ const room = page => page.evaluate(() => {
     if (r.width < 2) continue;
     if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) {
       const range = document.createRange(); range.selectNodeContents(e); const w = range.getBoundingClientRect();
+      if (e.scrollHeight > e.clientHeight + 4 && /hidden|clip/.test(getComputedStyle(e).overflowY)) bad.push(`${name(e)} is cut at the foot`);
       if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || w.right > innerWidth + 1 || w.left < -1) bad.push(`${name(e)} is cut`);
     }
     if (e.matches('button, a[href], select, input:not([type="file"])') && Math.min(r.width, r.height) < 43.5) bad.push(`${name(e)}: ${Math.round(r.width)} by ${Math.round(r.height)} px`);
@@ -94,6 +96,10 @@ test('the bar: one button for the pages on a phone, the pages themselves on a de
     await pages.getByRole('link', { name: 'create' }).click();
     await expect(pages).toBeHidden();
     await expect(page.locator('#create')).toBeInViewport();
+    await page.getByLabel('What do you need?').fill('nothing like this');
+    await menu.click();
+    await pages.getByRole('link', { name: 'create' }).click();
+    await expect(page.locator('#create'), 'the search gives the section back').toBeInViewport();
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(site.origin);
@@ -147,7 +153,14 @@ test.describe('front/example/: the parts of the first converter', () => {
     const [is, off] = await veil();
     expect(is).toBe('work');
     expect(Math.abs(off), 'the edge stands where the work is').toBeLessThan(.02);
+    const go = page.getByRole('button', { name: 'Convert to JPEG' }), stop = page.getByRole('button', { name: 'Stop' });
+    await expect(go, 'while it works nothing is filled').toBeHidden();
+    await stop.click();
+    await expect(page.getByText('Stopped. The file is not changed')).toBeVisible();
+    await expect(stop).toBeDisabled();
+    await go.click();
     await expect(page.getByText('The JPEG is ready')).toBeVisible();
+    await expect(go).toBeVisible();
     await page.close();
   });
 });

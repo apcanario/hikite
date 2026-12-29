@@ -21,7 +21,7 @@ Two attributes are of hikite:
 - `data-section="convert | edit | make"` on a page or a box: coral, aqua or yellow-orange, on the filled action and on icons.
 - `data-wide` on the main button: from edge to edge, large words, an arrow at the end.
 
-Light and dark follow the device. `data-mode="light"` or `"dark"` on a box picks one.
+Light and dark follow the device. `data-mode="light"` or `"dark"` on a box picks one. All names begin again on such a box, so `data-section` stands on it or inside it, not round it.
 
 ## Change it
 Change `design/tokens.json` or `theme.css`, then `npm run look`, `npm run check` and the two checks of the toolkit, from a clone of it at the commit of `package.json` after `npm ci`:

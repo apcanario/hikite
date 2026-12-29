@@ -243,6 +243,7 @@
 :root:root:root :where([data-part="own-columns"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-size-title: 20px; --a-size: calc(15px - 1px * var(--a-dense)); }
 :root:root:root :where(:is([data-part="month"], [data-part="date-range"]) [data-el="day"]):where(:not([data-cell] *), [data-place] *, [data-place]) { font-family: var(--a-font-data); font-size: calc(15px - 2px * var(--a-dense)); letter-spacing: -.04em; }
 :root:root:root :where(:is([data-part="month"], [data-part="date-range"]) [data-el="day"]:not(:focus-visible)):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset -1px -1px var(--a-line); }
+:root:root:root :where([data-section="convert"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-accent: var(--theme-coral); --a-tone: var(--theme-i-coral); }
 :root:root:root :where([data-section="edit"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-accent: var(--theme-aqua); --a-tone: var(--theme-i-aqua); }
 :root:root:root :where([data-section="make"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-accent: var(--theme-sun); --a-tone: var(--theme-i-sun); }
 :root:root:root :where([data-part="button"][aria-pressed="true"]:not(:active)):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset 0 -3px var(--a-ink); }

@@ -4,7 +4,7 @@ import '../lib/top-bar.js';
 import { mount, sync } from '../lib/core.js';
 import { PARTS, SECTIONS, search, type Tool } from './tools.ts';
 
-const list = document.getElementById('list')!, ask = document.getElementById('ask') as HTMLInputElement, none = document.getElementById('none')!;
+const list = document.getElementById('list')!, ask = document.getElementById('ask') as HTMLInputElement, pages = document.getElementById('pages')!, none = document.getElementById('none')!;
 const make = (tag: string, text: string) => Object.assign(document.createElement(tag), { textContent: text });
 
 function draw(tools: Tool[]): void {
@@ -25,15 +25,20 @@ function draw(tools: Tool[]): void {
   none.hidden = tools.length > 0;
 }
 
+mount(document); // before the list comes: the menu works without it
 const tools = await fetch('./tools.json').then(r => r.json()) as Tool[];
 // the menu has the sections that hold a tool, and the page about privacy after them
-document.getElementById('pages')!.prepend(...Object.entries(PARTS).filter(([part]) => tools.some(t => t.part === part)).map(([part, name]) => {
+pages.prepend(...Object.entries(PARTS).filter(([part]) => tools.some(t => t.part === part)).map(([part, name]) => {
   const link = Object.assign(document.createElement('a'), { href: `#${part}`, textContent: name });
   link.dataset.el = 'link';
   return link;
 }));
-mount(document);
 sync(document.querySelector('[data-part="top-bar"]')!);
+// a section that the search has taken away comes back for the one who goes there
+pages.addEventListener('click', e => {
+  const goal = (e.target as Element).closest('a')?.getAttribute('href') ?? '';
+  if (goal.startsWith('#') && !document.querySelector(goal)) { ask.value = ''; sync(ask.form!); draw(tools); }
+});
 ask.form!.addEventListener('submit', e => e.preventDefault());
 ask.addEventListener('input', () => draw(search(tools, ask.value)));
 draw(search(tools, ask.value));

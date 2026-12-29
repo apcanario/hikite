@@ -444,6 +444,7 @@
 :root:root:root :where([data-part="own-columns"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-size-title: 20px; --a-size: calc(15px - 1px * var(--a-dense)); }
 :root:root:root :where(:is([data-part="month"], [data-part="date-range"]) [data-el="day"]):where(:not([data-cell] *), [data-place] *, [data-place]) { font-family: var(--a-font-data); font-size: calc(15px - 2px * var(--a-dense)); letter-spacing: -.04em; }
 :root:root:root :where(:is([data-part="month"], [data-part="date-range"]) [data-el="day"]:not(:focus-visible)):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset -1px -1px var(--a-line); }
+:root:root:root :where([data-section="convert"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-accent: var(--theme-coral); --a-tone: var(--theme-i-coral); }
 :root:root:root :where([data-section="edit"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-accent: var(--theme-aqua); --a-tone: var(--theme-i-aqua); }
 :root:root:root :where([data-section="make"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-accent: var(--theme-sun); --a-tone: var(--theme-i-sun); }
 :root:root:root :where([data-part="button"][aria-pressed="true"]:not(:active)):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset 0 -3px var(--a-ink); }
@@ -547,7 +548,7 @@ div:where([data-cell]) *, div:where([data-cell]) *::before, div:where([data-cell
 div:where([data-cell]) button, div:where([data-cell]) summary, div:where([data-cell]) input { font: inherit; letter-spacing: inherit; color: inherit; border-radius: 0; }
 div:where([data-cell]) button, div:where([data-cell]) summary { border: 0; background: none; cursor: pointer; touch-action: manipulation; user-select: none; }
 div:where([data-cell]) i { font-style: normal; pointer-events: none; }
-div:where([data-cell]) .room, div:where([data-cell]) .leaf, div:where([data-cell]) .plate { font: 400 16px/1.35 var(--face); color: var(--word); background: var(--around); --tone: var(--i-coral); }
+div:where([data-cell]) .room, div:where([data-cell]) .leaf, div:where([data-cell]) .plate { font: 400 16px/1.35 var(--face); color: var(--word); background: var(--around); --tone: var(--a-tone, var(--i-coral)); }
 div:where([data-cell]) .room { display: grid; align-content: center; padding: 14px 16px; overflow: hidden; }
 div:where([data-cell]) .name { font-weight: 300; font-size: 26px; line-height: 1.05; letter-spacing: -.04em; }
 div:where([data-cell]) .second { color: var(--soft); }
@@ -556,7 +557,7 @@ div:where([data-cell]) .second { color: var(--soft); }
 div:where([data-cell]) .press { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 4px 14px; border: 1px solid var(--seam); background: var(--field); }
 div:where([data-cell]) .set { display: flex; flex-wrap: wrap; padding: 0 1px 1px 0; } div:where([data-cell]) .set > .press { flex: 1 1 auto; margin: 0 -1px -1px 0; }
 @media (hover: hover) { div:where([data-cell]) .press:hover { background: color-mix(in srgb, var(--word) 12%, var(--field)); }}
-div:where([data-cell]) .main { background: var(--coral); border-color: var(--coral); color: var(--letter); font-size: 18px; letter-spacing: -.01em; } @media (hover: hover) { div:where([data-cell]) .main:hover { background: color-mix(in srgb, var(--coral) 76%, var(--handle)); }}
+div:where([data-cell]) .main { --full: var(--a-accent, var(--coral)); background: var(--full); border-color: var(--full); color: var(--letter); font-size: 18px; letter-spacing: -.01em; } @media (hover: hover) { div:where([data-cell]) .main:hover { background: color-mix(in srgb, var(--full) 76%, var(--handle)); }}
 div:where([data-cell]) .press:is([aria-pressed="true"], [aria-checked="true"]) { background: var(--big); box-shadow: inset 0 -4px var(--word); }
 @media (hover: hover) { div:where([data-cell]) .press:is([aria-pressed="true"], [aria-checked="true"]):hover { background: color-mix(in srgb, var(--word) 9%, var(--big)); }}
 div:where([data-cell]) .press:active, div:where([data-cell]) .press:is([aria-pressed="true"], [aria-checked="true"]):active { background: var(--word); border-color: var(--word); color: var(--around); box-shadow: none; }
