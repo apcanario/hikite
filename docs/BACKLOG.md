@@ -18,16 +18,18 @@ Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each
 The rows in the backlog of armory: AR-23.1 (doors, compare) and AR-23.2 (file preview, upload, progress). The planner reports each slice, and it is ticked here with its pull request:
 - [x] doors (AR-23.1, toolkit 188 by way of 193, 29 December 2026; Safari and Firefox not proved)
 - [x] compare (AR-23.1, the same)
-- [ ] file preview
-- [ ] upload: one file, paste, progress outside its row, save each or all
-- [ ] progress: gives its share to the look
+- [x] file preview (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+- [x] upload: one file, paste, progress outside its row, save each or all (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+- [x] progress: gives its share to the look (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+
+All five are in armory. Left: hikite takes them into `lib/`.
 
 ### 33-armory-stage-box-with-handles-page-strip-signatu · Armory: stage, box with handles, page strip, signature, undo (M · blocked by 32-armory-doors-compare-file-preview-upload-and-pro · waits for toolkit: the last armory slice, AR-18.46, is merged)
 
 Stage and box are built once, for PDF, slides, pictures and poster. rstr has tested code for the gestures: src/app/gesture.ts. Large picture (AR-18.35) should share its zoom. The planner cuts it into slices; stage first. Needed by item 23.
 
 The rows in the backlog of armory: AR-23.3 (stage), AR-23.4 (box with handles), AR-23.5 (page strip, signature) and AR-23.6 (undo). The planner reports each slice, and it is ticked here with its pull request:
-- [ ] stage
+- [x] stage (AR-23.3, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved). Its movement is one name, `--stage-glide`, that the theme of hikite can set
 - [ ] box with handles
 - [ ] page strip
 - [ ] signature

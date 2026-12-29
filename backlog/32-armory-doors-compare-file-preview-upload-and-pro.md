@@ -20,6 +20,8 @@ Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each
 The rows in the backlog of armory: AR-23.1 (doors, compare) and AR-23.2 (file preview, upload, progress). The planner reports each slice, and it is ticked here with its pull request:
 - [x] doors (AR-23.1, toolkit 188 by way of 193, 29 December 2026; Safari and Firefox not proved)
 - [x] compare (AR-23.1, the same)
-- [ ] file preview
-- [ ] upload: one file, paste, progress outside its row, save each or all
-- [ ] progress: gives its share to the look
+- [x] file preview (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+- [x] upload: one file, paste, progress outside its row, save each or all (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+- [x] progress: gives its share to the look (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+
+All five are in armory. Left: hikite takes them into `lib/`.
