@@ -17,3 +17,5 @@ claim:
 Pedro, 29 December 2026: "Now we just need to pick the color scheme for light and dark mode and the final font styles. Tomorrow". He chooses in the chat of the design stage, from pictures of the real screens.
 
 Fixed already: coral, aqua and yellow-orange for the sections ("Right"). To choose: the grounds, fields, lines and words in light and dark, the five colours of the lanes in groove, and the fonts with their sizes and weights. DM Sans is a working value.
+
+Done: the colours, "Stone and graphite" (29 December 2026). Open: the font styles.

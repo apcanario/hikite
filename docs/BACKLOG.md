@@ -157,6 +157,8 @@ Pedro, 29 December 2026: "Now we just need to pick the color scheme for light an
 
 Fixed already: coral, aqua and yellow-orange for the sections ("Right"). To choose: the grounds, fields, lines and words in light and dark, the five colours of the lanes in groove, and the fonts with their sizes and weights. DM Sans is a working value.
 
+Done: the colours, "Stone and graphite" (29 December 2026). Open: the font styles.
+
 ## Inbox
 
 ### 29-converter-give-the-file-first-and-it-says-what-i · Converter: give the file first, and it says what it can become (S)
