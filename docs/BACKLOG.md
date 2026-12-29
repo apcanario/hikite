@@ -15,23 +15,19 @@ Paste: "Begin the look of the six create apps, with groove."
 You see: later, pictures of groove in the new look, and then drawings of the other five for your yes.
 Minutes: 2
 
-### 43-the-page-about-privacy-says-that-hikite-opens-no · The page about privacy says that hikite opens no file (S · needs Pedro)
+### 101-a-change-of-only-icons-does-not-publish-the-site · A change of only icons does not publish the site (S · needs Pedro)
 
-His approved text says: "Today this is a list of tools, and it opens no file." With the first converter (item 06) that is no longer true. The promise after it is still true: the work is done on the device and the file is not sent. Proposed: "Your files, and the names of the last ones that you opened, for the list Last on this device. When a tool opens a file, the work is done on your device and the file is not sent anywhere." and the rest as it is. Before the site goes public (26).
+Found by the review of HK-44. `src/main.ts` takes its icons from `design/icons/line/`, but `.github/workflows/pages.yml` ignores all of `design/**`. A merge that changes only icons publishes nothing, and the old icons stay until the next merge of code. In `pages.yml` the line `design/**` becomes three: `design/approved/**`, `design/directions/**` and `design/tries/**`.
 
-Pedro, 29 December 2026: "When both notices on the homepage are closed they stau closed, the privacy agreement and other info live in a dedicated info page." That page is a row of the planner; the sentence goes with the text to wherever it stands then.
-
-HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. The page says nothing of these names yet; the proposed sentence does.
-
-HK-09 (29 December 2026): one more sentence is not whole now: "The files of the page are kept so that it opens with no network." An engine, as the one for HEIC, is kept only after its first use. Still true for the page itself.
+Until then: Actions, Deploy to GitHub Pages, Run workflow.
 
 #### For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
 Button: none, it is a message.
-Paste: "Yes to the new sentence of the page about privacy", or your own words for it.
-You see: the page about privacy with that sentence and a new date.
-Minutes: 2
+Paste: "Change pages.yml as item 101 says. I put the label guard-change on it."
+You see: a pull request that changes that one line.
+Minutes: 3
 
 ## Ready
 
@@ -95,10 +91,6 @@ People look for the task and not for the suite. No page is written by hand.
 
 Never done for any test up to now. Memory of large files too.
 
-### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 08-pdf-pages-in-and-out, 33-armory-stage-box-with-handles-page-strip-signatu)
-
-"Just that, nothing more." Tested on 28 December: fields, text on top and Portuguese accents work with pdf-lib. It needs a font of its own, for letters such as the Polish ones. A real form from an office is a sample.
-
 ### 24-hikite-editor-date-and-sign-a-pdf · hikite editor: date and sign a PDF (S · blocked by 23-hikite-editor-fill-in-a-pdf-form)
 
 The signature is a picture and no certified one, and the page says so. Tested in the research.
@@ -123,6 +115,10 @@ Two things from 29 December 2026, when Pedro took his address off the page about
 - [ ] The page has a way to write to him again: a law on privacy asks for a contact.
 - [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
 
+From HK-44, when the site got its address before this item:
+- [ ] Take `noindex` out: `tools/noindex.mjs`, its two uses in `vite.config.ts` and `tools/site.mjs`, step 6 of "Add a tool" in `AGENTS.md`, the test in `tests/address.page.mjs`, and the words about it in `README.md` and `docs/NEXT.md`.
+- [ ] Pages is on already then: only the visibility and the ruleset are left of the action below.
+
 #### For Pedro
 Device: laptop
 App: the browser, github.com/apcanario/hikite
@@ -134,6 +130,12 @@ Minutes: about 10
 ### 41-the-drawing-of-a-button-comes-only-with-a-part-t · The drawing of a button comes only with a part that holds one (S)
 
 Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. A tool with the result page (item 07) has compare from `kit/result.ts`, so no comment is needed there any more; a page with buttons alone still has the fault. If armory draws the button from names first (AR-22, item 38), this is over.
+
+### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S)
+
+Found by HK-44: "a door slides as DESIGN.md says" (tests/page.spec.mjs) was red one time in the whole suite, with 676.67 ms and not 680, and green in 8 runs alone and in 40 on the commit before.
+
+The cause, shown on 4d9c011: in some loads (2 of 60) `front/example/` slides its doors by itself, when the style is drawn before the code has set the open door. A press just before that slide ends turns it round, and Chromium then makes the new slide a little shorter (679.4 ms was measured). A person sees nothing of the difference, but may see the slide at the load. Look also if the homes do it.
 
 ## Inbox
 
@@ -223,17 +225,56 @@ Found in HK-09. Today only the first one goes, and the page says so before the w
 
 Found in HK-09. The sample `tiles.heic` has the tiles, the turn and the words of such a photo, and is made by a script. Never put a private photo into the repo. Fits with 22.
 
-### 83-the-test-of-the-door-in-front-example-fails-now · The test of the door in front/example fails now and then (S)
+### 95-fill-in-a-pdf-that-is-locked-against-changes · Fill in a PDF that is locked against changes (M · blocked by 23-hikite-editor-fill-in-a-pdf-form)
 
-Found in HK-09; the same on main at 4d9c011: 2 of 40 red, with 678.75 ms in place of 680. The browser makes a slide shorter when it turns back one that is not at its end, so perhaps the page still moves from its start when the test presses. Not proved. `tests/page.spec.mjs`, front/example.
+Found in HK-23. pdf-lib cannot write in a file that is encrypted, also when it opens with no password. Many forms of offices are so: they allow to fill in and forbid other changes (sample: editor/fill-pdf/samples/dd-0293-locked.pdf). Today the page says it plainly and stops. The key for an empty password can be worked out in the browser; what the maker allows (the bits of /P) must be read first and kept to.
+
+### 96-fill-in-a-pdf-the-words-of-the-page-for-a-screen · Fill in a PDF: the words of the page for a screen reader (S)
+
+Found in HK-23. The page of a PDF is a picture (canvas): its fields are read aloud by their names under it, but the words of the page are not. pdf.js gives the words with their places.
 
 ## Done
+
+### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · closed 2026-12-29)
+
+Found by HK-44, when each sentence of the paragraph "What stays on your device" was looked up in the code. Pedro said yes to more exact words on 29 December 2026 (relayed by the conductor), and they stand in `src/privacy.html`: "Your files. The work is done on your device, and no file is sent anywhere. To pass a file to a tool, your browser keeps a copy until the tool takes it. A copy that no tool takes goes when you pass on another file a day or more later. Your browser also keeps the names of the last twelve files that you opened, for the list in the menu, where you can take each one off. It keeps the pages too, so that they open with no network. To delete all of this, clear the data of the site. Careful: that also deletes what you saved in my other apps at this address, such as groove."
+
+What was found, and what was proposed first:
+
+- A copy is also kept when a result goes on to another tool (`kit/result.ts`), not only when a file is opened from the home. Today no tool takes a result, so it does not happen yet.
+- A copy that no tool takes stays. It goes the next time that a file is passed on, when it is more than a day old (`kit/pass.ts`).
+- With each name the id of the tool and the time are kept, twelve at the most (`kit/last.ts`). The browser also keeps that the first note was closed (`src/main.ts`). A name goes also with the X in the menu.
+- The files of the home are kept, and those of each tool from the day that it is opened. A person who only opened the page about privacy or the page info has nothing kept: those two start no shell.
+- All apps of apcanario.github.io share one place in the browser. To clear the data of the site also deletes what the six apps of create keep there.
+- The date of the page is 29 December 2026, also after this change of the same day. The page promises a new date for a new text.
+
+Proposed: "Your files. The work is done on your device, and no file is sent anywhere. When you open a file from the home, or send a result on to another tool, your browser keeps a copy until the tool takes it. A copy that no tool takes is deleted when you next pass on a file, if it is more than a day old. The names of the last twelve files that you opened are kept too, each with its tool and the time, for the list in the menu, and you can take each one off. Your browser also remembers that you closed the first note. The files of the home, and of each tool that you open, are kept so that they open with no network. To delete all of this, clear the data of the site. That also deletes what my other apps at the same address keep."
 
 ### 61-one-menu-in-the-tool-pages-too · One menu in the tool pages too (S · closed 2026-12-29)
 
 Found in HK-43. A tool page has its own bar (converter/pictures/): on a phone a button Menu with All tools and Privacy, and no recent files and no Info. The pages privacy and info have a bar with the name only.
 
 HK-09 (29 December 2026): one bar in `kit/`, with the search, used by the homes and by each tool. The pages privacy and info keep their bar with the name only.
+
+### 43-the-page-about-privacy-says-that-hikite-opens-no · The page about privacy says that hikite opens no file (S · closed 2026-12-29)
+
+His approved text says: "Today this is a list of tools, and it opens no file." With the first converter (item 06) that is no longer true. The promise after it is still true: the work is done on the device and the file is not sent. Proposed then, and replaced by the words of HK-44 (below): "Your files, and the names of the last ones that you opened, for the list Last on this device. When a tool opens a file, the work is done on your device and the file is not sent anywhere." and the rest as it is. Before the site goes public (26).
+
+Pedro, 29 December 2026: "When both notices on the homepage are closed they stau closed, the privacy agreement and other info live in a dedicated info page." That page is a row of the planner; the sentence goes with the text to wherever it stands then.
+
+HK-43 (29 December 2026): the list Last on this device stands in the menu, twelve names at the most, and each can be taken off. At that time the page said nothing of these names.
+
+HK-44 (29 December 2026) takes this work out of this item: the paragraph "What stays on your device" is written new, with the site at a web address, in its pull request. Pedro said yes to its first words on 29 December 2026: "Privacy text ok" (relayed by the conductor). The same evening he said yes to more exact words, and those stand in the page: item 100.
+
+HK-09 (29 December 2026): one more sentence is not whole now: "The files of the page are kept so that it opens with no network." An engine, as the one for HEIC, is kept only after its first use. Still true for the page itself.
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "Yes to the new words of the page about privacy", or your own words for them.
+You see: nothing new, for the words stand in the page already; this item closes.
+Minutes: 2
 
 ### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S · closed 2026-12-29)
 
@@ -300,6 +341,12 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 33-armory-stage-box-with-handles-page-strip-signatu · closed 2026-12-29)
+
+"Just that, nothing more." Tested on 28 December: fields, text on top and Portuguese accents work with pdf-lib. It needs a font of its own, for letters such as the Polish ones. A real form from an office is a sample.
+
+Done in HK-23: `editor/fill-pdf/`. A form with fields, and one with lines only, by finger, mouse and key. Its blocker 08 was lifted by the planner: the two were built side by side. Open, as items of their own: 95 (forms that are locked against changes) and 96 (the words of the page for a screen reader). A real phone with its keyboard, Safari, Firefox and Acrobat: 22.
 
 ### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page · closed 2026-12-29)
 

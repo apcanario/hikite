@@ -117,7 +117,7 @@ async function planted(tools) {
   return { origin: site.origin, end: () => { site.close(); rmSync(box, { recursive: true, force: true }); } };
 }
 const OFF = '[aria-disabled="true"]';
-const TOOLS = JSON.parse(readFileSync('dist/tools.json', 'utf8')).filter(t => t.part !== 'create').map(t => t.address);
+const TOOLS = JSON.parse(readFileSync('dist/tools.json', 'utf8')).filter(t => t.part !== 'create');
 
 for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 844 }, desk: { width: 1440, height: 900 } })) test(`${screen}: a tool has the bar and the menu of the homes, in the same place and with the same look, and its ways go to the right pages`, async ({ browser }) => {
   const site = await serve('dist'), context = await known(await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' })), page = await context.newPage(), { button, box } = menuOf(page), errors = [];
@@ -127,11 +127,11 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
   const look = () => page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); return [...document.querySelectorAll('header, header :is(.back, .here, form, input, button), #menu, #menu :is(h2, h3, a, button, li, .icon, .word)')].filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return [e.className?.baseVal ?? e.className, r.x, r.y, r.width, r.height, s.color, s.backgroundColor, s.font, s.letterSpacing, s.border].join(' '); }); });
   await page.goto(`${site.origin}/converter.html`, { waitUntil: 'networkidle' });
   await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
-  const looks = [];
-  for (const at of ['converter.html', ...TOOLS]) { await page.goto(`${site.origin}/${at}`, { waitUntil: 'networkidle' }); await button.click(); await expect(box).toBeVisible(); looks.push(await look()); }
-  expect(looks[0].length).toBeGreaterThan(15);
-  for (const one of looks) expect(one).toEqual(looks[0]);
-  for (const at of TOOLS) {
+  const lookOf = async at => { await page.goto(`${site.origin}/${at}`, { waitUntil: 'networkidle' }); await button.click(); await expect(box).toBeVisible(); return look(); };
+  for (const { part, address: at } of TOOLS) {
+    const home = await lookOf(`${part}.html`);
+    expect(home.length).toBeGreaterThan(15);
+    expect(await lookOf(at), `${at} beside the home of its part`).toEqual(home);
     const go = async () => { await page.goto(`${site.origin}/${at}`, { waitUntil: 'networkidle' }); };
     await go();
     await expect(page.locator('header button:visible, nav:visible'), 'one menu and no second navigation').toHaveCount(1);
@@ -144,7 +144,7 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
     await go(); await button.click(); await box.getByRole('button', { name: 'Take flat off the list' }).click();
     expect(await page.evaluate(() => localStorage.getItem('hikite.last'))).not.toContain('flat');
     await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
-    await go(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(/\/(converter|editor)\.html$/);
+    await go(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/${part}\\.html$`));
     const ask = page.getByRole('combobox', { name: 'What do you need?' });
     await go(); await ask.fill('typeface'); await page.getByRole('option').first().click(); await expect(page).toHaveURL(/\/fnt\/$/);
     await go(); await ask.fill('heic to jpeg'); await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG'); await ask.press('Enter'); await expect(page).toHaveURL(/\/pictures\/$/);
@@ -162,7 +162,8 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   expect((await create.locator('a[href^="../"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
   await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/');
-  for (const name of ['Word to PDF later', 'PDF to pictures later', 'Text later', 'PDF later']) await expect(page.getByRole('link', { name, exact: true, disabled: true })).toHaveCount(1);
+  for (const name of ['Word to PDF later', 'PDF to pictures later', 'Text later']) await expect(page.getByRole('link', { name, exact: true, disabled: true })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'PDF', exact: true }), 'on since the first editor').toHaveAttribute('href', /.+/);
   await expect(page.getByRole('button', { name: 'Open a file', exact: true }), 'on since the first converter').toBeEnabled();
   await page.goto(`${site.origin}/create.html`);
   await expect(page.locator('.apps a[href]')).toHaveCount(6);
@@ -177,7 +178,7 @@ test('what is off takes no press and no key, and its words can be read', async (
       await page.goto(`${site.origin}/${home}.html`);
       await expect(page.locator('main .row').first()).toBeVisible();
       const off = page.locator(`main ${OFF}, main :disabled`), many = await off.count(), url = page.url();
-      expect(many, home).toBe({ index: 4, converter: 16, editor: 6, create: 1 }[home]);
+      expect(many, home).toBe({ index: 3, converter: 16, editor: 5, create: 1 }[home]);
       let opened = 0; page.on('filechooser', () => opened++);
       for (let i = 0; i < many; i++) {
         const one = off.nth(i);
@@ -441,9 +442,9 @@ test('info: only words that Pedro said yes to, and each licence whole', async ({
   expect(await page.locator('section', { has: page.getByRole('heading', { name: 'Copyright' }) }).innerText()).toBe(copyright);
   expect((await page.locator('section').evaluateAll(all => all.slice(0, 4).map(s => s.innerText))).map(plain)).toEqual([`Free tools for files, in the browser. ${LINE} Privacy`, 'converter Any file into another one.',
     'editor Change what is in the file. The original stays as it is until you say so.', 'create Make something new. What you make in one goes on in the next: a beat into a film, a font onto a poster.']);
-  await expect(page.locator('summary')).toHaveText(['hikite', 'libheif', 'jSquash', 'libwebp', 'DM Sans', 'Space Mono']);
+  await expect(page.locator('summary')).toHaveText(['hikite', 'libheif', 'jSquash', 'libwebp', 'Liberation Sans', 'DM Sans', 'Space Mono', 'UPNG', 'pako', 'pdf-lib.js', 'Standard Fonts', 'tslib', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms']);
   const texts = await page.locator('details pre').evaluateAll(all => all.map(p => p.textContent));
-  expect(texts.map(plain)).toEqual(['LICENSE', 'converter/pictures/libheif/LICENSE-libheif.txt', 'converter/pictures/libwebp/LICENSE-jSquash.txt', 'converter/pictures/libwebp/LICENSE-libwebp.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt'].map(f => plain(readFileSync(f, 'utf8'))));
+  expect(texts.map(plain)).toEqual(['LICENSE', 'converter/pictures/libheif/LICENSE-libheif.txt', 'converter/pictures/libwebp/LICENSE-jSquash.txt', 'converter/pictures/libwebp/LICENSE-libwebp.txt', 'editor/fill-pdf/face/OFL-liberation-sans.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt', ...['UPNG', 'pako', 'pdf-lib.js', 'standard-fonts', 'tslib'].map(n => `kit/pdf-lib/LICENSE-${n}.txt`), ...['Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms'].map(n => `kit/pdfjs/LICENSE-${n}.txt`)].map(f => plain(readFileSync(f, 'utf8'))));
   await page.locator('summary').first().press('Enter');
   await expect(page.locator('details pre').first()).toBeVisible();
   for (const width of [320, 390, 1440]) { await page.setViewportSize({ width, height: 844 }); expect(await room(page), `${width} px`).toEqual([]); }
@@ -594,5 +595,7 @@ test.describe('front/example/: the parts of the first converter', () => {
 
 // The result page of all tools
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer });
+// The site in the folder /hikite/, as it is published
+(await import('./address.page.mjs')).default({ test, expect, serve, planted });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
 for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer });

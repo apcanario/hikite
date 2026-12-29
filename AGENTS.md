@@ -35,7 +35,8 @@ The text above this heading belongs to the shared process (toolkit `template/`).
 3. Its markup is that of armory (`data-part`, `lib/<part>.json`), and it links `./look.css`. `npm run look` makes that file from the parts that the page names. No colour and no font stands in a tool: names `--a-...` (`front/README.md`).
 4. It imports from its own folder, `kit/` and `lib/` only. An engine comes with the first use (`await import`), never with the page. It stands in a folder of its own that `load` names.
 5. Look inside each engine for its licence before it comes in: a package can say MIT and hold LGPL. AGPL never comes into this repo.
-6. A line in `docs/CHANGELOG.md`. You change no other tool, no home and no list: its `tool.json` turns it on (`kit/README.md`).
+6. The build writes `noindex` into its page (`tools/noindex.mjs`), until item 26. No `robots.txt` comes in: a machine that may not read a page does not see the `noindex`.
+7. A line in `docs/CHANGELOG.md`. You change no other tool, no home and no list: its `tool.json` turns it on (`kit/README.md`).
 
 ## Stack
 TypeScript, Vite, no framework. Types only (`erasableSyntaxOnly`): no `enum`, no `namespace`. npm, no workspaces.

@@ -1,21 +1,22 @@
 // Writes dist/: the home, then each tool by itself in dist/<id>/. A tool shares no built file with another one, so a new
 // tool changes no old one (tests/foundation.test.mjs). tools/build.mjs of the template builds one page only and is not used.
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { plugin as bar } from '../kit/bar.mjs';
 import { find } from '../kit/tools.mjs';
+import { plugin as noindex } from './noindex.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 const walk = d => readdirSync(d).sort().flatMap(f => statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]);
 
-/** The built files of each engine that a tool names in `load`: those with the bytes of a file in the folder of that engine. An engine that is not found stops the build, for it would come with the first visit. */
-function enginesOf(dir, tool, load) {
+/** The built files of each engine that a tool names in `load`: those with the bytes of a file in the folder of that engine, which lies in the tool or in kit/. An engine that is not found stops the build, for it would come with the first visit. */
+function enginesOf(dir, tool, kit, load) {
   const built = walk(dir).map(f => [f, readFileSync(f)]);
   return Object.fromEntries(load.map(name => {
-    const own = walk(join(tool, name)).map(f => readFileSync(f)), files = built.filter(([, bytes]) => own.some(o => o.equals(bytes))).map(([f]) => f);
+    const own = walk([tool, kit].map(d => join(d, name)).find(d => existsSync(d))).map(f => readFileSync(f)), files = built.filter(([, bytes]) => own.some(o => o.equals(bytes))).map(([f]) => f);
     if (!files.length) throw new Error(`${relative(here, tool)}: no file of the engine "${name}" is in the build as it is. Take it with ?url&no-inline`);
     return [name, files];
   }));
@@ -35,10 +36,10 @@ export async function buildTools(root, out) {
   mkdirSync(out, { recursive: true });
   for (const { part, id, load } of tools.filter(t => t.part !== 'create')) {
     await build({
-      root: join(root, part, id), configFile: false, base: './', logLevel: 'warn', plugins: [bar],
+      root: join(root, part, id), configFile: false, base: './', logLevel: 'warn', plugins: [bar, noindex],
       build: { outDir: join(out, id), emptyOutDir: true, modulePreload: { polyfill: false } },
     });
-    shell(join(out, id), enginesOf(join(out, id), join(root, part, id), load), ['../tools.json']);
+    shell(join(out, id), enginesOf(join(out, id), join(root, part, id), join(root, 'kit'), load), ['../tools.json']);
   }
   writeFileSync(join(out, 'tools.json'), JSON.stringify(tools, null, 1) + '\n');
   return tools;

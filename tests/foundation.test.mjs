@@ -64,7 +64,7 @@ test('an engine that `load` names stands in no list of the first visit, and what
   expect(Object.keys(later)).toEqual(['motor']);
   expect(later.motor.map(f => f.replace(/-[\w-]{8}\./, '.')).sort()).toEqual(['./assets/motor.js', './assets/motor.wasm']);
   writeFileSync(join(dir, 'tool.json'), readFileSync(join(dir, 'tool.json'), 'utf8').replace('"motor"', '"lost"'));
-  expect(() => find(one)).toThrow(/load: "lost" is no folder of this tool/);
+  expect(() => find(one)).toThrow(/load: "lost" is no folder of this tool, nor of kit\//);
 });
 
 /** The imports of one tool that leave its folder for something else than kit/ and lib/. */
