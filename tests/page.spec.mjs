@@ -202,6 +202,10 @@ test('the search finds what is there and names what comes later; what is off is 
   await page.goto(site.origin);
   await ask.fill('typeface');
   await expect(page.getByRole('option')).toHaveText([/^fonts Make your own typeface/]);
+  await ask.fill('mobi to epub');
+  await expect(page.getByRole('option').first()).toHaveText('MOBI to EPUB later');
+  await ask.press('Enter');
+  await expect(page.getByRole('option').first(), 'the first answer is off, so Enter opens nothing and the list stays').toBeVisible();
   await ask.fill('mobi epub');
   await expect(page.getByRole('option').first()).toHaveText('MOBI to EPUB later');
   await expect(page.getByRole('option').first()).toHaveAttribute('aria-disabled', 'true');
@@ -309,7 +313,39 @@ test('the homes fit the window, nothing is cut also with words 40 percent longer
       await longer(page);
       expect.soft(await room(page), `${at}, longer words`).toEqual([]);
     }
+    await page.evaluate(name => localStorage.setItem('hikite.last', JSON.stringify([1, 2, 3].map(at => ({ tool: 'groove', name: `${at} ${name}`, at })))), 'a long name of a work '.repeat(9));
+    for (const [width, height] of [[320, 640], [360, 560], [390, 844], [1024, 540], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(site.origin, { waitUntil: 'networkidle' });
+      await expect(page.locator('#last a').first()).toBeVisible();
+      await expect(page.locator('#main')).toBeInViewport({ ratio: 1 });
+      expect.soft(await page.evaluate(() => { const x = document.querySelector('#last .close').getBoundingClientRect(), a = document.querySelector('#last a').getBoundingClientRect(); return Math.min(x.right - a.left, a.right - x.left, x.bottom - a.top, a.bottom - x.top); }), `${width} by ${height} px: the X lies over no line`).toBeLessThan(2);
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThan(1);
+    }
   } finally { await page.close(); site.close(); }
+});
+
+test('the X closes what one sees, and a message is no notice', async ({ browser }) => {
+  const site = await planted([{ part: 'converter', id: 'planted', name: 'Photos', takes: ['image/png'], gives: ['image/jpeg'] }]);
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage();
+  try {
+    await page.goto(site.origin);
+    await page.evaluate(() => localStorage.setItem('hikite.last', JSON.stringify([{ tool: 'groove', name: 'beat', at: 9 }, { tool: 'planted', name: 'old.png', at: 1 }])));
+    await page.goto(`${site.origin}/converter.html`);
+    await expect(page.locator('#last a')).toHaveText(['old.png']);
+    await page.getByRole('button', { name: 'Close the last file' }).click();
+    await expect(page.locator('#last')).toBeHidden();
+    await page.goto(site.origin);
+    await expect(page.locator('#last a')).toHaveText(['beat']);
+    const window = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Open a file' }).click();
+    await (await window).setFiles({ name: 'a.fig', mimeType: '', buffer: Buffer.from('x') });
+    await expect(page.locator('#note')).toHaveText('hikite cannot read this file yet: a.fig');
+    await page.getByRole('button', { name: 'Close this note' }).click();
+    await page.reload();
+    await expect(page.locator('#note')).toHaveText('Free, no account. Your files stay on your device.');
+    await expect(page.locator('#note')).toBeVisible();
+  } finally { await page.context().close(); site.end(); }
 });
 
 test.describe('front/example/: the parts of the first converter', () => {

@@ -107,7 +107,6 @@ function files(tools: Tool[]): (only?: Way) => void {
   main.disabled = !on;
   const { off } = note.dataset;
   if (!takers.length && off && !('said' in note.dataset)) note.textContent = off;
-  const say = (text: string) => { if (free) free.hidden = false; note.textContent = text; note.dataset.said = ''; };
   const choose = (only?: Way) => { asked = only?.tool; input!.accept = accept(takers, only?.name); input!.value = ''; input!.click(); };
   if (on) main.addEventListener('click', () => choose());
   input?.addEventListener('change', async () => {
@@ -123,10 +122,11 @@ function files(tools: Tool[]): (only?: Way) => void {
 
 /** Two notices, each with an X: the last file, and the line "Free". What is closed stays closed on this device; the last file comes back with a newer one. */
 const CLOSED = 'hikite.closed';
-function closed(): { free?: boolean; last?: number } { try { return JSON.parse(localStorage.getItem(CLOSED) ?? '{}') ?? {}; } catch { return {}; } }
-function closes(box: HTMLElement, what: () => ReturnType<typeof closed>): void {
+function closed(): { free?: boolean; last?: Record<string, number> } { try { return JSON.parse(localStorage.getItem(CLOSED) ?? '{}') ?? {}; } catch { return {}; } }
+function closes(box: HTMLElement, what: () => ReturnType<typeof closed> | null): void {
   box.querySelector('.close')!.addEventListener('click', () => {
-    try { localStorage.setItem(CLOSED, JSON.stringify({ ...closed(), ...what() })); } catch { /* no storage: it is closed until the next load */ }
+    const more = what();
+    if (more) try { localStorage.setItem(CLOSED, JSON.stringify({ ...closed(), ...more })); } catch { /* no storage: it is closed until the next load */ }
     document.querySelector<HTMLElement>('.door [data-el="name"], .apps a')?.focus({ preventScroll: true });
     const gone = () => { box.hidden = true; box.classList.remove('goes'); };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return gone();
@@ -136,11 +136,16 @@ function closes(box: HTMLElement, what: () => ReturnType<typeof closed>): void {
   });
 }
 const free = document.getElementById('free'), lastBox = at('last');
-if (free) { free.hidden = !!closed().free; closes(free, () => ({ free: true })); }
-closes(lastBox, () => ({ last: Math.max(0, ...last().map(l => l.at)) }));
+/** A message takes the place of the line, also when that one is closed. Its X closes the message, and not the line for good. */
+function say(text: string): void { if (free) free.hidden = false; note.textContent = text; note.dataset.said = ''; }
+if (free) { free.hidden = !!closed().free; closes(free, () => 'said' in note.dataset ? null : { free: true }); }
 
+/** The works of this home, the newest first. */
+function worksOf(tools: Tool[]) {
+  return last().flatMap(l => { const tool = tools.find(t => t.id === l.tool && (home === 'os' || t.part === home)); return tool ? [{ ...l, tool }] : []; });
+}
 function lastOf(tools: Tool[], icon: (t: Tool) => string): void {
-  const all = last().flatMap(l => { const tool = tools.find(t => t.id === l.tool && (home === 'os' || t.part === home)); return tool ? [{ ...l, tool }] : []; }), own = all.filter(l => l.at > (closed().last ?? 0)).slice(0, 3);
+  const all = worksOf(tools), gone = closed().last ?? {}, own = all.filter(l => l.at > (gone[l.tool.part] ?? 0)).slice(0, 3);
   lastBox.querySelector('ul')!.replaceChildren(...own.map(l => { const li = row(l.name, l.tool.address, icon(l.tool)); li.dataset.section = PARTS.find(p => p.id === l.tool.part)!.section; return li; }));
   lastBox.hidden = !own.length;
   if (home === 'create' && all[0]) { main.disabled = false; main.dataset.long = ''; main.querySelector('span')!.textContent = `Go on with ${all[0].name}`; main.onclick = () => { location.href = all[0].tool.address; }; }
@@ -149,15 +154,15 @@ function lastOf(tools: Tool[], icon: (t: Tool) => string): void {
 function find(tools: Tool[]): void {
   const box = document.querySelector<HTMLFormElement>('[data-part="combobox"]')!, list = box.querySelector('ul')!;
   box.addEventListener('submit', e => e.preventDefault());
-  const go = (href?: string | null) => { if (href && !href.startsWith('later')) location.href = href; };
+  const go = (href?: string | null) => { if (href && !href.startsWith('later ')) location.href = href; };
   // only a press or Enter goes on. The part picks an answer too when a person leaves the field with all its words typed: that is no wish to leave the page
   list.addEventListener('click', e => go((e.target as Element).closest<HTMLElement>('[data-el="option"]')?.dataset.value));
   box.addEventListener('keydown', e => {
     const input = e.target as HTMLInputElement;
     if (e.key !== 'Enter' || e.isComposing || !input.value.trim()) return;
-    e.preventDefault(); e.stopPropagation(); // the list stays open when nothing in it is on
+    e.preventDefault(); e.stopPropagation(); // the list stays open when the first answer is off
     const marked = list.querySelector<HTMLElement>('[data-now]');
-    go(marked ? marked.dataset.value : search(tools, input.value).find(f => f.address)?.address);
+    go(marked ? marked.dataset.value : search(tools, input.value, 1)[0]?.address);
   });
   box.addEventListener('partchange', e => {
     const said = (e as CustomEvent<{ text?: string; value?: string; option?: HTMLElement; valid?: boolean }>).detail;
@@ -174,7 +179,7 @@ function find(tools: Tool[]): void {
   });
 }
 
-const tools: Tool[] = await fetch('./tools.json').then(r => r.json()).catch(() => { note.textContent = 'The list of tools did not load. Try it again.'; note.dataset.said = ''; return []; });
+const tools: Tool[] = await fetch('./tools.json').then(r => r.json()).catch(() => { say('The list of tools did not load. Try it again.'); return []; });
 const choose = files(tools);
 const iconOf = (t: Tool) => { const s = shown(t.part, tools).find(l => l.id === t.id), w = ways(tools).find(x => x.tool === t); return s?.icon ?? s?.door ?? w?.door ?? t.part; };
 const inDoor = (list: Shown[], id: string) => list.filter(l => l.door === id).map(l => row(l.name, l.address));
@@ -183,6 +188,8 @@ else if (home === 'converter') { const all = ways(tools); doorsOf(at('doors'), D
 else if (home === 'editor') { const all = shown('editor', tools); doorsOf(at('doors'), DOORS.editor, d => inDoor(all, d.id)); }
 else at('rows').replaceWith(Object.assign(make('ul', { class: 'apps' }, ...shown('create', tools).map(l => row(l.name, l.address, l.icon ?? 'create', l.does)))));
 lastOf(tools, iconOf);
+// by part: the X in one home does not close what stands in another one and was not seen here
+closes(lastBox, () => ({ last: { ...closed().last, ...Object.fromEntries(worksOf(tools).reverse().map(l => [l.tool.part, l.at])) } }));
 addEventListener('pageshow', e => { if (e.persisted) lastOf(tools, iconOf); }); // a person came back, and the browser kept the page as it was
 find(tools);
 mount(document);
