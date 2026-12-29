@@ -22,7 +22,7 @@ The rows in the backlog of armory: AR-23.1 (doors, compare) and AR-23.2 (file pr
 - [x] upload: one file, paste, progress outside its row, save each or all (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
 - [x] progress: gives its share to the look (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
 
-All five are in armory. Left: hikite takes them into `lib/`.
+All five are in armory. Left: AR-23.9, a check that doors, compare and file preview take their movement from names that a theme sets; and hikite takes the parts into `lib/`.
 
 ### 33-armory-stage-box-with-handles-page-strip-signatu · Armory: stage, box with handles, page strip, signature, undo (M · blocked by 32-armory-doors-compare-file-preview-upload-and-pro · waits for toolkit: the last armory slice, AR-18.46, is merged)
 
@@ -30,10 +30,10 @@ Stage and box are built once, for PDF, slides, pictures and poster. rstr has tes
 
 The rows in the backlog of armory: AR-23.3 (stage), AR-23.4 (box with handles), AR-23.5 (page strip, signature) and AR-23.6 (undo). The planner reports each slice, and it is ticked here with its pull request:
 - [x] stage (AR-23.3, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved). Its movement is one name, `--stage-glide`, that the theme of hikite can set
-- [ ] box with handles
+- [x] box with handles (AR-23.4, toolkit 207, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
 - [x] page strip (AR-23.5, toolkit 205, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
 - [x] signature (AR-23.5, toolkit 205, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
-- [ ] undo
+- [x] undo (AR-23.6, toolkit 207, 29 December 2026; the same)
 
 ## Ready
 

@@ -24,4 +24,4 @@ The rows in the backlog of armory: AR-23.1 (doors, compare) and AR-23.2 (file pr
 - [x] upload: one file, paste, progress outside its row, save each or all (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
 - [x] progress: gives its share to the look (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
 
-All five are in armory. Left: hikite takes them into `lib/`.
+All five are in armory. Left: AR-23.9, a check that doors, compare and file preview take their movement from names that a theme sets; and hikite takes the parts into `lib/`.

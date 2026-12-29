@@ -2,7 +2,7 @@
 
 NEXT: nothing needs Pedro now: he said yes to the privacy text on 29 December 2026. The rest waits for the armory slices: his word to the planner, 28 December 2026: "Continue slice order as is, hikite slices can come at the end, we'll need all of it anyway". The planner runs this board
 Order, by priority:
-1. Now: 02 (nightly run). After the last armory slice, AR-18.46: 32 (armory, five parts), 33 (armory, for the PDF tool)
+1. Now: 02 (nightly run). The ten armory parts are in main of toolkit (33 closed). Left of 32: AR-23.9 and the copy into `lib/`
 2. The first converter: 31 (the look as a front), 06 (pictures), 07 (the result page). No tool before the armory slices are finished
 3. What most people come for: 09 (HEIC), 08 (PDF pages), 21 (a page for each pair), 13 (DOCX), 28 (the homes)
 4. The first editor: 23 (fill in a PDF), 24 (sign it)
