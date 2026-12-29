@@ -16,4 +16,4 @@ claim:
 
 Pedro, 28 December 2026: "Some details need polishing, like the icons [...] some interactions". Known already: groove is too wide at 320 px; five strips are the limit on a phone. He names the details later.
 
-Done: the icons and the three section colours are approved (29 December 2026, `design/icons/line/`). Open: the interactions, and groove.
+Done: the icons and the three section colours are approved (29 December 2026, `design/icons/line/`). groove is approved too (29 December 2026, `design/approved/`). Open: the interactions; at 320 px five buttons of groove are 40 px wide.

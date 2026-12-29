@@ -22,3 +22,16 @@ All of 28 December 2026, UTC:
 - 22:25 Three looks, each from his own words: the ruled sheet, the sliding door of the name, the dial of the kuro apps. Same colours and words in all three, so that the idea is judged. (design/directions/README.md)
 - 22:40 He takes the door and corrects it: "Only main action should be filled". And the red point of the pull goes: "looks like record and not start or convert". (DESIGN.md)
 - 22:50 The door is tried on the whole family, from hikiteOS to groove: "this is the way to go and we can figure it out later". (design/tries/os/)
+
+The night of 28 to 29 December 2026, UTC. The chat and the pictures of every refused set: `conversations/4-design.md` and `pictures/` in the vault folder.
+- 22:56 A search for the parts that the library lacks: fourteen new ones and two changes. They go to the library first, so that every product gets them. (vault, components.md)
+- 00:36 Ten designers, ten icon systems, 330 icons. He refuses all ten in one line and says what he wants: "Single color [...] pops of color [...] Imediate to read the meaning or at least striking." (vault, RECORD)
+- 01:06 The next draft is worse, and he turns the table: "Please grill me to know what i want. Questions with multiple choice". Four rounds of buttons find more than ten systems did. (conversations/4)
+- 01:19 "I need to see them in context". From here every icon is judged inside a real screen, never on a sheet alone.
+- 01:21 Colour gets a job: coral converts, aqua edits, yellow-orange makes. (DESIGN.md)
+- 01:24 A rule of shape above the meaning fails: "Trying to hard to be artsy". The rule goes, the thing stays.
+- 01:29 **The agent misreads him:** "too generic" was one icon, and it drew all 24 again. The new set is dropped; five icons change, then three.
+- 01:33 "YES THIS IS IT!" The icons are locked. (design/icons/line/, design/approved/icons.png)
+- 01:38 **The agent does it again:** he circles two places where lines nearly meet, and it draws the whole page of groove again. "That's not at all what I wanted. [...] That's all. The rest of the page looks great."
+- 01:42 His rule for the work: "fine-tune the grid alignment at a micro level, not macro". Lines move by a few pixels, and are measured in the picture.
+- 01:46 "That's it." Next: the colour scheme for light and dark, and the font styles.
