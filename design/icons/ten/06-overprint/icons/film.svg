@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><clipPath id="06-overprint-film-a"><path d="M6 12l72 36l-72 36z"/></clipPath></defs><path d="M6 12l72 36l-72 36z" fill="var(--base)"/><path d="M90 12v72l-72 -36z" fill="var(--change)"/><path d="M90 12v72l-72 -36z" fill="var(--over-change)" clip-path="url(#06-overprint-film-a)"/></svg>

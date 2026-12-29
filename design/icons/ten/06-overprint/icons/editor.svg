@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><clipPath id="06-overprint-editor-a"><path d="M18 6h72v72h-72z"/></clipPath></defs><path d="M18 6h72v72h-72z" fill="var(--base)"/><path d="M6 54h36v36h-36z" fill="var(--change)"/><path d="M6 54h36v36h-36z" fill="var(--over-change)" clip-path="url(#06-overprint-editor-a)"/></svg>

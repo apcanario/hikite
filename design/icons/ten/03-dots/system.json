@@ -1,0 +1,61 @@
+{
+ "name": "Forty-nine",
+ "idea": "Every icon is a table of 49 numbers: a fixed 7 by 7 matrix of circles where only the size of each dot changes, in four steps.",
+ "colour_logic": "Nobody chooses: count a as 2, b as 3 up to z as 27, add the letters of the id, and the remainder by 12 is the place in a fixed list of twelve hues.",
+ "rules": [
+  "49 places, 7 by 7, 13.6 units apart; no dot is ever moved.",
+  "Four sizes only: 0 nothing, 1 trace (radius 2.7), 2 body (4.7), 3 full (6.8, touches its neighbour).",
+  "Size 3 is the thing itself; 1 is what lies behind it, empty or finished; 2 tapers a form or gives a second tone.",
+  "The form reaches at least two opposite edges of the matrix.",
+  "At least two sizes in each icon: an icon of 3s alone is pixel art and is refused.",
+  "One hue in an icon, and it comes from colour(id), never from a person.",
+  "No letters. No picture of a frame around the form."
+ ],
+ "next_icon": [
+  "Name the one thing a stranger knows from this app; a tool or an object, not an idea.",
+  "Write 7 rows of 7 digits. First only 3s, until the outline is clear.",
+  "Turn 3 to 2 where the form tapers, turns away or fades. Put 1s where there is paper, a track or a space.",
+  "Add the row to T in make.py and run it. The colour comes from the id.",
+  "Run python3 ../sheet.py . and look at 24 px. If a 1 carries the meaning, make it a 2 or take it out.",
+  "If it looks like another icon, change what is shown, not a dot or two."
+ ],
+ "score": {
+  "stranger": 3,
+  "small": 3,
+  "family": 5,
+  "next": 4
+ },
+ "test": "Map worked at the first table and subtitles at the second; invoice failed in part: as a receipt with a torn edge it is clear large, but at 24 px it can read as a calculator, and nothing in it says send.",
+ "light": {
+  "ground": "#efece3",
+  "ink": "#161614",
+  "orange": "#c24a00",
+  "pink": "#c71d6f",
+  "red": "#cf2a22",
+  "yellow": "#7d6a00",
+  "teal": "#007a63",
+  "amber": "#9c5c00",
+  "violet": "#9a2fb5",
+  "cyan": "#007794",
+  "blue": "#0a5fd0",
+  "lime": "#517a00",
+  "indigo": "#5a45d6",
+  "green": "#1a7f37"
+ },
+ "dark": {
+  "ground": "#0e0e0f",
+  "ink": "#ece8de",
+  "orange": "#ff7a1f",
+  "pink": "#ff5c9e",
+  "red": "#ff5548",
+  "yellow": "#f5dc2a",
+  "teal": "#1fd6b0",
+  "amber": "#ffae1a",
+  "violet": "#d773f5",
+  "cyan": "#2cc8f0",
+  "blue": "#4d9bff",
+  "lime": "#b4e330",
+  "indigo": "#978aff",
+  "green": "#45d860"
+ }
+}

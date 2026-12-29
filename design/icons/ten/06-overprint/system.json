@@ -1,0 +1,48 @@
+{
+ "name": "Overprint",
+ "idea": "Two or three pure shapes are printed over each other like inks: the first shape says what the app works on, the place of the second says what is done to it, and the loud colour appears only where they meet.",
+ "colour_logic": "Colour is the purpose: orange makes, red changes, green turns one thing into another, blue listens or watches; the first shape is always the neutral ink, the second is the light tint of the purpose, and the overlap is its full colour, as a token of its own.",
+ "rules": [
+  "Noun. The first shape says what the app works on. Square: pages and files, because paper has corners. Circle: sound, time and light, because they spread as waves. Triangle: pictures and movement; it stands for a picture and lies on its side for film. The second shape uses the same three meanings.",
+  "Verb. The second shape takes one of ten places. INTO: a step right or down right. TURNED: the same part, rotated. JOIN: two mirrored sides meet in the middle. ENTER: over one edge. PART: on one or two corners. SLIP: two halves shifted by 12 along the cut. FIT: as large as the first shape allows. SHRINK: smaller, inside. REPEAT: the same shape by equal steps. TOGETHER: three shapes share one area.",
+  "Two or three shapes, never one, never four. Whole, half or quarter. No outline, no other shape.",
+  "Three sizes: 72, 48, 24. Every position is a multiple of 6. Nothing lies outside 6 to 90. A half keeps the long side of its size; a quarter circle has its size as radius.",
+  "Shapes always overlap. One ink: neutral or tint. Two inks: the overlap token. Three inks: the ground shows again. No opacity and no blend mode.",
+  "One purpose colour in each icon. No circle is red all over: red may fill only a part of it, so nothing says 'record'.",
+  "The nearest neighbour in the sheet stays at 10 or more at 24 px in grey. If not, change the second shape first, then the place."
+ ],
+ "next_icon": "1. Say the app in one sentence: noun, verb, and with what. Example: 'make a film shorter' is film, made smaller, with itself. 2. Take the first shape from the noun: a triangle on its side, size 72. 3. Take the place from the ten verbs: SHRINK. 4. Take the second shape from 'with what': the same triangle in 48 and 24, all on the left side. 5. Take the purpose: it changes something, so 'change'. 6. Add one line to ICONS in make.py: 'shorter':('change','shrink',[play(12,12,L),play(12,24,M),play(12,36,S)]). Run make.py; it stops if a size or a position is wrong. 7. Run sheet.py. If the icon is too close to another one, use a half or a quarter of the same shape, then another place. Never move it by a few units to pass.",
+ "light": {
+  "ground": "#efece3",
+  "ink": "#17171a",
+  "base": "#17171a",
+  "make": "#ffc000",
+  "over-make": "#ee6300",
+  "change": "#ff7690",
+  "over-change": "#e0142c",
+  "turn": "#22c17f",
+  "over-turn": "#008551",
+  "watch": "#5597ff",
+  "over-watch": "#2a4cf0"
+ },
+ "dark": {
+  "ground": "#0e0e0f",
+  "ink": "#efece3",
+  "base": "#efece3",
+  "make": "#ffcb1f",
+  "over-make": "#f26a00",
+  "change": "#ff7f98",
+  "over-change": "#e0142c",
+  "turn": "#33cf8c",
+  "over-turn": "#00804f",
+  "watch": "#66a4ff",
+  "over-watch": "#2546ea"
+ },
+ "score": {
+  "stranger": 2,
+  "small": 4,
+  "family": 5,
+  "next": 4
+ },
+ "test": "Invoice (a page with movement leaving it) and subtitles (a half page under a film) came straight from the steps; map failed: the system has no noun for a place and no way to draw a route, so it is only a zigzag of three turned triangles that nobody will read as a map."
+}

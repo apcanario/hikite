@@ -1,0 +1,35 @@
+{
+ "name": "Two letters, cut",
+ "idea": "Two letters of the word, set so large that the square cuts them; the letters give the size, and the square gives the form.",
+ "colour_logic": "Black and white only: a black tile means that you must bring something (a file, a paper, a clip), a white tile means that you can start with nothing; one orange belongs to the three sections and to nothing else.",
+ "rules": [
+  "Letters: the first letter of the word and the first consonant after it, but never l, which is a bar and no form: slides sd, film fm. If an older app has that pair, take the next consonant: chords ch, colour cr, code cd. If no consonant is left, take the vowels, i last.",
+  "Type: Archivo at width 68, weight 800, lower case, 20/1000 of the type size between the letters. No other font, weight or slant, and no letter is redrawn.",
+  "Size: the pair grows until both sides are cut. A stem at the side loses half its width, a curve 3/4 of a stem, an arm or a diagonal 1/4 of a stem.",
+  "Height, in units of a 96 tile: the feet lose 8. Then the line sinks, but only if it must, until the first letter loses at most 8 of its head and a tall second letter shows 12 above the x height.",
+  "Tile: a full square, black if the person must bring something, white if not. The letters have the other colour.",
+  "Sections: one mark in place of letters, in orange on black: → ¶ +. Head and feet lose 8. A mark that is too wide keeps its right end, which also loses 8. An app never has a mark or orange."
+ ],
+ "next_icon": "1. Write the word in English, lower case, for example invoice. 2. Ask: must a person bring something to begin? Yes: bring. No: start. 3. Run: python3 make.py invoice start. It finds the free pair, the size and the cut, and writes icons/invoice.svg. 4. Add the word at the end of icons.json, so that it keeps its pair; if the answer was bring, add it to BRING in make.py too. 5. Look at it at 24 px beside the apps with the same first letter. By hand: type the pair in Archivo, width 68, weight 800, grow it until rule 3 is true, move it down until rule 4 is true, cut it with the square.",
+ "light": {
+  "ground": "#efece3",
+  "ink": "#0e0e0f",
+  "black": "#0e0e0f",
+  "white": "#ffffff",
+  "signal": "#ff5a1f"
+ },
+ "dark": {
+  "ground": "#0e0e0f",
+  "ink": "#efece3",
+  "black": "#29292b",
+  "white": "#ffffff",
+  "signal": "#ff5a1f"
+ },
+ "score": {
+  "stranger": 2,
+  "small": 4,
+  "family": 5,
+  "next": 5
+ },
+ "test": "All three came out of make.py with no choice and no change of the rule: invoice (in) is the strongest form but recalls LinkedIn, map (mp) is clear, and subtitles (sb) is the failure, because the cut bowl of the b reads almost as an h at 24 px."
+}

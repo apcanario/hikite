@@ -1,0 +1,45 @@
+{
+ "name": "Cut",
+ "idea": "Every icon is the same solid square, cut with one to three straight cuts and moved: the cut is the act of the app, and no area is added or lost.",
+ "colour_logic": "What stayed is ink; what moved has the colour of what happened to it (opened yellow, shifted blue, joined green, turned orange), and make.py reads that from the geometry, so nobody picks a colour.",
+ "rules": [
+  "Start with one square of 64 x 64. The sum of the areas is always 4096.",
+  "One to three cuts. A cut is straight and goes right through each piece it meets.",
+  "A piece may slide, or turn by 90, 180 or 270 degrees. No mirror image, no change of size, no overlap.",
+  "At least one piece stays where it was, and only that is ink.",
+  "Colour is measured. A quarter turn or more: turned. No edge touches: opened. It still touches along its own cut: shifted. It touches at another edge: joined.",
+  "One state for each icon. If a piece has turned, the icon is turned.",
+  "The result fits in 88 x 88 and stands in the middle of 96 x 96. An open gap is 8 or more."
+ ],
+ "next_icon": [
+  "1. Say the act of the app in one verb: open, shift, join or turn. If there is no verb, say what the user holds in the hand at the end.",
+  "2. Take a square of paper. Find the one cut that lets a piece do that verb. Use a second or a third cut only when the first is not enough.",
+  "3. Add one line to ICONS in make.py: the cuts, then a point inside each piece that moves, with by(dx, dy) or turn(degrees, x, y).",
+  "4. Run python3 make.py. It stops when area, cuts, overlap, size or state break a rule. It gives the colour.",
+  "5. If the colour is not the verb of step 1, the drawing says something else. Change the move, never the colour.",
+  "6. Run python3 ../sheet.py . and look at 24 px. If it looks like a letter, a house or another icon, move the cut."
+ ],
+ "light": {
+  "ground": "#efece3",
+  "ink": "#141413",
+  "opened": "#bb7400",
+  "shifted": "#2b5cff",
+  "turned": "#f0460c",
+  "joined": "#00925f"
+ },
+ "dark": {
+  "ground": "#0e0e0f",
+  "ink": "#efece3",
+  "opened": "#ffc21a",
+  "shifted": "#4f7dff",
+  "turned": "#ff5a1f",
+  "joined": "#12b87c"
+ },
+ "score": {
+  "stranger": 3,
+  "small": 4,
+  "family": 5,
+  "next": 3
+ },
+ "test": "The rule held with no change: subtitles and map show their act (words come out below the picture, the gap is the route), but invoice shows only an open envelope and no bill, so its word is needed, and all three came out yellow."
+}

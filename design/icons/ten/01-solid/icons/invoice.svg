@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><clipPath id="01-solid-invoice"><path clip-rule="evenodd" d="M0 0H96V96H0ZM0 38L16 38L16 46L48 66L80 46L80 38L96 38L96 42.5L48 73L0 42.5ZM44 20h26v10h-26z"/></clipPath><path clip-path="url(#01-solid-invoice)" fill="var(--ink)" d="M4 40h88v50h-88zM16 6h64v60h-64z"/></svg>

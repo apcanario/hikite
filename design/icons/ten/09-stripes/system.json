@@ -1,0 +1,34 @@
+{
+ "name": "Stripes",
+ "idea": "Every icon is the same field of horizontal lines; a form is there only because the lines swell where it is.",
+ "colour_logic": "Two inks for the whole family, never changed by app: cobalt for a thin line, the ink of the page (bone in dark, near-black in light) for a thick one.",
+ "rules": [
+  "The field is 96 x 96, edge to edge. The large cut (icons/) has 12 lines, one every 8 units. The small cut (small/) has 8 lines, one every 12.",
+  "A line has two states. Large cut: thin 1.4, thick 4.4. Small cut: thin 3, thick 8. Nothing in between.",
+  "Lines hang from their top edge and grow downward. So in the small cut the thick lines cover whole pixels at 24 px.",
+  "The gap is part of the picture: 3.6 between thick lines in the large cut, nearly as wide as the line; 4 in the small cut. No outlines, no masses.",
+  "A thick piece is at least 5.5 units long. Its ends lean with the side of the form, and a corner ends square.",
+  "Colour follows the state: thin is --thin, thick is --thick. No third ink, no colour by app.",
+  "Both cuts are calculated from the same mask. Use the large cut from 32 px up, the small cut at 24 px and below."
+ ],
+ "next_icon": "1. Name one thing that a stranger knows by its shadow. 2. Open masks.py and add one line: the id and a list of steps, '+' to swell and '-' to thin. Shapes: R rectangle, C circle, P polygon, S stroke. 3. Let the form fill at least 70 of the 96 units. Put level edges on 0, 24, 48, 72 or 96 where you can: both cuts agree there. Repeat a detail every 24 units. 4. Make each arm and each hole 12 units wide or more. A hole is at least 16 high. Keep two forms 8 units apart. 5. Run python3 make.py. It writes icons/ and small/. 6. Look at both at 24 px. If the shadow is not clear, take a part out; do not add one.",
+ "light": {
+  "ground": "#efece3",
+  "ink": "#0e0e0f",
+  "thin": "#2f45ff",
+  "thick": "#0e0e0f"
+ },
+ "dark": {
+  "ground": "#0e0e0f",
+  "ink": "#efece3",
+  "thin": "#4458ff",
+  "thick": "#efece3"
+ },
+ "score": {
+  "stranger": 3,
+  "small": 3,
+  "family": 5,
+  "next": 4
+ },
+ "test": "Map (a pin) worked at once; subtitles (a play sign over two lines of speech) and invoice each needed a second drawing, and invoice still fails: a bill needs small rows and numbers, twelve lines cannot hold them, and it looks like a ticket or a floppy disk."
+}

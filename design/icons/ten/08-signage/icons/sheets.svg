@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="8" fill="var(--change)"/><g fill="none" stroke="var(--on-change)" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="12" d="M22 45L22 81M38 44L50 32M48 66L48 81M64 48L64 81M81 26L81 81"/></g><circle cx="22" cy="26" r="9" fill="var(--on-change)"/></svg>

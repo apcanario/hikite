@@ -1,0 +1,22 @@
+{
+ "name": "Freight",
+ "idea": "Each icon is one blunt object, seen straight from the front, bolted together from thick slabs, with a hard concrete shadow.",
+ "colour_logic": "Each app owns an ordered pair from a ring of eight hues, one for the thing and one for the part that works on it, and never two that are neighbours in the ring; the pair says which app, never what kind of app.",
+ "rules": [
+  "The outline is 8 of 96 and always black. Nothing is thinner than 8 except a gap that a crossing leaves.",
+  "Straight edges only: level, upright or 45 degrees. No curve, no circle, no turned object. A point sharper than 90 degrees is cut blunt.",
+  "Two colours and black. The first colour is the thing, the second is the part that acts on it or carries its sense.",
+  "One shadow for the whole object: moved 8 right and 8 down, concrete grey, no blur. It is the same grey in light and dark.",
+  "Black never stands alone on the ground. In dark the outline becomes a gap and the slabs hold the form, so every part must carry colour.",
+  "Corners lie on the 8 grid, or on its half where a shape must be centred. With the shadow the icon stays inside 96.",
+  "No eyes: never two equal black marks side by side with one below. No letters."
+ ],
+ "next_icon": "1. Run `python3 make.py next`; it prints the free pair. Take it, also when you do not like it. 2. Name one real object that a stranger links with the app. If there is none, take the plain sign for the action, such as an arrow. 3. Put a line in ICONS. Draw the object from the front with one to three slabs in A: R(colour, x0, y0, x1, y1) or S(colour, points), 0 to 10. It should touch at least two opposite sides. 4. Bolt on one slab or chip in B: the part that does the work. It overlaps the edge of A or fills a clear third of it. 5. Add black marks with K, at most what 24 px can hold: one cell is 2 px there. 6. Add the id at the end of icons.json, run make.py and sheet.py, and look at 24 px with the name covered. If you see something else, change the object, not the detail. After 40 apps, let the STEPS list also take 1 and 7: 16 pairs more, 56 in all. Then add a ninth hue.",
+ "score": {
+  "stranger": 3,
+  "small": 4,
+  "family": 4,
+  "next": 4
+ },
+ "test": "The pairs came by themselves and invoice and map read at the first try, but subtitles first looked like a disk drive and needed a second object, as step 6 says; step 6 also names a shared list, so the three ids stand in make.py instead."
+}

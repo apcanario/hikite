@@ -1,0 +1,30 @@
+{
+ "name": "Solid",
+ "idea": "Every app is one real thing, enlarged until it fills the field, in one black mass; the detail is only what is cut away.",
+ "colour_logic": "One ink on the ground, never a second colour: each object has its own outline, so colour has nothing left to tell apart, and the one loud colour of the product stays free for the one action on the screen.",
+ "rules": [
+  "One object that you can buy, lift or sit on. If you cannot name it in two words, it is not an object.",
+  "Seen flat, from its most telling side: no tilt, no perspective, no ground line.",
+  "The longer side is 88 of 96 units, the object is in the middle of the field, and the ink covers at least a quarter of the field.",
+  "One mass and at most two cuts. A cut is one connected opening; black parts may stand inside it.",
+  "A cut is 5 units wide or more, and 4 between black parts that stand in it. Cuts are real holes, so any ground shows through.",
+  "Only straight lines and plain curves, solid ink, no strokes. Corners are square unless the real object is round there.",
+  "No object is used twice, and none may be mistaken for another at 16 px."
+ ],
+ "next_icon": "1. Finish the sentence 'before computers, you did this with a ...'. Write down five things you could lift. 2. Strike out what the set has already, and what is only a sign (cloud, gear, heart, magnifying glass). 3. Take the thing that is known by its shadow; choose its most telling side. 4. In make.py write icon('id', 'its name', [mass], cut, cut). Build the mass from boxes, discs and bars (R, C, B, P), 88 units on the longer side. Fill it all. 5. Look at 24 px with no cut. Add the one cut that names the object, then a second one only if a stranger still asks. 6. Run make.py and ../sheet.py. If it needs a third cut, choose another object. Example, a weather app: umbrella, open, from the side; no cut in the canopy, one between canopy and handle.",
+ "light": {
+  "ground": "#efece3",
+  "ink": "#0e0e0f"
+ },
+ "dark": {
+  "ground": "#0e0e0f",
+  "ink": "#efece3"
+ },
+ "score": {
+  "stranger": 4,
+  "small": 4,
+  "family": 4,
+  "next": 3
+ },
+ "test": "Map (folded map) and invoice (bill in an open envelope) came quickly from the steps, though the bill can be taken for plain mail; subtitles failed the first step, because no object of its own exists, so it is a monitor with two lines cut out, which is closer to a picture of a screen than to an object."
+}

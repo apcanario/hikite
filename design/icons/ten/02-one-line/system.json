@@ -1,0 +1,36 @@
+{
+ "name": "One line",
+ "idea": "Each icon is one thick wire that comes in at the left, bends into the thing and leaves at the right at the same height, so all icons in a row are one endless line.",
+ "colour_logic": "The wire has one colour for each section, green for converter, orange for editor, blue for create, and it changes colour where one section ends and the next begins; a new app takes the colour of its section.",
+ "rules": [
+  "One icon is one path element: it starts at (0,80) and ends at (96,80), and it never lifts.",
+  "The line is 9 wide everywhere, with no fill and round joins.",
+  "Free corners are bends, with a radius of 3 or more; only a T, where the line meets itself or the wire, has no radius.",
+  "The line may cross itself, and it may run back on its own track; a loose end is a place where it turns back, and an icon has two at most.",
+  "Parallel parts are 14 or more apart, centre to centre.",
+  "The thing stands on the wire and stays between y = 3 and y = 80; it is an outline and at most two details.",
+  "The colour is the section, never the app."
+ ],
+ "next_icon": "1. Write the app as one object with a clear outline, seen from the front. 2. Choose the section: that is the colour. 3. On paper with squares of 8, draw the outline standing on the line y = 80, from about x = 10 to x = 86. 4. Add one detail inside, two at most, and join each to the outline. 5. Find the route: put the pen at (0,80), follow the drawing without lifting, go back on your own track where you must, and end at (96,80). 6. Write the corners of that route as stops in the list I in make.py; use radius 0 only at a T. 7. Run make.py and sheet.py. Look at 24 px: if a gap closes, take a detail out, do not make the line thinner. 8. Look at wire.png: the seam to both neighbours must not show.",
+ "light": {
+  "ground": "#efece3",
+  "ink": "#0e0e0f",
+  "converter": "#00784a",
+  "editor": "#d63c00",
+  "create": "#1f4fe0"
+ },
+ "dark": {
+  "ground": "#0e0e0f",
+  "ink": "#efece3",
+  "converter": "#2fd486",
+  "editor": "#ff5a1f",
+  "create": "#5b93ff"
+ },
+ "score": {
+  "stranger": 3,
+  "small": 4,
+  "family": 5,
+  "next": 3
+ },
+ "test": "Map worked at the first try but lost its route, invoice reads as a bill but nothing says send, and subtitles failed twice (a chair, then the letter R) and is still only a screen with a broken line, because loose words must hang on the edge."
+}

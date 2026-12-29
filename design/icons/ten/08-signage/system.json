@@ -1,0 +1,46 @@
+{
+ "name": "Signage",
+ "idea": "Each icon is a sign in a building: a person or a hand, caught in the middle of the act.",
+ "colour_logic": "The plate says what the tool is for: blue turns one file into another, orange changes what is there, yellow makes something new, green is for looking and rest; the pictogram is always one colour.",
+ "rules": [
+  "There is a person or a hand in every sign, and it touches or nearly touches the thing it works on.",
+  "Two thicknesses only: 12 for body, arm, leg and hand; 8 for tools and things.",
+  "Every bar lies at 0, 45 or 90 degrees and has round ends. The only circle is a head, radius 9.",
+  "At least 4 of air between two parts, 9 to the edge, 11 parts at most. make.py measures all of it.",
+  "A hand is one bar, never loose fingers: hand() folds into a solid palm with two finger tips, flat() bends 45 degrees at the wrist (90 when two hands frame something, as in photo). In all other signs the whole person acts.",
+  "The plate is a full square with radius 8, one thin bar, like the cut corner of a metal sign.",
+  "One plate colour and one pictogram colour: white on blue, orange and green, ink on yellow."
+ ],
+ "next_icon": "1. Say the tool as a verb with a person: 'she weighs a parcel'. 2. Choose the plate by purpose: turn, change, make or look. 3. If the body shows the verb, start with head(22,28) and limb((22,47),(22,81)). If only fingers show it, start with hand(). If it presses or gives, start with flat(). 4. Add one arm as limb(), one tool as bar() and one thing as box() or loop(), on the right. Stop the act halfway: the hammer is up, the paper is not down yet. 5. Add the line to make.py and run it. It names each free angle, small gap and part near the edge; move the parts until there are 0 faults. 6. Run sheet.py. Look at 24 px with the word covered. If you need the word, change the verb, not the details.",
+ "light": {
+  "ground": "#efece3",
+  "ink": "#111112",
+  "turn": "#0a55c4",
+  "on-turn": "#ffffff",
+  "change": "#d23f0a",
+  "on-change": "#ffffff",
+  "make": "#ffc400",
+  "on-make": "#111112",
+  "look": "#0a7a4b",
+  "on-look": "#ffffff"
+ },
+ "dark": {
+  "ground": "#0e0e0f",
+  "ink": "#efece3",
+  "turn": "#1560d8",
+  "on-turn": "#ffffff",
+  "change": "#dc440c",
+  "on-change": "#ffffff",
+  "make": "#ffc400",
+  "on-make": "#111112",
+  "look": "#0c8451",
+  "on-look": "#ffffff"
+ },
+ "score": {
+  "stranger": 3,
+  "small": 3,
+  "family": 5,
+  "next": 4
+ },
+ "test": "Subtitles worked at once; invoice and map each needed a second drawing; invoice shows a person who holds out a paper and says neither money nor sending; map fails without its word, because a finger that ends a bent line could be drawing anything."
+}
