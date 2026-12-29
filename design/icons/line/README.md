@@ -4,6 +4,6 @@
 
 - 24 by 24, one line of 2, square ends. One colour for each icon.
 - **Colour is the section:** coral converts, aqua blue edits, yellow-orange makes. A new app has its colour already.
-- **Round against straight:** a thing is drawn with straight lines, and one round part in it is what matters.
-- **What matters is filled,** as a lamp on a panel: the full stop of the text, the seal on the PDF, the new shape of the converter.
+- **The thing itself, never an idea of it.** A picture is a framed picture. The first pass followed a rule of shape (round against straight): "Trying to hard to be artsy" (Pedro).
+- **A part is filled only where the thing has one:** a lens, a key, the head of a table, the fold of a page. No dot as a decoration.
 - The colours are for icons and for the filled action, never for words: on white, yellow-orange is about 2 to 1. An icon never stands without its word.
