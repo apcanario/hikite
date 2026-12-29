@@ -1,6 +1,6 @@
 # escape in hikite: a drawing to press
 
-29 December 2026, on Pedro's order: "Can you send an agent design how esc is going to look like in hikite? Remember, the standalone apps live on, but they will have the hikite version in the OS ui kit". So esc keeps its repo, its address and its look; this is the second one, later in `create/`. **Not approved yet.** It is a drawing: nothing sounds, nothing is saved, and the notes that light by themselves are made up. Looked at beside it: esc 0.29, live, and its `docs/SPEC.md`.
+29 December 2026, on Pedro's order: "Can you send an agent design how esc is going to look like in hikite? Remember, the standalone apps live on, but they will have the hikite version in the OS ui kit". So esc keeps its repo, its address and its look; this is the second one, later in `create/`. **Not approved yet.** It is a drawing: nothing sounds, nothing is saved, and the notes that light by themselves are made up. In create only groove and escape lead somewhere. Looked at beside it: esc 0.29, live, and its `docs/SPEC.md`.
 
 Open `index.html` through a server (`npx vite design/tries/escape`, or any file server at the root of the repo). `?theme=light` or `?theme=dark` holds one of the two.
 
@@ -10,9 +10,9 @@ The pull of a sliding door is what one does here. The round handpan is on the do
 | Screen | Address | Picture |
 |---|---|---|
 | First opening: the door is shut, one filled field, "Start" | `index.html` | `pictures/phone-1.jpg`, `desk-1.jpg` |
-| Playing | `#playing`, with a mood `#playing:mystic` | the same |
-| A mood is changed: title, scale and scene slide over the old ones | `#mood` | the same |
-| The handpan alone; its second form | `#play`, `#slide` | the same, `phone-4-movement.jpg` |
+| Playing | `#playing`, with a mood `#playing:mystic` | `phone-1.jpg`, `desk-1.jpg` |
+| A mood is changed: title, scale and scene slide over the old ones | `#mood` | `phone-1.jpg` |
+| The handpan alone; its second form | `#play`, `#slide` | `phone-1.jpg`, `desk-1.jpg`, `phone-4-movement.jpg` |
 | What do you need? A card runs; its end | `#breathe`, `#panic`, `#calm`, `#unwind`, `#sleep`, `#end` | `phone-2.jpg`, `desk-1.jpg`, `desk-2.jpg` |
 | The sounds, the settings | `#sounds`, `#settings`, `#settings:colour` | `phone-2.jpg`, `desk-2.jpg` |
 | See, for each mood | `#see:calm` to `#see:sleep`, `#panic:see` | `phone-3-scenes.jpg` |
@@ -26,8 +26,8 @@ The pull of a sliding door is what one does here. The round handpan is on the do
 | Listen, Play, Breathe | Three fields. The edge of the door stands on one of their lines on a desktop |
 | The pad: a tap, a slide over the fields, keys | The same, on the same nine places. Size and places are the same in Listen and in Play |
 | Pad: Tap or Slide | Settings, pad. Slide lays nine bands over the pan, the high notes at the top |
-| The answer to a note | The field fills and closes over itself again. It never leaves the field. Yours is yellow-orange, a note of escape is grey |
-| Breathe: four cards, a ring, the word, the time, again | Four doors. The ring keeps its size and a level in it rises and falls. A press on it stops it |
+| The answer to a note | A plate goes through the field from the top to the foot, and is gone. It never leaves the field. Yours is yellow-orange, a note of escape is grey |
+| Breathe: four cards, a ring, the word, the time, again | Four doors. The ring keeps its size and a level in it rises and falls, under the words. A press on it stops it |
 | See, the eye | "See" at the foot of the opening. Each block leaves to its own edge; the pull stays. A touch brings them back, and after 5 s they leave again (auto-hide), as in esc |
 | Six sounds in any mix | Six small doors: open is on, and one sees rain, leaves, birds, river, waves, brown |
 | Background; pace of change; next | Two lines with a word and no number; "next" below. On a desktop always in sight |
@@ -51,7 +51,7 @@ The pull of a sliding door is what one does here. The round handpan is on the do
 - **"sounds" stands in the bar,** out of the settings, as "new jam" and "songs" in groove. Everything else is behind the one menu.
 - **Going back stops the sound,** because the page is left.
 
-**New words:** Start, Pause and Back to create (esc says Play and Pause only to a screen reader), hikite as a colour, "escape guides a pace" for "esc guides a pace". All others are those of esc.
+**New words:** Start, Pause and Back to create (esc says Play and Pause only to a screen reader), hikite as a colour, "escape guides a pace" for "esc guides a pace". For a screen reader also "Handpan, slide" and "Back to the controls". All others are those of esc.
 
 ## Checked
 In Chromium, ten sizes from 320 by 640 to 1920 by 1080, also 360 by 560, 1024 by 540 and a phone on its side; light and dark; words 40 percent longer: nothing cut, nothing over another word. Targets are 44 px and more, but the nine bands of Slide are 31 to 40 px high on a low screen; a finger slides over them. Less motion: blocks jump, the scene goes at half speed.

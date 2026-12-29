@@ -11,6 +11,10 @@ const MOODS = {
   happy: { name: 'Happy', title: 'First light', scale: 'D SaBye · major', scene: 'light', colour: 'sunset', ding: 'D', rate: 5 }, energy: { name: 'Energy', title: 'Desert wind', scale: 'D Hijaz · Middle Eastern', scene: 'wind', colour: 'dusk', ding: 'D', rate: 6.2 },
   mystic: { name: 'Mystic', title: 'Quiet dawn', scale: 'D Akebono · Japanese, five notes', scene: 'ink', colour: 'aurora', ding: 'D', rate: 1.8 }, sleep: { name: 'Sleep', title: 'Night swell', scale: 'F Low Pygmy · five notes', scene: 'drift', colour: 'night', ding: 'F', rate: .7 },
 };
+// the notes of each scale (engine/pan.js of esc), for a screen reader: "A 3"
+const TONES = { calm: [50, 57, 58, 60, 62, 64, 65, 67, 69], relax: [50, 57, 60, 62, 64, 65, 67, 69, 72], happy: [50, 55, 57, 59, 61, 62, 64, 66, 69], energy: [50, 57, 60, 62, 63, 66, 67, 69, 72], mystic: [50, 57, 58, 62, 64, 65, 69, 70, 74], sleep: [53, 55, 56, 60, 63, 65, 67, 68, 72] };
+for (const [k, [low, ...notes]] of Object.entries(TONES)) Object.assign(MOODS[k], { low, notes });
+const spoken = n => `${['C', 'C sharp', 'D', 'E flat', 'E', 'F', 'F sharp', 'G', 'A flat', 'A', 'B flat', 'B'][n % 12]} ${Math.floor(n / 12) - 1}`;
 const NEEDS = {
   panic: { name: 'Panic', line: 'Small, slow breaths through the nose. No deep breath.', min: 5, phases: [['in', 3, 'small in'], ['out', 5, 'slow out']] }, calm: { name: 'Calm down', line: 'Two breaths in, one long breath out.', min: 5, phases: [['in', 2.5, 'in'], ['in', 1, 'a little more'], ['out', 6.5, 'long out']] },
   unwind: { name: 'Unwind', line: 'In for 4, out for 6. Slow and even.', min: 5, phases: [['in', 4, 'in'], ['out', 6, 'out']] }, sleep: { name: 'Sleep', line: 'Long, slow out. The sound fades.', min: 10, phases: [['in', 4, 'in'], ['out', 6, 'out']] },
@@ -28,8 +32,8 @@ const cells = (box, list, name) => { for (const [v, html, cls = ''] of list) box
 cells($('.moods'), Object.entries(MOODS).map(([k, m]) => [k, `${m.name}<small>${m.title}</small>`]), 'mood');
 cells($('.modes'), [['listen', 'Listen'], ['play', 'Play'], ['breathe', 'Breathe']], 'mode');
 const pan = $('.pan'), bands = $('.bands');
-for (let i = -1; i < 8; i++) { const b = el('button', i < 0 ? 'tone ding' : 'tone', i < 0 ? '<span class="d"></span><i class="hit"><span class="d"></span></i>' : '<i class="hit"></i>', { 'data-n': i, 'aria-label': i < 0 ? 'Ding' : `Note ${i + 1}` }); if (i >= 0) b.style.setProperty('--turn', (Math.floor(i / 2) + .5) / 8 * (i % 2 ? 1 : -1)); pan.append(b); }
-for (let i = 7; i >= -1; i--) { const b = el('button', 'band', i < 0 ? '<span class="d"></span><i class="hit"><span class="d"></span></i>' : '<i class="hit"></i>', { 'data-n': i, 'aria-label': i < 0 ? 'Ding' : `Note ${i + 1}` }); b.style.setProperty('--i', 7 - i); bands.append(b); }
+for (let i = -1; i < 8; i++) { const b = el('button', i < 0 ? 'tone ding' : 'tone', i < 0 ? '<span class="d"></span><i class="hit"><span class="d"></span></i>' : '<i class="hit"></i>', { 'data-n': i }); if (i >= 0) b.style.setProperty('--turn', (Math.floor(i / 2) + .5) / 8 * (i % 2 ? 1 : -1)); pan.append(b); }
+for (let i = 7; i >= -1; i--) { const b = el('button', 'band', i < 0 ? '<span class="d"></span><i class="hit"><span class="d"></span></i>' : '<i class="hit"></i>', { 'data-n': i }); b.style.setProperty('--i', 7 - i); bands.append(b); }
 Object.entries(NEEDS).forEach(([k, n], i) => { const b = el('button', 'key need', `<b>${n.name}</b><em>${n.min} min</em><small>${n.line}</small>`, { 'data-need': k }); b.style.setProperty('--i', i); $('.needs').append(b); });
 for (const k of Object.keys(LANES)) $('.lanes6').append(el('button', 'lane6', `<span>${k[0].toUpperCase() + k.slice(1)}</span><span class="hole"><canvas></canvas><i></i></span>`, { 'data-amb': k }));
 for (const [key, name, list] of SETS) {
@@ -49,17 +53,18 @@ function render() {
   flag('playing', S.playing); flag('live', S.playing && S.mode !== 'play' || S.see); flag('hush', S.hush); flag('done', run && S.done); S.side ? app.dataset.side = S.side : delete app.dataset.side;
   app.dataset.show = [S.pad === 'slide' && S.mode !== 'breathe' && 'bands', S.mode === 'breathe' && 'needs', run && 'run'].filter(Boolean).join(' ');
   plate($('.title'), run ? `<h1>${NEEDS[S.need].name}</h1><small>${m.scale}</small>` : S.mode === 'breathe' ? '<h1 class="ask">What do you need?</h1>' : `<h1>${m.title}</h1><small>${m.scale}</small>`, 'right');
-  for (const s of document.querySelectorAll('.d')) s.textContent = m.ding;
+  for (const s of document.querySelectorAll('.d')) s.closest('.hit') ? s.textContent = m.ding : plate(s, m.ding, 'right');
+  for (const b of document.querySelectorAll('[data-n]')) say(b, 'aria-label', spoken(+b.dataset.n < 0 ? m.low : m.notes[b.dataset.n]));
   for (const b of document.querySelectorAll('[data-pick]')) { const on = String(S[b.dataset.pick]) === b.value; say(b, 'aria-checked', on); say(b, 'tabindex', on ? 0 : -1); }
   for (const b of document.querySelectorAll('[data-amb]')) say(b, 'aria-pressed', S.amb.has(b.dataset.amb));
   for (const s of document.querySelectorAll('.set')) s.querySelector('output').textContent = SETS.find(x => x[0] === s.dataset.set)[2][S[s.dataset.set]];
   for (const l of document.querySelectorAll('.line')) { const k = l.dataset.of, w = words[k](S[k]); l.style.setProperty('--at', S[k]); plate(l.querySelector('.now'), w, 'bottom'); say(l.querySelector('input'), 'aria-valuetext', w); }
-  say($('.see'), 'aria-pressed', S.see); for (const b of document.querySelectorAll('[data-open]')) say(b, 'aria-expanded', S.side === b.dataset.open); $('.wake').hidden = !S.hush;
+  say($('.see'), 'aria-pressed', S.see); say($('.go'), 'aria-label', S.playing ? 'Pause' : 'Start'); for (const b of document.querySelectorAll('[data-open]')) say(b, 'aria-expanded', S.side === b.dataset.open); $('.wake').hidden = !S.hush;
   // what lies under something takes no key
-  const under = S.side && !wide.matches; for (const s of ['.door', '.see', '.moods', '.modes']) $(s).inert = !!under; pan.inert = S.mode === 'breathe' || S.pad === 'slide'; bands.inert = S.mode === 'breathe'; $('.needs').inert = !!run; $('.side.sounds').inert = wide.matches && S.side === 'settings';
+  const under = S.side && !wide.matches; for (const s of ['.door', '.see', '.moods', '.modes']) $(s).inert = !!under; $('.breath').inert = !!under || !run; $('.round').inert = S.done; pan.inert = S.mode === 'breathe' || S.pad === 'slide'; bands.inert = S.mode === 'breathe'; $('.needs').inert = !!run; $('.side.sounds').inert = wide.matches && S.side === 'settings';
   // Sleep is dark, whatever the device says, as the Night of esc
-  const night = S.mood === 'sleep' || run && S.need === 'sleep', want = night ? 'dark' : asked ?? '';
-  if (want !== dark) { const first = dark === null; dark = want; const put = () => { want ? root.dataset.theme = want : delete root.dataset.theme; tones(); }; if (first || still.matches || !document.startViewTransition || getComputedStyle(root).colorScheme === want) put(); else document.startViewTransition(put); }
+  const night = S.mood === 'sleep' || run && S.need === 'sleep', want = night ? 'dark' : asked ?? ''; // on .esc alone: create keeps the light of the device
+  if (want !== dark) { const first = dark === null; dark = want; const put = () => { app.style.colorScheme = want; tones(); }; if (first || app.inert || still.matches || !document.startViewTransition || getComputedStyle(app).colorScheme === want) put(); else document.startViewTransition(put); }
 }
 
 // ---- time: the breath, the notes of escape itself ----
@@ -69,8 +74,8 @@ function breathAt(t) { const ps = phases(), whole = ps.reduce((a, p) => a + p[1]
 const heard = []; // the last notes, for the scene
 function light(n, hand) {
   heard.push({ n, t: 40 + clockT }); if (heard.length > 10) heard.shift();
-  for (const box of [pan, bands]) { const i = box.querySelector(`[data-n="${n}"] .hit`); i.style.setProperty('--hitc', hand ? 'var(--sun)' : 'var(--rule)'); i.toggleAttribute('data-hand', hand);
-    i.getAnimations().forEach(a => a.cancel()); i.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 0)', offset: .12 }, { clipPath: 'inset(100% 0 0 0)' }], { duration: n < 0 ? 1500 : 1150, easing: still.matches ? 'steps(1, end)' : 'cubic-bezier(.3, 0, .3, 1)' }); }
+  for (const box of [pan, bands]) { const i = box.querySelector(`[data-n="${n}"] .hit`); i.style.setProperty('--hitc', hand ? 'var(--sun)' : 'color-mix(in srgb, var(--rule) 58%, var(--field))'); i.toggleAttribute('data-hand', hand);
+    i.getAnimations().forEach(a => a.cancel()); i.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)', offset: .11, easing: 'linear' }, { clipPath: 'inset(0 0 0 0)', offset: .2 }, { clipPath: 'inset(100% 0 0 0)' }], { duration: n < 0 ? 1500 : 1150, easing: 'linear' }); }
 }
 function notes(now) {
   if (!S.playing || S.mode === 'play' || now < due) return; const r = MOODS[S.mood].rate * (.7 + S.rate); due = now + 1000 / r * (.6 + .8 * rnd());
@@ -94,7 +99,7 @@ function newScene() { const to = sceneNow(); if (to === shown) return; const fro
 function frame(now) {
   if (now - last < 30) { requestAnimationFrame(frame); return; } // 30 pictures a second, as esc
   const dt = Math.min(.1, (now - last) / 1000); last = now; const slow = S.motion === 'low' || still.matches ? .5 : 1, live = app.hasAttribute('data-live');
-  if (S.playing || S.see) clockT += dt * (S.need ? 1 : slow); notes(now); fit();
+  if (S.playing) clockT += dt * (S.need ? 1 : slow); notes(now); fit();
   if (live || change || performance.now() - leftAt < 900) {
     if (change) { draw(change.from); const w = canvas.clientWidth, h = canvas.clientHeight, y = h * (1 - change.at); g.save(); g.beginPath(); g.rect(0, y, w, h); g.clip(); draw(shown); g.restore(); g.fillStyle = base.T[3]; g.fillRect(0, y, w, 1); } else draw(shown);
   }
@@ -112,6 +117,7 @@ function set(change) { const was = app.hasAttribute('data-live'); if ('hush' in 
 const buzz = ms => { if (S.haptics !== 'off') navigator.vibrate?.(S.haptics === 'light' ? ms / 2 : ms); };
 function start(on) { if (on && S.start !== 'sound' && !S.playing) set({ playing: true, mode: 'breathe', ...(S.start === 'see' ? { see: true, hush: true } : {}) }); else set({ playing: on }); buzz(20); }
 function need(id) { run0 = clockT; $('.level').style.setProperty('--size', 0); set({ need: id, done: false, playing: true }); }
+const focus = s => $(s).focus({ preventScroll: true });
 app.addEventListener('click', e => {
   const b = e.target.closest('button, a'); if (!b) { if (S.see && !S.hush && !e.target.closest('.side, .pan')) set({ hush: true }); return; }
   const d = b.dataset; if (!b.matches('.tone, .band')) buzz(10);
@@ -119,10 +125,11 @@ app.addEventListener('click', e => {
   else if (d.open) { const to = S.side === d.open ? null : d.open; set({ side: to }); if (to) $(`.side.${to} .done`).focus({ preventScroll: true }); }
   else if (b.matches('.done')) { const from = S.side; set({ side: null }); $(`[data-open="${from}"]`)?.focus({ preventScroll: true }); }
   else if (b.matches('.go')) start(!S.playing);
-  else if (d.need) need(d.need);
-  else if (b.matches('.again')) need(S.need);
-  else if (b.matches('.round')) set({ need: null });
-  else if (b.matches('.see')) set(S.see ? { see: false } : { see: true, hush: true });
+  else if (d.need) { need(d.need); focus('.round'); }
+  else if (b.matches('.again')) { need(S.need); focus('.round'); }
+  else if (b.matches('.round')) { const was = S.need; set({ need: null }); focus(`[data-need="${was}"]`); }
+  else if (b.matches('.see, .wake') && performance.now() - moved < 350) return; // the second tap of a quick double tap is for nothing, as in esc
+  else if (b.matches('.see')) { set(S.see ? { see: false } : { see: true, hush: true }); if (S.hush) focus('.wake'); }
   else if (b.matches('.wake')) { set({ hush: false }); $('.see').focus({ preventScroll: true }); }
   else if (d.amb) { S.amb.has(d.amb) ? S.amb.delete(d.amb) : S.amb.add(d.amb); render(); }
   else if (b.matches('.next')) { due = 0; seed += 7; b.querySelector('.sign').animate?.(still.matches ? [] : [{ transform: 'none' }, { transform: 'translateX(120%)', offset: .5 }, { transform: 'translateX(-240%)', offset: .5 }, { transform: 'none' }], { duration: 520, easing: 'ease-in-out' }); }
@@ -142,10 +149,11 @@ for (const box of [pan, bands]) {
   box.addEventListener('click', e => { const t = e.target.closest('[data-n]'); if (t && !e.detail) play(t); }); // keys and a screen reader
 }
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => fingers.delete(e.pointerId));
-// back to create: escape slides away to the right, and create lies there. The sound stops. A press on escape brings it in again
+// back to create: escape leaves as it is, to the right, and is put back when nobody sees it, and create lies there. The sound stops. A press on escape brings it in again
 function home(away, now) {
-  if (away && !now) set({ playing: false, side: null, see: false, hush: false, need: null, mode: 'listen' }); if (now) app.style.transition = 'none'; clearTimeout(home.t); if (!away) app.removeAttribute('data-rest'); void app.offsetWidth; app.toggleAttribute('data-away', away); app.inert = away; $('#create').inert = !away;
-  if (away) home.t = setTimeout(() => app.setAttribute('data-rest', ''), now ? 0 : 720); if (now) requestAnimationFrame(() => { app.style.transition = ''; }); if (!now) history.replaceState(null, '', `${location.pathname}${location.search}#${away ? 'create' : 'first'}`);
+  if (now) app.style.transition = 'none'; clearTimeout(home.t); if (!away) app.removeAttribute('data-rest'); void app.offsetWidth; app.toggleAttribute('data-away', away); app.inert = away; $('#create').inert = !away; if (!now) (away ? $('#create .app[data-to-escape]') : $('.go')).focus({ preventScroll: true });
+  if (away) home.t = setTimeout(() => { app.setAttribute('data-rest', ''); set({ playing: false, side: null, see: false, hush: false, need: null, done: false, mode: 'listen' }); }, now ? 0 : 720);
+  if (now) requestAnimationFrame(() => { app.style.transition = ''; }); if (!now) history.replaceState(null, '', `${location.pathname}${location.search}#${away ? 'create' : 'first'}`);
 }
 $('#create').addEventListener('click', e => { if (e.target.closest('[data-to-escape]')) { e.preventDefault(); home(false); } else if (e.target.closest('[href="#create"]')) e.preventDefault(); });
 
@@ -154,4 +162,4 @@ const [at, more] = location.hash.slice(1).split(':'), SHOW = { playing: { playin
 if (MOODS[more]) S.mood = more; if (SHOW[at]) Object.assign(S, SHOW[at]); shown = sceneNow(); tones(); render(); if (NEEDS[at]) { S.mode = 'breathe'; need(at); if (more === 'see') set({ see: true, hush: true }); }
 home(at === 'create', true);
 if (at === 'settings' && more) document.querySelector(`[data-set="${more}"] > button`)?.click();
-wide.addEventListener('change', render); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tones); requestAnimationFrame(frame);
+wide.addEventListener('change', () => { if (wide.matches && S.side === 'sounds') S.side = null; render(); wait(); }); addEventListener('hashchange', () => location.reload()); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tones); requestAnimationFrame(frame);
