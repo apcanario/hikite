@@ -7,8 +7,9 @@
   "scripts": {
     "dev": "vite",
     "types": "tsc",
-    "test": "node tools/taken.mjs lib && vitest run",
+    "test": "node tools/taken.mjs lib && python3 tools/look.py --check && vitest run",
     "build": "node tools/site.mjs",
+    "look": "python3 tools/look.py",
     "page": "npm run build && playwright test && node scripts/release/pwa.mjs dist",
     "shot": "npm run build && node tools/shot.mjs",
     "check": "npm run types && npm test && npm run page",
@@ -17,7 +18,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "toolkit": "github:apcanario/toolkit#cf6b3693333a8ff3f7852e1889fe4b4db312785f",
+    "toolkit": "github:apcanario/toolkit#a0520151ada2e1e5dc5e26ba279a3929de6b4b2b",
     "typescript": "7.1.2",
     "vite": "8.4.5",
     "vitest": "5.1.2"

@@ -9,7 +9,7 @@ Free tools for files, in the browser. No account, and your files never leave you
 | hikite create | video, groove, escape, poster, chords, fonts | six repos of their own; addresses in `create/` |
 | hikiteOS | all of it in one place, at the end | `src/` |
 
-Today this is the foundation: a home that lists what is there, and the checks that keep one tool from changing another. No converter is in it yet.
+Today this is the foundation: a home that lists what is there, the look as a theme of armory (`front/`), and the checks that keep one tool from changing another. No converter is in it yet.
 
 How it is built: `AGENTS.md`. Why like this: `docs/decisions/`. What is next: `docs/NEXT.md`.
 Licence: MIT, for the code. The design, the icons, the words and the name are not in it: all rights reserved (`src/privacy.html`). Copies in `lib/` come from `apcanario/toolkit`, MIT.

@@ -1,0 +1,8 @@
+name = "hikite"
+line = "A sliding door with its pull: flat fields that meet on one line, and one filled field that opens."
+
+[new]
+modes = []
+parts = []
+
+[same_on_purpose]

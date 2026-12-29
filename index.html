@@ -6,25 +6,31 @@
   <meta name="tdm-reservation" content="1">
   <title>hikite</title>
   <meta name="description" content="Free tools for files, in the browser.">
-  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e6e5e1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#19191a" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon-192.png">
-  <link rel="stylesheet" href="/lib/lib.css">
-  <link rel="stylesheet" href="/src/tokens.css">
+  <link rel="stylesheet" href="/src/look.css">
   <link rel="stylesheet" href="/src/app.css">
   <script type="module" src="/src/main.ts"></script>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>hikite</h1>
+  <header data-part="top-bar" data-el="top-bar">
+    <a data-el="skip" href="#content">To the content</a>
+    <a data-el="name" href="./">hikite</a>
+    <button type="button" data-el="open" popovertarget="pages" data-away>Menu</button>
+    <nav data-el="fold" id="pages" aria-label="Pages"><a data-el="link" href="privacy.html">Privacy</a></nav>
+  </header>
+  <main id="content">
+    <div class="first">
+      <h1 class="unseen">hikite</h1>
       <p class="lead">Free tools for files. No account, and your files stay on your device.</p>
-    </header>
-    <div class="ask">
-      <label for="ask">What do you need?</label>
-      <input id="ask" type="search" autocomplete="off">
+      <form data-part="search" data-el="search" role="search">
+        <label data-el="label" for="ask">What do you need?</label>
+        <input data-el="input" id="ask" type="search" autocomplete="off" enterkeyhint="search">
+        <button type="button" data-el="clear" aria-label="Clear the search" hidden></button>
+      </form>
     </div>
     <p id="none" hidden>No tool does that yet.</p>
     <div id="list"></div>

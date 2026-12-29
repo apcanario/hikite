@@ -1,0 +1,319 @@
+/* Made by tools/look.py from front/ and armory. Do not edit: change front/ and run `npm run look`. */
+@import "../lib/lib.css";
+@import "../lib/hang.css";
+@import "../lib/top-bar.css";
+:where(:root) { color-scheme: light dark; } :where([data-mode="light"]) { color-scheme: light; } :where([data-mode="dark"]) { color-scheme: dark; }
+:where(:root, [data-mode]) {
+  --theme-big: #efeeeb; /** The one large area: the open door, the page one writes on. Never pure white. */
+  --theme-field: #dcdbd6; /** What one presses. */
+  --theme-soft: #53524e; /** A word that is second, and a sign. */
+  --theme-coral: #ff6a5c; /** Converts. On the filled action and on icons, never on words. */
+  --theme-aqua: #18aed6; /** Edits. */
+  --theme-sun: #ffa41c; /** Makes. */
+  --theme-i-coral: #eb6255; /** coral on an icon: a little deeper on stone. */
+  --theme-i-aqua: #16a1c7; /** aqua on an icon: a little deeper on stone. */
+  --theme-i-sun: #ed991a; /** sun on an icon: a little deeper on stone. */
+  --theme-handle: #f4f3ef; /** The line over a photo, light in both modes. */
+  --theme-handle-edge: #0e0e0f; /** And its dark edge. */
+  --theme-letter: #161614; /** The words on a filled action, in both modes. */
+  --theme-around: #e6e5e1; /** What is around the large area. */
+  --theme-word: #191918; /** The words, and what is pressed. */
+  --theme-seam: #848381; /** The line of 1 px that parts two fields. */
+  --theme-face: "hikite/DM Sans", system-ui, sans-serif; /** Words. The large ones are light. */
+  --theme-mono: "hikite/Space Mono", ui-monospace, monospace; /** What a machine says: formats, numbers, small facts. */
+  --theme-door-time: 0.68s; /** A block slides so long. */
+  --theme-door-wait: 0.06s; /** What gives room goes a moment later. */
+  --theme-door-way: linear(0, 0.006 8%, 0.026 14%, 0.066 20%, 0.131 26%, 0.224 32%, 0.4 40%, 0.563 46%, 0.693 52%, 0.794 58%, 0.87 64%, 0.925 70%, 0.962 76%, 0.984 82%, 0.995 88%, 1); /** A push, a run, a flat stop: design/tries/motion/slide.js. */
+}
+:where([data-mode="dark"]) {
+  --theme-big: #000000;
+  --theme-field: #242425;
+  --theme-soft: #aaa8a3;
+  --theme-coral: #ff8474;
+  --theme-aqua: #4fcbea;
+  --theme-sun: #ffc04d;
+  --theme-i-coral: #ff8474;
+  --theme-i-aqua: #4fcbea;
+  --theme-i-sun: #ffc04d;
+  --theme-around: #19191a;
+  --theme-word: #ebe9e4;
+  --theme-seam: #656565;
+}
+:where(:root, [data-size]) { --a-dense: 0; }
+:where([data-size="dense"]) { --a-dense: 1; }
+:where(:root, [data-mode], [data-size]) {
+  --a-unit: 1px;
+  /* grounds: the page as one paints it, what is opaque under words that scroll, a control, what a hand is over, and a thing in that */
+  --a-ground: #fff; --a-page: var(--a-ground); --a-over: var(--a-ground); --a-control: var(--a-over); --a-soft: color-mix(in srgb, var(--a-ink) 9%, transparent); --a-soft-more: color-mix(in srgb, var(--a-ink) 16%, transparent);
+  /* inks */
+  --a-ink: #161616; --a-quiet: color-mix(in srgb, var(--a-ink) 74%, var(--a-ground)); --a-faint: color-mix(in srgb, var(--a-ink) 38%, var(--a-ground)); --a-faint-over: color-mix(in srgb, var(--a-ink) 38%, var(--a-over));
+  /* lines: a weak one between things, and the edge of what one presses */
+  --a-line: color-mix(in srgb, var(--a-ink) 20%, var(--a-ground)); --a-edge: var(--a-ink); --a-edge-box: var(--a-edge); --a-edge-main: transparent; --a-hair: 1px; --a-control-line: 1px;
+  /* what one writes in: its ground, its edge and the four widths of it, what is free beside the words, and between its name and it */
+  --a-field: var(--a-over); --a-field-edge: var(--a-ink); --a-field-line: 1px; --a-field-pad: calc(12px - 4px * var(--a-dense)); --a-field-air: 5px; --a-size-field: calc(18px - 4px * var(--a-dense)); --a-weight-field: var(--a-weight); --a-case-label: none; --a-track-label: normal;
+  /* what is loud, what is pressed, what is on, and the ink on each */
+  --a-accent: var(--a-ink); --a-on-accent: var(--a-over); --a-full: var(--a-ink); --a-on-full: var(--a-over); --a-picked: var(--a-full); --a-on-picked: var(--a-on-full);
+  --a-mark: var(--a-accent); --a-mark-main: var(--a-on-accent); --a-focus: var(--a-ink);
+  /* how it stands. Each has a form of its own beside it, so the ink alone says it too */
+  --a-good: currentColor; --a-warn: currentColor; --a-bad: currentColor;
+  /* letters */
+  --a-font: system-ui, sans-serif; --a-font-head: var(--a-font); --a-font-control: var(--a-font); --a-font-data: var(--a-font); --a-stretch-head: 100%; --a-leading-head: 1.15;
+  --a-size: calc(16px - 2px * var(--a-dense)); --a-size-small: 14px; --a-size-control: var(--a-size); --a-size-head: calc(26px - 5px * var(--a-dense)); --a-size-title: calc(21px - 3px * var(--a-dense)); --a-size-number: calc(36px - 8px * var(--a-dense)); --a-size-letters: 28px;
+  --a-weight: 400; --a-weight-control: 500; --a-weight-head: 600; --a-weight-number: 600; --a-case-control: none; --a-case-head: none; --a-track-control: normal; --a-leading-control: 1.2; --a-wrap-control: normal; --a-track-head: -.01em; --a-track-number: -.02em;
+  /* forms. --a-inset: how far words stand in from the edge of a ground that is not that of the page */
+  --a-hit: calc(44px - 16px * var(--a-dense)); --a-inset: 0px; --a-corner: 0px; --a-corner-control: var(--a-corner); --a-corner-field: min(var(--a-corner), 14px); --a-corner-box: min(var(--a-corner), 20px); --a-corner-group: min(var(--a-corner-control), 22px);
+  --a-raise: none; --a-raise-over: none; --a-fade: 240ms; --a-off: .4; --a-fast: 140ms; --a-ease: ease;
+  /* signs, each on a square of 16 */
+  --a-sign-cross: polygon(10% 0, 50% 40%, 90% 0, 100% 10%, 60% 50%, 100% 90%, 90% 100%, 50% 60%, 10% 100%, 0 90%, 40% 50%, 0 10%);
+  --a-sign-tick: polygon(6% 54%, 20% 40%, 40% 60%, 80% 16%, 94% 30%, 40% 88%); --a-sign-on: polygon(0 0, 100% 50%, 0 100%);
+  --a-sign-play: polygon(12% 0, 100% 50%, 12% 100%); --a-sign-pause: polygon(8% 0, 38% 0, 38% 100%, 62% 100%, 62% 0, 92% 0, 92% 100%, 8% 100%);
+  --a-sign-none: path(evenodd, "M8 0a8 8 0 1 0 0 16 8 8 0 1 0 0-16zM8 2a6 6 0 1 1 0 12 6 6 0 1 1 0-12z");
+  --a-sign-info: path(evenodd, "M8 0a8 8 0 1 0 0 16 8 8 0 1 0 0-16zM7 3h2v2H7zM7 6.5h2V13H7z");
+  --a-sign-work: path(evenodd, "M8 0a8 8 0 1 0 0 16 8 8 0 1 0 0-16zM8 2a6 6 0 0 1 0 12z");
+  --a-sign-good: path(evenodd, "M6 14.2.2 8.4l2-2L6 10.2l7.8-7.8 2 2z");
+  --a-sign-warn: path(evenodd, "M8 .5 16 15.5H0zM7 5.5h2V10H7zM7 11.5h2v2H7z");
+  --a-sign-bad: path(evenodd, "M4.7 0h6.6L16 4.7v6.6L11.3 16H4.7L0 11.3V4.7zM5.2 3.8 3.8 5.2 6.6 8l-2.8 2.8 1.4 1.4L8 9.4l2.8 2.8 1.4-1.4L9.4 8l2.8-2.8-1.4-1.4L8 6.6z");
+  /* AR-18.36: an M of points, as a machine prints it: for what a machine made */
+  --a-sign-machine: path(evenodd, "M0.5 0.5h2.5v2.5h-2.5zM12.5 0.5h2.5v2.5h-2.5zM0.5 3.5h2.5v2.5h-2.5zM3.5 3.5h2.5v2.5h-2.5zM9.5 3.5h2.5v2.5h-2.5zM12.5 3.5h2.5v2.5h-2.5zM0.5 6.5h2.5v2.5h-2.5zM6.5 6.5h2.5v2.5h-2.5zM12.5 6.5h2.5v2.5h-2.5zM0.5 9.5h2.5v2.5h-2.5zM12.5 9.5h2.5v2.5h-2.5zM0.5 12.5h2.5v2.5h-2.5zM12.5 12.5h2.5v2.5h-2.5z");
+  /* and these on a square of 14 */
+  --a-sign-up: path(evenodd, "M7 0 13 6 11.600 7.400 8 3.800V14H6V3.800L2.400 7.400 1 6z"); --a-sign-down: path(evenodd, "M7 14 13 8 11.600 6.600 8 10.200V0H6V10.200L2.400 6.600 1 8z"); --a-sign-same: path(evenodd, "M0 6H14V8H0z");
+  --a-sign-up-bad: path(evenodd, "M7 1 14 13H0z"); --a-sign-down-bad: path(evenodd, "M7 13 14 1H0z");
+  /* AR-18.35, comments and large picture, on a square of 16 */
+  --a-sign-plus: path("M7 1h2v6h6v2H9v6H7V9H1V7h6z"); --a-sign-minus: path("M1 7h14v2H1z"); --a-sign-next: path("M9 1.600 15.400 8 9 14.400 7.600 13 11.600 9H1V7h10.600L7.600 3z");
+  --a-sign-turn: path("M8 2.500V0l4.500 3.500L8 7V4.500A4.500 4.500 0 1 0 12.500 9H14.500A6.500 6.500 0 1 1 8 2.500z"); --a-sign-lock: path(evenodd, "M4 7V5a4 4 0 0 1 8 0v2h1.500v9h-11V7zM6 7h4V5a2 2 0 0 0-4 0z");
+  /* AR-18.38, any colour and stars. The hues are what is measured, and no theme changes them; 7px is half of the mark on them. A star in a box of any size, full and empty; and five of them, each on a square of 16 with a gap of 4 */
+  --a-hues: red 7px, yellow, lime, cyan, blue, magenta, red calc(100% - 7px);
+  --a-sign-star: polygon(50% 2.5%, 63.89% 35.89%, 99.93% 38.78%, 72.47% 62.3%, 80.86% 97.47%, 50% 78.62%, 19.14% 97.47%, 27.53% 62.3%, 0.07% 38.78%, 36.11% 35.89%); --a-sign-star-none: polygon(evenodd, 50% 2.5%, 63.89% 35.89%, 99.93% 38.78%, 72.47% 62.3%, 80.86% 97.47%, 50% 78.62%, 19.14% 97.47%, 27.53% 62.3%, 0.07% 38.78%, 36.11% 35.89%, 50% 2.5%, 50% 17.2%, 60% 41.24%, 85.95% 43.32%, 66.18% 60.26%, 72.22% 85.58%, 50% 72.01%, 27.78% 85.58%, 33.82% 60.26%, 14.05% 43.32%, 40% 41.24%, 50% 17.2%);
+  --a-sign-stars: path("M8 0.4L10.22 5.74L15.99 6.2L11.59 9.97L12.94 15.6L8 12.58L3.06 15.6L4.41 9.97L0.01 6.2L5.78 5.74zM28 0.4L30.22 5.74L35.99 6.2L31.59 9.97L32.94 15.6L28 12.58L23.06 15.6L24.41 9.97L20.01 6.2L25.78 5.74zM48 0.4L50.22 5.74L55.99 6.2L51.59 9.97L52.94 15.6L48 12.58L43.06 15.6L44.41 9.97L40.01 6.2L45.78 5.74zM68 0.4L70.22 5.74L75.99 6.2L71.59 9.97L72.94 15.6L68 12.58L63.06 15.6L64.41 9.97L60.01 6.2L65.78 5.74zM88 0.4L90.22 5.74L95.99 6.2L91.59 9.97L92.94 15.6L88 12.58L83.06 15.6L84.41 9.97L80.01 6.2L85.78 5.74z"); --a-sign-stars-none: path(evenodd, "M8 0.4L10.22 5.74L15.99 6.2L11.59 9.97L12.94 15.6L8 12.58L3.06 15.6L4.41 9.97L0.01 6.2L5.78 5.74zM8 2.75L9.6 6.6L13.75 6.93L10.59 9.64L11.55 13.69L8 11.52L4.45 13.69L5.41 9.64L2.25 6.93L6.4 6.6zM28 0.4L30.22 5.74L35.99 6.2L31.59 9.97L32.94 15.6L28 12.58L23.06 15.6L24.41 9.97L20.01 6.2L25.78 5.74zM28 2.75L29.6 6.6L33.75 6.93L30.59 9.64L31.55 13.69L28 11.52L24.45 13.69L25.41 9.64L22.25 6.93L26.4 6.6zM48 0.4L50.22 5.74L55.99 6.2L51.59 9.97L52.94 15.6L48 12.58L43.06 15.6L44.41 9.97L40.01 6.2L45.78 5.74zM48 2.75L49.6 6.6L53.75 6.93L50.59 9.64L51.55 13.69L48 11.52L44.45 13.69L45.41 9.64L42.25 6.93L46.4 6.6zM68 0.4L70.22 5.74L75.99 6.2L71.59 9.97L72.94 15.6L68 12.58L63.06 15.6L64.41 9.97L60.01 6.2L65.78 5.74zM68 2.75L69.6 6.6L73.75 6.93L70.59 9.64L71.55 13.69L68 11.52L64.45 13.69L65.41 9.64L62.25 6.93L66.4 6.6zM88 0.4L90.22 5.74L95.99 6.2L91.59 9.97L92.94 15.6L88 12.58L83.06 15.6L84.41 9.97L80.01 6.2L85.78 5.74zM88 2.75L89.6 6.6L93.75 6.93L90.59 9.64L91.55 13.69L88 11.52L84.45 13.69L85.41 9.64L82.25 6.93L86.4 6.6z");
+}
+:where(:root, [data-mode], [data-size]) {
+  /* signs of a head that sorts: both ways, and the way that it is sorted */
+  --a-sign-sort: polygon(50% 0, 100% 38%, 0 38%, 0 62%, 100% 62%, 50% 100%, 0 62%, 0 38%); --a-sign-sorted: polygon(50% 0, 100% 100%, 0 100%);
+  /* how far a tool stands out of the edge, so that its word begins at the edge; 0 where a tool has a ground of its own */
+  --a-tool-out: calc(12px - 4px * var(--a-dense));
+}
+:where(:root, [data-mode], [data-size]) {
+  /* the name over a field and the line under it */
+  --a-font-label: var(--a-font-data); --a-size-label: var(--a-size-small); --a-weight-label: 400; --a-style-label: normal; --a-ink-label: var(--a-quiet); --a-font-hint: var(--a-font-data); --a-track-hint: normal;
+  /* the box that one writes in: its relief, and what it is while the words are wrong or it is off */
+  --a-field-shadow: none; --a-field-wrong: var(--a-field); --a-on-field-wrong: var(--a-ink); --a-off-field: var(--a-off); --a-drop-line: 1px;
+  /* what one has chosen: a tick, a day, a time. --a-chosen-over: the colour of the days between two, on the opaque ground. --a-mark-chosen: a point on the chosen ground */
+  --a-chosen: var(--a-full); --a-on-chosen: var(--a-on-full); --a-chosen-over: var(--a-ink); --a-mark-chosen: var(--a-on-chosen);
+  /* the box of a tick, the ring of a radio and the way of a switch; and the knob and the way of a slider */
+  --a-mark-ground: var(--a-over); --a-mark-edge: var(--a-ink); --a-mark-line: 1px;
+  --a-thumb: var(--a-over); --a-thumb-edge: var(--a-ink); --a-thumb-line: 1px; --a-thumb-shadow: none; --a-corner-thumb: 50%; --a-way: var(--a-ink); --a-way-high: 1px; --a-way-full: var(--a-ink); --a-step: var(--a-ink);
+  /* the name of a group, the month of a calendar, and the step where one is */
+  --a-size-name: calc(17px - 3px * var(--a-dense)); --a-weight-name: 400; --a-weight-month: 400; --a-weight-now: var(--a-weight-control);
+  /* signs on a square of 14: it opens; on 16: a lens, a pen, a step for later; and a chevron of 9 by 16 */
+  --a-sign-open: polygon(0 26%, 12% 14%, 50% 54%, 88% 14%, 100% 26%, 50% 80%); --a-sign-more: polygon(0 0, 100% 0, 50% 100%); --a-sign-back: polygon(0 50%, 78% 0, 100% 12%, 34% 50%, 100% 88%, 78% 100%);
+  --a-sign-lens: path(evenodd, "M6.500 0a6.500 6.500 0 1 0 3.900 11.700l4 4 1.400-1.400-4-4A6.500 6.500 0 0 0 6.500 0zm0 2a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9z");
+  --a-sign-pen: path("M0 16V12.500L9 3.500L12.500 7L3.500 16zM10.100 2.400L12 .5L15.500 4L13.600 5.900z"); --a-sign-later: path(evenodd, "M8 0a8 8 0 1 0 0 16 8 8 0 1 0 0-16zM8 1.500a6.500 6.500 0 1 1 0 13 6.500 6.500 0 1 1 0-13z");
+  /* on 18: a calendar, a clock; 18 by 20: again; 20: send a file; 22 by 16: an eye, and the stroke through it */
+  --a-sign-calendar: path(evenodd, "M4 0h1.500v2h7V0H14v2h4v16H0V2h4zM1.500 7v9.500h15V7zM4 9.500h2.500V12H4z"); --a-sign-clock: path(evenodd, "M0 0h18v18H0V0zM1.500 1.500v15h15v-15zM8.250 4h1.500v4.500H13V10H8.250z");
+  --a-sign-again: path("M9 3.250A7.750 7.750 0 1 0 16.750 11H15.250A6.250 6.250 0 1 1 9 4.750V8L13.500 4L9 0z"); --a-sign-send: path("M9.250 14V3.900L5.500 7.600L4.400 6.500L10 .9L15.600 6.500L14.500 7.600L10.750 3.900V14zM1 12.500H2.500V17.500H17.500V12.500H19V19H1z");
+  --a-sign-eye: path(evenodd, "M0 8Q5 1 11 1T22 8Q17 15 11 15T0 8zM2.600 8Q6.500 13 11 13T19.400 8Q15.500 3 11 3T2.600 8z"); --a-sign-strike: path("M3.300 0 4.700 0 19.700 16 17.300 16 2.300 0z");
+}
+:where(:root, [data-mode], [data-size]) { --a-hand: italic 400 92px "Snell Roundhand", "Segoe Script", "Dancing Script", cursive; }
+:where(:root, [data-mode], [data-size]) { --a-code: #101014; --a-code-ground: #fff; }
+:where(:root, [data-mode], [data-size]) {
+  --a-quiet-soft: color-mix(in srgb, var(--a-ink) 84%, var(--a-over));
+  --a-sign-nine: path("M0 0h4v4H0zM7 0h4v4H7zM14 0h4v4h-4zM0 7h4v4H0zM7 7h4v4H7zM14 7h4v4h-4zM0 14h4v4H0zM7 14h4v4H7zM14 14h4v4h-4z"); --a-sign-rise: polygon(50% 18%, 100% 68%, 90% 78%, 50% 38%, 10% 78%, 0 68%);
+}
+:where(:root, [data-mode], [data-size]) { --a-fault: var(--a-full); --a-on-fault: var(--a-on-full); --a-empty: var(--a-line); --a-used: var(--a-ink); --a-used-over: var(--a-fault); --a-weak: 70%; }
+:where(:root, [data-mode], [data-size]) { --a-size-search: calc(17px - 3px * var(--a-dense)); --a-band: 2px; }
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"])):where(:not([data-cell] *), [data-place] *, [data-place]) { box-sizing: border-box; display: grid; grid-template: auto auto minmax(20px, auto) / minmax(0, 1fr); align-content: start; min-width: 0; margin: 0; color: var(--a-ink); }
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > [data-el="label"]):where(:not([data-cell] *), [data-place] *, [data-place]) { margin-bottom: var(--a-field-air); color: var(--a-ink-label); font: var(--a-style-label) var(--a-weight-label) var(--a-size-label)/1.3 var(--a-font-label); letter-spacing: var(--a-track-label); text-transform: var(--a-case-label); overflow-wrap: anywhere; }
+:root:root :where(:is(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > [data-el="input"], :is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"]))):where(:not([data-cell] *), [data-place] *, [data-place]) { box-sizing: border-box; min-width: 0; min-height: var(--a-hit); border: 0 solid var(--a-field-edge); border-width: var(--a-field-line); border-radius: var(--a-corner-field); background: var(--a-field); box-shadow: var(--a-field-shadow); color: var(--a-ink); transition: border-color var(--a-fast) var(--a-ease), box-shadow var(--a-fast) var(--a-ease); }
+:root:root :where(:is(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]), :is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"])) > [data-el="input"]):where(:not([data-cell] *), [data-place] *, [data-place]) { grid-area: 2 / 1; box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--a-hit); margin: 0; padding: 0 var(--a-field-pad); color: inherit; font: var(--a-weight-field) var(--a-size-field)/1.2 var(--a-font); letter-spacing: 0; text-align: start; text-transform: none; text-overflow: ellipsis; caret-color: var(--a-focus); -webkit-appearance: none; appearance: none; }
+:root:root :where(:is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"])):where(:not([data-cell] *), [data-place] *, [data-place]) { grid-area: 2 / 1; min-height: 0; }
+:root:root :where(:is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"]) > [data-el="input"]):where(:not([data-cell] *), [data-place] *, [data-place]) { border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root:root :where(:is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"]) > [data-el="input"]:not(:first-child)):where(:not([data-cell] *), [data-place] *, [data-place]) { padding-inline-start: 8px; }
+:root:root :where(:is(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]), :is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"])) > [data-el="input"]):where(:not([data-cell] *), [data-place] *, [data-place])::placeholder { color: var(--a-quiet); opacity: 1; }
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > textarea[data-el="input"]):where(:not([data-cell] *), [data-place] *, [data-place]) { height: calc((92 - 32 * var(--a-dense)) * var(--a-unit)); padding-block: calc((10 - 6 * var(--a-dense)) * var(--a-unit)); line-height: 1.3; }
+:root:root :where(:is([data-part="field"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > [data-el="input"]:read-only:not(:disabled)):where(:not([data-cell] *), [data-place] *, [data-place]), :root:root :where(:is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"]):has(> [data-el="input"]:read-only:not(:disabled))):where(:not([data-cell] *), [data-place] *, [data-place]) { border-style: dashed; }
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > [data-el="input"]:disabled):where(:not([data-cell] *), [data-place] *, [data-place]), :root:root :where(:is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"]):has(> :disabled)):where(:not([data-cell] *), [data-place] *, [data-place]) { opacity: var(--a-off-field); cursor: default; }
+@media (hover: hover) {
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > [data-el="input"]:hover:not(:focus-visible, :disabled, [aria-invalid="true"])):where(:not([data-cell] *), [data-place] *, [data-place]), :root:root :where(:is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"]):hover:not(:has(> [data-el="input"]:is(:disabled, [aria-invalid="true"])))):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset 0 0 0 1px var(--a-field-edge); }
+}
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > [data-el="input"][aria-invalid="true"]):where(:not([data-cell] *), [data-place] *, [data-place]), :root:root :where(:is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"]):has(> [data-el="input"][aria-invalid="true"])):where(:not([data-cell] *), [data-place] *, [data-place]) { border-color: var(--a-bad); background: var(--a-field-wrong); box-shadow: inset 0 0 0 1px var(--a-bad); color: var(--a-on-field-wrong); }
+:root:root :where(:is(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]), :is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"])) > [data-el="input"][aria-invalid="true"]):where(:not([data-cell] *), [data-place] *, [data-place])::placeholder { color: inherit; }
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > [data-el="input"]:focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { border-color: var(--a-focus); outline: 2px solid var(--a-focus); outline-offset: 1px; }
+:root:root :where(:is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"]) > [data-el="input"]:focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { outline: 2px solid var(--a-focus); outline-offset: -2px; border-radius: max(0px, var(--a-corner-field) - 2px); }
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > :is([data-el="hint"], [data-el="found"], [data-el="error"])):where(:not([data-cell] *), [data-place] *, [data-place]) { grid-area: 3 / 1; margin: 0; padding-top: calc((5 - 3 * var(--a-dense)) * var(--a-unit)); color: var(--a-quiet); font: 400 var(--a-size-small)/1.3 var(--a-font-hint); letter-spacing: var(--a-track-hint); }
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]):has(> [data-el="error"]:not([hidden])) > [data-el="hint"]):where(:not([data-cell] *), [data-place] *, [data-place]) { display: none; }
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > [data-el="error"]):where(:not([data-cell] *), [data-place] *, [data-place]) { color: var(--a-ink); letter-spacing: 0; }
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > [data-el="error"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-inline-end: 7px; vertical-align: -2px; background: var(--a-bad); clip-path: var(--a-sign-bad); }
+:root:root :where(:is([data-part="combobox"], [data-part="multiselect"], [data-part="search"], [data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="date-range"], [data-part="edit-in-place"] [data-el="edit"]) > button):where(:not([data-cell] *), [data-place] *, [data-place]) { box-sizing: border-box; min-width: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; letter-spacing: normal; text-transform: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; display: grid; place-items: center; flex: none; width: var(--a-hit); min-height: var(--a-hit); padding: 0; color: inherit; font: inherit; --sign-size: 14px; }
+:root:root :where(:is([data-part="combobox"], [data-part="multiselect"], [data-part="search"]) > [data-el="input"][aria-invalid="true"] ~ button):where(:not([data-cell] *), [data-place] *, [data-place]) { color: var(--a-on-field-wrong); }
+:root:root :where(:is([data-part="combobox"], [data-part="multiselect"], [data-part="search"], [data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="date-range"], [data-part="edit-in-place"] [data-el="edit"]) > button):where(:not([data-cell] *), [data-place] *, [data-place])::before { content: ""; grid-area: 1 / 1; width: var(--sign-size); height: var(--sign-size); background: currentColor; clip-path: var(--sign); }
+@media (hover: hover) {
+:root:root :where(:is([data-part="combobox"], [data-part="multiselect"], [data-part="search"], [data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="date-range"], [data-part="edit-in-place"] [data-el="edit"]) > button:hover:not(:disabled, [aria-disabled="true"])):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-soft); }
+}
+:root:root :where(:is([data-part="combobox"], [data-part="multiselect"], [data-part="search"], [data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="date-range"], [data-part="edit-in-place"] [data-el="edit"]) > button:is(:active, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"])):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-full); color: var(--a-on-full); }
+:root:root :where(:is([data-part="combobox"], [data-part="multiselect"], [data-part="search"], [data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="date-range"], [data-part="edit-in-place"] [data-el="edit"]) > button:is(:disabled, [aria-disabled="true"])):where(:not([data-cell] *), [data-place] *, [data-place]) { cursor: default; }
+:root:root :where(:is([data-part="combobox"], [data-part="multiselect"], [data-part="search"], [data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="date-range"], [data-part="edit-in-place"] [data-el="edit"]) > button:focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { outline: 2px solid var(--a-focus); outline-offset: -3px; }
+:root:root :where(:is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"]) > button:last-child):where(:not([data-cell] *), [data-place] *, [data-place]) { border-start-end-radius: max(0px, var(--a-corner-field) - 1.5px); border-end-end-radius: max(0px, var(--a-corner-field) - 1.5px); }
+@media (prefers-reduced-motion: reduce) {
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > [data-el="input"]):where(:not([data-cell] *), [data-place] *, [data-place]), :root:root :where(:is([data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="edit-in-place"] [data-el="edit"])):where(:not([data-cell] *), [data-place] *, [data-place]) { transition: none; }
+}
+@media (forced-colors: active) {
+:root:root :where(:is([data-part="field"], [data-part="select"], [data-part="search"], [data-part="combobox"], [data-part="multiselect"]) > [data-el="error"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { forced-color-adjust: none; background: Highlight; }
+:root:root :where(:is([data-part="combobox"], [data-part="multiselect"], [data-part="search"], [data-part="number-field"], [data-part="field-extras"], [data-part="time-field"], [data-part="date"], [data-part="tag-field"], [data-part="date-range"], [data-part="edit-in-place"] [data-el="edit"]) > button):where(:not([data-cell] *), [data-place] *, [data-place])::before { forced-color-adjust: none; background: ButtonText; }
+}
+:root:root :where([data-part="search"] > [data-el="label"]):where(:not([data-cell] *), [data-place] *, [data-place]) { margin-bottom: 5px; }
+:root:root :where([data-part="search"] > [data-el="input"]):where(:not([data-cell] *), [data-place] *, [data-place]) { padding-inline: calc(var(--a-field-pad) + calc((26 - 5 * var(--a-dense)) * var(--a-unit))) var(--a-hit); }
+:root:root :where([data-part="search"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { content: ""; grid-area: 2 / 1; place-self: center start; z-index: 1; width: 16px; height: 16px; margin-inline-start: var(--a-field-pad); background: currentColor; clip-path: var(--a-sign-lens); transform: scale(calc(1 - .1875 * var(--a-dense))); transform-origin: 0 50%; pointer-events: none; }
+:root:root :where([data-part="search"]:dir(rtl)):where(:not([data-cell] *), [data-place] *, [data-place])::before { transform-origin: 100% 50%; }
+:root:root :where([data-part="search"]:has(> [data-el="input"]:disabled)):where(:not([data-cell] *), [data-place] *, [data-place])::before, :root:root :where([data-part="search"] > [data-el="input"]:disabled ~ [data-el="clear"]):where(:not([data-cell] *), [data-place] *, [data-place]) { opacity: var(--a-off-field); }
+:root:root :where([data-part="search"] > [data-el="clear"]):where(:not([data-cell] *), [data-place] *, [data-place]) { grid-area: 2 / 1; place-self: center end; z-index: 1; --sign: var(--a-sign-cross); --sign-size: calc(12px - 2px * var(--a-dense)); }
+:root:root :where([data-part="search"]:has(> [data-el="input"][aria-invalid="true"])):where(:not([data-cell] *), [data-place] *, [data-place])::before { background: var(--a-on-field-wrong); }
+@media (forced-colors: active) {
+:root:root :where([data-part="search"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { forced-color-adjust: none; background: CanvasText; }
+}
+:root:root :where([data-part="top-bar"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --bar: calc(56px - 20px * var(--a-dense)); box-sizing: border-box; min-height: var(--bar); margin: 0; padding: 0; border: 0 solid var(--a-edge-box); border-bottom-width: var(--a-hair); background: var(--a-over); color: var(--a-ink); font: var(--a-weight-control) var(--a-size)/1.2 var(--a-font); }
+:root:root :where([data-part="top-bar"] > [data-el="name"]):where(:not([data-cell] *), [data-place] *, [data-place]) { box-sizing: border-box; min-width: 0; margin: 0; letter-spacing: normal; text-transform: none; -webkit-tap-highlight-color: transparent; display: flex; align-items: center; min-width: var(--a-hit); min-height: var(--bar); padding: 0 calc((13 - 1 * var(--a-dense)) * var(--a-unit)); background: var(--a-full); color: var(--a-on-full); font: var(--a-weight-control) calc(19px - 4px * var(--a-dense))/1 var(--a-font-head); font-stretch: var(--a-stretch-head); letter-spacing: var(--a-track-head); text-transform: var(--a-case-head); text-decoration: none; white-space: nowrap; }
+:root:root :where([data-part="top-bar"] :is([data-el="link"], [data-el="open"], [data-el="tool"])):where(:not([data-cell] *), [data-place] *, [data-place]) { box-sizing: border-box; min-width: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; letter-spacing: normal; text-transform: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; position: relative; display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--a-unit)); min-width: var(--a-hit); min-height: var(--bar); padding: 0 calc((14 - 4 * var(--a-dense)) * var(--a-unit)); color: inherit; font: inherit; text-decoration: none; white-space: nowrap; }
+:root:root :where([data-part="top-bar"] > [data-el="fold"]:not([popover], form)):where(:not([data-cell] *), [data-place] *, [data-place]) { display: flex; margin: 0; padding: 0; }
+:root:root :where([data-part="top-bar"] > [data-el="end"]):where(:not([data-cell] *), [data-place] *, [data-place]) { min-height: var(--bar); }
+:root:root :where([data-part="top-bar"] > [data-el="open"]):where(:not([data-cell] *), [data-place] *, [data-place]) { gap: calc(5 * var(--a-unit)); padding: 0 calc((8 + 2 * var(--a-dense)) * var(--a-unit)); }
+:root:root :where([data-part="top-bar"] > [data-el="open"][data-sign]):where(:not([data-cell] *), [data-place] *, [data-place]) { padding: 0 calc((0 + 10 * var(--a-dense)) * var(--a-unit)); }
+:root:root :where([data-part="top-bar"] > [data-el="open"]:not([data-sign])):where(:not([data-cell] *), [data-place] *, [data-place])::after { content: ""; flex: none; width: 9px; height: 6px; background: currentColor; clip-path: var(--a-sign-more); }
+:root:root :where([data-part="top-bar"] > [data-el="open"]:has(> [data-el="now"]:not(:empty))):where(:not([data-cell] *), [data-place] *, [data-place])::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--a-mark); }
+:root:root :where([data-part="top-bar"] > [data-el="open"][data-sign="lens"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { content: ""; flex: none; width: 16px; height: 16px; margin: calc(-1.5px * var(--a-dense)); transform: scale(calc(1 - .1875 * var(--a-dense))); background: currentColor; clip-path: var(--a-sign-lens); }
+@media (max-width: 340px) {
+:root:root :where([data-part="top-bar"] > [data-el="open"]:not([data-sign])):where(:not([data-cell] *), [data-place] *, [data-place]) { gap: calc(4 * var(--a-unit)); padding: 0 calc((4 + 6 * var(--a-dense)) * var(--a-unit)); }
+:root:root :where([data-part="top-bar"] > [data-el="open"]:has(> [data-el="now"]:not(:empty))):where(:not([data-cell] *), [data-place] *, [data-place])::before { content: none; }
+}
+:root:root :where([data-part="top-bar"] [data-el="link"][aria-current]:not([aria-current="false"])):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-soft); }
+:root:root :where([data-part="top-bar"] [data-el="link"][aria-current]:not([aria-current="false"])):where(:not([data-cell] *), [data-place] *, [data-place])::after { content: ""; position: absolute; left: calc(50% - 3px); bottom: calc(9px - 5px * var(--a-dense)); width: calc(6px - 1px * var(--a-dense)); height: calc(6px - 1px * var(--a-dense)); border-radius: 50%; background: var(--a-mark); }
+@media (hover: hover) {
+:root:root :where([data-part="top-bar"] :is([data-el="link"], [data-el="open"], [data-el="tool"]):hover:not([aria-expanded="true"])):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-soft); text-decoration: underline var(--a-hair); text-underline-offset: 5px; }
+:root:root :where([data-part="top-bar"] > [data-el="name"]:hover):where(:not([data-cell] *), [data-place] *, [data-place]) { text-decoration: underline var(--a-hair); text-underline-offset: 5px; }
+}
+:root:root :where([data-part="top-bar"] :is([data-el="link"], [data-el="open"], [data-el="tool"]):is(:active, [aria-expanded="true"])):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-full); color: var(--a-on-full); text-decoration: none; --a-focus: var(--a-on-full); --a-mark: var(--a-on-full); }
+:root:root :where([data-part="top-bar"] :is([data-el="link"], [data-el="open"], [data-el="tool"])[aria-expanded="true"]):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset 1px 0 var(--a-over), inset -1px 0 var(--a-over); }
+:root:root :where([data-part="top-bar"] > [data-el="name"]:active):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-over); color: var(--a-ink); text-decoration: none; }
+:root:root :where([data-part="top-bar"] :is([data-el="link"], [data-el="open"], [data-el="tool"]):focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { outline: 2px solid var(--a-focus); outline-offset: -3px; }
+:root:root :where([data-part="top-bar"] > [data-el="name"]:focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { outline: 2px solid var(--a-on-full); outline-offset: -5px; }
+:root:root :where([data-part="top-bar"] > [data-el="name"]:active:focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { outline-color: var(--a-ink); }
+:root:root :where([data-part="top-bar"] > [data-el="fold"][popover]):where(:not([data-cell] *), [data-place] *, [data-place]) { box-sizing: border-box; border: var(--a-hair) solid var(--a-edge-box); border-radius: var(--a-corner-box); background: var(--a-over); box-shadow: var(--a-raise-over); color: var(--a-ink); font: inherit; padding: calc(4 * var(--a-unit)); }
+:root:root :where([data-part="top-bar"] > [data-el="fold"][popover]:not(form):popover-open):where(:not([data-cell] *), [data-place] *, [data-place]) { display: grid; min-width: 208px; }
+:root:root :where([data-part="top-bar"] > [data-el="fold"][popover] > [data-el="link"]):where(:not([data-cell] *), [data-place] *, [data-place]) { justify-content: start; min-height: var(--a-hit); padding-inline: calc(28px - 4px * var(--a-dense)) calc((14 - 4 * var(--a-dense)) * var(--a-unit)); border-radius: max(0px, var(--a-corner-box) - 4px); }
+:root:root :where([data-part="top-bar"] > [data-el="fold"][popover] > [data-el="link"][aria-current]:not([aria-current="false"])):where(:not([data-cell] *), [data-place] *, [data-place])::after { left: auto; inset-inline-start: 12px; bottom: calc(50% - 3px + 1px * var(--a-dense)); }
+:root:root :where([data-part="top-bar"] > form[data-el="fold"]):where(:not([data-cell] *), [data-place] *, [data-place]) { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; width: calc(216px - 40px * var(--a-dense)); margin: 0; padding: 0 calc((14 - 4 * var(--a-dense)) * var(--a-unit)); }
+:root:root :where([data-part="top-bar"] > form[data-el="fold"][popover]):where(:not([data-cell] *), [data-place] *, [data-place]) { width: min(calc(342px - 42px * var(--a-dense)), var(--hang-wide, 100vw)); padding: calc((16 - 6 * var(--a-dense)) * var(--a-unit)); }
+:root:root :where([data-part="top-bar"] > form[data-el="fold"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { content: ""; grid-area: 1 / 1; justify-self: start; z-index: 1; width: 16px; height: 16px; margin: calc(-1.5px * var(--a-dense)); margin-inline-start: calc(var(--a-field-pad) - 1.5px * var(--a-dense)); transform: scale(calc(1 - .1875 * var(--a-dense))); background: currentColor; clip-path: var(--a-sign-lens); pointer-events: none; }
+:root:root :where([data-part="top-bar"] > form > [data-el="input"]):where(:not([data-cell] *), [data-place] *, [data-place]) { grid-area: 1 / 1; box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--a-hit); margin: 0; padding: 0 var(--a-field-pad); padding-inline-start: calc(var(--a-field-pad) + calc((26 - 5 * var(--a-dense)) * var(--a-unit))); border: 0 solid var(--a-field-edge); border-width: var(--a-field-line); border-radius: var(--a-corner-field); background: var(--a-field); box-shadow: var(--a-field-shadow); color: var(--a-ink); font: var(--a-weight-field) var(--a-size-field)/1.2 var(--a-font); letter-spacing: 0; text-transform: none; caret-color: var(--a-focus); -webkit-appearance: none; appearance: none; }
+:root:root :where([data-part="top-bar"] > form > [data-el="input"]):where(:not([data-cell] *), [data-place] *, [data-place])::placeholder { color: var(--a-quiet); opacity: 1; }
+@media (hover: hover) {
+:root:root :where([data-part="top-bar"] > form > [data-el="input"]:hover:not(:focus-visible)):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset 0 0 0 1px var(--a-field-edge); }
+}
+:root:root :where([data-part="top-bar"] > form > [data-el="input"]:focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { border-color: var(--a-focus); outline: 2px solid var(--a-focus); outline-offset: 1px; }
+:root:root :where([data-part="top-bar"] > form > [data-el="input"]):where(:not([data-cell] *), [data-place] *, [data-place])::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-inline: 8px 4px; background: currentColor; clip-path: var(--a-sign-cross); cursor: pointer; }
+:root:root :where([data-part="top-bar"] > [data-el="skip"]):where(:not([data-cell] *), [data-place] *, [data-place]) { box-sizing: border-box; min-width: 0; margin: 0; letter-spacing: normal; text-transform: none; -webkit-tap-highlight-color: transparent; display: flex; align-items: center; min-height: var(--bar); padding: 0 calc(16 * var(--a-unit)); background: var(--a-over); color: var(--a-ink); font: inherit; text-decoration: underline; white-space: nowrap; }
+:root:root :where([data-part="top-bar"] > [data-el="skip"]:focus):where(:not([data-cell] *), [data-place] *, [data-place]) { outline: 2px solid var(--a-focus); outline-offset: -5px; }
+@media (forced-colors: active) {
+:root:root :where([data-part="top-bar"] > :is([data-el="open"], form)):where(:not([data-cell] *), [data-place] *, [data-place])::before, :root:root :where([data-part="top-bar"] > [data-el="open"]):where(:not([data-cell] *), [data-place] *, [data-place])::after, :root:root :where([data-part="top-bar"] > form > [data-el="input"]):where(:not([data-cell] *), [data-place] *, [data-place])::-webkit-search-cancel-button { forced-color-adjust: none; background: ButtonText; }
+:root:root :where([data-part="top-bar"] > [data-el="open"]:has(> [data-el="now"])):where(:not([data-cell] *), [data-place] *, [data-place])::before, :root:root :where([data-part="top-bar"] [data-el="link"]):where(:not([data-cell] *), [data-place] *, [data-place])::after { forced-color-adjust: none; background: Highlight; }
+}
+:where(:root, [data-mode], [data-size]) {
+  /* room: each space is an eighth wider than the base has it */
+  --a-unit: 1.125px;
+  /* three levels: --a-over is the one large area, --a-ground is around it, --a-control is what one presses */
+  --a-ground: var(--theme-around); --a-over: var(--theme-big); --a-control: var(--theme-field); --a-ink: var(--theme-word); --a-quiet: var(--theme-soft); --a-quiet-soft: var(--theme-word); --a-line: var(--theme-seam); --a-edge: var(--theme-seam); --a-edge-box: var(--theme-seam); --a-edge-main: transparent;
+  --a-field: var(--theme-big); --a-field-edge: var(--theme-soft); --a-field-line: 1px; --a-mark-ground: var(--theme-big); --a-mark-edge: var(--theme-soft); --a-size-field: calc(18px - 3px * var(--a-dense)); --a-size-search: calc(18px - 3px * var(--a-dense));
+  /* one filled field on a screen, in the colour of the section. What is pressed turns to ink; what is on has the large ground and a line at its foot */
+  --a-tone: var(--theme-i-coral); --a-accent: var(--theme-coral); --a-on-accent: var(--theme-letter); --a-full: var(--theme-word); --a-on-full: var(--theme-around); --a-picked: var(--theme-big); --a-on-picked: var(--theme-word); --a-mark: var(--theme-word); --a-mark-main: var(--theme-letter); --a-focus: var(--theme-word); --a-band: 1px;
+  /* DM Sans for words, light when large; Space Mono for what a machine says */
+  --a-font: var(--theme-face); --a-font-data: var(--theme-mono); --a-font-label: var(--theme-face); --a-font-hint: var(--theme-face); --a-size-label: calc(15px - 1px * var(--a-dense)); --a-weight-control: 400; --a-weight-head: 300; --a-weight-number: 300; --a-weight-now: 500;
+  --a-size-head: calc(34px - 9px * var(--a-dense)); --a-leading-head: 1.12; --a-track-head: -.045em; --a-size-title: calc(25px - 5px * var(--a-dense)); --a-size-small: 13px; --a-size-number: calc(42px - 12px * var(--a-dense)); --a-track-number: -.05em;
+  /* flat: no corner, no shade. Only edges move, so nothing fades and nothing grows */
+  --a-corner: 0px; --a-corner-thumb: 0px; --a-raise: none; --a-raise-over: none; --a-fast: 0ms; --a-fade: 0ms; --a-ease: var(--theme-door-way); --a-inset: 16px;
+}
+@media (max-width: 360px) {
+:where(:root, [data-mode], [data-size]) { --a-unit: 1px; --a-size-head: calc(30px - 5px * var(--a-dense)); }
+}
+:root:root:root :where(:is([data-part="form-steps"], [data-part="history"], [data-part="list-to-select"], [data-part="own-columns"], [data-part="person"], [data-part="small-question"], [data-part="two-lists"])):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-unit: 1px; }
+:root:root:root :where(:is([data-part="form-steps"], [data-part="history"], [data-part="person"])):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-size-head: calc(28px - 4px * var(--a-dense)); --a-size-title: calc(22px - 3px * var(--a-dense)); }
+:root:root:root :where([data-part="history"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-size: calc(15px - 1px * var(--a-dense)); --a-size-small: 12px; }
+:root:root:root :where([data-part="two-lists"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-size: calc(15px - 1px * var(--a-dense)); }
+:root:root:root :where([data-part="switch-field"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-size-field: calc(16px - 1px * var(--a-dense)); }
+:root:root:root :where([data-part="page-head"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-leading-head: 1.2; }
+:root:root:root :where([data-part="page-head"] [data-el="title"]:focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { outline-offset: 1px; }
+:root:root:root :where([data-part="own-columns"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-size-title: 20px; --a-size: calc(15px - 1px * var(--a-dense)); }
+:root:root:root :where(:is([data-part="month"], [data-part="date-range"]) [data-el="day"]):where(:not([data-cell] *), [data-place] *, [data-place]) { font-family: var(--a-font-data); font-size: calc(15px - 2px * var(--a-dense)); letter-spacing: -.04em; }
+:root:root:root :where(:is([data-part="month"], [data-part="date-range"]) [data-el="day"]:not(:focus-visible)):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset -1px -1px var(--a-line); }
+:root:root:root :where([data-section="convert"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-accent: var(--theme-coral); --a-tone: var(--theme-i-coral); }
+:root:root:root :where([data-section="edit"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-accent: var(--theme-aqua); --a-tone: var(--theme-i-aqua); }
+:root:root:root :where([data-section="make"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-accent: var(--theme-sun); --a-tone: var(--theme-i-sun); }
+:root:root:root :where([data-part="button"][aria-pressed="true"]:not(:active)):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset 0 -3px var(--a-ink); }
+:root:root:root :where([data-part="button"][data-wide]):where(:not([data-cell] *), [data-place] *, [data-place]) { /* layout: the one filled field is as wide as its place */ width: 100%; min-height: calc(80 * var(--a-unit)); justify-content: space-between; padding: 8px 18px 8px 16px; font-size: 28px; line-height: 1.1; letter-spacing: -.02em; text-align: start; }
+:root:root:root :where([data-part="button"][data-wide]:not([data-sign])):where(:not([data-cell] *), [data-place] *, [data-place])::after { content: ""; flex: none; width: 24px; height: 24px; background: currentColor; clip-path: polygon(0 47%, 88% 47%, 60% 19%, 64% 15%, 100% 50%, 64% 85%, 60% 81%, 88% 53%, 0 53%); }
+:root:root:root :where([data-part="button"][data-wide]:not([data-sign]):dir(rtl)):where(:not([data-cell] *), [data-place] *, [data-place])::after { scale: -1 1; }
+:root:root:root :where([data-part="top-bar"]):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-ground); }
+:root:root:root :where([data-part="top-bar"] > [data-el="name"]):where(:not([data-cell] *), [data-place] *, [data-place]) { padding: 0 calc(14px - 3px * var(--a-dense)); border-inline-end: 1px solid var(--a-line); background: none; color: var(--a-ink); font-size: calc(20px - 5px * var(--a-dense)); font-weight: 500; letter-spacing: -.02em; }
+@media (max-width: 340px) {
+:root:root:root :where([data-part="top-bar"] > [data-el="name"]):where(:not([data-cell] *), [data-place] *, [data-place]) { padding-inline: 8px; }
+}
+:root:root:root :where([data-part="top-bar"] > [data-el="name"]:focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { outline-color: var(--a-focus); }
+:root:root:root :where([data-part="top-bar"] > [data-el="name"]:active):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-full); color: var(--a-on-full); }
+:root:root:root :where([data-part="top-bar"] > [data-el="fold"]:not([popover], form) > [data-el="link"]):where(:not([data-cell] *), [data-place] *, [data-place]) { padding-inline: 20px; }
+:root:root:root :where([data-part="top-bar"] > [data-el="open"]:not([data-sign])):where(:not([data-cell] *), [data-place] *, [data-place])::after { width: 20px; height: 14px; clip-path: polygon(0 0, 100% 0, 100% 14%, 0 14%, 0 43%, 100% 43%, 100% 57%, 0 57%, 0 86%, 100% 86%, 100% 100%, 0 100%, 0 57%, 0 43%, 0 14%); }
+:root:root:root :where([data-part="top-bar"] > [data-el="open"]:not([data-sign], :has(> [data-el="now"]))):where(:not([data-cell] *), [data-place] *, [data-place]) { gap: 12px; padding: 0 16px; border-inline-start: 1px solid var(--a-line); background: var(--a-control); }
+:root:root:root :where([data-part="top-bar"] > [data-el="open"]:not([data-sign], :has(> [data-el="now"])):is(:active, [aria-expanded="true"])):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-full); }
+:root:root:root :where([data-part="top-bar"] > [data-el="fold"][popover]:not(form)):where(:not([data-cell] *), [data-place] *, [data-place]) { padding: 0; }
+:root:root:root :where([data-part="top-bar"] > [data-el="fold"][popover]:not(form) > [data-el="link"]):where(:not([data-cell] *), [data-place] *, [data-place]) { min-height: calc(56px - 22px * var(--a-dense)); }
+:root:root:root :where([data-part="top-bar"] > [data-el="fold"][popover]:not(form) > [data-el="link"] + [data-el="link"]):where(:not([data-cell] *), [data-place] *, [data-place]) { border-top: 1px solid var(--a-line); }
+:root:root:root :where([data-part="doors"]):where(:not([data-cell] *), [data-place] *, [data-place]) { /* its lines stay under a bar that stays at the top */ isolation: isolate; --slide: var(--theme-door-time) var(--theme-door-way); --door-strip: calc((60 - 16 * var(--a-dense)) * var(--a-unit)); }
+:root:root:root :where([data-part="doors"] > [data-el="door"] > [data-el="head"] > [data-el="name"]):where(:not([data-cell] *), [data-place] *, [data-place]) { gap: 14px; font-weight: 300; letter-spacing: -.045em; }
+:root:root:root :where([data-part="doors"] > [data-el="door"] > [data-el="head"] > [data-el="name"] > svg):where(:not([data-cell] *), [data-place] *, [data-place]) { flex: none; width: 32px; height: 32px; fill: none; stroke: var(--a-tone); stroke-width: 2; }
+:root:root:root :where([data-part="doors"] > [data-el="door"] > [data-el="head"] > [data-el="name"] > svg .fill):where(:not([data-cell] *), [data-place] *, [data-place]) { fill: var(--a-tone); stroke: none; }
+:root:root:root :where([data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="true"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { content: none; }
+:root:root:root :where([data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="true"]):where(:not([data-cell] *), [data-place] *, [data-place]) { padding-block: 16px 6px; font-size: calc(40px - 14px * var(--a-dense)); line-height: 1; }
+:root:root:root :where([data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]):where(:not([data-cell] *), [data-place] *, [data-place]) { font-size: calc(26px - 6px * var(--a-dense)); }
+:root:root:root :where([data-part="doors"] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { width: 16px; height: calc(56px - 24px * var(--a-dense)); clip-path: none; background: linear-gradient(var(--a-ground) 0 0) 50% 50% / calc(100% - 8px) calc(100% - 8px) no-repeat, linear-gradient(currentColor 0 0) 50% 50% / calc(100% - 6px) calc(100% - 6px) no-repeat, linear-gradient(var(--a-ground) 0 0) 50% 50% / calc(100% - 2px) calc(100% - 2px) no-repeat, currentColor; }
+:root:root:root :where([data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]):where(:not([data-cell] *), [data-place] *, [data-place]) { /* layout: the word stands at the foot of the strip. !important, for doors.css says vertical-rl with more weight than a theme has */ writing-mode: sideways-lr !important; flex-direction: row-reverse; justify-content: flex-start; padding: 16px 0; }
+:root:root:root :where([data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"] > svg):where(:not([data-cell] *), [data-place] *, [data-place]) { order: -2; }
+:root:root:root :where([data-part="doors"]:not([data-under]) > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { order: -1; margin-inline: auto calc(44px - 36px * var(--a-dense)); }
+:root:root:root :where([data-part="doors"][data-under] > [data-el="door"] > [data-el="head"] > [aria-expanded="false"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { order: 1; width: 56px; height: 16px; margin-inline-start: auto; background: linear-gradient(var(--a-ground) 0 0) 50% 50% / 48px 8px no-repeat, linear-gradient(currentColor 0 0) 50% 50% / 50px 10px no-repeat, linear-gradient(var(--a-ground) 0 0) 50% 50% / 54px 14px no-repeat, currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+:root:root:root :where([data-part="doors"] > [data-el="door"]:has(> [data-el="head"] [aria-expanded="false"])):where(:not([data-cell] *), [data-place] *, [data-place]) { transition-delay: var(--theme-door-wait); }
+}
+:root:root:root :where([data-part="compare"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --compare-line: 4px; }
+:root:root:root :where([data-part="compare"] > [data-el="stage"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { background: linear-gradient(var(--theme-handle) 0 0) 50% 0 / 2px 100% no-repeat var(--theme-handle-edge); }
+@media (forced-colors: none) {
+:root:root:root :where([data-part="compare"] > [data-el="stage"]):where(:not([data-cell] *), [data-place] *, [data-place])::after { height: 72px; border-color: var(--theme-handle-edge); --a-over: var(--theme-handle); --on: var(--theme-handle-edge); }
+}
+:root:root:root :where([data-part="upload"] [data-el="area"]):where(:not([data-cell] *), [data-place] *, [data-place]) { border-style: solid; }
+:root:root:root :where([data-part="upload"] [data-el="area"]:not([data-over], :has(> :enabled:is(:hover, :active)))):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-over); }
+@supports (top: anchor(--photo top)) {
+:root:root:root :where([data-part="upload"]:has(> [data-part="progress"])):where(:not([data-cell] *), [data-place] *, [data-place]) { /* layout: the edge is placed on the photo */ position: relative; anchor-scope: --photo; }
+:root:root:root :where([data-part="upload"]:has(> [data-part="progress"]) [data-el="area"]):where(:not([data-cell] *), [data-place] *, [data-place]) { anchor-name: --photo; }
+:root:root:root :where([data-part="upload"] > [data-part="progress"][data-is="work"]):where(:not([data-cell] *), [data-place] *, [data-place])::before { content: ""; position: absolute; z-index: 1; pointer-events: none; box-sizing: border-box; top: anchor(--photo top); bottom: anchor(--photo bottom); right: anchor(--photo right); width: calc((1 - var(--at, 0)) * anchor-size(--photo width)); border-inline-start: 2px solid var(--theme-handle); box-shadow: -1px 0 var(--theme-handle-edge), inset 1px 0 var(--theme-handle-edge); background: color-mix(in srgb, var(--a-over) 78%, transparent); }
+:root:root:root :where([data-part="upload"] > [data-part="progress"][data-is="work"]:dir(rtl)):where(:not([data-cell] *), [data-place] *, [data-place])::before { box-shadow: 1px 0 var(--theme-handle-edge), inset -1px 0 var(--theme-handle-edge); right: auto; left: anchor(--photo left); }
+:root:root:root :where([data-part="upload"] > [data-part="progress"][data-is="work"] > [data-el="bar"]):where(:not([data-cell] *), [data-place] *, [data-place]) { height: 1px; opacity: 0; }
+}
+:root:root:root :where([data-part="upload"] [data-el="area"] [data-el="view"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --preview-air: 0px; background: none; }
+:root:root:root :where([data-part="upload"] [data-el="area"] [data-el="picture"]):where(:not([data-cell] *), [data-place] *, [data-place]) { outline: 0; }
+:root:root:root :where([data-part="progress"]):where(:not([data-cell] *), [data-place] *, [data-place]) { --a-mark: var(--a-tone); }
+:root:root:root :where([data-part="signature"] > [data-el="ways"]):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-control); }
+:root:root:root :where([data-part="signature"] > [data-el="ways"] > label:has(> :checked:not(:active))):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset 0 -3px var(--a-ink); }
+@font-face { font-family: "hikite/DM Sans"; font-weight: 100 1000; src: url(../kit/look/fonts/dm-sans-latin-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "hikite/Space Mono"; font-weight: 400; src: url(../kit/look/fonts/space-mono-latin-400-normal.woff2) format("woff2"); }
+
+@media (prefers-color-scheme: dark) {
+:where(:root:not([data-mode])) {
+  --theme-big: #000000;
+  --theme-field: #242425;
+  --theme-soft: #aaa8a3;
+  --theme-coral: #ff8474;
+  --theme-aqua: #4fcbea;
+  --theme-sun: #ffc04d;
+  --theme-i-coral: #ff8474;
+  --theme-i-aqua: #4fcbea;
+  --theme-i-sun: #ffc04d;
+  --theme-around: #19191a;
+  --theme-word: #ebe9e4;
+  --theme-seam: #656565;
+}
+}

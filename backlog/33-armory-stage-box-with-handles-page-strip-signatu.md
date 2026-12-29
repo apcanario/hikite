@@ -2,7 +2,7 @@
 id: 33-armory-stage-box-with-handles-page-strip-signatu
 type: code
 size: M
-state: waiting
+state: done
 blocked_by: [32-armory-doors-compare-file-preview-upload-and-pro]
 touches: toolkit ui/lib/
 needs_pedro:
@@ -10,7 +10,8 @@ place: C-cloud
 model:
 done_when: the five parts are in main of toolkit with contract, guide and tests; each thing that is dragged works with single presses and by key too
 claim:
-waits_for: toolkit: the last armory slice, AR-18.46, is merged
+waits_for:
+closed: 2026-12-29
 ---
 
 # Armory: stage, box with handles, page strip, signature, undo
@@ -23,3 +24,5 @@ The rows in the backlog of armory: AR-23.3 (stage), AR-23.4 (box with handles), 
 - [x] page strip (AR-23.5, toolkit 205, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
 - [x] signature (AR-23.5, toolkit 205, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
 - [x] undo (AR-23.6, toolkit 207, 29 December 2026; the same)
+
+All five are in `lib/` since 29 December 2026.

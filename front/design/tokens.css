@@ -1,0 +1,36 @@
+:host {
+  --big: #efeeeb; /** The one large area: the open door, the page one writes on. Never pure white. */
+  --field: #dcdbd6; /** What one presses. */
+  --soft: #53524e; /** A word that is second, and a sign. */
+  --coral: #ff6a5c; /** Converts. On the filled action and on icons, never on words. */
+  --aqua: #18aed6; /** Edits. */
+  --sun: #ffa41c; /** Makes. */
+  --i-coral: #eb6255; /** coral on an icon: a little deeper on stone. */
+  --i-aqua: #16a1c7; /** aqua on an icon: a little deeper on stone. */
+  --i-sun: #ed991a; /** sun on an icon: a little deeper on stone. */
+  --handle: #f4f3ef; /** The line over a photo, light in both modes. */
+  --handle-edge: #0e0e0f; /** And its dark edge. */
+  --letter: #161614; /** The words on a filled action, in both modes. */
+  --around: #e6e5e1; /** What is around the large area. */
+  --word: #191918; /** The words, and what is pressed. */
+  --seam: #848381; /** The line of 1 px that parts two fields. */
+  --face: "hikite/DM Sans", system-ui, sans-serif; /** Words. The large ones are light. */
+  --mono: "hikite/Space Mono", ui-monospace, monospace; /** What a machine says: formats, numbers, small facts. */
+  --door-time: 0.68s; /** A block slides so long. */
+  --door-wait: 0.06s; /** What gives room goes a moment later. */
+  --door-way: linear(0, 0.006 8%, 0.026 14%, 0.066 20%, 0.131 26%, 0.224 32%, 0.4 40%, 0.563 46%, 0.693 52%, 0.794 58%, 0.87 64%, 0.925 70%, 0.962 76%, 0.984 82%, 0.995 88%, 1); /** A push, a run, a flat stop: design/tries/motion/slide.js. */
+}
+:host([data-mode="dark"]) {
+  --big: #000000;
+  --field: #242425;
+  --soft: #aaa8a3;
+  --coral: #ff8474;
+  --aqua: #4fcbea;
+  --sun: #ffc04d;
+  --i-coral: #ff8474;
+  --i-aqua: #4fcbea;
+  --i-sun: #ffc04d;
+  --around: #19191a;
+  --word: #ebe9e4;
+  --seam: #656565;
+}

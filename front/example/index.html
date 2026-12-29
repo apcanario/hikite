@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="tdm-reservation" content="1">
+  <title>The parts of the first converter: hikite</title>
+  <link rel="stylesheet" href="./look.css">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+<header data-part="top-bar" data-el="top-bar">
+<a data-el="skip" href="#content">To the content</a>
+<a data-el="name" href="#top">converter</a>
+<button type="button" data-el="open" popovertarget="pages" data-away>Menu</button>
+<nav data-el="fold" id="pages" aria-label="Parts of this page">
+<a data-el="link" href="#have">I have</a>
+<a data-el="link" href="#file">The file</a>
+<a data-el="link" href="#compare">Compare</a>
+<a data-el="link" href="#rest">The rest</a>
+</nav>
+</header>
+<main id="content">
+
+<section id="have" aria-labelledby="have-title">
+<h1 class="unseen" id="have-title">The parts of the first converter</h1>
+<div data-part="doors" data-el="doors" data-least="180">
+<section data-el="door"><h2 data-el="head"><button type="button" data-el="name" aria-expanded="true"><svg data-own viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z"/><path class="fill" d="M7 16a5 5 0 0 1 10 0z"/><path d="M3 16h18"/></svg>pictures</button></h2>
+<div data-el="body"><p>I have</p>
+<ul class="formats"><li><b>HEIC</b> <span>to JPEG PNG WebP</span></li><li><b>JPEG</b> <span>to PNG WebP</span></li><li><b>PNG</b> <span>to JPEG WebP</span></li><li><b>WebP</b> <span>to JPEG PNG</span></li></ul></div></section>
+<section data-el="door"><h2 data-el="head"><button type="button" data-el="name" aria-expanded="false"><svg data-own viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5z"/><path class="fill" d="M14 3l5 5h-5z"/><path d="M8.500 13h7M8.500 17h7"/></svg>documents</button></h2>
+<div data-el="body"><p>I have</p>
+<ul class="formats"><li><b>DOCX</b> <span>to PDF HTML Markdown</span></li><li><b>PDF</b> <span>to JPEG PNG</span></li></ul></div></section>
+<section data-el="door"><h2 data-el="head"><button type="button" data-el="name" aria-expanded="false"><svg data-own viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18"/><path class="fill" d="M3 4h18v5H3z"/><path d="M10 13h4"/></svg>archives</button></h2>
+<div data-el="body"><p>I have</p>
+<ul class="formats"><li><b>ZIP</b> <span>to its files</span></li></ul></div></section>
+</div>
+</section>
+
+<section id="file" aria-labelledby="file-title">
+<h2 id="file-title">The file</h2>
+<div class="pair">
+<div data-part="upload" data-el="upload" data-paste="page" data-most="50000000" data-wrong-type="This is no picture" data-too-large="Larger than 50 MB" data-failed="It did not work. Try it again">
+<div data-part="field" data-el="field">
+<label data-el="label" for="photo">Photo</label>
+<div data-el="area"><input data-el="input" id="photo" type="file" accept="image/*"><label data-el="call" for="photo">Choose a photo, or drop it here</label>
+<ul data-el="rows" aria-label="Photo" hidden>
+<li data-el="row" data-progress="way" hidden><div data-part="file-preview" data-el="preview"><div data-el="text"><span data-el="name"></span><span data-el="size"></span></div><div data-el="view"><span data-el="kind" aria-hidden="true"></span><img data-el="picture" alt=""><span data-el="none" hidden>No picture</span><span data-el="broken" hidden>Cannot be shown</span></div></div><button type="button" data-el="again" aria-label="Try again" hidden></button><button type="button" data-el="remove" aria-label="Remove"></button></li>
+</ul>
+</div>
+<p data-el="hint">It stays on your device. The file is not changed.</p>
+</div>
+<p data-el="full" role="status" data-text="Only one photo. Left out: {count}"></p>
+<div data-part="progress" data-el="progress" id="way" hidden><span data-el="label"></span> <span data-el="value"></span> <progress data-el="bar" max="100" value="0" hidden></progress><p data-el="said" role="status"><span data-el="start" hidden><span data-el="of"></span> Making the JPEG</span><span data-el="done" hidden><span data-el="of"></span> The JPEG is ready</span><span data-el="failed" hidden><span data-el="of"></span> <span data-el="why"></span></span></p></div>
+</div>
+<div class="side">
+<div data-part="select" data-el="select">
+<label data-el="label" for="want">I need</label>
+<select data-el="input" id="want"><option selected>JPEG</option><option>PNG</option><option>WebP</option></select>
+<p data-el="hint">An HDR photo loses its extra brightness.</p>
+</div>
+<div class="fields">
+<button type="button" data-part="button" value="other">Choose another photo</button>
+<button type="button" data-part="button" value="stop" disabled>Stop</button>
+</div>
+<button type="button" data-part="button" data-kind="main" data-wide value="convert">Convert to JPEG</button>
+</div>
+</div>
+</section>
+
+<section id="compare" aria-labelledby="compare-title">
+<h2 id="compare-title">Compare</h2>
+<div data-part="compare" data-el="compare" aria-label="JPEG and HEIC">
+<div data-el="names"><button type="button" data-part="button" data-kind="quiet" data-controlled data-el="first-name">JPEG</button><button type="button" data-part="button" data-kind="quiet" data-controlled data-el="second-name">HEIC</button></div>
+<div data-el="stage"><div data-el="first"><img src="../../design/directions/shared/photo.jpg" alt="A cup of coffee, as JPEG" width="1200" height="800"></div><div data-el="second"><img class="raw" src="../../design/directions/shared/photo.jpg" alt="The same cup, as HEIC" width="1200" height="800"></div><input type="range" data-el="line" min="0" max="100" value="62" aria-label="How much of each one sees"></div>
+<div data-el="foot"><div><button type="button" data-part="button" data-el="less" data-sign="minus" aria-label="Smaller"></button><output data-el="size" data-text="{n} %">100 %</output><button type="button" data-part="button" data-el="more" data-sign="plus" aria-label="Larger"></button></div><div data-el="moves" role="group" aria-label="Move the picture" hidden><button type="button" data-part="button" data-el="left" data-sign="left" aria-label="To the left"></button><button type="button" data-part="button" data-el="up" data-sign="up" aria-label="Up"></button><button type="button" data-part="button" data-el="down" data-sign="down" aria-label="Down"></button><button type="button" data-part="button" data-el="right" data-sign="right" aria-label="To the right"></button></div></div>
+</div>
+</section>
+
+<section id="rest" aria-labelledby="rest-title">
+<h2 id="rest-title">The rest</h2>
+<div class="tiles">
+<div data-cell="choice"><div class="room"><div data-part="choice" data-el="choice" aria-label="Size" class="set"><button type="button" data-el="item" value="full" aria-checked="true" class="press">Full size</button><button type="button" data-el="item" value="half" class="press">Half</button><button type="button" data-el="item" value="web" class="press">For the web</button></div></div></div>
+<div data-cell="slider"><div class="room"><div data-part="slider" data-el="slider" data-text="{value} %" class="level"><label data-el="label" for="quality">Quality</label><output data-el="output" for="quality">85 %</output><input data-el="input" id="quality" type="range" min="0" max="100" value="85" class="rail"></div></div></div>
+<div data-cell="switch"><div class="room"><button type="button" data-part="switch" data-el="switch" aria-checked="true" class="slide">Keep the date<i class="slot"></i></button><button type="button" data-part="switch" data-el="switch" aria-checked="false" class="slide">Keep the place<i class="slot"></i></button></div></div>
+<div data-cell="disclosure"><div class="room folds"><details data-part="disclosure" data-el="disclosure" class="fold" open><summary data-el="summary" class="line">What is lost</summary><div data-el="body" class="within">The extra brightness of an HDR photo, and the movement of a Live Photo.</div></details><details data-part="disclosure" data-el="disclosure" class="fold"><summary data-el="summary" class="line">What stays</summary><div data-el="body" class="within">The size, the colours and the date.</div></details></div></div>
+</div>
+<div class="all" data-part="upload" data-el="upload" data-wrong-type="This is no picture">
+<div data-part="field" data-el="field"><label data-el="label" for="many">More than one photo</label>
+<div data-el="area"><input data-el="input" id="many" type="file" multiple accept="image/*"><label data-el="call" for="many">Choose photos, or drop them here</label></div></div>
+<ul data-el="rows" aria-label="Photos">
+<li data-el="row"><div data-part="progress" data-el="progress" data-is="work"><span data-el="label">IMG_4127.HEIC</span><span data-el="value">62%</span><progress data-el="bar" max="100" value="62"></progress><p data-el="said" role="status"><span data-el="start"><span data-el="of">IMG_4127.HEIC</span> On its way</span><span data-el="done" hidden><span data-el="of">IMG_4127.HEIC</span> Is ready</span><span data-el="failed" hidden><span data-el="of">IMG_4127.HEIC</span> <span data-el="why"></span></span></p></div><span data-el="size">2.7 MB</span><button type="button" data-el="again" aria-label="Try again" hidden></button><button type="button" data-el="remove" aria-label="Remove"></button></li>
+<li data-el="row"><div data-part="progress" data-el="progress" data-is="failed"><span data-el="label">IMG_4130.HEIC</span><span data-el="value">20%</span><progress data-el="bar" max="100" value="20"></progress><p data-el="said" role="status"><span data-el="start" hidden><span data-el="of">IMG_4130.HEIC</span> On its way</span><span data-el="done" hidden><span data-el="of">IMG_4130.HEIC</span> Is ready</span><span data-el="failed"><span data-el="of">IMG_4130.HEIC</span> <span data-el="why">The file is not whole</span></span></p></div><span data-el="size">0.3 MB</span><button type="button" data-el="again" aria-label="Try again"></button><button type="button" data-el="remove" aria-label="Remove"></button></li>
+</ul>
+</div>
+
+</section>
+</main>
+</body>
+</html>

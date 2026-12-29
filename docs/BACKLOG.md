@@ -7,34 +7,6 @@
 
 The first real tool. It shows what kit/ needs: the saving, the check of the result, the loading of an engine. Only what two tools need goes into kit/.
 
-### 31-the-door-as-a-front-for-armory · The door as a front for armory (M · waits for toolkit: AR-21 is merged (one markup for each component))
-
-The look is chosen, but only as pages. This makes it a front that every tool takes. The drawing: design/directions/B/, DESIGN.md. Not the 1024 px look alone: a real phone and Safari are item 22.
-
-### 32-armory-doors-compare-file-preview-upload-and-pro · Armory: doors, compare, file preview, upload and progress (M · waits for toolkit: the last armory slice, AR-18.46, is merged)
-
-Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each one is: design/directions/README.md here, and components.md in the vault (system/restructure/reports/tool-os/). Upload: one file fills the place, paste, progress outside its row, save each or all. Progress: gives its share to the look as slider does.
-
-The rows in the backlog of armory: AR-23.1 (doors, compare) and AR-23.2 (file preview, upload, progress). The planner reports each slice, and it is ticked here with its pull request:
-- [x] doors (AR-23.1, toolkit 188 by way of 193, 29 December 2026; Safari and Firefox not proved)
-- [x] compare (AR-23.1, the same)
-- [x] file preview (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
-- [x] upload: one file, paste, progress outside its row, save each or all (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
-- [x] progress: gives its share to the look (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
-
-All five are in armory. Left: AR-23.9, a check that doors, compare and file preview take their movement from names that a theme sets; and hikite takes the parts into `lib/`.
-
-### 33-armory-stage-box-with-handles-page-strip-signatu · Armory: stage, box with handles, page strip, signature, undo (M · blocked by 32-armory-doors-compare-file-preview-upload-and-pro · waits for toolkit: the last armory slice, AR-18.46, is merged)
-
-Stage and box are built once, for PDF, slides, pictures and poster. rstr has tested code for the gestures: src/app/gesture.ts. Large picture (AR-18.35) should share its zoom. The planner cuts it into slices; stage first. Needed by item 23.
-
-The rows in the backlog of armory: AR-23.3 (stage), AR-23.4 (box with handles), AR-23.5 (page strip, signature) and AR-23.6 (undo). The planner reports each slice, and it is ticked here with its pull request:
-- [x] stage (AR-23.3, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved). Its movement is one name, `--stage-glide`, that the theme of hikite can set
-- [x] box with handles (AR-23.4, toolkit 207, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
-- [x] page strip (AR-23.5, toolkit 205, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
-- [x] signature (AR-23.5, toolkit 205, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
-- [x] undo (AR-23.6, toolkit 207, 29 December 2026; the same)
-
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -177,6 +149,22 @@ The rows in the backlog of armory: AR-23.8, waits. The planner reports each slic
 
 A test before the editor, as item 04 was one: ten public DOCX files are opened, changed by one word and saved. What is lost? A text editor for Word files is a product of its own; the screen of the try proves nothing about this.
 
+### 38-armory-what-the-door-could-not-say-with-names · Armory: what the door could not say with names (S)
+
+Found on 29 December 2026, when the look became a theme (item 31). Each has a rule in front/theme.css or a way round it in tools/look.py. They belong to armory; AR-23.9 is the row for the movement.
+
+- **Doors:** the slide is twice --a-fast and never over 400 ms, so 0.68 s needs a rule. There is no name for the moment that a closing door waits.
+- **Doors:** doors.css writes the direction of the words of a strip with the weight of five attributes, over that of a theme. Words from the foot up need !important.
+- **Doors:** its lines have z-index 2 with no layer of their own, so they lie over a bar that stays at the top. It wants isolation: isolate.
+- **Upload:** the share of the work stands on the progress and not on the upload, so the edge over the photo needs anchor positioning. Browsers without it show no edge, but the bar.
+- **--a-unit:** form-steps, history, list-to-select, own-columns, person, small-question and two-lists count heights or widths in px beside it. With 1.125 px they leave their place. The smaller letters of some of them in front/theme.css go with it: their tile has no more room. The days of a calendar as fields are a choice of the look and stay.
+- **take.py:** a look from outside armory cannot be taken, and a token with the name of an inner value (--on, --ground, --ink, --rule) changes that value too.
+- **AR-22:** twelve parts are still drawn by hand (front/components.css). When armory draws them from names, they go out.
+
+### 39-the-icon-of-the-app-in-the-look-of-hikite · The icon of the app in the look of hikite (S)
+
+public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
+
 ## Done
 
 ### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S · closed 2026-12-29)
@@ -186,6 +174,38 @@ Pedro, 29 December 2026: "Now we just need to pick the color scheme for light an
 Fixed already: coral, aqua and yellow-orange for the sections ("Right"). To choose: the grounds, fields, lines and words in light and dark, the five colours of the lanes in groove, and the fonts with their sizes and weights. DM Sans is a working value.
 
 Done: the colours, "Stone and graphite" (29 December 2026). The letters, "2. dm sans and mono" (29 December 2026).
+
+### 33-armory-stage-box-with-handles-page-strip-signatu · Armory: stage, box with handles, page strip, signature, undo (M · blocked by 32-armory-doors-compare-file-preview-upload-and-pro · closed 2026-12-29)
+
+Stage and box are built once, for PDF, slides, pictures and poster. rstr has tested code for the gestures: src/app/gesture.ts. Large picture (AR-18.35) should share its zoom. The planner cuts it into slices; stage first. Needed by item 23.
+
+The rows in the backlog of armory: AR-23.3 (stage), AR-23.4 (box with handles), AR-23.5 (page strip, signature) and AR-23.6 (undo). The planner reports each slice, and it is ticked here with its pull request:
+- [x] stage (AR-23.3, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved). Its movement is one name, `--stage-glide`, that the theme of hikite can set
+- [x] box with handles (AR-23.4, toolkit 207, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+- [x] page strip (AR-23.5, toolkit 205, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+- [x] signature (AR-23.5, toolkit 205, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+- [x] undo (AR-23.6, toolkit 207, 29 December 2026; the same)
+
+All five are in `lib/` since 29 December 2026.
+
+### 32-armory-doors-compare-file-preview-upload-and-pro · Armory: doors, compare, file preview, upload and progress (M · closed 2026-12-29)
+
+Work in toolkit, by the rules of AR-18; a slice for two parts at most. What each one is: design/directions/README.md here, and components.md in the vault (system/restructure/reports/tool-os/). Upload: one file fills the place, paste, progress outside its row, save each or all. Progress: gives its share to the look as slider does.
+
+The rows in the backlog of armory: AR-23.1 (doors, compare) and AR-23.2 (file preview, upload, progress). The planner reports each slice, and it is ticked here with its pull request:
+- [x] doors (AR-23.1, toolkit 188 by way of 193, 29 December 2026; Safari and Firefox not proved)
+- [x] compare (AR-23.1, the same)
+- [x] file preview (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+- [x] upload: one file, paste, progress outside its row, save each or all (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+- [x] progress: gives its share to the look (AR-23.2, toolkit 198, 29 December 2026; a real phone, Safari, Firefox and a screen reader not proved)
+
+All five are in armory, and in `lib/` since 29 December 2026, with stage, handles, page strip, signature and undo of item 33. AR-23.9 is a row of armory and stays there: that doors, compare and file preview take their movement from names. What hikite found on that: item 38.
+
+### 31-the-door-as-a-front-for-armory · The door as a front for armory (M · closed 2026-12-29)
+
+The look is chosen, but only as pages. This makes it a front that every tool takes. The drawing: design/tries/os-colour/colour.css and DESIGN.md, not design/directions/. Not the 1024 px look alone: a real phone and Safari are item 22.
+
+Done on 29 December 2026: `front/`, a theme of armory, with its rules, its checks and a page of its parts (`front/README.md`). The home and the page about privacy stand on it. Not seen: a real phone, Safari, Firefox, a screen reader (item 22).
 
 ### 29-converter-give-the-file-first-and-it-says-what-i · Converter: give the file first, and it says what it can become (S · closed 2026-12-29)
 
