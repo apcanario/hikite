@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="tdm-reservation" content="1">
+<title>The pull of a door</title>
+<link rel="stylesheet" href="../../directions/shared/base.css"><link rel="stylesheet" href="../os-colour/colour.css"><link rel="stylesheet" href="pull.css">
+<style>
+@font-face { font-family: "DM Sans"; font-weight: 100 1000; src: url(../../directions/B/fonts/dm-sans-latin-wght-normal.woff2); }
+body { font: 400 16px/1.4 "DM Sans", sans-serif; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } section { background: var(--ground); color: var(--ink); padding: 20px; display: grid; gap: 20px; align-content: start; } h2 { font: 300 28px/1.1 "DM Sans", sans-serif; letter-spacing: -.04em; }
+.four { display: flex; gap: 32px; } .try { position: relative; height: 200px; overflow: hidden; background: var(--big); border: 1px solid var(--rule); } .leafy { position: absolute; background: var(--field); transition: transform .68s linear(0, .002, .011, .031, .066, .118, .189, .283, .4, .538, .653, .747, .822, .881, .925, .957, .978, .991, .997, 1, 1); } .try .pull { position: absolute; }
+.side .leafy { inset: 0 25% 0 0; border-right: 1px solid var(--rule); } .side .pull { left: 100%; top: calc(50% - 16px); } .side [data-open] { transform: translateX(-100%); }
+.foot .leafy { inset: 40% 0 0; border-top: 1px solid var(--rule); } .foot .pull { bottom: 100%; left: calc(50% - 16px); } .foot [data-open] { transform: translateY(100%); }
+@media (prefers-reduced-motion: reduce) { .leafy { transition: none; } }
+</style>
+</head>
+<body>
+<script type="module">
+const pull = (way, tag = 'button', more = '') => `<${tag} class="pull" data-way="${way}" ${tag === 'button' ? `type="button" aria-label="${way}"` : ''} ${more}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></${tag}>`;
+document.body.innerHTML = ['light', 'dark'].map(m => `<section style="color-scheme:${m}"><h2>${m}</h2><div class="four">${['left', 'right', 'up', 'down'].map(w => pull(w)).join('')}</div><div class="four">${['left', 'right', 'up', 'down'].map(w => pull(w, 'span', 'data-small')).join('')}</div><div class="try side"><div class="leafy">${pull('left')}</div></div><div class="try foot"><div class="leafy">${pull('down')}</div></div></section>`).join('');
+const turn = { left: 'right', right: 'left', up: 'down', down: 'up' };
+for (const b of document.querySelectorAll('.try .pull')) b.addEventListener('click', () => { b.parentElement.toggleAttribute('data-open'); b.dataset.way = turn[b.dataset.way]; });
+</script>
+</body></html>
