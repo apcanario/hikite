@@ -13,6 +13,6 @@ HEIC, JPEG, PNG, WebP, TIFF and BMP turn into each other or into a PDF of one pa
 | `main.ts`, `app.css` | the screens and the door. The last screen is the result page of all tools (`kit/README.md`) |
 | `libwebp/` | libwebp, for a browser that cannot write WebP. It has its licences |
 | `pictures.test.ts`, `pictures.page.mjs` | the tests of the logic, and of the built page in the browser |
-| `samples/`, `shots/` | the sample files; the screens beside the approved ones, 29 December 2026. The result: `result-phone.jpg`, `result-desk.jpg`, where a tool for PDF is played to show a next step |
+| `samples/`, `shots/` | the sample files; the screens beside the approved ones, 29 December 2026. The result: `result-phone.jpg`, `result-desk.jpg`, where a tool for PDF is played to show a next step. With all six formats and the one bar: `formats-phone.jpg`, `formats-desk.jpg` |
 
 Known: more than 268 million dots do not go, and not more than 128 million for a HEIC or a TIFF, which are opened here and not by the browser. A photo of 48 million dots takes about 2 seconds to open and 3 to turn in Chromium on a machine of 4 cores; of a file with many pictures only the first goes. CMYK is turned with no profile of a printer. WebP holds 16,383 on a side. A picture is written in sRGB with 8 bits. Not seen yet: Safari, Firefox, a real phone (item 22).

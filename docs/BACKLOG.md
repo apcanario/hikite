@@ -223,6 +223,10 @@ Found in HK-09. Today only the first one goes, and the page says so before the w
 
 Found in HK-09. The sample `tiles.heic` has the tiles, the turn and the words of such a photo, and is made by a script. Never put a private photo into the repo. Fits with 22.
 
+### 83-the-test-of-the-door-in-front-example-fails-now · The test of the door in front/example fails now and then (S)
+
+Found in HK-09; the same on main at 4d9c011: 2 of 40 red, with 678.75 ms in place of 680. The browser makes a slide shorter when it turns back one that is not at its end, so perhaps the page still moves from its start when the test presses. Not proved. `tests/page.spec.mjs`, front/example.
+
 ## Done
 
 ### 61-one-menu-in-the-tool-pages-too · One menu in the tool pages too (S · closed 2026-12-29)
