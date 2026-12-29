@@ -89,6 +89,31 @@ export default ({ test, expect, serve, planted, room, longer }) => test.describe
     await t.context.close(); site.close();
   });
 
+  test('what was made larger in one result is at its own size in the next one', async ({ browser }) => {
+    const site = await serve('dist'), t = await done(browser, site.origin), wide = () => t.result.locator('[data-el="stage"] img').evaluateAll(all => all.map(i => i.getBoundingClientRect().width));
+    await t.page.getByRole('slider').focus(); await t.page.keyboard.press('+');
+    expect(Math.min(...await wide())).toBeGreaterThan(400);
+    await t.again();
+    expect(await wide()).toEqual([390, 390]);
+    await expect(t.page.getByRole('slider')).toHaveValue('78');
+    await t.context.close(); site.close();
+  });
+
+  test('in a short window what is lost is in sight, also with three steps and a long name; after Save its words come into sight, and keys reach what scrolls', async ({ browser }) => {
+    const site = await serve('dist'), t = await done(browser, site.origin, { to: 'WebP', tools: MANY, name: `${'a_long_name_of_a_holiday_'.repeat(4)}.jpg` });
+    for (const [width, height] of [[320, 568], [320, 640], [360, 560], [390, 844], [1024, 540], [1440, 900]]) {
+      const name = `${width} by ${height}`, facts = t.result.locator('.facts');
+      await t.page.setViewportSize({ width, height });
+      await t.again();
+      await expect(t.result.locator('.lost'), name).toBeInViewport({ ratio: .99 });
+      await expect.poll(() => facts.evaluate(e => e.scrollHeight <= e.clientHeight || e.tabIndex === 0), name).toBe(true);
+      const [d] = await Promise.all([t.page.waitForEvent('download'), t.save.click()]);
+      expect(d.suggestedFilename(), 'the whole name').toBe(`${'a_long_name_of_a_holiday_'.repeat(4)}.webp`);
+      await expect(t.result.locator('.said'), name).toBeInViewport({ ratio: .9 });
+    }
+    await t.context.close(); site.close();
+  });
+
   test('Save works a second time and says so, and the file stays', async ({ browser }) => {
     const site = await serve('dist'), t = await done(browser, site.origin), said = t.result.locator('.said');
     await expect(said).toHaveText('Opened and checked. The original is not changed. Slide the door to see the JPEG.');
@@ -182,8 +207,8 @@ export default ({ test, expect, serve, planted, room, longer }) => test.describe
         // what stands in the picture is not looked at by `room`
         for (const b of await t.result.locator('[data-el="names"] button').all()) { const r = await b.boundingBox(); expect(Math.min(r.width, r.height), name).toBeGreaterThanOrEqual(43.5); }
         const [photo, facts] = await Promise.all(['.view', '.facts'].map(s => t.result.locator(s).evaluate(e => e.clientHeight)));
-        expect(photo, `${name}: the picture`).toBeGreaterThanOrEqual(119);
-        expect(facts, `${name}: what it is`).toBeGreaterThanOrEqual(43);
+        expect(photo, `${name}: the picture`).toBeGreaterThanOrEqual(height < 700 ? 87 : 119);
+        expect(facts, `${name}: what it is`).toBeGreaterThanOrEqual(height < 700 && width < 900 ? 119 : 43);
       }
     }
     await t.context.close(); site.close();

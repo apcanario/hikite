@@ -46,6 +46,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
       const t = await open(browser), before = sample(file), n = t.asked.length;
       await t.give(file, before, MIME[from]);
       await t.turn(to);
+      await expect(t.page.locator('.result .said')).toBeVisible();
       await expect(t.page.locator('.result .said')).toContainText('Opened and checked. The original is not changed.');
       const { name, bytes } = await t.save(), was = await t.look(before, MIME[from], dots), is = await t.look(bytes, MIME[to], dots);
       expect(name).toBe(file.replace(/\w+$/, END[to]));
@@ -139,6 +140,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await expect(t.page.locator('#name')).toHaveText('large.png');
     await expect(t.leaf).not.toContainText('16,383');
     await t.turn('JPEG');
+    await expect(t.page.locator('.result .data')).toBeVisible();
     await expect(t.page.locator('.result .data')).toContainText('JPEG, 12,000 by 9,000');
     await t.close();
   });

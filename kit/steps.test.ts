@@ -42,5 +42,7 @@ test('the words: more than one goal is said, and a tool can bring its own', () =
   expect(words([tool('editor', 'sign', { takes: ['image/png'] })])).toEqual(['Open it in sign']);
   const said = { id: 'x', name: 'x', does: 'x', words: ['x'], takes: ['image/png'], gives: ['image/png'], load: [] };
   expect(faults({ ...said, next: 'Sign it' }, 'editor', 'x')).toEqual([]);
+  expect(faults({ ...said, address: '../x/', next: 'Put it on a poster' }, 'create', 'x')).toEqual([]);
+  expect(faults({ ...said, address: '../x/', next: 1, takes: 'image/png' }, 'create', 'x')).toHaveLength(2);
   expect(faults({ ...said, next: ' ' }, 'editor', 'x')[0]).toContain('next: what a person reads');
 });

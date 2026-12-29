@@ -25,9 +25,11 @@ export interface ResultPage { show(result: Result): Promise<boolean>; hide(): vo
 
 /** Where the door stands at first: most of the new one, and a piece of the original (design/approved/result-*). */
 const REST = 78, TIME = 680;
+/** A long name keeps its start and its end, so that it takes one line. Save gives the whole name. */
+const short = (name: string) => name.length > 32 ? `${name.slice(0, 20)}…${name.slice(-10)}` : name;
 const PAGE = `<div class="view"><div data-part="compare" data-el="compare"><div data-el="names"><button type="button" data-part="button" data-kind="quiet" data-controlled data-el="first-name"></button><button type="button" data-part="button" data-kind="quiet" data-controlled data-el="second-name"></button></div>
 <div data-el="stage"><div data-el="first"></div><div data-el="second"></div><input type="range" data-el="line" min="0" max="100" value="100"></div></div><p class="kind" aria-hidden="true"></p></div>
-<div class="foot"><div class="facts" tabindex="-1"><h2></h2><p class="data"></p><p class="lost"></p><p class="said"></p></div>
+<div class="foot"><div class="facts" role="group" aria-label="The new file"><h2></h2><p class="data"></p><p class="lost"></p><p class="said"></p></div>
 <button type="button" data-part="button" data-kind="main" data-wide value="save"></button><div class="steps"></div><button type="button" data-part="button" class="line" value="another">Another file</button></div>`;
 
 /** Makes the page over `over`, the box with the tool, and keeps it closed. `id`: that of the tool. `another` gets the file that a person drops here, or nothing: then the tool opens its window for files. */
@@ -37,17 +39,23 @@ export function resultPage(over: HTMLElement, { id, another }: { id: string; ano
   live.setAttribute('role', 'status');
   over.after(page, live);
   const at = <T extends HTMLElement = HTMLElement>(what: string) => page.querySelector<T>(what)!;
-  const view = at('.view'), door = at('[data-part="compare"]'), line = at<HTMLInputElement>('[data-el="line"]'), foot = at('.foot'), save = at<HTMLButtonElement>('[value="save"]'), list = at('.steps'), said = at('.said');
+  const view = at('.view'), facts = at('.facts'), foot = at('.foot'), save = at<HTMLButtonElement>('[value="save"]'), list = at('.steps'), said = at('.said');
+  /** Each result has a door of its own: the library keeps for each one how near a person came. */
+  let door = at('[data-part="compare"]');
+  const blank = door.cloneNode(true) as HTMLElement;
   /** The new one and the original. They stand in the page only while there is a result. */
   let pictures: HTMLImageElement[] = [];
   const curve = getComputedStyle(document.documentElement).getPropertyValue('--a-ease').trim() || 'ease', still = matchMedia('(prefers-reduced-motion: reduce)');
-  let result: Result | null = null, saved = 0, busy = false, frame = 0, urls: string[] = [];
+  let result: Result | null = null, saved = 0, checked = '', busy = false, frame = 0, urls: string[] = [];
 
   // the list comes with the page, so that no step comes in under a finger. With no network, or no way to pass a file, there are no steps
   let tools: Tool[] = [];
   const known = typeof navigator.storage?.getDirectory !== 'function' ? Promise.resolve() : fetch('../tools.json').then(r => r.ok ? r.json() : []).then((all: Tool[]) => { tools = all; }).catch(() => {});
 
-  const say = (words: string) => { said.textContent = words; live.textContent = words; };
+  const say = (words: string) => { said.textContent = words; live.textContent = words; said.scrollIntoView({ block: 'nearest' }); };
+  // where the words do not fit they scroll, and then the keys reach them
+  const fits = () => { facts.tabIndex = facts.scrollHeight > facts.clientHeight ? 0 : -1; }, sizes = new ResizeObserver(fits);
+  for (const el of [facts, ...facts.children]) sizes.observe(el);
   const free = () => { for (const picture of pictures) picture.remove(); for (const url of urls) URL.revokeObjectURL(url); pictures = []; urls = []; };
   /** false: this browser cannot draw one of them. */
   const draw = (blobs: Blob[]) => {
@@ -68,7 +76,7 @@ export function resultPage(over: HTMLElement, { id, another }: { id: string; ano
     };
     frame = requestAnimationFrame(tick);
   }
-  for (const type of ['pointerdown', 'keydown']) door.addEventListener(type, () => cancelAnimationFrame(frame), true);
+  for (const type of ['pointerdown', 'keydown']) view.addEventListener(type, () => cancelAnimationFrame(frame), true);
 
   function drawSteps({ file, was }: Result): void {
     list.replaceChildren(...steps(tools, { type: file.type, was: was.type, from: id }).map(step => {
@@ -81,6 +89,7 @@ export function resultPage(over: HTMLElement, { id, another }: { id: string; ano
   async function go(address: string, name: string): Promise<void> {
     if (!result || busy) return;
     busy = true;
+    say('Passing the file on.');
     const mine = result, to = await pass(mine.file, id, `../${address}`);
     busy = false;
     if (mine !== result) return;
@@ -93,8 +102,10 @@ export function resultPage(over: HTMLElement, { id, another }: { id: string; ano
     const { file } = result, url = URL.createObjectURL(file);
     Object.assign(document.createElement('a'), { href: url, download: file.name }).click();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    say(`${saved++ ? 'Saved again' : 'Saved'}. Look for ${file.name} in your downloads. It stays here too, until you leave.`);
+    say(`${saved++ ? 'Saved again' : 'Saved'}. Look for ${short(file.name)} in your downloads. It stays here too, until you leave.`);
   }
+  // back from the next tool: the browser can bring this page as it was
+  addEventListener('pageshow', e => { if (e.persisted && result) say(checked); });
   save.addEventListener('click', keep);
   at('[value="another"]').addEventListener('click', () => another());
   // this page lies over the place for files of the tool, and a browser would open what is dropped and leave
@@ -114,22 +125,24 @@ export function resultPage(over: HTMLElement, { id, another }: { id: string; ano
         if (!seen) free();
       }
       const high = over.querySelector<HTMLElement>('[data-el="area"]')?.offsetHeight ?? 0, focus = over.contains(document.activeElement) || page.contains(document.activeElement);
+      const fresh = blank.cloneNode(true) as HTMLElement;
+      door.replaceWith(fresh); door = fresh;
       door.hidden = !seen; at('.kind').hidden = seen; at('.kind').textContent = name;
       if (seen) {
         for (const [i, [box, alt]] of [['first', `The new ${name}`], ['second', `The original ${old}`]].entries()) { pictures[i]!.alt = alt!; at(`[data-el="${box}"]`).replaceChildren(pictures[i]!); }
         at('[data-el="first-name"]').textContent = name; at('[data-el="second-name"]').textContent = old;
-        door.ariaLabel = `${name} and ${old}`; line.ariaLabel = `The door between the new ${name} and the original ${old}`;
+        door.ariaLabel = `${name} and ${old}`; at('[data-el="line"]').ariaLabel = `The door between the new ${name} and the original ${old}`;
       }
-      at('h2').textContent = file.name;
+      at('h2').textContent = short(file.name); at('h2').title = file.name;
       at('.data').textContent = [name, size, sizeOf(page, file.size)].filter(Boolean).join(', ');
       const loss = lost.length ? `Lost: ${lost.join('. ')}.` : 'Nothing is lost.';
       at('.lost').textContent = loss;
-      said.textContent = `Opened and checked. The original is not changed.${seen ? ` Slide the door to see the ${old}.` : ''}`;
+      said.textContent = checked = `Opened and checked. The original is not changed.${seen ? ` Slide the door to see the ${old}.` : ''}`;
       save.textContent = `Save ${name}`;
       drawSteps(next);
       if (!tools.length) void known.then(() => { if (mine === result && tools.length) drawSteps(mine); });
       page.hidden = false; over.inert = true;
-      at('.facts').scrollTop = 0;
+      facts.scrollTop = 0;
       live.textContent = `The ${name} is ready: ${file.name}. ${loss} Opened and checked. The original is not changed.`;
       if (focus) save.focus({ preventScroll: true });
       if (seen) { sync(door); slide(); }

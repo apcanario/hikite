@@ -35,7 +35,8 @@
 
 /* a short window: the letters get smaller first, then what is lost scrolls in its place (DESIGN.md) */
 @media (max-width: 899px) and (max-height: 700px) {
-  .result.result .facts { padding-block: 8px; } .result.result .facts > * { font-size: 14px; } .result.result .foot > [value="save"] { min-height: 64px; } .result.result .line { min-height: 46px; }
+  /* the picture gives room before the words do */
+  .result.result > .view { min-height: 88px; } .result.result .facts { min-height: 120px; padding-block: 8px; } .result.result .facts > * { font-size: 14px; } .result.result .foot > [value="save"] { min-height: 64px; } .result.result .line { min-height: 46px; }
 }
 @media (min-width: 900px) {
   .result.result { flex-direction: row; } .result.result > .view { min-height: 0; border-inline-end: 1px solid var(--a-line); }
@@ -43,4 +44,4 @@
   .result.result .facts { padding: 16px 24px 20px; border: 0; } .result.result .foot > [value="save"] { min-height: 112px; padding-inline: 24px; } .result.result .line { min-height: 60px; padding-inline: 24px; }
   .result.result .kind { font-size: 168px; }
 }
-@media (min-width: 900px) and (max-height: 700px) { .result.result .foot > [value="save"] { min-height: 80px; } .result.result .line { min-height: 52px; } }
+@media (min-width: 900px) and (max-height: 700px) { .result.result .facts { padding-block: 10px; } .result.result .facts > * { font-size: 14px; } .result.result .foot > [value="save"] { min-height: 80px; } .result.result .line { min-height: 52px; } }

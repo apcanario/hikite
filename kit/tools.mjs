@@ -16,10 +16,11 @@ export function faults(tool, part, folder) {
   need(!TAKEN.includes(tool.id), `id: "${tool.id}" is a name of hikite itself`);
   for (const key of ['name', 'does']) need(typeof tool[key] === 'string' && tool[key].trim(), `${key}: a text`);
   need(list(tool.words), 'words: what people type to find it');
+  need(!('next' in tool) || typeof tool.next === 'string' && tool.next.trim(), 'next: what a person reads when this tool is a next step, as "Put it on a poster"');
+  if (part === 'create' && 'takes' in tool) need(list(tool.takes) && tool.takes.every(t => TYPE.test(t)), 'takes: a list of file types, as image/jpeg');
   if (part === 'create') return need(/^\.\.\/[a-z0-9-]+\/$/.test(tool.address ?? ''), 'address: ../<repo>/'), bad;
   need(!('address' in tool), 'address: only a tool of create/ has one');
   for (const key of ['takes', 'gives']) need(list(tool[key]) && tool[key].every(t => TYPE.test(t)), `${key}: a list of file types, as image/jpeg`);
-  need(!('next' in tool) || typeof tool.next === 'string' && tool.next.trim(), 'next: what a person reads when this tool is a next step, as "Put it on a poster"');
   need(Array.isArray(tool.load), 'load: the engines that come with the first use, or an empty list');
   return bad;
 }

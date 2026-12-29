@@ -226,8 +226,7 @@ function start(): void {
     walk(1, () => {
       if (!facts) return;
       const { lost } = about(facts, clear, to), was = from.slice(0, from.size, facts.type);
-      arrived(item);
-      void result.show({ file: new File([answer.done], newName(from.name, to), { type: to }), was, size: `${count(answer.width)} by ${count(answer.height)}`, lost, seen: true }).then(is => { if (is) { go('result'); photo.remove(); } }); // one picture less in memory: show() brings it back
+      void result.show({ file: new File([answer.done], newName(from.name, to), { type: to }), was, size: `${count(answer.width)} by ${count(answer.height)}`, lost, seen: true }).then(is => { if (is) { arrived(item); go('result'); photo.remove(); } }); // one picture less in memory: show() brings it back
     });
   });
 }
