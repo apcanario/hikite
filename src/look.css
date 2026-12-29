@@ -402,6 +402,7 @@ div:where([data-cell]) button, div:where([data-cell]) summary { border: 0; backg
 div:where([data-cell]) i { font-style: normal; pointer-events: none; }
 div:where([data-cell]) .room, div:where([data-cell]) .leaf, div:where([data-cell]) .plate { font: 400 16px/1.35 var(--face); color: var(--word); background: var(--around); --tone: var(--a-tone, var(--i-coral)); }
 div:where([data-cell]) .room { display: grid; align-content: center; padding: 14px 16px; overflow: hidden; }
+div:where([data-cell]) .name { font-weight: 300; font-size: 26px; line-height: 1.05; letter-spacing: -.04em; }
 
 /* A field that one presses. Its line lies in the line of its neighbour, so two fields have one line between them. */
 div:where([data-cell]) .press { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 4px 14px; border: 1px solid var(--seam); background: var(--field); }
@@ -416,11 +417,27 @@ div:where([data-cell]) :is(.press:disabled, .press[aria-disabled="true"]) { back
 /* busy: an edge goes over the field, and stands still in the middle for who asks for less motion */
 div:where([data-cell]) .press[aria-busy="true"] { cursor: progress; background: linear-gradient(var(--word) 0 0) 50% 0 / 2px 100% no-repeat var(--big); color: var(--word); animation: along 1.36s var(--door-way) infinite alternate; }
 @keyframes along { from { background-position: 0 0; } to { background-position: 100% 0; } }
-div:where([data-cell]) .go { width: 14px; height: 18px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); } div:where([data-cell]) .room:has(> .slide) { padding-inline: 8px; }
+div:where([data-cell]) .go { width: 14px; height: 18px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+div:where([data-cell]) .cross { width: 14px; height: 14px; background: linear-gradient(45deg, transparent 46%, currentColor 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, currentColor 46% 54%, transparent 54%); } div:where([data-cell]) .room:has(> .slide) { padding-inline: 8px; }
+
+/* Sheet: a door that comes up from the foot, over the page. At a desk it comes from the side and is as high as the window */
+div:where([data-cell]) .leaf { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100% - 48px); margin: 0; padding: 0; border: 0; border-top: 1px solid var(--soft); background: var(--big); overflow-y: auto; }
+div:where([data-cell]) .leaf[open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; animation: over .68s var(--door-way); } div:where([data-cell]) .leaf::backdrop { background: color-mix(in srgb, var(--handle-edge) 58%, transparent); }
+div:where([data-cell]) .leaf > .name { align-self: center; padding: 10px 16px; } div:where([data-cell]) .leaf > .press { margin: -1px -1px 0 0; min-height: 64px; } div:where([data-cell]) .inside { grid-column: 1 / -1; display: grid; gap: 16px; padding: 16px; border-top: 1px solid var(--seam); }
+@media (min-width: 640px) { div:where([data-cell]) .leaf { inset: 0 0 0 auto; width: 420px; height: 100%; max-height: none; border: 0; border-inline-start: 1px solid var(--soft); } div:where([data-cell]) .leaf[open] { animation-name: beside; }}
 @keyframes over { from { transform: translateY(100%); } } @keyframes beside { from { transform: translateX(100%); } }
 
 /* Pager */
 div:where([data-cell]) .room:has(> .steps) { padding-inline: 8px; }
+
+/* Field: the hint and the error have one place, so nothing jumps */
+div:where([data-cell]) .ask { display: grid; gap: 6px; } div:where([data-cell]) .write { width: 100%; min-height: 52px; padding: 0 14px; font-size: 18px; border: 1px solid var(--soft); background: var(--big); } div:where([data-cell]) .write::placeholder { color: var(--soft); opacity: 1; font-weight: 300; }
+@media (hover: hover) { div:where([data-cell]) .write:hover { background: var(--field); }} div:where([data-cell]) .write:focus-visible { outline-offset: 1px; } div:where([data-cell]) .write[aria-invalid="true"] { border-color: var(--word); border-inline-start-width: 8px; } div:where([data-cell]) .write:disabled { border-style: dotted; background: none; color: color-mix(in srgb, var(--word) 50%, var(--around)); } div:where([data-cell]) .write:read-only:not(:disabled) { border-width: 0 0 1px; background: none; }
+
+/* Toast: a plate that slides in at the foot, and the words lie on the ink */
+div:where([data-cell]) .plate { position: fixed; inset: auto 0 var(--foot, 0px); width: auto; max-width: none; margin: 0; padding: 0; border: 0; background: var(--word); color: var(--around); } div:where([data-cell]) .plate:popover-open { display: flex; align-items: stretch; animation: over .52s var(--door-way); }
+div:where([data-cell]) .plate > span { flex: 1; align-self: center; padding: 10px 16px; } div:where([data-cell]) .plate > .press { min-height: 56px; border-width: 0 0 0 1px; border-color: color-mix(in srgb, var(--around) 45%, var(--word)); background: var(--word); } @media (hover: hover) { div:where([data-cell]) .plate > .press:hover { background: color-mix(in srgb, var(--around) 18%, var(--word)); }} div:where([data-cell]) .plate > .press[aria-busy="true"] { background: linear-gradient(var(--around) 0 0) 50% 0 / 2px 100% no-repeat var(--word); color: var(--around); } div:where([data-cell]) .plate > .press:active { background: var(--around); color: var(--word); } div:where([data-cell]) .plate > .press:focus-visible { outline-color: var(--around); } div:where([data-cell]) .plate > .press:active:focus-visible { outline-color: var(--word); }
+@media (min-width: 640px) { div:where([data-cell]) .plate { inset-inline: auto 0; width: 480px; max-width: 100%; }}
 
 @media (prefers-reduced-motion: reduce) { div:where([data-cell]) *, div:where([data-cell]) *::before, div:where([data-cell]) *::after { transition: none !important; animation: none !important; }}
 @media (prefers-color-scheme: dark) {
