@@ -1,5 +1,6 @@
 // What a person does with this tool, in the built page in Chromium. tests/page.spec.mjs finds this file and gives it what all pages share.
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import * as lib from '../../kit/pdf-lib/pdf-lib.esm.min.js';
 
 const sample = name => readFileSync(new URL(`samples/${name}`, import.meta.url));
@@ -17,8 +18,12 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     return {
       page, asked, errors, at, press, main: page.locator('#main'),
       give: (name, buffer = sample(name)) => page.locator('#pick').setInputFiles({ name, buffer, mimeType: '' }),
+      /** One of the tools. On a phone they stand in the row again when what was on is done. */
+      async tool(name) { const done = page.locator('#close'); if (await done.isVisible()) await done.click(); await press(name); },
+      /** Draws a name with the finger or the mouse on the paper of the signature. */
+      async sign() { const r = await page.locator('#ink [data-el="paper"]').boundingBox(), to = (x, y) => [r.x + x * r.width, r.y + y * r.height]; await page.mouse.move(...to(.15, .6)); await page.mouse.down(); for (const p of [[.25, .3], [.3, .65], [.45, .4], [.5, .7], [.85, .5]]) await page.mouse.move(...to(...p), { steps: 6 }); await page.mouse.up(); },
       /** A press on the page, in its points from the left upper corner. */
-      async spot(x, y, touch = false) { const p = await page.evaluate(([x, y]) => { const r = document.getElementById('over').getBoundingClientRect(), [, , w, h] = document.getElementById('marks').getAttribute('viewBox').split(' '); return [r.x + x * r.width / w, r.y + y * r.height / h]; }, [x, y]); await (touch ? page.touchscreen.tap(...p) : page.mouse.click(...p)); },
+      async spot(x, y, touch = false) { await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))); /* the page has the room that the row under it left */ const p = await page.evaluate(([x, y]) => { const r = document.getElementById('over').getBoundingClientRect(), [, , w, h] = document.getElementById('marks').getAttribute('viewBox').split(' '); return [r.x + x * r.width / w, r.y + y * r.height / h]; }, [x, y]); await (touch ? page.touchscreen.tap(...p) : page.mouse.click(...p)); },
       async make() { await press('Make the PDF'); await at('result'); const [d] = await Promise.all([page.waitForEvent('download'), press('Save PDF')]); return { name: d.suggestedFilename(), bytes: readFileSync(await d.path()) }; },
       close: () => context.close(),
     };
@@ -82,9 +87,9 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     const t = await open(browser);
     await t.give('lines.pdf');
     await t.at('ready');
-    for (const [words, y] of [['Rua do Açúcar 12', 115], ['Rwanda road +0', 149], ['Αθήνα София', 183]]) { await t.press('Text'); await t.spot(134, y); await t.page.keyboard.type(words); }
-    await t.press('Tick'); await t.spot(61, 252);
-    await t.press('Tick'); await t.spot(61, 276); await t.page.getByRole('radio', { name: 'Cross' }).click();
+    for (const [words, y] of [['Rua do Açúcar 12', 115], ['Rwanda road +0', 149], ['Αθήνα София', 183]]) { await t.tool('Text'); await t.spot(134, y); await t.page.keyboard.type(words); }
+    await t.tool('Tick'); await t.spot(61, 252);
+    await t.tool('Tick'); await t.spot(61, 276); await t.page.getByRole('radio', { name: 'Cross' }).click();
     const boxes = await t.page.locator('#desk [data-el="box"]').evaluateAll(all => all.map(b => [b.ariaLabel, b.dataset.turn, Math.round(Number(b.dataset.y) + Number(b.dataset.high) / 2)]));
     expect(boxes.map(b => b.slice(0, 2))).toEqual([['Rua do Açúcar 12', '0'], ['Rwanda road +0', '0'], ['Αθήνα София', '0'], ['A tick', '0'], ['A cross', '0']]);
     for (const [i, y] of [115, 149, 183, 252, 276].entries()) expect(Math.abs(boxes[i][2] - y)).toBeLessThan(3);
@@ -123,7 +128,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     await box.focus(); await t.page.keyboard.type('Rory r');
     await expect(box).toHaveAttribute('aria-label', 'Rory r');
     await expect(box).toHaveAttribute('data-turn', '0');
-    await t.press('Tick'); await box.last().focus(); await t.page.keyboard.press('r');
+    await t.tool('Tick'); await box.last().focus(); await t.page.keyboard.press('r');
     await expect(box.last()).toHaveAttribute('data-turn', '0');
     await t.close();
   });
@@ -161,7 +166,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     await t.give('va-21-0966.pdf');
     await t.at('ready');
     await expect(t.page.locator('#notes')).toContainText('Lost: the second form inside it (XFA)');
-    await expect(t.page.locator('#notes')).toContainText('The place for a signature stays empty.');
+    await expect(t.page.locator('#notes')).toContainText('The place for a certified signature stays empty.');
     await t.press('First field');
     await t.page.keyboard.type('123');
     await expect(t.page.locator('#one'), 'no more than the form lets in').toHaveValue('12');
@@ -229,6 +234,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     await t.page.getByRole('button', { name: 'First field' }).focus(); await key.press('Enter');
     await key.type('Marta'); await key.press('Enter');
     await expect(t.page.getByRole('textbox', { name: 'Street' })).toBeFocused();
+    await t.page.getByRole('button', { name: 'Done' }).focus(); await key.press('Enter');
     await t.page.getByRole('button', { name: 'Text' }).focus(); await key.press('Enter');
     await key.type('by hand');
     await box.focus(); const x = Number(await box.getAttribute('data-x'));
@@ -311,7 +317,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     await t.give('lines.pdf'); await t.at('ready');
     await t.press('Text'); await t.page.keyboard.insertText('5 µg μ, ﬁn, 10 Ω Ω, co\u00adop, a\u200bb,\tc');
     await t.make();
-    await t.press('Change it again'); await t.press('Text'); await t.page.keyboard.insertText('שלום');
+    await t.press('Change it again'); await t.tool('Text'); await t.page.keyboard.insertText('שלום');
     await expect(t.page.getByText('hikite cannot write these: ש ל ו ם')).toBeVisible();
     await t.press('Make the PDF'); await t.at('ready');
     await t.close();
@@ -332,9 +338,9 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
   test('many pages: the last one is reached by its number, and a text goes on it alone', async ({ browser }) => {
     const t = await open(browser);
     await t.give('many.pdf'); await t.at('ready');
-    await t.page.getByRole('spinbutton', { name: 'Page' }).fill('120'); await t.page.keyboard.press('Enter');
+    await t.press('Page 1'); await t.page.getByRole('spinbutton', { name: 'Page' }).fill('120'); await t.page.keyboard.press('Enter');
     await expect(t.page.locator('#view')).toHaveAttribute('aria-label', 'many.pdf, page 120 of 120');
-    await t.press('Text'); await t.page.keyboard.type('Here');
+    await t.tool('Text'); await t.page.keyboard.type('Here');
     const { bytes } = await t.make(), { doc, key } = await read(bytes), drawn = doc.getPages().map((p, i) => p.node.lookup(key('Contents')) instanceof lib.PDFArray ? i + 1 : 0).filter(Boolean);
     expect(drawn, 'only this page has something new').toEqual([120]);
     await t.close();
@@ -359,6 +365,147 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     await t.close();
   });
 
+  /** The rows under the page: what can be pressed or written in, by its height on the screen, and the blocks that hold it. The page is the view, or the door over it. */
+  const rows = page => page.evaluate(() => {
+    const seen = e => e.checkVisibility({ visibilityProperty: true }) && !e.closest('.unseen, [data-off], header') && getComputedStyle(e).clipPath === 'none', top = Math.min(...['#under', '#more', '#note', '#way > [data-el="said"]', '#stop', '#main', '.result [data-kind="main"]'].flatMap(q => [...document.querySelectorAll(q)]).filter(e => seen(e) && e.offsetHeight > 1).map(e => e.getBoundingClientRect().top));
+    const foot = document.querySelector('#sheet > [data-el="foot"]'), folded = getComputedStyle(foot).clipPath !== 'none' || !foot.checkVisibility();
+    const from = folded ? top : foot.getBoundingClientRect().top, bands = [];
+    for (const e of document.querySelectorAll('main :is(button, input, select, textarea)')) { const r = e.getBoundingClientRect(); if (!seen(e) || r.width < 2 || r.top < from - 1 || folded && foot.contains(e)) continue; bands.push([r.top, r.bottom]); }
+    bands.sort((a, b) => a[0] - b[0]);
+    let many = 0, end = -1; for (const [a, b] of bands) { if (a >= end - 2) many++; end = Math.max(end, b); }
+    return many;
+  });
+  test('on a phone at most three rows stand under the page, in each state, and the page has more than half of the window', async ({ browser }) => {
+    const t = await open(browser, { hasTouch: true, isMobile: true }), counts = {}, high = async () => (await t.page.locator('#view').boundingBox()).height;
+    const look = async (what, page = true) => { counts[what] = await rows(t.page); expect(counts[what], what).toBeLessThanOrEqual(3); expect(counts[what], what).toBeGreaterThan(0); if (page) expect(await high(), `${what}: the page is the large thing`).toBeGreaterThan(844 / 2); };
+    await look('start', false);
+    await t.give('letter.pdf', Buffer.from('Dear')); await t.at('unread'); await look('a file that does not go', false);
+    for (const form of ['va-21-0966.pdf', 'fields.pdf', 'lines.pdf']) {
+      await t.give(form); await expect(t.page.locator('#name')).toHaveText(form); await t.at('ready'); await look(`${form}: the file`);
+      if (form !== 'lines.pdf') { await t.press('First field'); for (let i = 0; i < 9; i++) { await look(`${form}: field ${i + 1}`); await t.press('Next'); } await t.press('Done'); }
+      await t.press('Page 1'); await look(`${form}: the number of the page`); await t.press('Done');
+      for (const name of ['Text', 'Tick', 'Date']) { await t.press(name); await look(`${form}: ${name}`); await t.press('Place'); await look(`${form}: the place of ${name}`); await t.press('Done'); }
+      await t.press('Undo'); await look(`${form}: undone`);
+      await t.tool('Sign'); await look(`${form}: where one signs`, false); await t.sign(); await t.press('Put it on the page'); await look(`${form}: a signature`); await t.press('Place'); await look(`${form}: the place of a signature`); await t.press('Done');
+    }
+    await t.press('Make the PDF'); await t.at('result'); await look('the result', false);
+    expect(counts['fields.pdf: field 1']).toBe(3);
+    await t.close();
+  });
+
+  test('on a phone the keys that move the page are folded: a screen reader and the keyboard find them, they take no room, and the number of the page unfolds them', async ({ browser }) => {
+    const t = await open(browser), view = t.page.locator('#view'), foot = t.page.locator('#sheet > [data-el="foot"]'), more = t.page.getByRole('button', { name: 'Larger', exact: true });
+    const shut = () => foot.evaluate(e => getComputedStyle(e).clipPath !== 'none');
+    await t.give('fields.pdf'); await t.at('ready');
+    const high = (await view.boundingBox()).height;
+    expect(await shut()).toBe(true);
+    for (const name of ['Smaller', 'Larger', 'To the left', 'Up', 'Down', 'To the right']) await expect(foot.getByRole('button', { name, exact: true })).toHaveCount(1);
+    await view.focus(); for (let i = 0; i < 2; i++) await t.page.keyboard.press('Tab');
+    await expect(more).toBeFocused(); expect(await shut()).toBe(false);
+    expect((await view.boundingBox()).height, 'it lies over the page').toBe(high);
+    const wide = () => t.page.locator('#over').evaluate(e => e.getBoundingClientRect().width), was = await wide();
+    await t.page.keyboard.press('Enter'); await expect.poll(wide).toBeGreaterThan(was);
+    await t.press('Page 1'); expect(await shut()).toBe(false); await more.click();
+    await t.press('Done'); expect(await shut()).toBe(true);
+    await t.close();
+  });
+
+  /** The pictures of a page: how many, and if the page itself names them. */
+  const pictures = (doc, key, at = 0) => { const all = doc.getPages()[at].node.lookup(key('Resources')).lookup(key('XObject')); return all.keys().map(k => all.lookup(k)).filter(o => String(o.dict.get(key('Subtype'))) === '/Image'); };
+  test('a form is filled in, dated and signed by finger in one go; a second time the first signature and the first words stay', async ({ browser }) => {
+    const t = await open(browser, { hasTouch: true, isMobile: true, locale: 'pt-PT' }), n = t.asked.length;
+    await t.give('lines.pdf'); await t.at('ready');
+    await t.press('Text'); await t.spot(134, 115, true); await t.page.keyboard.insertText('Quartz');
+    await t.press('Done'); await t.page.locator('#view').press('0');
+    await t.press('Date'); await t.spot(92, 722, true);
+    const today = new Date().toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    await expect(t.page.locator('#many')).toHaveValue(today);
+    await expect(t.page.locator('#many'), 'no keyboard comes up for a date').not.toBeFocused();
+    await t.press('Done'); await t.press('Sign');
+    await expect(t.page.getByText('It is a picture of your name, and no certified signature.')).toBeVisible();
+    await expect(t.main).toHaveText('Put it on the page'); await expect(t.main).toBeDisabled();
+    const r = await t.page.locator('#ink [data-el="paper"]').boundingBox(), touch = await t.page.context().newCDPSession(t.page), finger = (type, x, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: r.x + x * r.width, y: r.y + y * r.height }] });
+    await finger('touchStart', .15, .6); for (const [x, y] of [[.25, .3], [.3, .65], [.45, .4], [.5, .7], [.85, .5]]) await finger('touchMove', x, y); await finger('touchEnd');
+    await expect(t.main).toBeEnabled(); await t.main.tap();
+    await expect(t.page.getByText('Press the place where it goes.')).toBeVisible();
+    await t.page.locator('#view').press('0'); await t.spot(400, 722, true);
+    await expect(t.page.getByText('Your signature. It is a picture, and no certified signature.')).toBeVisible();
+    const box = t.page.getByRole('group', { name: 'A signature' }), [x, y, wide, high] = await box.evaluate(b => [b.dataset.x, b.dataset.y, b.dataset.wide, b.dataset.high].map(Number));
+    expect(Math.abs(x + wide / 2 - 400)).toBeLessThan(2); expect(y).toBeLessThan(722); expect(y + high).toBeGreaterThan(722);
+    const first = await t.make(), a = await read(first.bytes);
+    expect(pictures(a.doc, a.key)).toHaveLength(1);
+    expect(await t.page.evaluate(() => Object.keys(localStorage)), 'nobody asked to keep it').not.toContain('hikite.fill-pdf');
+    for (const url of t.asked.slice(n)) expect(url).toMatch(new RegExp(`^(blob:)?${site.origin}/`));
+    // the new file comes in again, and a second person signs
+    await t.give('signed-once.pdf', first.bytes); await expect(t.page.locator('#name')).toHaveText('signed-once.pdf'); await t.at('ready');
+    await t.press('Text'); await t.spot(134, 149, true); await t.page.keyboard.insertText('Bim'); await t.press('Done');
+    await t.press('Sign'); await expect(t.main, 'the signature went with the first file').toBeDisabled(); await t.sign(); await t.press('Put it on the page');
+    const b = await read((await t.make()).bytes), fonts = b.doc.getPages()[0].node.lookup(b.key('Resources')).lookup(b.key('Font')).keys().map(String).filter(k => /Hikite/.test(k));
+    expect(pictures(b.doc, b.key)).toHaveLength(2); expect(fonts).toHaveLength(2);
+    expect(t.errors).toEqual([]);
+    await t.close();
+  });
+
+  test('a typed name is a signature too, all by key; Cancel and Escape put nothing on the page; undo takes it away', async ({ browser }) => {
+    const t = await open(browser), key = t.page.keyboard, box = t.page.locator('#desk [data-el="box"]'), door = t.page.locator('#ink');
+    await t.give('lines.pdf'); await t.at('ready');
+    await t.press('Sign'); await expect(t.page.getByRole('radio', { name: 'Draw' })).toBeFocused();
+    await key.press('Escape'); await expect(door).toBeHidden(); await expect(t.main).toHaveText('Make the PDF');
+    await t.press('Sign'); await key.press('ArrowRight'); await key.press('Tab'); await key.type('Ana Sá'); await t.press('Cancel');
+    await expect(box).toHaveCount(0); await expect(t.main).toBeDisabled();
+    await t.press('Sign'); await expect(t.main).toBeEnabled(); await t.main.focus(); await key.press('Enter');
+    await expect(box).toBeFocused(); const x = Number(await box.getAttribute('data-x')); await key.press('ArrowRight'); await expect(box).toHaveAttribute('data-x', String(x + 10));
+    await t.press('Undo'); await t.press('Undo'); await expect(box).toHaveCount(0); await t.press('Redo'); await expect(box).toHaveCount(1);
+    const { doc, key: k } = await read((await t.make()).bytes); expect(pictures(doc, k)).toHaveLength(1);
+    await t.close();
+  });
+
+  test('the date that one drops on a field goes into the field, and undo takes it out', async ({ browser }) => {
+    const t = await open(browser, { locale: 'en-GB' }), box = t.page.locator('#desk [data-el="box"]');
+    await t.give('fields.pdf'); await t.at('ready');
+    await t.press('Date'); await t.spot(350, 152);
+    const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    await expect(t.page.getByRole('textbox', { name: 'Street' })).toHaveValue(today); await expect(box).toHaveCount(0);
+    await t.press('Undo'); await expect(box).toHaveCount(1); await t.press('Redo'); await expect(box).toHaveCount(0);
+    const { out } = await read((await t.make()).bytes); expect((out['person.street'] ?? out.street).v).toBe(today);
+    await t.close();
+  });
+
+  test('a signature that a field would cover is not called done', async ({ browser }) => {
+    const { doc, out, key } = await read(sample('fields.pdf')), street = (out['person.street'] ?? out.street).dict, t = await open(browser);
+    street.set(key('MK'), doc.context.obj({ BG: [1, 1, .8] }));
+    await t.give('ground.pdf', Buffer.from(await doc.save({ updateFieldAppearances: false }))); await t.at('ready');
+    await t.press('First field'); await t.press('Next'); await t.page.keyboard.insertText('a'); await t.press('Done'); await t.page.locator('#view').press('0');
+    await t.press('Sign'); await t.sign(); await t.press('Put it on the page'); await t.spot(300, 152); await t.press('Done');
+    await t.press('Make the PDF'); await expect(t.page.locator('#notes')).toContainText('Move the signature to a free place.'); await t.at('ready');
+    await t.close();
+  });
+
+  test('kept signatures: off as long as the page about privacy does not say so; with the switch on they stay on the device until one takes them away', async ({ browser }) => {
+    const off = await open(browser); await off.give('lines.pdf'); await off.at('ready'); await off.press('Sign'); await off.sign();
+    await expect(off.page.getByText('Keep on this device')).toBeHidden(); await off.close();
+    const box = mkdtempSync(join(resolve('node_modules'), '.kept-')), dir = join(box, 'editor/fill-pdf');
+    for (const part of ['kit', 'lib', 'editor/fill-pdf']) cpSync(part, join(box, part), { recursive: true });
+    const file = join(dir, 'kept.ts'), code = readFileSync(file, 'utf8'), on = code.replace('KEEPS: boolean = false;', 'KEEPS: boolean = true;');
+    if (code !== on) writeFileSync(file, on); else expect(code, 'the switch is one line').toContain('KEEPS: boolean = true;');
+    const { buildTools } = await import('../../tools/site.mjs'); await buildTools(box, join(box, 'out'));
+    const own = await serve(join(box, 'out')), context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' }), page = await context.newPage(), store = () => page.evaluate(() => localStorage['hikite.fill-pdf'] ?? null);
+    const start = async () => { await page.goto(`${own.origin}/fill-pdf/`, { waitUntil: 'networkidle' }); await page.locator('#pick').setInputFiles({ name: 'lines.pdf', buffer: sample('lines.pdf'), mimeType: '' }); await expect(page.locator('main')).toHaveAttribute('data-now', 'ready', { timeout: 25_000 }); await page.getByRole('button', { name: 'Sign', exact: true }).click(); };
+    try {
+      await start(); const r = await page.locator('#ink [data-el="paper"]').boundingBox();
+      await page.mouse.move(r.x + 60, r.y + 90); await page.mouse.down(); await page.mouse.move(r.x + 200, r.y + 40, { steps: 5 }); await page.mouse.up();
+      expect(await store(), 'only when one asks for it').toBe(null);
+      await page.getByRole('button', { name: 'Keep on this device' }).click();
+      expect(JSON.parse(await store()).signatures).toHaveLength(1); expect(await room(page)).toEqual([]);
+      await start(); await expect(page.locator('#main')).toBeDisabled();
+      await page.getByRole('button', { name: 'Use the drawn signature 1' }).click(); await page.getByRole('button', { name: 'Put it on the page' }).click();
+      await expect(page.getByRole('group', { name: 'A signature' })).toHaveCount(1);
+      await page.getByRole('button', { name: 'Done' }).click(); await page.getByRole('button', { name: 'Sign', exact: true }).click();
+      await longer(page); expect(await room(page), 'longer words').toEqual([]);
+      await page.getByRole('button', { name: 'Take signature 1 off this device' }).click(); expect(await store(), 'one press, and it is gone').toBe(null);
+    } finally { await context.close(); own.close(); rmSync(box, { recursive: true, force: true }); }
+  });
+
   for (const [width, height] of [[320, 568], [390, 844], [360, 560], [1024, 540], [1440, 900]]) for (const colorScheme of ['light', 'dark']) test(`${width} by ${height}, ${colorScheme}: nothing is cut or too small to press, also with longer words`, async ({ browser }) => {
     const t = await open(browser, { viewport: { width, height }, colorScheme }), fine = async (what, words = false) => {
       expect(await room(t.page), what).toEqual([]);
@@ -373,11 +520,21 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     expect((await t.page.locator('#view').boundingBox()).height, 'one still sees the page').toBeGreaterThan(110);
     await t.press('First field'); await t.page.keyboard.type('12'); await fine('a field');
     await t.press('Next'); await fine('the next field');
-    await t.press('Tick'); await fine('a mark');
-    await t.press('Text'); await t.page.keyboard.type('A text'); await fine('a text');
+    await t.tool('Tick'); await fine('a mark');
+    await t.tool('Text'); await t.page.keyboard.type('A text'); await fine('a text');
     await t.press('Place'); await fine('its place');
     expect(await t.page.locator('#numbers input').evaluateAll(all => all.filter(i => i.scrollWidth > i.clientWidth).map(i => i.id)), 'each number is whole').toEqual([]);
+    await t.tool('Date'); await fine('the date');
+    if (width < 900) { await t.press('Done'); await t.press('Page 1'); await fine('the number of the page'); }
+    await t.tool('Sign'); await fine('no signature yet'); await t.sign(); await fine('a signature');
+    await t.press('Put it on the page'); await fine('the signature on the page');
     await t.press('Done'); await t.press('Make the PDF'); await t.at('result'); await fine('the result');
+    await t.press('Change it again'); await t.at('ready');
+    await longer(t.page); expect(await room(t.page), 'the tools, longer words').toEqual([]);
+    await t.page.locator('[value="first"]').click(); expect(await room(t.page), 'a field, longer words').toEqual([]);
+    if (await t.page.locator('#close').isVisible()) await t.page.locator('#close').click();
+    await t.page.locator('[value="text"]').click(); await t.page.locator('[value="place"]').click(); expect(await room(t.page), 'the numbers, longer words').toEqual([]);
+    await t.page.locator('#close').click(); await t.page.locator('[value="sign"]').click(); expect(await room(t.page), 'where one signs, longer words').toEqual([]);
     await t.close();
   });
 });

@@ -19,12 +19,14 @@ export class PDFContext {
   flateStream(content: string | Uint8Array, dict?: { [key: string]: Literal }): PDFStream;
   enumerateIndirectObjects(): [PDFRef, PDFObject][];
 }
-export class PDFPageLeaf extends PDFDict { addContentStream(ref: PDFRef): void; setFontDictionary(name: PDFName, ref: PDFRef): void }
+export class PDFPageLeaf extends PDFDict { addContentStream(ref: PDFRef): void; setFontDictionary(name: PDFName, ref: PDFRef): void; setXObject(name: PDFName, ref: PDFRef): void; normalizedEntries(): unknown }
 export class PDFPage { readonly node: PDFPageLeaf; readonly ref: PDFRef }
 export class PDFDocument {
   static load(bytes: Uint8Array | ArrayBuffer, options?: { ignoreEncryption?: boolean; updateMetadata?: boolean; parseSpeed?: number }): Promise<PDFDocument>;
   static create(options?: { updateMetadata?: boolean }): Promise<PDFDocument>;
   readonly context: PDFContext; readonly catalog: PDFDict; readonly isEncrypted: boolean;
+  /** Its bytes go into the file with save(). */
+  embedPng(bytes: Uint8Array): Promise<{ readonly ref: PDFRef }>;
   getPages(): PDFPage[]; getPageCount(): number;
   save(options?: { useObjectStreams?: boolean; addDefaultPage?: boolean; updateFieldAppearances?: boolean; objectsPerTick?: number }): Promise<Uint8Array>;
 }
