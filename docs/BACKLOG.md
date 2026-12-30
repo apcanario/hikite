@@ -47,6 +47,22 @@ Minutes: 5
 
 Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR rule, and only MIT, BSD or Apache may come in now. RAR to ZIP was right in 40 of 40 samples. The converter shows both as later. Never make a RAR.
 
+### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · needs Pedro)
+
+Found by DM-2. The end of "What stays on your device" says: "Careful: that also deletes what you saved in my other apps at this address, such as groove." At https://hikite.org/ no other app stands, so it is not true there.
+
+Proposed, true at both: "Careful: if my other apps, such as groove, are at the same address as this page, that also deletes what you saved in them."
+
+The words stand in `src/privacy.html` and in `tests/privacy.test.mjs`. The page promises a new date for a new text.
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "Yes to the sentence of item 300", or your own words.
+You see: a small pull request with that sentence and the new date.
+Minutes: 2
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -59,7 +75,7 @@ Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a grad
 
 ### 20-pass-a-file-to-hikite-poster · Pass a file to hikite poster (M · blocked by 07-the-result-page)
 
-The form is in kit/README.md. It needs a change in the repo rstr as well. This is the picture of the case study: convert, make, and back again.
+The form is in kit/README.md. Since hikite stands at https://hikite.org/ and poster at https://apcanario.github.io/rstr/ (DM-2), the storage of the browser cannot pass the file: it belongs to one address. First choose another way, for example a window that is opened and gets the file by `postMessage`, with a check of the sender. `kit/steps.ts` shows no app at another address until then, and its test says so. It needs a change in the repo rstr as well. This is the picture of the case study: convert, make, and back again.
 
 ### 22-by-hand-a-phone-safari-and-firefox · By hand: a phone, Safari and Firefox (M · blocked by 24-hikite-editor-date-and-sign-a-pdf)
 
@@ -94,7 +110,7 @@ Device: laptop
 App: the browser, github.com/apcanario/hikite
 Button: Settings, General, Change visibility, Public. Then Settings, Pages, Source: GitHub Actions
 Paste: git -C toolkit pull && sh toolkit/guard/ruleset.sh --apply hikite
-You see: the page at apcanario.github.io/hikite, and no line with STOP
+You see: the page at hikite.org, and no line with STOP
 Minutes: about 10
 
 ### 41-the-drawing-of-a-button-comes-only-with-a-part-t · The drawing of a button comes only with a part that holds one (S)

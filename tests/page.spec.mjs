@@ -216,8 +216,8 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   await page.goto(site.origin);
   const doors = page.locator('.door'), create = doors.nth(2);
   await expect(doors.getByRole('heading', { level: 2 })).toHaveText(['converter', 'editor', 'create']);
-  await expect(create.locator('a[href^="../"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
-  expect((await create.locator('a[href^="../"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
+  await expect(create.locator('a[href^="https://apcanario.github.io/"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
+  expect((await create.locator('a[href^="https://apcanario.github.io/"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
   await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/heic-to-jpg/');
   await expect(page.getByRole('link', { name: 'Text later', exact: true, disabled: true })).toHaveCount(1);
@@ -493,12 +493,12 @@ test('the menu shows what a tool has written, as words and never as markup, and 
   await page.goto(`${site.origin}/create.html`);
   await button.click();
   await expect(page.locator('#last a')).toHaveText(['<b>slow</b> one', 'flat']);
-  await expect(page.locator('#last a').first()).toHaveAttribute('href', '../groovebox/');
+  await expect(page.locator('#last a').first()).toHaveAttribute('href', 'https://apcanario.github.io/groovebox/');
   expect(await page.locator('#last .icon').first().evaluate(e => getComputedStyle(e).color), 'the colour of its section').toBe(await page.locator('.apps .icon').first().evaluate(e => getComputedStyle(e).color));
   await page.getByRole('button', { name: 'Take flat off the list' }).click();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Go on with <b>slow</b> one' }).click();
-  await page.waitForURL(`${site.origin}/groovebox/`);
+  await page.waitForURL('https://apcanario.github.io/groovebox/');
   await page.goto(`${site.origin}/create.html`);
   await button.click();
   await page.getByRole('button', { name: 'Take <b>slow</b> one off the list' }).click();
@@ -732,7 +732,7 @@ test.describe('front/example/: the parts of the first converter', () => {
 (await import('./pull.page.mjs')).default({ test, expect, serve, known, visit });
 // The result page of all tools
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer, visit });
-// The site in the folder /hikite/, as it is published
+// The site at the root of an address and in the folder /hikite/
 (await import('./address.page.mjs')).default({ test, expect, serve, planted, inGroups });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
 for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer, shorter, visit, buildTools });
