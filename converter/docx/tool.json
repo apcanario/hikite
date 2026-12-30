@@ -1,0 +1,9 @@
+{
+  "id": "docx",
+  "name": "Word to PDF and more",
+  "does": "A DOCX as a PDF, a web page, Markdown, plain text or a book",
+  "words": ["word", "docx", "document", "letter", "pdf", "html", "web page", "markdown", "md", "txt", "text", "epub", "book", "convert"],
+  "takes": ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+  "gives": ["application/pdf", "text/html", "text/markdown", "text/plain", "application/epub+zip"],
+  "load": ["mammoth", "pdfmake", "pdfjs"]
+}

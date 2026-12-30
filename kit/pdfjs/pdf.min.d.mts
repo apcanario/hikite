@@ -17,7 +17,7 @@ export interface PDFPage {
   /** What the drawing used, by its name. A picture that did not open is null. */
   objs: Iterable<[string, unknown]>; commonObjs: Iterable<[string, unknown]>;
   getViewport(options: { scale: number; rotation?: number; offsetX?: number; offsetY?: number }): Viewport; getAnnotations(options?: { intent?: string }): Promise<Annotation[]>;
-  getTextContent(): Promise<{ items: ({ str: string } | { type: string })[] }>;
+  getTextContent(): Promise<{ items: ({ str: string; transform: number[] } | { type: string })[] }>; getOperatorList(): Promise<{ fnArray: number[]; argsArray: unknown[][] }>;
   render(options: { canvas: HTMLCanvasElement; viewport: Viewport; annotationMode?: number; background?: string }): RenderTask; cleanup(): boolean;
 }
 export interface PDFDocumentProxy { numPages: number; annotationStorage: { setValue(id: string, value: { value: string | boolean }): void }; getPage(at: number): Promise<PDFPage>; getMetadata(): Promise<{ info: Record<string, unknown> }>; hasJSActions(): Promise<boolean>; cleanup(): Promise<void>; getOutline(): Promise<unknown[] | null>; getAttachments(): Promise<unknown>; getMarkInfo(): Promise<{ Marked?: boolean } | null> }

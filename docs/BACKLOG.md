@@ -67,10 +67,6 @@ svg2pdf.js (MIT). For PDF to SVG try hayro-svg (MIT or Apache) first; it is Rust
 
 Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a gradient becomes a picture; SVG to EPS crashes when a picture is inside; AI works only when it was saved with the PDF option. Open: its own page, or behind the same page as the others. Pedro makes the empty repo when this item starts; ask him then.
 
-### 13-docx-out-pdf-html-markdown-txt-epub · DOCX out: PDF, HTML, Markdown, TXT, EPUB (M · blocked by 07-the-result-page)
-
-docs/decisions/0002. mammoth (BSD-2) and pdfmake (MIT). Look for letters that the font does not have before the tool says "done". Headers and footers: say that they are left out, or take them in.
-
 ### 14-pptx-out-pdf-html-markdown-txt · PPTX out: PDF, HTML, Markdown, TXT (M · blocked by 13-docx-out-pdf-html-markdown-txt-epub)
 
 docs/decisions/0002 has the three faults and their repairs. Dates, footers and slide numbers are left out.
@@ -383,13 +379,37 @@ Found in HK-21. The pages of the pairs are reached by the search of hikite and b
 
 Found by the review of HK-21. 1. Words of the whole tool stay: "any file from this list" over a list of one; jpg-to-pdf/ says "Choose pictures" and takes JPEG only, also in "Add pictures" and "Choose another" (kit/pages.ts). 2. Before the script runs, the page shows all the formats of the tool (kit/pair.ts). 3. A JPG that is given to heic-to-jpg/ is offered PNG with no word about why.
 
+### 170-a-real-letter-of-an-office-through-the-converter · A real letter of an office through the converter of DOCX (S)
+
+Found in HK-13. Its samples are made by a script and by LibreOffice: no file of Microsoft Word went through, and no phone. The seven public files of 28 December are named in the vault. A real letter does not come into this repo.
+
+### 171-the-words-of-charts-and-diagrams-of-a-docx · The words of charts and diagrams of a DOCX (S)
+
+Found in HK-13. The page says before the work that they are lost. They stand in word/charts/ and word/diagrams/data*.xml; PPTX (14) needs the same.
+
+### 172-the-header-and-the-footer-on-each-page-of-the-pdf · The header and the footer on each page of the PDF (S)
+
+Found in HK-13. They stand one time, before the text and after it, and the page says so. The number of a page in a footer is the one that was saved in the file.
+
+### 173-lists-from-right-to-left-in-the-pdf · Lists from right to left in the PDF (S)
+
+Found in HK-13. A table from right to left (w:bidiVisual) keeps its columns from left to right, in all five; the list of what is lost says so. pdfmake puts it left of the words, or left of their column for long lines.
+
+### 174-one-liberation-sans-in-kit · One Liberation Sans in kit (S)
+
+Found in HK-13. The same 411 kB stand in editor/fill-pdf/face/ and kit/pdfmake/. A tool that changes no other one could not move it.
+
+### 175-a-docx-of-only-a-chart-or-a-linked-picture-says · A DOCX of only a chart or a linked picture says that it is empty (S)
+
+Found in HK-13. A file with only a chart or a linked picture is refused with "There is nothing in this file. Copy it again" (converter/docx/read.ts, the last check). The file is not empty: it should say what is in it.
+
 ### 180-tables-xls-xlsb-and-ods-come-in-and-tsv-goes-out · tables: XLS, XLSB and ODS come in, and TSV goes out (S)
 
 Today each of them is refused by its name, with the way on: save it as XLSX. Found by HK-18.
 
-### 181-hikiteos-the-converter-door-is-full · hikiteOS: six converter lines fill the door, and Word to PDF no longer says later (S)
+### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door holds nine lines, and no line that says later (S)
 
-Since `converter/tables/`, the converter door of hikiteOS holds six tools, so no line that says later has room (`front()` in `kit/shown.ts`, room 6). The home of the converter still says it. Found by HK-18.
+With seven tools of the converter, the door has nine lines and "All formats". A long door has lower rows (`src/home.css`), and on a phone 700 high it scrolls a little. "Word to PDF" and "Word to PDF and more" both stand in it. No line that says later has room (`front()` in `kit/shown.ts`, room 6). Found by HK-18; counted again when HK-10 and HK-13 came together.
 
 ### 182-tables-what-the-review-of-hk-18-left · tables: what the review of HK-18 left (S)
 
@@ -409,10 +429,6 @@ HK-10: each layer comes out as its own dots, and the page says what is not appli
 ### 192-the-test-of-the-home-with-no-network-failed-one · The test of the home with no network failed one time in a full run (S)
 
 HK-10, 30 December 2026: tests/page.spec.mjs, 'desk, dark: each file is in the build, and a reload with no network gives the same page' failed at 'with no network' in one full run of 243. It passed in 32 runs alone and in the next full run. The cause is not known: the list of the requests was not kept.
-
-### 193-hikiteos-with-six-tools-of-the-converter-on-its · hikiteOS: with six tools of the converter on, its door shows no line that comes later (S)
-
-HK-10: the PSD tool fills the sixth line, and Word to PDF later is not seen any more in hikiteOS. kit/shown.ts, front(): what is off shows only while there is room. Say if it should stay.
 
 ### 194-psd-a-colour-profile-after-a-resource-of-another · PSD: a colour profile after a resource of another signature is lost with no word (S)
 
@@ -555,6 +571,12 @@ SheetJS (Apache-2.0). One CSV for each sheet. Dates and zeros at the start are t
 
 HK-18 (30 December 2026): `converter/tables/`. The reader and the writer are our own, not SheetJS: the copy on npm has two known faults, and the repaired one stands only on the site of its maker, which the build machine does not reach (`converter/tables/README.md`). What is left: 180 to 182.
 
+### 13-docx-out-pdf-html-markdown-txt-epub · DOCX out: PDF, HTML, Markdown, TXT, EPUB (M · blocked by 07-the-result-page · closed 2026-12-30)
+
+docs/decisions/0002. mammoth (BSD-2) and pdfmake (MIT). Look for letters that the font does not have before the tool says "done". Headers and footers: say that they are left out, or take them in.
+
+HK-13 (30 December 2026): `converter/docx/`, with the PDF writer in `kit/pdf-write.ts` for 15 and the others. The seven files of the test of 28 December are not in this repo: ten samples of our own cover the same cases, one of them a letter with a header that LibreOffice wrote. No letter that Microsoft Word wrote for a real person went through: that is 170. Header and footer come in, one time. What is left: 170 to 174.
+
 ### 10-psd-the-flat-picture-and-each-layer · PSD: the flat picture and each layer (S · blocked by 07-the-result-page · closed 2026-12-30)
 
 ag-psd (MIT), tested on 28 December with a made file. A PSD without its flat picture says so.
@@ -612,3 +634,11 @@ Done on 28 December 2026: the door (`DESIGN.md`, `design/approved/`). What is le
 ### 01-idea · Write the idea (S)
 
 Done before this repo was made: the stage `idea.md` of the vault. The 12 headings are in `docs/idea.md`.
+
+## Dropped
+
+### 193-hikiteos-with-six-tools-of-the-converter-on-its · hikiteOS: with six tools of the converter on, its door shows no line that comes later (S · closed 2026-12-30)
+
+HK-10: the PSD tool fills the sixth line, and Word to PDF later is not seen any more in hikiteOS. kit/shown.ts, front(): what is off shows only while there is room. Say if it should stay.
+
+Dropped: the same matter as 181, which has what is true now.

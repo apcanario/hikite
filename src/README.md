@@ -10,6 +10,7 @@
 - **Off** is a line with no address: no ground, no sign, quiet words at 4.5:1 or more, and the word "later". For a screen reader it is a link or a button that is not available.
 - **No notice stands in a home** (Pedro, 29 December 2026): the panels have the whole width, and below them is one low row with the filled field. A message about what a person just did ("hikite cannot read this file yet") is a plate over the panels, with an X.
 - **The bar and the menu** are those of all pages (`kit/README.md`). The X of a recent file takes it off the list, and then "Go on with ..." in create does not name it either.
+- **A long door of hikiteOS** (more than eight lines) has rows of 44 px at the least, so that they stand in it (item 181).
 - **The pop-up** comes on the first opening on a device, in the home that is opened first. Closed in any way, or left by its link, it never comes again there. The four pages hold the same markup of the pop-up: change it in all.
 - **The doors:** on a phone the part `doors` of armory. On a desk all are open, which that part does not do: `main.ts` gives the pressed one room and each neighbour the room of its own name.
 - **From home to home** the new page slides over the old one, and going back the old one slides away (`@view-transition`). A browser without it changes the page at once.

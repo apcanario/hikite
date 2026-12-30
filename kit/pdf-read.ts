@@ -25,6 +25,8 @@ export interface Pdf {
   draw(at: number, scale: number, turned?: number, off?: AbortSignal, plain?: boolean): Promise<HTMLCanvasElement>;
   /** Is something drawn in each of these boxes that is no part of the page itself, as the words of a field? In points of the file. */
   isMarked(at: number, boxes: number[][], off?: AbortSignal): Promise<boolean>;
+  /** The words that stand inside the pages, and how many pictures are painted there: for the check of a file that was made here. */
+  holds(off?: AbortSignal): Promise<{ words: string; pictures: number }>;
   close(): void;
 }
 
@@ -86,6 +88,19 @@ async function facts(doc: PDFDocumentProxy, close: () => void): Promise<Pdf> {
         const [one, two] = [plain, whole].map(p => p.getContext('2d')!.getImageData(x, y, w, h).data) as [Uint8ClampedArray, Uint8ClampedArray];
         return one.some((v, i) => Math.abs(v - two[i]!) > 60);
       });
+    },
+    async holds(off) {
+      let words = '', pictures = 0;
+      for (let n = 1; n <= doc.numPages; n++) {
+        off?.throwIfAborted();
+        const page = await doc.getPage(n), [left, low, right, high] = page.view as [number, number, number, number];
+        for (const i of (await page.getTextContent()).items) if ('str' in i) { const [, , , , x, y] = i.transform as [number, number, number, number, number, number]; if (x >= left - 1 && x <= right + 1 && y >= low - 1 && y <= high + 1) words += i.str; }
+        const { fnArray, argsArray } = await page.getOperatorList();
+        // 85, 86: one picture. 88: the same one at some places, two numbers for each
+        for (const [k, f] of fnArray.entries()) pictures += f === 85 || f === 86 ? 1 : f === 88 ? (argsArray[k]![3] as ArrayLike<number>).length / 2 : 0;
+        page.cleanup();
+      }
+      return { words, pictures };
     },
     async draw(at, scale, turned = 0, off, plain = false) {
       off?.throwIfAborted();
