@@ -1,5 +1,5 @@
 // Reads a ZIP of a stranger: the list at its end, and one file at a time out of it, counted and checked while it unpacks. Nothing in it is run or opened.
-// It reads pieces of the file, never all of it. kit/zip.ts reads only a ZIP that packs nothing, so this reader stands here.
+// It reads pieces of the file, never all of it, and also ZIP64. kit/zip-read.ts takes the whole file into memory and asks for no sum, so this reader stands here (backlog 212).
 import { cp437, namer, parts } from './names.ts';
 
 /** Why it did not go. `file`: the name of the file in the ZIP. */
