@@ -6,12 +6,8 @@ import { signatureOf } from '../../lib/signature.js';
 export interface Ink { bytes: Uint8Array<ArrayBuffer>; wide: number; high: number }
 const BY = 2, AIR = 12; // px for one unit of the paper, and what is free round the ink: as in lib/signature.js
 
+/** The letters as they stand on the paper. The look names only faces of the device for them (`--a-hand`), so none is on its way. */
 const typeOf = (el: Element) => { const s = getComputedStyle(el.querySelector('[data-el="words"]')!); return `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; };
-/** The letters of a typed name are on their way: a promise to wait for. Else null, and inkOf() can draw now. */
-export function letters(el: Element): Promise<unknown> | null {
-  const { is, words } = signatureOf(el);
-  return is === 'typed' && !document.fonts.check(typeOf(el), words) ? document.fonts.load(typeOf(el), words).catch(() => null) : null; // with none it is the next face of the list
-}
 /** null: there is no signature, or the browser gives no picture. */
 export function inkOf(el: Element): Ink | null {
   const { is, words, path } = signatureOf(el), canvas = document.createElement('canvas'), g = canvas.getContext('2d');

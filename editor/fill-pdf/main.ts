@@ -19,7 +19,7 @@ import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
 import faceAt from './face/LiberationSans-Regular.ttf?url&no-inline';
 import licenceAt from './face/OFL-liberation-sans.txt?url&no-inline';
-import { inkOf, letters as lettersOf, type Ink as Drawn } from './ink.ts';
+import { inkOf, type Ink as Drawn } from './ink.ts';
 import { drop as unkeep, keep as keepInk, kept, KEEPS, type Kept } from './kept.ts';
 import { clean, face as readFace, lacks, LINE, type Face } from './face.ts';
 import { lay, SHAPES, type Laid } from './lay.ts';
@@ -527,11 +527,11 @@ function into(p: Put, f: Field, date: string): void {
 const inks: string[] = [], WIDE = 150, HIGH = 60; // points: how large a signature is on a form at the most, when it comes
 const sizeOf = ({ wide, high }: Ink) => { const by = Math.min(WIDE / wide, HIGH / high, size.wide * .5 / wide); return [Math.round(wide * by), high / wide * Math.round(wide * by)]; };
 function openPen(): void { if (field || held || shown === 'page') close(false); face('sign'); listKept(); signature.querySelector<HTMLElement>('[data-el="way"]:checked')?.focus({ preventScroll: true }); }
-/** The signature is on the page with the press, so that the next press can say where it goes. Only letters that are still on their way are waited for. */
-async function putInk(): Promise<void> {
-  const mine = run, wait = lettersOf(signature);
-  if (wait) { await wait; if (mine !== run || shown !== 'sign') return; }
-  const ink = inkOf(signature);
+/** The signature is on the page with the press, so that the next press can say where it goes. */
+function putInk(): void {
+  if (shown !== 'sign') return;
+  let ink: Drawn | null = null;
+  try { ink = inkOf(signature); } catch { /* said below */ }
   if (!ink) { live.textContent = 'This browser made no picture of the signature. Try again.'; return; }
   const src = URL.createObjectURL(new Blob([ink.bytes], { type: 'image/png' }));
   inks.push(src);
@@ -735,7 +735,7 @@ tool.addEventListener('partchange', e => {
 const ACTS: Record<string, () => void> = {
   choose: pick, make: () => void start(), stop: () => { ++run; back('Stopped. The original is not changed.'); },
   first: () => { const all = order(), next = all.find(f => f.page >= page) ?? all[0]; if (next) choose(next); }, before: () => step(-1), after: () => step(1), close: () => close(),
-  text: () => add('text'), mark: () => add('mark'), date: () => add('text', { text: today() }), sign: openPen, put: () => void putInk(), keep: keepIt,
+  text: () => add('text'), mark: () => add('mark'), date: () => add('text', { text: today() }), sign: openPen, put: putInk, keep: keepIt,
   page: () => { close(false); face('page'); at('close').focus({ preventScroll: true }); }, delete: () => { if (held) drop(held); },
   place: () => { if (!held) return; settle(); face(shown === 'numbers' ? 'mark' : 'numbers'); if (shown === 'mark') fill(); else sync(desk); },
 };
