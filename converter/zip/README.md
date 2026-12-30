@@ -12,6 +12,6 @@ Open a ZIP, see what is in it, take out one file or all; or make a ZIP from file
 | `samples/` | real ZIPs of the programs `zip` and python: folders, ZIP64, a password, BZip2, hard names |
 | `shots/` | the screens, 30 December 2026 |
 
-Limits: 1 GB is unpacked at one time into the browser and 4 GB into a folder; a new ZIP holds 2 GB and 65,000 files; 100,000 files are listed, 300 at a time. "Take out all" writes a new folder where the browser can ask for one (Chrome and Edge on a computer). In another browser it saves up to 20 files as downloads, and folders are lost.
+Limits: 1 GB is unpacked at one time into the browser and 4 GB into a folder; a new ZIP holds 2 GB and 65,000 files; 100,000 files are listed, 300 at a time. When the files of a ZIP are more than the limit, "Take out all" is off and says why. Stop takes away the file that is being written. "Take out all" writes a new folder where the browser can ask for one (Chrome and Edge on a computer). In another browser it saves up to 20 files as downloads, and folders are lost.
 
 Known: the files of a new ZIP are not made smaller (item 211). A password, BZip2, LZMA and other ways to pack do not open, and the page says which file. Not seen yet: Safari, Firefox, a real phone (item 22), and a real folder window.

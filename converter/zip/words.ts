@@ -43,18 +43,24 @@ export function refusal(why: Why, bytes: number, start = ''): string {
   return 'This ZIP is broken, or a part of it is missing. Copy it again from where it came.';
 }
 /** Why one file does not come out. */
-export function problem(bad: Pick<Bad, 'why' | 'file'>, entry?: Entry): string {
+export function problem(bad: Pick<Bad, 'why' | 'file'>, entry?: Entry, folder = false): string {
   const name = short(bad.file);
   switch (bad.why) {
     case 'sum': return `${name} is damaged: its checksum is wrong. It is not saved.`;
     case 'longer': return `${name} unpacks to more than the ZIP says, so it was stopped. It is not saved.`;
     case 'shorter': return `${name} is shorter than the ZIP says. It is not saved.`;
-    case 'large': return `${name} is too large: hikite unpacks ${size(ONE)} into the browser at one time.`;
+    case 'large': return folder ? `${name} is not taken out: hikite unpacks ${size(ALL)} into a folder at one time.` : `${name} is too large: hikite unpacks ${size(ONE)} into the browser at one time.`;
+    case 'write': return `The browser could not write ${name} into that folder. It may not take that name, or there is no room.`;
     case 'locked': return `${name} is locked with a password. hikite cannot open that.`;
     case 'method': return `${name} is packed by ${METHODS[entry?.method ?? -1] ?? 'a way'} that hikite cannot unpack.`;
     case 'unread': return `The browser could not read ${name}. Try it again.`;
     default: return `${name} is broken in this ZIP. It is not saved.`;
   }
+}
+/** Why all files cannot be taken at one time: together they are more than the limit. Empty: they can. */
+export function tooMuch(bytes: number, folder: boolean): string {
+  const most = folder ? ALL : ONE;
+  return bytes > most ? `Together these files unpack to ${size(bytes)}, and hikite unpacks ${size(most)} into ${folder ? 'a folder' : 'the browser'} at one time.` : '';
 }
 /** Why a file in the list cannot be taken, in a few words. Empty: it can. */
 export const off = (e: Entry) => e.locked ? 'locked with a password' : e.method !== 0 && e.method !== 8 ? `packed by ${METHODS[e.method] ?? `way ${e.method}`}, which hikite cannot unpack` : '';
@@ -72,10 +78,12 @@ export function notes(l: Listing, folders: boolean): string[] {
   return out;
 }
 /** What the new ZIP does not keep or does not do, before the work. */
-export function madeNotes(renamed: number): string[] {
+export function madeNotes(unsafe: number, same: number): string[] {
+  const changed = (n: number) => n === 1 ? '1 name was changed' : `${count(n)} names were changed`;
   return [
     'The files are not made smaller: hikite packs nothing yet.',
     'Lost: the date and the rights of each file. Each gets the time of now.',
-    ...renamed ? [`${renamed === 1 ? '1 name was' : `${count(renamed)} names were`} changed, so that no two are the same.`] : [],
+    ...unsafe ? [`${changed(unsafe)} to be safe on your device.`] : [],
+    ...same ? [`${changed(same)}, so that no two are the same.`] : [],
   ];
 }

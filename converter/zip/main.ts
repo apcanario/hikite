@@ -8,9 +8,9 @@ import { offline } from '../../kit/offline.ts';
 import { pair } from '../../kit/pair.ts';
 import { passed } from '../../kit/pass.ts';
 import { resultPage, type Result } from '../../kit/result.ts';
-import { namer } from './names.ts';
+import { namer, parts } from './names.ts';
 import { canUnpack, type Entry, type Listing } from './read.ts';
-import { count, DOWNLOADS, files as filesOf, MADE, MADE_FILES, madeNotes, notes, off, problem, refusal, short, size } from './words.ts';
+import { count, DOWNLOADS, files as filesOf, MADE, MADE_FILES, madeNotes, notes, off, problem, refusal, short, size, tooMuch } from './words.ts';
 import type { Answer, Ask } from './work.ts';
 
 type Now = 'start' | 'reading' | 'list' | 'make' | 'unread' | 'working' | 'result';
@@ -26,7 +26,9 @@ const ROWS = 300;
 
 let open: { file: File; listing: Listing } | null = null;
 let chosen: { file: File; name: string }[] = [];
-let renamed = 0, shown = 0, given = '';
+let unsafe = 0, same = 0, shown = 0, given = '';
+/** True while a worker writes into a folder: Stop asks it, and does not end it. */
+let writing = false;
 /** Where Stop, a problem or "Back to the files" leads. */
 let home: 'start' | 'list' | 'make' = 'start';
 
@@ -56,7 +58,7 @@ const result = resultPage(tool, { id: 'zip', another: f => f ? take([f]) : pick(
 
 // ---- the worker
 let worker: Worker | null = null;
-const end = () => { worker?.terminate(); worker = null; };
+const end = () => { worker?.terminate(); worker = null; writing = false; };
 function ask(question: Ask, heard: (answer: Answer | { wrong: 'gone' }) => void): void {
   end();
   const mine = worker = new Worker(new URL('./work.ts', import.meta.url), { type: 'module' });
@@ -100,7 +102,7 @@ function moreRows(): void {
 }
 function blank(): void { list.replaceChildren(); shown = 0; rest.hidden = true; }
 
-function showList(): void {
+function showList(bad: string[] = []): void {
   if (!open) return;
   const { file, listing } = open, all = listing.entries.filter(e => !e.folder), can = all.filter(canUnpack).length;
   home = 'list';
@@ -110,12 +112,12 @@ function showList(): void {
   more.textContent = 'Another ZIP';
   delete main.dataset.plus;
   const folder = !!folderPicker();
-  if (!all.length) { main.textContent = 'Choose another'; main.disabled = false; tell([listing.entries.length ? 'This ZIP holds folders and no file.' : 'This ZIP is empty.']); }
+  if (!all.length) { main.textContent = 'Choose another'; main.disabled = false; tell([listing.entries.length ? 'This ZIP holds folders and no file.' : 'This ZIP is empty.'], bad); }
   else {
-    const too = !folder && can > DOWNLOADS;
+    const too = !folder && can > DOWNLOADS, much = tooMuch(all.filter(canUnpack).reduce((sum, e) => sum + e.size, 0), folder);
     main.textContent = can === 1 ? 'Take out the file' : `Take out all ${count(can)} files`;
-    main.disabled = !can || too;
-    tell([can ? 'Press a file to take out only that one.' : '', ...too ? [`This browser cannot save a folder, so hikite takes out more than ${DOWNLOADS} files only one at a time. A computer with Chrome or Edge can take all.`] : [], ...notes(listing, folder)].filter(Boolean));
+    main.disabled = !can || too || !!much;
+    tell([can ? 'Press a file to take out only that one.' : '', ...much ? [much] : [], ...too ? [`This browser cannot save a folder, so hikite takes out more than ${DOWNLOADS} files only one at a time. A computer with Chrome or Edge can take all.`] : [], ...notes(listing, folder)].filter(Boolean), bad);
   }
   go('list');
 }
@@ -129,7 +131,7 @@ function showMake(bad: string[] = []): void {
   delete main.dataset.plus;
   main.textContent = 'Make the ZIP';
   main.disabled = !chosen.length || full;
-  tell(madeNotes(renamed), [...bad, ...full ? [`hikite makes a ZIP of ${size(MADE)} and ${count(MADE_FILES)} files at the most. Take some files out.`] : []]);
+  tell(madeNotes(unsafe, same), [...bad, ...full ? [`hikite makes a ZIP of ${size(MADE)} and ${count(MADE_FILES)} files at the most. Take some files out.`] : []]);
   go('make');
 }
 
@@ -143,7 +145,7 @@ function refuse(is: string, why: string): void {
   go('unread');
 }
 function openZip(file: File): void {
-  end(); open = null; chosen = []; renamed = 0; nope.hidden = true; blank(); home = 'start';
+  end(); open = null; chosen = []; unsafe = same = 0; nope.hidden = true; blank(); home = 'start';
   main.disabled = true; main.textContent = 'Opening the file'; delete main.dataset.plus; more.textContent = 'Another ZIP';
   live.textContent = 'Opening the file';
   go('reading');
@@ -170,8 +172,14 @@ function addFiles(files: File[]): void {
 }
 function rename(): void {
   const name = namer();
-  renamed = 0;
-  for (const c of chosen) { c.name = name(c.file.name); if (c.name !== c.file.name) renamed++; }
+  unsafe = same = 0;
+  for (const c of chosen) {
+    c.name = name(c.file.name);
+    // first made safe, then made the only one: each has its own reason
+    const safe = parts(c.file.name).join('/') || '_';
+    if (safe !== c.file.name) unsafe++;
+    if (c.name !== safe) same++;
+  }
 }
 /** A drop, a paste or a home: one ZIP is opened, anything else goes into a new ZIP. While a new ZIP is being filled, all goes into it. */
 async function take(files: File[]): Promise<void> {
@@ -191,7 +199,7 @@ function save(blob: Blob, name: string): void {
   Object.assign(document.createElement('a'), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
-const stopped = (why: string) => { done(); if (home === 'make') showMake([why]); else { showList(); tell(notes(open!.listing, !!folderPicker()), [why]); } };
+const stopped = (...why: string[]) => { done(); if (home === 'make') showMake(why); else showList(why); };
 const show = (made: Result) => void result.show(made).then(is => { if (is) { done(); go('result'); } });
 const gone = 'The work did not end well. There may not be enough room in this browser. The original is not changed.';
 
@@ -221,14 +229,15 @@ async function every(): Promise<void> {
   ask({ do: 'all', file, entries, end: listing.end, into, folder: namer()(file.name.replace(/\.zip$/i, ''), true) }, answer => {
     if ('part' in answer) return write(answer.part);
     if ('took' in answer) return save(answer.took, answer.name);
+    if ('stopped' in answer) return stopped('Stopped. The files that were ready stay in the new folder. The original is not changed.', ...answer.left ? [`The unfinished file ${short(answer.left)} could not be removed. Delete it.`] : []);
     if (!('end' in answer)) return stopped(into ? 'The browser could not write into that folder. There may not be enough room.' : gone);
     done();
     const out = into ? `${filesOf(answer.end)} ${answer.end === 1 ? 'is' : 'are'} in the new folder "${answer.folder}", in the folder that you chose.` : `${filesOf(answer.end)} saved. Look in your downloads.`;
-    const bad = answer.failed.slice(0, 5).map(f => problem(f, { method: f.method } as Entry));
+    const bad = answer.failed.slice(0, 5).map(f => problem(f, { method: f.method } as Entry, !!into));
     if (answer.failed.length > 5) bad.push(`${count(answer.failed.length - 5)} more did not come out.`);
-    showList();
-    tell(notes(listing, !!into), [out, ...bad]);
+    showList([out, ...bad]);
   });
+  writing = !!into;
 }
 function makeZip(): void {
   work('Making the ZIP. Then it is read back, to check it. Your files stay as they are.');
@@ -260,8 +269,9 @@ list.addEventListener('click', e => {
 rest.addEventListener('click', () => moreRows());
 more.addEventListener('click', pick);
 stop.addEventListener('click', () => {
-  const folder = content.dataset.now === 'working' && !!folderPicker() && home === 'list';
-  stopped(folder ? 'Stopped. The files that were ready stay in the new folder. The original is not changed.' : 'Stopped. The original is not changed.');
+  // a folder is being written: the worker ends itself, after it has taken away the unfinished file
+  if (writing) worker?.postMessage({ do: 'stop' } satisfies Ask);
+  else stopped('Stopped. The original is not changed.');
 });
 main.addEventListener('click', () => {
   const now = content.dataset.now;

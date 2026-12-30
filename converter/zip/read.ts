@@ -3,7 +3,7 @@
 import { cp437, namer, parts } from './names.ts';
 
 /** Why it did not go. `file`: the name of the file in the ZIP. */
-export type Why = 'no-zip' | 'broken' | 'parts' | 'many' | 'locked' | 'method' | 'sum' | 'longer' | 'shorter' | 'large' | 'unread';
+export type Why = 'no-zip' | 'broken' | 'parts' | 'many' | 'locked' | 'method' | 'sum' | 'longer' | 'shorter' | 'large' | 'unread' | 'write';
 export class Bad extends Error {
   why: Why; file: string;
   constructor(why: Why, file = '') { super(why); this.why = why; this.file = file; }

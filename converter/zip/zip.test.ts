@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { sumOf, zip } from '../../kit/zip.ts';
 import { namer, parts } from './names.ts';
 import { Bad, blobOf, list, unpack, type Entry, type Listing } from './read.ts';
-import { madeNotes, notes, off, refusal, size, typeOf } from './words.ts';
+import { madeNotes, notes, off, problem, refusal, size, typeOf } from './words.ts';
 
 // the samples are read from the disk: the build does not know .zip as a file to take in
 declare const process: { getBuiltinModule(id: 'node:fs'): { readFileSync(path: string): Uint8Array<ArrayBuffer> } };
@@ -112,5 +112,11 @@ test('words: sizes, types by the end of a name, and what is lost', () => {
   expect([typeOf('A.JPG'), typeOf('x.weird'), typeOf('no end')]).toEqual(['image/jpeg', 'application/x-weird', 'application/x-file']);
   const entry = { name: 'x', was: '../x', folder: false, method: 0, locked: false, link: true } as Entry;
   expect(notes({ entries: [entry], end: 0, comments: true, guessed: false }, false)).toEqual(['1 name was changed to be safe on your device.', 'A link in the ZIP comes out as a small text file.', 'Lost when you take a file out: its date and its rights, and the comments in the ZIP. This browser cannot save a folder, so folders are lost too.']);
-  expect(madeNotes(2).at(-1)).toBe('2 names were changed, so that no two are the same.');
+  expect(madeNotes(0, 2).at(-1)).toBe('2 names were changed, so that no two are the same.');
+  expect(madeNotes(1, 0).at(-1)).toBe('1 name was changed to be safe on your device.');
+});
+
+test('a folder has a limit of its own, and a write that the browser refuses is not called a read', () => {
+  expect(problem({ why: 'large', file: 'x' }, undefined, true)).toBe('x is not taken out: hikite unpacks 4 GB into a folder at one time.');
+  expect(problem({ why: 'write', file: 'x.lnk' })).toBe('The browser could not write x.lnk into that folder. It may not take that name, or there is no room.');
 });

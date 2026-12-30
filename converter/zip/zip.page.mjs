@@ -17,9 +17,11 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
   test.beforeAll(async () => { site = await serve('dist'); });
   test.afterAll(() => site?.close());
 
-  async function open(browser, { folder = true, ...more } = {}) {
+  /** `worker`: code that runs in the worker before its own, to play a folder that is slow or that refuses. */
+  async function open(browser, { folder = true, worker = '', ...more } = {}) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block', ...more });
     await context.addInitScript(folder ? FOLDER : () => { delete window.showDirectoryPicker; });
+    if (worker) await context.route('**/work-*.js', async route => { const r = await route.fetch(); await route.fulfill({ response: r, body: worker + await r.text() }); });
     const page = await context.newPage(), asked = [], errors = [], saved = [];
     page.on('request', r => asked.push(r.url())); page.on('pageerror', e => errors.push(e.message)); page.on('download', d => saved.push(d));
     await page.goto(`${site.origin}/zip/`);
@@ -78,7 +80,7 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
     await t.at('make');
     await expect(t.rows.locator('.path')).toHaveText(['a.txt', 'A (2).TXT', 'café.txt', 'out.txt', 'empty']);
     await expect(t.note).toContainText('The files are not made smaller');
-    await expect(t.note).toContainText('1 name was changed');
+    await expect(t.note).toContainText('1 name was changed, so that no two are the same.');
     await t.page.getByRole('button', { name: 'Take out out.txt' }).click();
     await expect(t.rows).toHaveCount(4);
     await t.main.click(); await t.at('result');
@@ -97,6 +99,14 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
     await t.give(name, bytes); await t.at('list');
     await expect(t.rows.locator('.path')).toHaveText(['a.txt', 'A (2).TXT', 'café.txt', 'empty']);
     expect(t.errors).toEqual([]);
+    await t.close();
+  });
+
+  test('a name that is changed to be safe gives that reason', async ({ browser }) => {
+    const t = await open(browser);
+    await t.choose([['a:b?.txt', 'one']]); await t.at('make');
+    await expect(t.note).toContainText('1 name was changed to be safe on your device.');
+    await expect(t.note).not.toContainText('no two are the same');
     await t.close();
   });
 
@@ -122,7 +132,7 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
     const bad = await zipOf([['good.txt', 'one'], ['bad.txt', 'two'], ['huge.bin', 'x']]), records = [];
     for (let i = 0; i + 4 <= bad.length; i++) if (bad.readUInt32LE(i) === 0x02014b50) records.push(i);
     bad.writeUInt32LE((sumOf(new TextEncoder().encode('two')) ^ 1) >>> 0, records[1] + 16);
-    bad.writeUInt32LE(0xfffffff0, records[2] + 24);
+    bad.writeUInt32LE(2_000_000_000, records[2] + 24);
     await t.give('bad.zip', bad); await t.at('list');
     await t.page.getByRole('button', { name: /^bad\.txt/ }).click();
     await expect(t.note).toContainText('bad.txt is damaged: its checksum is wrong. It is not saved.'); await t.at('list');
@@ -135,6 +145,41 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
     expect(await t.folder()).toEqual({ 'bad/': '', 'bad/good.txt': 'one' });
     await t.give('a.zip', good); await t.at('list'); await expect(t.rows).toHaveCount(1);
     expect(t.errors).toEqual([]);
+    await t.close();
+  });
+
+  test('more than a folder takes in all: the button is off before the start, and says why', async ({ browser }) => {
+    const t = await open(browser), made = await zipOf(Array.from({ length: 100 }, (_, i) => [`${i}.bin`, 'x']));
+    for (let i = 0; i + 4 <= made.length; i++) if (made.readUInt32LE(i) === 0x02014b50) made.writeUInt32LE(50_000_000, i + 24);
+    await t.give('much.zip', made); await t.at('list');
+    await expect(t.note).toContainText('Together these files unpack to 5 GB, and hikite unpacks 4 GB into a folder at one time.');
+    await expect(t.main).toBeDisabled();
+    await t.close();
+  });
+
+  // a folder that waits with each write until the page says something, and that refuses one name
+  const HELD = `{ const write = FileSystemWritableFileStream.prototype.write; FileSystemWritableFileStream.prototype.write = function (d) { return new Promise(ok => addEventListener('message', () => ok(write.call(this, d)), { once: true })); }; }\n`;
+  const REFUSES = `{ const own = FileSystemDirectoryHandle.prototype.getFileHandle; FileSystemDirectoryHandle.prototype.getFileHandle = function (name, how) { return name === 'x.lnk' && how?.create ? Promise.reject(new TypeError('Name is not allowed.')) : own.call(this, name, how); }; }\n`;
+
+  test('Stop in the middle of a file leaves no half file in the folder', async ({ browser }) => {
+    const t = await open(browser, { worker: HELD });
+    await t.give('big.zip', await zipOf([['big.bin', 'a'], ['two.bin', 'b']])); await t.at('list');
+    await t.main.click();
+    await expect.poll(() => t.folder().then(Object.keys, () => [])).toContain('big/big.bin');
+    await t.page.getByRole('button', { name: 'Stop' }).click();
+    await t.at('list');
+    await expect(t.note).toContainText('Stopped. The files that were ready stay in the new folder.');
+    expect(await t.folder()).toEqual({ 'big/': '' });
+    expect(t.errors).toEqual([]);
+    await t.close();
+  });
+
+  test('a name that the browser does not write is said as that, and the others come out', async ({ browser }) => {
+    const t = await open(browser, { worker: REFUSES });
+    await t.give('l.zip', await zipOf([['x.lnk', 'a'], ['two.txt', 'b']])); await t.at('list');
+    await t.main.click();
+    await expect(t.note).toContainText('The browser could not write x.lnk into that folder.');
+    expect(await t.folder()).toEqual({ 'l/': '', 'l/two.txt': 'b' });
     await t.close();
   });
 
