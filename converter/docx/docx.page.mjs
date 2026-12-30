@@ -43,7 +43,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await expect(lost(t)).toContainText('Some letters are drawn as small pictures');
     await t.work();
     const back = await wordsIn(t, (await t.save()).bytes);
-    for (const part of ['שלום עולם', 'hikite editor', 'مرحبا']) expect(back.words).toContain(part);
+    for (const part of ['שלום עולם', 'hikite editor', 'مرحبا', '١٢٣']) expect(back.words).toContain(part);
     expect(back.dark).toBeGreaterThan(400); expect(back.links).toContain('https://example.org/he');
     await t.give('letters.docx'); await t.at('ready'); await t.work();
     const other = await wordsIn(t, (await t.save()).bytes);

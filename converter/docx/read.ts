@@ -14,7 +14,7 @@ export interface Facts {
   words: number; pictures: number;
   /** Pictures that stay out: linked and not in the file, of a kind that no browser draws (its name), broken, too large. */
   away: number; kinds: Record<string, number>; broken: number;
-  comments: number; struck: number; hidden: number; charts: number; diagrams: number; files: number; parts: number; macros: boolean;
+  comments: number; /** Signs of a typeface of signs that nobody can name. */ signs: number; /** Drawn shapes with no words and no picture. */ shapes: number; struck: number; hidden: number; charts: number; diagrams: number; files: number; parts: number; macros: boolean;
   links: number; edge: boolean; formulas: number; numbers: boolean; boxes: number; notes: number; joined: boolean; tables: number;
   /** Letters that did not come through, beside all of the above. */
   letters: number;
@@ -26,6 +26,10 @@ export interface Read { doc: Doc; facts: Facts }
 /** Opens a picture. `not`: why it stays out, `broken` or the name of a kind that no browser draws. */
 export type LookAt = (data: Uint8Array<ArrayBuffer>) => Promise<Picture | { not: string }>;
 
+/** The most bytes of one part of the text: a book of 1,000 pages has some 20 MB. */
+const XML = 32 * 2 ** 20;
+/** Typefaces that draw signs in the place of letters. */
+const SIGNS = /^(wingdings( [23])?|webdings|symbol)$/i;
 const DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006/', PIC = `${DRAWING}picture`, EMU = 12_700;
 /** The names that the parts made here use, whatever the file itself says. */
 const NAMES = { 'xmlns:wp': `${DRAWING}wordprocessingDrawing`, 'xmlns:a': `${DRAWING}main`, 'xmlns:pic': PIC, 'xmlns:r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships' };
@@ -53,8 +57,8 @@ export async function readDocx(file: Blob, mammoth: Mammoth, look: LookAt, step:
 }
 
 async function read(pack: OpenZip, mammoth: Mammoth, look: LookAt, step: (done: number) => void): Promise<Read> {
-  const facts: Facts = { words: 0, pictures: 0, away: 0, kinds: {}, broken: 0, comments: 0, struck: 0, hidden: 0, charts: 0, diagrams: 0, files: 0, parts: 0, macros: false, links: 0, edge: false, formulas: 0, numbers: false, boxes: 0, notes: 0, joined: false, tables: 0, letters: 0, drawn: [], missing: [] };
-  const part = async (name: string) => { const b = await pack.read(name); return b && parse(decode(b)); };
+  const facts: Facts = { words: 0, pictures: 0, away: 0, kinds: {}, broken: 0, comments: 0, signs: 0, shapes: 0, struck: 0, hidden: 0, charts: 0, diagrams: 0, files: 0, parts: 0, macros: false, links: 0, edge: false, formulas: 0, numbers: false, boxes: 0, notes: 0, joined: false, tables: 0, letters: 0, drawn: [], missing: [] };
+  const part = async (name: string) => { const b = await pack.read(name, XML); return b && parse(decode(b)); };
   interface Rel { to: string; type: string; out: boolean }
   const rels = async (name: string) => new Map((await part(relsOf(name)))?.kids.filter(isEl).map(r => [r.attrs.Id ?? '', { to: r.attrs.TargetMode === 'External' ? r.attrs.Target ?? '' : join(name, r.attrs.Target ?? ''), type: (r.attrs.Type ?? '').split('/').pop()!, out: r.attrs.TargetMode === 'External' } satisfies Rel]) ?? []);
   const top = [...(await rels('')).values()].find(r => r.type === 'officeDocument')?.to ?? 'word/document.xml';
@@ -65,10 +69,21 @@ async function read(pack: OpenZip, mammoth: Mammoth, look: LookAt, step: (done: 
   if (!body) throw new NoDocx('broken');
   facts.macros = pack.names.some(n => /vbaProject\.bin$/i.test(n));
 
+  const mainRels = await rels(top), styles = await part([...mainRels.values()].find(r => r.type === 'styles')?.to ?? ''), numbering = await part([...mainRels.values()].find(r => r.type === 'numbering')?.to ?? '');
+  // what a style says and the text does not repeat: that words are hidden, and that a paragraph has a number
+  const isOn = (one: El | undefined) => one && !/^(0|false|off)$/.test(one.attrs['w:val'] ?? ''), byId = new Map([...all(styles ?? el(''), ['w:style'])].map(s => [s.attrs['w:styleId'] ?? '', s]));
+  function ofStyle<T>(id: string | undefined, find: (style: El) => T | undefined): T | undefined { for (let n = 0, s = byId.get(id ?? ''); s && n < 20; n++, s = byId.get(child(s, 'w:basedOn')?.attrs['w:val'] ?? '')) { const is = find(s); if (is !== undefined) return is; } return undefined; }
+  const hides = (looks: El | undefined, style: string) => { const own = child(looks, 'w:vanish'); return own ? isOn(own) : ofStyle(child(looks, style)?.attrs['w:val'], s => { const v = child(child(s, 'w:rPr'), 'w:vanish'); return v && isOn(v); }); };
+
+  const fontOf = (looks: El | undefined, style: string) => { const name = (l: El | undefined) => { const f = child(l, 'w:rFonts')?.attrs; return f?.['w:ascii'] ?? f?.['w:hAnsi']; }; return name(looks) ?? ofStyle(child(looks, style)?.attrs['w:val'], s => name(child(s, 'w:rPr'))); };
+  /** How often each sign stands in the text: mammoth names one that it does not know one time only. */
+  const signsIn = new Map<string, number>(), sign = (font: string, char: string): El => { const key = `char ${char} in font ${font}`; signsIn.set(key, (signsIn.get(key) ?? 0) + 1); return el('w:sym', { 'w:font': font, 'w:char': char }); };
+
   /** The pictures in the order in which they stand. The same one is kept one time. */
   const places: { part: string; wide?: number; alt: string }[] = [], source = { words: '' };
   // ---- one part of the text, in a form that mammoth reads. `mark` keeps the numbers of its links apart from those of the others
   function ready(one: El, own: Map<string, Rel>, mark: string): Kid[] {
+    let hidden = false, signs = '';
     const words = (text: string): El => { source.words += text; return el('w:t', { 'xml:space': 'preserve' }, text); };
     const box = (...kids: Kid[]) => el('w:pict', {}, el('w:txbxContent', {}, ...kids));
     const picture = (id: string | undefined, wide: number | undefined, alt: string): El[] => {
@@ -80,19 +95,40 @@ async function read(pack: OpenZip, mammoth: Mammoth, look: LookAt, step: (done: 
     const turn = (kid: Kid): Kid[] => {
       if (!isEl(kid)) return [kid];
       const { name, attrs } = kid, inside = () => kid.kids.flatMap(turn);
-      if (name === 'w:t') return [words(textOf(kid))];
-      if (name === 'w:r') {
-        const looks = child(kid, 'w:rPr'), hide = child(looks, 'w:vanish');
-        if (hide && !/^(0|false|off)$/.test(hide.attrs['w:val'] ?? '')) { if (textOf(kid).trim()) facts.hidden++; return kid.kids.filter(k => isEl(k) && k.name === 'w:fldChar').length ? [el('w:r', {}, ...kid.kids.filter(k => isEl(k) && /fldChar|instrText/.test(k.name)))] : []; }
-        return [el(name, attrs, ...inside())];
+      if (name === 'w:t') {
+        // a letter for private use, or one of a typeface of signs: mammoth knows what many of them show
+        const text = textOf(kid), font = SIGNS.test(signs);
+        if (!font && !/\p{Co}/u.test(text)) return [words(text)];
+        return text.split(font ? /([!-\u00ff\p{Co}])/u : /(\p{Co})/u).filter(Boolean).map(c => [...c].length === 1 && (font && c > ' ' && c <= '\u00ff' || /\p{Co}/u.test(c)) ? sign(signs, (c <= '\u00ff' ? 0xf000 + c.charCodeAt(0) : c.codePointAt(0)!).toString(16).toUpperCase()) : words(c));
       }
+      if (name === 'w:r') {
+        const looks = child(kid, 'w:rPr'), was = signs, own = hides(looks, 'w:rStyle');
+        if (own ?? hidden) { if (textOf(kid).trim() || [...all(kid, ['w:drawing', 'w:pict'])].length) facts.hidden++; return kid.kids.filter(k => isEl(k) && k.name === 'w:fldChar').length ? [el('w:r', {}, ...kid.kids.filter(k => isEl(k) && /fldChar|instrText/.test(k.name)))] : []; }
+        signs = fontOf(looks, 'w:rStyle') ?? signs;
+        const made = el(name, attrs, ...inside());
+        signs = was;
+        return [made];
+      }
+      if (name === 'w:p') {
+        const looks = child(kid, 'w:pPr'), was = { hidden, signs };
+        hidden = !!hides(looks, 'w:pStyle'); signs = ofStyle(child(looks, 'w:pStyle')?.attrs['w:val'], s => fontOf(child(s, 'w:rPr'), '')) ?? '';
+        const made = el(name, attrs, ...inside());
+        ({ hidden, signs } = was);
+        return [made];
+      }
+      if (name === 'w:sym') { const code = parseInt(attrs['w:char'] ?? '', 16); return code >= 0x20 && (code < 0xe000 || code > 0xf8ff) && !SIGNS.test(attrs['w:font'] ?? '') ? [words(String.fromCodePoint(code))] : [sign(attrs['w:font'] ?? '', attrs['w:char'] ?? '')]; }
+      if (name === 'w:ptab') return [el('w:tab')];
+      if (name === 'w:br' || name === 'w:cr') return [el('w:br')];
+      if (name === 'w:fldChar') { const list = [...all(kid, ['w:ddList'])][0], at = +(child(list, 'w:result')?.attrs['w:val'] ?? child(list, 'w:default')?.attrs['w:val'] ?? 0), answer = list?.kids.filter((k): k is El => isEl(k) && k.name === 'w:listEntry')[at]?.attrs['w:val']; return answer ? [kid, words(answer)] : [kid]; }
       if (name === 'w:del' || name === 'w:moveFrom') { if ([...all(kid, ['w:delText', 'w:t'])].some(t => textOf(t).trim())) facts.struck++; return []; }
       if (name === 'w:commentReference') { facts.comments++; return []; }
       if (name === 'w:altChunk' || name === 'w:subDoc') { facts.parts++; return []; }
       if (name === 'mc:AlternateContent') {
-        const old = child(kid, 'mc:Fallback'), now = child(kid, 'mc:Choice');
-        // the new form says more: the old one has a picture of it, or nothing
-        return (now ?? old)?.kids.flatMap(turn) ?? [];
+        const old = child(kid, 'mc:Fallback'), now = child(kid, 'mc:Choice'), was = { ...facts }, out = now?.kids.flatMap(turn) ?? [];
+        // the new form says more. Where it gives nothing here, as for ink, the old one has a picture of it
+        if (!old || out.some(isEl) || facts.charts > was.charts || facts.diagrams > was.diagrams) return out;
+        Object.assign(facts, was);
+        return old.kids.flatMap(turn);
       }
       if (name === 'w:drawing') {
         const wide = +([...all(kid, ['wp:extent'])][0]?.attrs.cx ?? 0) / EMU, about = [...all(kid, ['wp:docPr'])][0]?.attrs, alt = about?.descr || about?.title || '', out: Kid[] = [];
@@ -101,20 +137,24 @@ async function read(pack: OpenZip, mammoth: Mammoth, look: LookAt, step: (done: 
           if (link && one.length && ownLink(link)) { out.push(el('w:hyperlink', { 'r:id': `${mark}${link}` }, ...one)); continue; }
           out.push(...one);
         }
+        for (const fill of all(kid, ['a:blipFill'], ['w:txbxContent'])) for (const blip of all(fill, ['a:blip'])) out.push(...picture(blip.attrs['r:embed'], wide, alt));
         for (const text of all(kid, ['w:txbxContent'], ['w:txbxContent'])) { facts.boxes++; out.push(box(...text.kids.flatMap(turn))); }
         if ([...all(kid, ['c:chart', 'cx:chart'])].length) facts.charts++;
         if ([...all(kid, ['dgm:relIds'])].length) facts.diagrams++;
+        if (!out.length && ![...all(kid, ['c:chart', 'cx:chart', 'dgm:relIds', 'pic:pic', 'a:blip'])].length) facts.shapes++;
         return out;
       }
       if (name === 'w:pict' || name === 'w:object') {
         const out: Kid[] = [];
+        for (const fill of all(kid, ['v:fill'], ['w:txbxContent'])) if (fill.attrs['r:id']) out.push(...picture(fill.attrs['r:id'], undefined, ''));
         for (const image of all(kid, ['v:imagedata'], ['w:txbxContent'])) out.push(...picture(image.attrs['r:id'], undefined, image.attrs['o:title'] ?? ''));
         for (const text of all(kid, ['w:txbxContent'], ['w:txbxContent'])) { facts.boxes++; out.push(box(...text.kids.flatMap(turn))); }
         for (const art of all(kid, ['v:textpath'])) if (art.attrs.string) out.push(box(el('w:p', {}, el('w:r', {}, words(art.attrs.string)))));
         if (name === 'w:object' && [...all(kid, ['o:OLEObject'])].length) facts.files++;
+        else if (!out.length && [...all(kid, ['v:shape', 'v:line', 'v:rect', 'v:oval', 'v:roundrect', 'v:polyline', 'v:arc', 'v:curve'])].some(v => !v.attrs['o:hr'] && ![...all(v, ['v:imagedata', 'v:fill'])].some(i => i.attrs['r:id']))) facts.shapes++;
         return out;
       }
-      if (name === 'm:oMath') { facts.formulas++; return [el('w:r', {}, words(formula(kid)))]; }
+      if (name === 'm:oMath') { facts.formulas++; source.words += [...all(kid, ['m:t'])].map(textOf).join(''); return [el('w:r', {}, el('w:t', { 'xml:space': 'preserve' }, formula(kid)))]; }
       if (name === 'm:oMathPara') return [...all(kid, ['m:oMath'])].flatMap(turn);
       // small letters over a word, that say how it is read
       if (name === 'w:ruby') { const over = [...all(kid, ['w:rt'])].flatMap(r => [...all(r, ['w:t'])]).map(textOf).join(''); return [...[...all(kid, ['w:rubyBase'])].flatMap(b => [...all(b, ['w:t'])]).map(t => words(textOf(t))), ...over ? [words(` (${over})`)] : []]; }
@@ -128,7 +168,7 @@ async function read(pack: OpenZip, mammoth: Mammoth, look: LookAt, step: (done: 
   }
 
   // ---- what stands over and under the pages comes one time, before the text and after it
-  const mainRels = await rels(top), links = new Map<string, Rel>(), rule = () => el('w:p', {}, el('w:r', {}, el('w:t', {}, RULE)));
+  const links = new Map<string, Rel>(), rule = () => el('w:p', {}, el('w:r', {}, el('w:t', {}, RULE)));
   const take = (own: Map<string, Rel>, mark: string) => { for (const [id, r] of own) if (r.type === 'hyperlink' && r.out) links.set(mark + id, r); };
   const edge = async (kind: string): Promise<Kid[]> => {
     const out: Kid[] = [], seen = new Set<string>(), parts = new Set<string>();
@@ -149,15 +189,32 @@ async function read(pack: OpenZip, mammoth: Mammoth, look: LookAt, step: (done: 
   take(mainRels, '');
   main.kids = [el('w:body', {}, ...over, ...over.length ? [rule()] : [], ...text, ...under.length ? [rule()] : [], ...under)];
 
+  /** Is there a list with numbers that goes on after other text, or a heading with a number? Each list of ours counts from 1, and a heading has none. */
+  function goesOn(book: El): boolean {
+    const kinds = new Map([...all(book, ['w:abstractNum'])].map(a => [a.attrs['w:abstractNumId'], new Map([...all(a, ['w:lvl'])].map(l => [l.attrs['w:ilvl'], child(l, 'w:numFmt')?.attrs['w:val']]))])), lists = new Map([...all(book, ['w:num'])].map(n => [n.attrs['w:numId'], kinds.get(child(n, 'w:abstractNumId')?.attrs['w:val'] ?? '')])), seen = new Set<string>();
+    let last = '', deep = 0;
+    for (const p of all(main!, ['w:p'])) {
+      const looks = child(p, 'w:pPr'), style = child(looks, 'w:pStyle')?.attrs['w:val'], number = child(looks, 'w:numPr') ?? ofStyle(style, s => child(child(s, 'w:pPr'), 'w:numPr')), id = child(number, 'w:numId')?.attrs['w:val'] ?? '', kind = lists.get(id)?.get(child(number, 'w:ilvl')?.attrs['w:val'] ?? '0');
+      const step = +(child(number, 'w:ilvl')?.attrs['w:val'] ?? 0);
+      if (id && last && id !== last && step > deep) continue; // another list inside this one: it goes on after it
+      if (id && kind && kind !== 'bullet' && kind !== 'none') {
+        if (/^(heading \d|title)$/i.test(ofStyle(style, s => child(s, 'w:name')?.attrs['w:val']) ?? '') || id !== last && seen.has(id)) return true;
+        seen.add(id);
+      }
+      last = id; deep = step;
+    }
+    return false;
+  }
+
   // ---- a DOCX of only what mammoth needs
   const parts: { name: string; data: Blob }[] = [], put = (name: string, one: El) => { if (one.name.startsWith('w:')) Object.assign(one.attrs, NAMES); parts.push({ name, data: new Blob([write(one)]) }); }, folder = 'word/';
   const kinds: [string, string][] = [];
   const relation = (id: string, type: string, to: string, out = false) => el('Relationship', { Id: id, Type: `http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}`, Target: to, ...out && { TargetMode: 'External' } });
   const listed = (own: Map<string, Rel>) => [...own].map(([id, r]) => relation(id, 'hyperlink', safeLink(r.to) ?? '#', true));
   for (const type of ['styles', 'numbering', 'footnotes', 'endnotes']) {
-    const at = [...mainRels.values()].find(r => r.type === type)?.to, one = at && await part(at);
+    const at = [...mainRels.values()].find(r => r.type === type)?.to, one = type === 'styles' ? styles : type === 'numbering' ? numbering : at && await part(at);
     if (!one) continue;
-    if (type === 'numbering') facts.numbers = [...all(one, ['w:numFmt'])].some(f => !['decimal', 'bullet', 'none'].includes(f.attrs['w:val'] ?? '')) || [...all(one, ['w:lvlText'])].some(t => /%\d.*%\d/.test(t.attrs['w:val'] ?? '')) || [...all(one, ['w:start', 'w:startOverride'])].some(s => !['0', '1'].includes(s.attrs['w:val'] ?? '1'));
+    if (type === 'numbering') facts.numbers = [...all(one, ['w:numFmt'])].some(f => !['decimal', 'bullet', 'none'].includes(f.attrs['w:val'] ?? '')) || [...all(one, ['w:lvlText'])].some(t => /%\d.*%\d/.test(t.attrs['w:val'] ?? '')) || [...all(one, ['w:start', 'w:startOverride'])].some(s => !['0', '1'].includes(s.attrs['w:val'] ?? '1')) || goesOn(one);
     if (type.endsWith('notes')) {
       const own = await rels(at!), mine = new Map([...own].filter(([, r]) => r.type === 'hyperlink' && r.out));
       // the lines that part the notes from the text are no notes; a note that nothing points to is not shown by Word
@@ -174,8 +231,10 @@ async function read(pack: OpenZip, mammoth: Mammoth, look: LookAt, step: (done: 
   put('[Content_Types].xml', el('Types', { xmlns: `${NS}content-types` }, el('Default', { Extension: 'png', ContentType: 'image/png' }), el('Default', { Extension: 'xml', ContentType: 'application/xml' })));
   parts.push({ name: 'word/media/none.png', data: new Blob([]) });
   step(1);
-  const bytes = await (await zip(parts)).arrayBuffer(), { value } = await mammoth.convertToHtml({ arrayBuffer: bytes, buffer: bytes }, { styleMap: STYLES, idPrefix: '', convertImage: mammoth.images.imgElement(image => ({ src: `picture:${image.altText}` })) }).catch((e: unknown) => { if (e instanceof RangeError) throw e; throw new NoDocx('broken'); });
+  const bytes = await (await zip(parts)).arrayBuffer(), { value, messages } = await mammoth.convertToHtml({ arrayBuffer: bytes, buffer: bytes }, { styleMap: STYLES, idPrefix: '', convertImage: mammoth.images.imgElement(image => ({ src: `picture:${image.altText}` })) }).catch((e: unknown) => { if (e instanceof RangeError) throw e; throw new NoDocx('broken'); });
   step(2);
+  // a sign that mammoth cannot name goes away: it says so here only
+  for (const m of new Set(messages.map(m => m.message))) if (m.includes('w:sym')) facts.signs += signsIn.get(m.slice(m.indexOf('char ', m.indexOf('ignored')))) ?? 1;
 
   // ---- the pictures, each opened one time
   const known = new Map<string, number | null>(), nots = new Map<string, string>(), pictures: Picture[] = [];
@@ -209,19 +268,30 @@ function textOf(one: El): string { return one.kids.map(k => isEl(k) ? textOf(k) 
 /** A formula in one line: (a+b)/(c), x^(2), √(x). */
 function formula(one: El): string {
   const of = (name: string) => { const kid = child(one, name); return kid ? formula(kid) : ''; }, tight = (t: string) => [...t].length > 1 ? `(${t})` : t;
-  if (one.name === 'm:t') return textOf(one);
-  if (one.name === 'm:f') return `${tight(of('m:num'))}/${tight(of('m:den'))}`;
-  if (one.name === 'm:sSup') return `${of('m:e')}^${tight(of('m:sup'))}`;
-  if (one.name === 'm:sSub') return `${of('m:e')}_${tight(of('m:sub'))}`;
-  if (one.name === 'm:sSubSup') return `${of('m:e')}_${tight(of('m:sub'))}^${tight(of('m:sup'))}`;
-  if (one.name === 'm:rad') return `${of('m:deg') && `${of('m:deg')} `}√(${of('m:e')})`;
-  const mark = one.name === 'm:nary' ? child(child(one, 'm:naryPr'), 'm:chr')?.attrs['m:val'] ?? '∫' : '', kids = one.kids.filter(isEl).map(formula);
-  if (one.name === 'm:d') return `(${kids.filter(Boolean).join(', ')})`;
-  return one.name === 'm:mr' ? `${kids.join(' ')}; ` : mark + kids.join('');
+  const mark = (kind: string, which = 'm:chr') => child(child(one, kind), which)?.attrs['m:val'], down = (t: string) => t && `_${tight(t)}`, up = (t: string) => t && `^${tight(t)}`, kids = () => one.kids.filter(isEl).map(formula);
+  switch (one.name) {
+    case 'm:t': return textOf(one);
+    case 'm:f': return `${tight(of('m:num'))}/${tight(of('m:den'))}`;
+    case 'm:sSup': return of('m:e') + up(of('m:sup'));
+    case 'm:sSub': return of('m:e') + down(of('m:sub'));
+    case 'm:sSubSup': return of('m:e') + down(of('m:sub')) + up(of('m:sup'));
+    case 'm:sPre': return `${down(of('m:sub'))}${up(of('m:sup'))} ${of('m:e')}`;
+    case 'm:rad': return `${of('m:deg') && `${of('m:deg')} `}√(${of('m:e')})`;
+    case 'm:nary': return `${mark('m:naryPr') ?? '∫'}${down(of('m:sub'))}${up(of('m:sup'))} ${of('m:e')}`;
+    case 'm:limLow': return of('m:e') + down(of('m:lim'));
+    case 'm:limUpp': return of('m:e') + up(of('m:lim'));
+    case 'm:acc': return of('m:e') + (mark('m:accPr') ?? '\u0302');
+    case 'm:bar': return `${of('m:e')}\u0305`;
+    case 'm:func': return `${of('m:fName')} ${of('m:e')}`;
+    case 'm:d': return `${mark('m:dPr', 'm:begChr') ?? '('}${kids().filter(Boolean).join(mark('m:dPr', 'm:sepChr') ?? '|')}${mark('m:dPr', 'm:endChr') ?? ')'}`;
+    case 'm:eqArr': return kids().filter(Boolean).join('; ');
+    case 'm:mr': return `${kids().join(' ')}; `;
+    default: return kids().join('');
+  }
 }
 
 /** The HTML of mammoth as our text. */
-export function docOf(html: El, places: { at: number | null; alt: string; wide?: number }[], facts?: Pick<Facts, 'joined' | 'tables'>): Doc {
+export function docOf(html: El, places: { at: number | null; alt: string; wide?: number }[], facts?: Pick<Facts, 'joined' | 'tables' | 'links'>): Doc {
   const notes: Block[][] = [], numbers = new Map<string, number>(), number = (id: string) => { if (!numbers.has(id)) numbers.set(id, numbers.size); return numbers.get(id)!; };
   const LOOKS: Record<string, keyof Look> = { strong: 'bold', b: 'bold', em: 'italic', i: 'italic', u: 'under', s: 'strike', del: 'strike', sup: 'sup', sub: 'sub', code: 'code' };
   const BLOCK = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'table', 'blockquote', 'div']);
@@ -236,22 +306,25 @@ export function docOf(html: El, places: { at: number | null; alt: string; wide?:
         if (/^#(foot|end)note-ref-/.test(to)) return [];
         if (/^#(foot|end)note-\d/.test(to)) return [{ is: 'note', at: number(to.slice(1)) }];
         const link = safeLink(to);
+        if (to && !link && facts) facts.links++;
         return [...own, ...text(k.kids, link ? { ...look, link } : look)];
       }
       const more = LOOKS[k.name];
       return text(k.kids, more ? { ...look, [more]: true } : look);
     });
   }
+  /** A break at the start or the end of a paragraph is that of a page: it says nothing here. */
+  const trim = (all: Inline[]) => { const there = (i: Inline) => i.is !== 'break' && i.is !== 'anchor', first = all.findIndex(there), last = all.findLastIndex(there); return all.filter((i, n) => i.is !== 'break' || n > first && n < last && first >= 0); };
   function blocks(kids: Kid[]): Block[] {
     const out: Block[] = [];
     let run: Kid[] = [];
-    const flush = () => { const t = text(run, {}); if (t.length) out.push({ is: 'text', text: t }); run = []; };
+    const flush = () => { const t = trim(text(run, {})); if (t.length) out.push({ is: 'text', text: t }); run = []; };
     for (const k of kids) {
       if (!isEl(k) || !BLOCK.has(k.name)) { run.push(k); continue; }
       flush();
       if (k.name === 'p') {
         if (textOf(k) === RULE) { out.push({ is: 'rule' }); continue; }
-        const t = text(k.kids, {});
+        const t = trim(text(k.kids, {}));
         if (t.length) out.push({ is: 'text', text: t });
       } else if (k.name === 'blockquote') out.push({ is: 'quote', blocks: blocks(k.kids) });
       else if (k.name === 'div') out.push(...blocks(k.kids));
@@ -268,7 +341,7 @@ export function docOf(html: El, places: { at: number | null; alt: string; wide?:
         const head = child(k, 'thead')?.kids.filter(isEl) ?? [], rows = [...head, ...k.kids.filter(isEl).flatMap(b => b.name === 'tr' ? [b] : b.name === 'thead' ? [] : b.kids.filter(isEl))].map(row);
         if (facts) { facts.tables++; facts.joined ||= rows.some(r => r.some(c => c.cols > 1 || c.rows > 1)); }
         out.push({ is: 'table', head: head.length, rows });
-      } else out.push({ is: 'heading', level: +k.name[1]!, text: text(k.kids, {}) });
+      } else out.push({ is: 'heading', level: +k.name[1]!, text: trim(text(k.kids, {})) });
     }
     flush();
     return out;

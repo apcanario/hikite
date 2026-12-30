@@ -18,7 +18,8 @@ export interface Pen {
 }
 export interface Written { bytes: Uint8Array<ArrayBuffer>; /** How many pictures stand in it: those of the text, and those of words. */ pictures: number }
 
-const BACK = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}]/u, STRONG = /\p{L}/u;
+/** The digits of Arabic run from left to right, as all numbers. */
+const BACK = /(?![\u0660-\u0669\u06f0-\u06f9])[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}]/u, STRONG = /\p{L}/u;
 /** Scripts that put no space between words. */
 const CLOSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}\p{Extended_Pictographic}]/u;
 /** Is the text read from right to left? Its first letter says it. */
@@ -269,10 +270,11 @@ export async function writePdf(doc: Doc, { pdfmake, faces }: Engine, pen: Pen): 
   /** Writes a word that nobody sees under its picture, letter by letter from the left. */
   function spell(text: string, x: number, width: number, foot: number, size: number): void {
     const all = [...text].filter(c => signs.includes(c));
-    if (BACK.test(text)) all.reverse();
+    // backwards, but for the numbers and the words of the other way that hang on it
+    const line = BACK.test(text) ? [...all.reverse().join('').replace(/[\p{N}\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]+(?:[.,:/\u066b\u066c][\p{N}\p{Script=Latin}]+)*/gu, w => [...w].reverse().join(''))] : all;
     file._font = file.provideFont('signs', false, false);
     file.fontSize(size);
-    file.text(all.map(c => letterOf(signs.indexOf(c))).join('') + END, x, foot - .905 * size, { lineBreak: false, horizontalScaling: width / (all.length * .5 * size) * 100 });
+    file.text(line.map(c => letterOf(signs.indexOf(c))).join('') + END, x, foot - .905 * size, { lineBreak: false, horizontalScaling: width / (all.length * .5 * size) * 100 });
   }
   /** pdfkit keeps for each drawing which letters it stands for: here that is the whole word. */
   function tell(font: any): void {

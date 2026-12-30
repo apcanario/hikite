@@ -1,6 +1,6 @@
 // Opens a ZIP of a stranger (a DOCX is one): file by file, and never more than is allowed, whatever the file says of its size. No page in here.
 export class BadZip extends Error { why: 'broken' | 'locked' | 'large'; constructor(why: BadZip['why']) { super(why); this.why = why; } }
-export interface OpenZip { names: string[]; /** null: not in it. */ read(name: string): Promise<Uint8Array<ArrayBuffer> | null> }
+export interface OpenZip { names: string[]; /** null: not in it. */ read(name: string, /** Bytes, when it is less than for a file in general. */ most?: number): Promise<Uint8Array<ArrayBuffer> | null> }
 /** The most files, the most bytes of one file, and the most of all that is read. */
 export const LIMITS = { files: 20_000, one: 256 * 2 ** 20, all: 512 * 2 ** 20 };
 
@@ -20,14 +20,14 @@ export async function openZip(file: Blob, limits = LIMITS): Promise<OpenZip> {
   }
   return {
     names: [...list.keys()],
-    async read(name) {
+    async read(name, most = limits.one) {
       const one = list.get(name);
       if (!one) return null;
       if (one.locked) throw new BadZip('locked');
       if (one.at + 30 > bytes.length || v.getUint32(one.at, true) !== 0x04034b50) throw bad();
       const from = one.at + 30 + v.getUint16(one.at + 26, true) + v.getUint16(one.at + 28, true), packed = bytes.subarray(from, from + one.size);
       if (packed.length !== one.size) throw bad();
-      const room = Math.min(limits.one, limits.all - sum);
+      const room = Math.min(most, limits.one, limits.all - sum);
       if (one.way === 0) { if (packed.length > room) throw new BadZip('large'); sum += packed.length; return packed.slice(); }
       if (one.way !== 8) throw bad();
       // what comes out is counted as it comes: a small file can hold terabytes of nothing

@@ -33,7 +33,10 @@ export function parse(text: string): El {
     const own = text[to - 1] === '/', body = text.slice(next + 1, own ? to - 1 : to), name = /^[^\s/]+/.exec(body)?.[0];
     if (!name) throw new BadXml('no name');
     const one = el(name);
-    for (const [, key, a, b] of body.slice(name.length).matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) one.attrs[key!] = plain(a ?? b ?? '');
+    // from one to the next, and never back: a long name with no value would be read again from each of its letters
+    const attr = /\s*([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y;
+    attr.lastIndex = name.length;
+    for (let m; (m = attr.exec(body));) one.attrs[m[1]!] = plain(m[2] ?? m[3] ?? '');
     here.kids.push(one);
     if (++many > MOST) throw new BadXml('too long');
     if (!own) { open.push(one); if (open.length > DEEP) throw new BadXml('too deep'); }

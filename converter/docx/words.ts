@@ -28,6 +28,8 @@ export function about(f: Facts, to: Goal): { good: string; lost: string[] } {
   if (f.away) lost.push(`${some(f.away, 'picture')} that ${f.away === 1 ? 'is' : 'are'} not in the file, only an address`);
   if (f.charts) lost.push(`${some(f.charts, 'chart')}, with the words in ${f.charts === 1 ? 'it' : 'them'}`);
   if (f.diagrams) lost.push(`${some(f.diagrams, 'diagram')}, with the words in ${f.diagrams === 1 ? 'it' : 'them'}`);
+  if (f.shapes) lost.push(`${some(f.shapes, 'drawn shape')}, as a line or an arrow`);
+  if (f.signs) lost.push(`${some(f.signs, 'sign')} of a typeface of signs that hikite does not know`);
   if (f.parts) lost.push(`${some(f.parts, 'other file')} that this one takes in`);
   if (pdf && f.missing.length) lost.push(`Letters that this device cannot draw: ${list(f.missing)}. A box stands in their place`);
   if (f.comments) lost.push(`${some(f.comments, 'comment')} beside the text`);
@@ -40,7 +42,7 @@ export function about(f: Facts, to: Goal): { good: string; lost: string[] } {
   if (pdf && f.drawn.length > f.missing.length) lost.push(`Some letters are drawn as small pictures, for the typeface does not have them: ${list(f.drawn.filter(c => !f.missing.includes(c)))}`);
   if (f.joined && (md || text)) lost.push('Joined cells of a table: they come apart');
   if (text && f.tables) lost.push('The lines of tables: a tab stands between the cells');
-  if (f.numbers) lost.push('The numbers of lists: each list counts 1, 2, 3');
+  if (f.numbers) lost.push('The numbers of lists and headings: each list counts 1, 2, 3');
   if (f.macros) lost.push('The small programs (macros) in the file');
   lost.push(text ? 'The whole look: only words stay' : 'The look: typefaces, colours, columns and where each page ends');
   return { good: md && f.pictures ? `${GOOD[to]} With its pictures it comes as a ZIP.` : GOOD[to], lost };

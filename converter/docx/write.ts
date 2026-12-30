@@ -9,12 +9,13 @@ const pictureName = (doc: Doc, at: number) => `${at + 1}.${endOf(doc.pictures[at
 // ---- HTML: each word goes in as a word, so nothing of the file can start here
 const STYLE = 'body{max-width:44rem;margin:2rem auto;padding:0 1rem;font:1rem/1.5 system-ui,sans-serif;overflow-wrap:break-word}img{max-width:100%;height:auto}table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #999;padding:.3rem .5rem;vertical-align:top;text-align:start}td>:first-child,th>:first-child{margin-top:0}td>:last-child,th>:last-child{margin-bottom:0}blockquote{margin-inline:1.5rem}hr{border:0;border-top:1px solid #999}.break{white-space:pre-wrap}';
 /** `src`: the address of a picture. The same for a page and for a book, so it is good XML too. */
-export function body(doc: Doc, src: (at: number) => string): string {
+export function body(doc: Doc, src: (at: number) => string, heads?: Map<Block, string>): string {
+  const seen = new Set<number>(); // a note can be used two times, and an id stands once
   const id = (name: string) => `at-${name.replace(/[^\p{L}\p{N}_.-]/gu, '_')}`;
   const line = (all: Inline[]) => all.map(i => {
     if (i.is === 'break') return '<br/>';
     if (i.is === 'anchor') return `<span id="${safe(id(i.id))}"></span>`;
-    if (i.is === 'note') return `<sup id="note-from-${i.at + 1}"><a href="#note-${i.at + 1}">[${i.at + 1}]</a></sup>`;
+    if (i.is === 'note') { const own = seen.has(i.at) ? '' : ` id="note-from-${i.at + 1}"`; seen.add(i.at); return `<sup${own}><a href="#note-${i.at + 1}">[${i.at + 1}]</a></sup>`; }
     let one: string, link = i.link;
     if (i.is === 'picture') { const p = doc.pictures[i.at]!, wide = Math.round(i.wide ? i.wide / .75 : p.width); one = `<img src="${src(i.at)}" alt="${safe(i.alt)}" width="${wide}" height="${Math.max(1, Math.round(wide * p.height / p.width))}"/>`; } else {
       one = /\t| {2}/.test(i.text) ? `<span class="break">${safe(i.text)}</span>` : safe(i.text);
@@ -26,7 +27,7 @@ export function body(doc: Doc, src: (at: number) => string): string {
   const all = (blocks: Block[]): string => blocks.map(b => {
     if (b.is === 'rule') return '<hr/>';
     if (b.is === 'text') return `<p dir="auto">${line(b.text)}</p>`;
-    if (b.is === 'heading') return `<h${b.level} dir="auto">${line(b.text)}</h${b.level}>`;
+    if (b.is === 'heading') return `<h${b.level}${heads?.has(b) ? ` id="${heads.get(b)}"` : ''} dir="auto">${line(b.text)}</h${b.level}>`;
     if (b.is === 'quote') return `<blockquote>${all(b.blocks)}</blockquote>`;
     if (b.is === 'list') { const tag = b.ordered ? 'ol' : 'ul'; return `<${tag}${b.ordered && b.start && b.start !== 1 ? ` start="${b.start}"` : ''}>${b.items.map(i => `<li>${all(i)}</li>`).join('')}</${tag}>`; }
     const rows = b.rows.map((r, y) => `<tr>${r.map(c => { const tag = y < b.head ? 'th' : 'td'; return `<${tag}${c.cols > 1 ? ` colspan="${c.cols}"` : ''}${c.rows > 1 ? ` rowspan="${c.rows}"` : ''}>${all(c.blocks)}</${tag}>`; }).join('')}</tr>`);
@@ -44,9 +45,7 @@ function base64(bytes: Uint8Array): string { let t = ''; for (let i = 0; i < byt
 // ---- a book
 export async function epub(doc: Doc, name: string, at = new Date()): Promise<Blob> {
   const title = safe(doc.title || name), page = (what: string, more = '') => `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml"${more}>\n<head><title>${title}</title><link rel="stylesheet" type="text/css" href="style.css"/></head>\n<body>\n${what}\n</body>\n</html>\n`;
-  const heads = doc.blocks.filter(b => b.is === 'heading').map((b, i) => ({ level: b.level, text: wordsOf(b.text).trim() || `${i + 1}`, id: `head-${i + 1}` }));
-  let n = 0;
-  const text = body(doc, at => `pictures/${pictureName(doc, at)}`).replace(/^<h(\d) /gm, (all, level: string) => n < heads.length && heads[n]!.level === +level ? `<h${level} id="${heads[n++]!.id}" ` : all);
+  const heads = doc.blocks.filter(b => b.is === 'heading').map((b, i) => ({ b, text: wordsOf(b.text).trim() || `${i + 1}`, id: `head-${i + 1}` })), text = body(doc, at => `pictures/${pictureName(doc, at)}`, new Map(heads.map(h => [h.b, h.id])));
   const files: [string, BlobPart][] = [
     ['mimetype', 'application/epub+zip'], // the first file, not packed: a reader of books looks for it there
     ['META-INF/container.xml', '<?xml version="1.0"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="book/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>\n'],
@@ -61,9 +60,9 @@ export async function epub(doc: Doc, name: string, at = new Date()): Promise<Blo
 // ---- Markdown
 const NUMBER = /^(\s*)(\d+)([.)])(?=\s)/;
 /** A sign that Markdown reads as its own gets a \ before it. */
-const quiet = (text: string) => text.replace(/[\\`*_[\]<>|~#&]/g, '\\$&');
+const quiet = (text: string) => text.replace(/[\\`*_[\]<>|~#&!]/g, '\\$&');
 export function markdown(doc: Doc): string {
-  const line = (all: Inline[], cell: boolean) => all.map(i => {
+  const line = (all0: Inline[], cell: boolean) => all0.map((i, n) => {
     if (i.is === 'break') return cell ? '<br>' : '\\\n';
     if (i.is === 'anchor') return '';
     if (i.is === 'note') return `[^${i.at + 1}]`;
@@ -73,7 +72,10 @@ export function markdown(doc: Doc): string {
       const all = i.text.replace(/[\n\t]/g, ' '), words = all.trim(), before = all.slice(0, all.length - all.trimStart().length), after = all.slice(before.length + words.length);
       if (!words) return before;
       one = quiet(words);
-      if (i.sup) one = `<sup>${one}</sup>`; if (i.sub) one = `<sub>${one}</sub>`; if (i.strike) one = `~~${one}~~`; if (i.italic) one = `*${one}*`; if (i.bold) one = `**${one}**`;
+      if (i.sup) one = `<sup>${one}</sup>`; if (i.sub) one = `<sub>${one}</sub>`;
+      // a star between a point and a letter is only a star to a reader of Markdown: there a tag does it
+      const side = (other: Inline | undefined, at: number) => other?.is === 'text' ? other.text.at(at) ?? ' ' : ' ', isWord = (c: string) => /[^\s\p{P}\p{S}]/u.test(c), tag = /^[\p{P}\p{S}]/u.test(words) && !before && isWord(side(all0[n - 1], -1)) || /[\p{P}\p{S}]$/u.test(words) && !after && isWord(side(all0[n + 1], 0));
+      for (const [on, mark, name] of [[i.strike, '~~', 's'], [i.italic, '*', 'em'], [i.bold, '**', 'strong']] as const) if (on) one = tag ? `<${name}>${one}</${name}>` : mark + one + mark;
       if (i.link && i.link[0] !== '#') one = `[${one}](<${i.link.replace(/[<>|]/g, c => encodeURIComponent(c))}>)`;
       return before + one + after;
     }
@@ -90,7 +92,7 @@ export function markdown(doc: Doc): string {
   }).filter(Boolean).join('<br>');
   const all = (blocks: Block[]): string => blocks.map(b => {
     if (b.is === 'rule') return '---';
-    if (b.is === 'text') return first(line(b.text, false));
+    if (b.is === 'text') return line(b.text, false).split('\\\n').map(first).join('\\\n');
     if (b.is === 'heading') return `${'#'.repeat(b.level)} ${line(b.text, true).replaceAll('<br>', ' ').trim()}`;
     if (b.is === 'quote') return all(b.blocks).split('\n').map(l => `> ${l}`).join('\n');
     if (b.is === 'list') return b.items.map((item, n) => { const mark = b.ordered ? `${(b.start ?? 1) + n}. ` : '- '; return mark + (all(item).split('\n').map((l, i) => i && l ? ' '.repeat(mark.length) + l : l).join('\n') || ''); }).join('\n');

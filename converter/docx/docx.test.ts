@@ -7,7 +7,7 @@ import { everything, inlines, letters, missing, wordsOf } from '../../kit/doc.ts
 import { foreign, writePdf, type Engine, type Pen } from '../../kit/pdf-write.ts';
 import { parse } from '../../kit/xml.ts';
 import { unzip } from '../../kit/zip.ts';
-import { docx, p, png, t } from './samples/make.mjs';
+import { docx, p, picture, png, t } from './samples/make.mjs';
 import { plainJpeg, sizeOf } from './picture.ts';
 import { NoDocx, readDocx, type LookAt, type Read } from './read.ts';
 import { about, type Goal } from './words.ts';
@@ -138,4 +138,70 @@ test('a photo goes in without its date and its place, and one that is turned by 
   for (let i = 0; i < v.getUint16(list, low); i++) if (v.getUint16(list + 2 + i * 12, low) === 0x112) v.setUint16(list + 10 + i * 12, 1, low);
   const made = plainJpeg(turned as Uint8Array<ArrayBuffer>)!;
   expect(Buffer.from(made).includes('Exif')).toBe(false); expect(sizeOf(made)).toEqual(sizeOf(turned));
+});
+
+// ---- what the review of HK-13 found
+const textOf = async (body: string, more = {}) => { const r = await read(await docx(body, more)); return { ...r, txt: plain(r.doc).trim(), md: markdown(r.doc).trim(), lost: about(r.facts, 'text/html').lost.join(' | ') }; };
+const math = (inside: string) => p(`<m:oMath>${inside}</m:oMath>`), m = (text: string) => `<m:r><m:t>${text}</m:t></m:r>`;
+test('signs of Wingdings and Symbol become letters, and one that nobody knows is said', async () => {
+  const one = await textOf(p(`${t('A')}<w:r><w:sym w:font="Foo" w:char="F061"/><w:sym w:font="Arial" w:char="20AC"/></w:r>${t('100')}`));
+  expect(one.txt).toMatch(/A.*€100/u); if (!/A\S€/u.test(one.txt)) expect(one.lost).toContain('1 sign');
+  const two = await textOf(p(`${t('Go ')}${t('\uf0e0', '<w:rFonts w:ascii="Wingdings"/>')}${t('J', '<w:rFonts w:ascii="Wingdings"/>')}${t(' there \uf8f0')}`));
+  expect(two.txt).toMatch(/^Go [^\p{Co}J\s]{1,2}[^\p{Co}J\s]? there/u); expect(two.lost).toContain('1 sign'); expect(two.txt).not.toMatch(/\p{Co}/u);
+});
+test('a picture that stands as ink, as the fill of a shape or in the old form comes in; a drawn shape is said', async () => {
+  const more = { rels: { a: ['image', 'media/a.png'] }, parts: { 'media/a.png': png(20, 10, [1, 2, 3]) } }, shape = (inside: string) => `<w:drawing><wp:inline><wp:extent cx="1270000" cy="1"/><a:graphic><a:graphicData uri="x">${inside}</a:graphicData></a:graphic></wp:inline></w:drawing>`;
+  const both = (choice: string, fallback: string) => p(`<w:r><mc:AlternateContent><mc:Choice Requires="x">${choice}</mc:Choice><mc:Fallback>${fallback}</mc:Fallback></mc:AlternateContent></w:r>`), own = picture('a').replace(/^<w:r>|<\/w:r>$/g, '');
+  for (const body of [both(shape('<wps:ink/>'), own), p(`<w:r>${shape('<wps:wsp><wps:spPr><a:blipFill><a:blip r:embed="a"/></a:blipFill></wps:spPr></wps:wsp>')}</w:r>`), p('<w:r><w:pict><v:rect><v:fill r:id="a"/></v:rect></w:pict></w:r>')]) { const { facts, lost } = await textOf(p('x') + body, more); expect(facts.pictures).toBe(1); expect(lost).not.toContain('shape'); }
+  expect((await textOf(p('x') + both(shape('<wps:wsp/>'), '<w:pict><v:line/></w:pict>'))).lost).toContain('1 drawn shape');
+});
+test('Markdown: no text becomes a picture, a list or a loose star', async () => {
+  const far = await textOf(p(`${t('See this!')}<w:hyperlink r:id="a">${t('photo')}</w:hyperlink>`), { rels: { a: ['hyperlink', 'https://evil.example/track.png', true] } });
+  expect(far.md).toBe('See this\\![photo](<https://evil.example/track.png>)');
+  expect((await textOf(p('<w:r><w:t>Total</w:t><w:br/><w:t>---</w:t><w:br/><w:t>- item</w:t></w:r>'))).md).toBe('Total\\\n\\---\\\n\\- item');
+  expect((await textOf(p(`${t('Name:', '<w:b/>')}${t('John')}`))).md).toBe('<strong>Name:</strong>John');
+});
+test('words do not grow together, and a drop-down gives its answer', async () => {
+  expect((await textOf(p('<w:r><w:t>Left</w:t><w:ptab/><w:t>Mid</w:t><w:cr/><w:t>cr</w:t><w:br w:type="column"/><w:t>next</w:t></w:r><w:r><w:br w:type="page"/></w:r>'))).txt).toBe('Left\tMid\ncr\nnext');
+  expect((await textOf(p(`${t('Agreed: ')}<w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:ddList><w:result w:val="1"/><w:listEntry w:val="No"/><w:listEntry w:val="Yes"/></w:ddList></w:ffData></w:fldChar></w:r><w:r><w:instrText> FORMDROPDOWN </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>`))).txt).toBe('Agreed: Yes');
+});
+test('numbers that go on after a break, or stand on a heading, are said', async () => {
+  const n = (text: string, id = 2, style = '') => p(text, style, `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${id}"/></w:numPr>`);
+  expect((await textOf(n('A') + n('B') + p('between') + n('C'))).lost).toContain('numbers of lists'); expect((await textOf(n('A', 2, 'Heading1'))).lost).toContain('numbers of lists');
+  expect((await textOf(n('A') + n('B') + p('between') + n('C', 1) + p('x') + n('D', 1))).lost).not.toContain('numbers of lists');
+});
+test('a formula keeps its meaning in one line', async () => {
+  const part = (name: string, inside: string) => `<m:${name}>${inside}</m:${name}>`;
+  for (const [inside, is] of [
+    [`<m:nary>${part('sub', m('0'))}${part('sup', m('1'))}${part('e', m('2x'))}</m:nary>`, '∫_0^1 2x'], [`<m:nary><m:naryPr><m:chr m:val="∑"/></m:naryPr>${part('sub', m('i=1'))}${part('sup', m('10'))}${part('e', m('5'))}</m:nary>`, '∑_(i=1)^(10) 5'],
+    [`<m:d><m:dPr><m:begChr m:val="|"/><m:endChr m:val="|"/></m:dPr>${part('e', m('x'))}</m:d>`, '|x|'], [`<m:acc><m:accPr><m:chr m:val="\u20d7"/></m:accPr>${part('e', m('v'))}</m:acc>`, 'v\u20d7'], [`<m:limLow>${part('e', m('lim'))}${part('lim', m('n→0'))}</m:limLow>`, 'lim_(n→0)'],
+  ]) { const { txt, facts } = await textOf(math(inside!)); expect(txt).toBe(is); expect(facts.letters).toBe(0); }
+});
+test('what a style hides stays hidden, and a link of a field that is no address is said', async () => {
+  const styles = '<w:styles NS><w:style w:type="character" w:styleId="H"><w:name w:val="H"/><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type="character" w:styleId="I"><w:name w:val="I"/><w:basedOn w:val="H"/></w:style></w:styles>';
+  const { txt, lost } = await textOf(p(`${t('Seen')}${t('secret', '<w:rStyle w:val="I"/>')}${t('shown', '<w:rStyle w:val="H"/><w:vanish w:val="0"/>')}`), { parts: { 'styles.xml': styles } });
+  expect(txt).toBe('Seenshown'); expect(lost).toContain('1 piece of hidden text');
+  const field = await textOf(p(`<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> HYPERLINK "file:///c:/a" </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${t('here')}<w:r><w:fldChar w:fldCharType="end"/></w:r>`));
+  expect(field.txt).toBe('here'); expect(field.lost).toContain('1 link');
+});
+test('a note that is used two times and a heading in a cell: each id stands once in the book', async () => {
+  const note = '<w:r><w:footnoteReference w:id="2"/></w:r>', { doc } = await textOf(`<w:tbl><w:tr><w:tc>${p('first')}${p('In a cell', 'Heading1')}</w:tc></w:tr></w:tbl>${p('After', 'Heading1')}${p(`${t('a')}${note}${note}`)}`, { parts: { 'footnotes.xml': `<w:footnotes NS><w:footnote w:id="2">${p('n')}</w:footnote></w:footnotes>` } });
+  const book = new TextDecoder().decode(unzip(new Uint8Array(await (await epub(doc, 'a')).arrayBuffer())).get('book/text.xhtml')), ids = [...book.matchAll(/ id="([^"]+)"/g)].map(x => x[1]);
+  expect(new Set(ids).size).toBe(ids.length); expect(book).toContain('<h1 id="head-1" dir="auto">After');
+});
+test('a long name and a long text do not hold the page', async () => {
+  const at = performance.now();
+  expect(await why(await docx(`<w:p ${'a'.repeat(3_000_000)}><w:r><w:t>x</w:t></w:r></w:p>`))).toBe('read');
+  expect(await why(await docx(p('a'.repeat(40 * 2 ** 20))))).toBe('large');
+  expect(performance.now() - at).toBeLessThan(8000);
+}, 20_000);
+test('signs by a style, equal signs, lines of equations, a break before a heading, a list in a list', async () => {
+  const styles = '<w:styles NS><w:style w:type="character" w:styleId="W"><w:name w:val="W"/><w:rPr><w:rFonts w:ascii="Wingdings"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/></w:style></w:styles>';
+  const run = (looks: string) => textOf(p(`${t('a')}${t('J', looks)}`), { parts: { 'styles.xml': styles } });
+  expect((await run('<w:rStyle w:val="W"/>')).txt).toBe((await run('<w:rFonts w:ascii="Wingdings"/>')).txt); expect((await run('<w:rStyle w:val="W"/>')).txt).not.toContain('J');
+  const same = await textOf(p(t('x \uf04a \uf04a \uf04a'))); expect(same.txt).toMatch(/^x\s*$/); expect(same.lost).toContain('3 signs');
+  expect((await textOf(math(`<m:eqArr><m:e>${m('x=1')}</m:e><m:e>${m('2y=3')}</m:e></m:eqArr>`))).txt).toBe('x=1; 2y=3');
+  expect((await textOf(p('<w:bookmarkStart w:id="1" w:name="b"/><w:r><w:br w:type="page"/><w:t>Title</w:t></w:r>', 'Heading1'))).md).toBe('# Title');
+  const n = (text: string, id: number, step: number) => p(text, '', `<w:numPr><w:ilvl w:val="${step}"/><w:numId w:val="${id}"/></w:numPr>`);
+  expect((await textOf(n('A', 2, 0) + n('point', 1, 1) + n('B', 2, 0))).lost).not.toContain('numbers of lists');
 });
