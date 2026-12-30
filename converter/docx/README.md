@@ -4,9 +4,7 @@ A Word document (DOCX) becomes a PDF, HTML, Markdown, plain text or a book (EPUB
 | File | What |
 |---|---|
 | `read.ts` | opens the DOCX and gives a text of `kit/doc.ts` and the facts of what is lost. mammoth reads; before it, the parts that it would leave out with no word are put in a form that it knows |
-| `picture.ts` | opens each picture. JPEG and PNG go on as they are, a JPEG without its notes (date, place, camera); GIF, BMP and WebP become PNG |
-| `write.ts` | HTML, Markdown, plain text, EPUB. The PDF: `kit/pdf-write.ts` |
-| `check.ts` | opens the new file by another reader: all letters must be there, and all pictures. If not, it is not kept |
+| `write.ts`, `check.ts`, `picture.ts` | a line each that leads to `kit/doc-write.ts`, `kit/doc-check.ts` and `kit/doc-picture.ts`, which `converter/markdown/` uses too. The PDF: `kit/pdf-write.ts` |
 | `work.ts` | the worker. It holds the document between the reading and the work |
 | `words.ts` | what a person reads |
 | `mammoth/` | mammoth 1.13.1 (BSD-2-Clause), not changed. Inside: JSZip (taken under the MIT licence, not the GPL that it offers too), xmldom, underscore, pako and others, all MIT, BSD or zlib |

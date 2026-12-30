@@ -1,0 +1,9 @@
+{
+  "id": "markdown",
+  "name": "Markdown and HTML",
+  "does": "Markdown or HTML as each other, a PDF, a DOCX, a book or plain text",
+  "words": ["markdown", "md", "html", "htm", "web page", "readme", "pdf", "docx", "word", "epub", "book", "txt", "text", "convert"],
+  "takes": ["text/markdown", "text/html"],
+  "gives": ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/html", "text/markdown", "application/epub+zip", "text/plain"],
+  "load": ["parsers", "pdfmake", "pdfjs"]
+}

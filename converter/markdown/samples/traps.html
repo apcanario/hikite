@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=https://evil.example/go"><base href="https://evil.example/">
+<title>Traps</title><style>@import url(https://evil.example/a.css); body{background:url(https://evil.example/b.png)}</style>
+<link rel="stylesheet" href="https://evil.example/c.css"><script src="https://evil.example/d.js"></script></head>
+<body onload="alert(1)">
+<h1 onclick="alert(2)">Traps of a page</h1>
+<p style="background:url(https://evil.example/e.png)">First words.</p>
+<script>alert(3)</script>
+<p><img src="x.png" onerror="alert(4)" alt="one"> <img src="javascript:alert(5)" alt="two"> <img src="https://evil.example/f.png" alt="three"></p>
+<p><a href="javascript:alert(6)">a script link</a>, <a href="  JaVa&#9;ScRiPt:alert(7)">a hidden one</a>, <a href="data:text/html,<script>alert(8)</script>">a data link</a>, <a href="vbscript:x">old</a>, <a href="https://house.example/">a true link</a></p>
+<iframe src="https://evil.example/g"></iframe><object data="https://evil.example/h"></object><embed src="https://evil.example/i">
+<svg xmlns="http://www.w3.org/2000/svg" onload="alert(9)"><script>alert(10)</script><image href="https://evil.example/j.png"/><text>in a drawing</text></svg>
+<form action="https://evil.example/k"><input name="password" type="password"><button formaction="javascript:alert(11)">Send</button></form>
+<p hidden>You do not see this.</p><p style="display: none">Nor this.</p>
+<video poster="https://evil.example/l.png"><source src="https://evil.example/m.mp4"></video>
+<noscript><img src="https://evil.example/n.gif"></noscript>
+<template><script>alert(12)</script></template>
+<p>Last words.</p>
+</body></html>

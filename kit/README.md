@@ -80,7 +80,8 @@ page.hide(); // when the next file comes
 
 ## Documents
 What the tools for documents share. One reads a file into a text, others write it.
-- `doc.ts`: the text: headings, paragraphs, lists, tables, pictures, notes. `letters` and `missing` count what a new file does not have.
+- `doc.ts`: the text: headings, paragraphs, lists, tables, pictures, notes, and blocks of code (`pre`). `letters` and `missing` count what a new file does not have.
+- `doc-write.ts`: that text as HTML, Markdown, plain text and EPUB. `doc-check.ts`: opens such a file, or a PDF, again: all letters and pictures must be there. `doc-picture.ts`: the pictures of a document as JPEG or PNG, in a worker. `converter/docx/` and `converter/markdown/` use them.
 - `pdf-write.ts`: that text as a PDF, by pdfmake. `writePdf(doc, await loadPdfEngine(), devicePen())` in a worker (`pdf-engine.ts`); a test gives a pen of its own. A word with a letter that Liberation Sans does not have, and all that is read from right to left, is a picture made with the letters of the device, with the word itself unseen under it (`pdf-blank.ts`), so it is found and copied. `foreign` says which letters these are: tell a person before the work.
 - `Pdf.holds()` of `pdf-read.ts` gives the words and the pictures of a PDF, for the check.
 - `zip-read.ts` opens a ZIP of a stranger with a limit on what comes out; `xml.ts` reads and writes XML in a worker, and refuses what can grow.

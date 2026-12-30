@@ -61,10 +61,6 @@ Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a grad
 
 docs/decisions/0002 has the three faults and their repairs. Dates, footers and slide numbers are left out.
 
-### 15-markdown-html-and-txt · Markdown, HTML and TXT (S · blocked by 13-docx-out-pdf-html-markdown-txt-epub)
-
-The same PDF writer as DOCX. HTML from a stranger is shown with no script.
-
 ### 16-epub-and-mobi · EPUB and MOBI (M · blocked by 15-markdown-html-and-txt)
 
 @prose-reader/mobi-to-epub (MIT), tested on 28 December with an old MOBI and an AZW3 made by calibre. A book with copy protection is refused in plain words. Nothing writes MOBI: say that Kindle takes EPUB.
@@ -428,6 +424,22 @@ Found in HK-17. Each line or paragraph is plain text: no heading, list or table 
 
 A word that is cut at the end of a page stays cut, for pages can be moved or left out. From the review: text that is read right to left comes from the order on the page, so a number beside a Latin word in a Hebrew line can stand on its other side.
 
+### 240-a-saved-page-of-a-site-its-text-alone-without-me · A saved page of a site: its text alone, without menus and side parts (S)
+
+Found in HK-15. A saved page of Wikipedia gives all its words, the menus too, before the first heading. An idea, not asked for.
+
+### 241-the-head-of-a-table-is-not-bold-in-a-pdf · The head of a table is not bold in a PDF (S)
+
+Found in HK-15 by eye. `kit/pdf-write.ts` sets bold on the cell, and each word sets its own over it. Both document tools have it.
+
+### 242-the-docx-writer-of-the-converter-of-markdown-goe · The DOCX writer of the converter of Markdown goes to kit/ (S)
+
+Found in HK-15. `converter/markdown/docx.ts` writes headings, lists, tables, pictures, notes and links. `converter/pdf-to-text/write.ts` has a small one of its own.
+
+### 243-a-docx-from-markdown-opened-in-microsoft-word · A DOCX from Markdown opened in Microsoft Word (S)
+
+Found in HK-15. Only LibreOffice and our own reader opened them.
+
 ### 250-converter-the-name-documents-breaks-over-two-lin · converter: the name documents breaks over two lines on a phone when its door is open (S)
 
 Found by HK-51, and it was so before it: at 390 px the open door "documents" in converter.html shows "document" and "s" under it. The test "the homes fit the window" looks only at the door that is open first, "pictures". With one line for the name, the lines under it get 37 px back: at 390 by 700 px that door scrolls a little since its tools have lines there.
@@ -588,6 +600,12 @@ HK-18 (30 December 2026): `converter/tables/`. The reader and the writer are our
 ### 17-pdf-to-text-docx-txt-markdown · PDF to text: DOCX, TXT, Markdown (S · blocked by 08-pdf-pages-in-and-out · closed 2026-12-30)
 
 Text only, on purpose. A scan has no text: say so.
+
+### 15-markdown-html-and-txt · Markdown, HTML and TXT (S · blocked by 13-docx-out-pdf-html-markdown-txt-epub · closed 2026-12-30)
+
+The same PDF writer as DOCX. HTML from a stranger is shown with no script.
+
+HK-15 (30 December 2026): `converter/markdown/`. One reader of HTML for both formats (parse5, after markdown-it for Markdown); the writers of 13 are in `kit/` now (`doc-write.ts`, `doc-check.ts`, `doc-picture.ts`). The DOCX writer is in the folder of the tool. Real texts: two READMEs, two pages of MIT packages (a saved page of Wikipedia was tried by hand, outside the repo), two pages of LibreOffice. No file of Microsoft Word, no phone, no Safari. What is left: 240 to 243.
 
 ### 13-docx-out-pdf-html-markdown-txt-epub · DOCX out: PDF, HTML, Markdown, TXT, EPUB (M · blocked by 07-the-result-page · closed 2026-12-30)
 

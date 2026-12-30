@@ -4,7 +4,7 @@ export type Inline = ({ is: 'text'; text: string } & Look) | { is: 'break' } | {
 /** `cols`, `rows`: how many cells of the grid it takes. */
 export interface Cell { blocks: Block[]; cols: number; rows: number }
 export type Block =
-  | { is: 'heading'; level: number; text: Inline[] } | { is: 'text'; text: Inline[] } | { is: 'quote'; blocks: Block[] }
+  | { is: 'heading'; level: number; text: Inline[] } | { is: 'text'; text: Inline[]; /** Code as it stands: each space and each line counts. */ pre?: true; lang?: string } | { is: 'quote'; blocks: Block[] }
   | { is: 'list'; ordered: boolean; start?: number; items: Block[][] } | { is: 'table'; head: number; rows: Cell[][] } | { is: 'rule' };
 /** `width`, `height`: dots. */
 export interface Picture { data: Blob; type: 'image/jpeg' | 'image/png'; width: number; height: number }

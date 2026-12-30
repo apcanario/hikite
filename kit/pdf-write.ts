@@ -123,7 +123,7 @@ export async function writePdf(doc: Doc, { pdfmake, faces }: Engine, pen: Pen): 
   function blocks(all: Block[], wide: number, size = SIZE): object[] {
     return all.flatMap((b): object[] => {
       if (b.is === 'rule') return [{ canvas: [{ type: 'line', x1: 0, y1: 0, x2: wide, y2: 0, lineWidth: .75, lineColor: LINE }], margin: [0, 6, 0, 10] }];
-      if (b.is === 'text') return paragraph(b.text, wide, size, {}, { margin: [0, 0, 0, size * .6] });
+      if (b.is === 'text') return paragraph(b.text, wide, size, {}, { margin: [0, 0, 0, size * .6], ...b.pre && { preserveLeadingSpaces: true } });
       if (b.is === 'quote') return [{ stack: blocks(b.blocks, wide - 20, size), margin: [20, 0, 0, 0] }];
       if (b.is === 'heading') {
         const level = Math.min(6, Math.max(1, b.level)), large = Math.max(size, HEADS[level - 1]! * size / SIZE), words = b.text.map(i => i.is === 'text' ? cleanFor(i.text) : '').join('').trim();
