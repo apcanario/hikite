@@ -8,14 +8,14 @@ import { build } from 'vite';
 import { find } from '../kit/tools.mjs';
 import { buildTools } from '../tools/site.mjs';
 
-// A new size of the window is there when it is drawn, two frames later. The rule `motion` of the pack takes its first picture at once after the last size, and in about 1 of 50 looks the pop-up
-// was open and in its place, but not painted yet: "the screen changed". The pack compares the same two pictures as before. Out again when the pack waits itself (item 152).
+// A picture is taken two frames after it is asked for. The rule `motion` of the pack takes its first one at once after a new size of the window, and in about 1 of 50 looks the pop-up was open
+// and in its place, but not painted yet: "the screen changed". The pack compares the same two pictures as before. Out again when the pack waits itself (item 152).
 test.beforeAll(async ({ browser }) => {
-  const page = await browser.newPage(), all = Object.getPrototypeOf(page), own = all.setViewportSize;
+  const page = await browser.newPage(), all = Object.getPrototypeOf(page), own = all.screenshot;
   await page.close();
   if (own.drawn) return;
-  all.setViewportSize = async function (size) { await own.call(this, size); await this.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok())))); };
-  all.setViewportSize.drawn = true;
+  all.screenshot = async function (...how) { await this.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok())))); return own.apply(this, how); };
+  all.screenshot.drawn = true;
 });
 
 // The rule pack, five widths in both themes. A rule that finds nothing to read is red, unless `allowEmpty` names it: put it in
