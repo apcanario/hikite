@@ -199,11 +199,16 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
   await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/heic-to-jpg/');
   await expect(page.getByRole('link', { name: 'Text later', exact: true, disabled: true })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Word to PDF', exact: true }), 'on since the converter of DOCX').toHaveAttribute('href', 'docx/docx-to-pdf/');
+  // the door of the converter is full, so no line that comes later stands in it
+  await expect(page.getByRole('link', { name: 'PSD', exact: true })).toHaveAttribute('href', 'psd/');
+  await expect(page.getByRole('link', { name: 'Word to PDF later' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'PDF', exact: true }), 'on since the first editor').toHaveAttribute('href', /.+/);
   await expect(page.getByRole('button', { name: 'Open a file', exact: true }), 'on since the first converter').toBeEnabled();
-  // six lines of the converter are on, so its door has no room for one that is off: Word to PDF says "later" in the home of the converter
+  // the converter of DOCX is on, so its line in the home of the converter takes a file and says no "later"
   await page.goto(`${site.origin}/converter.html`);
-  await expect(page.locator('main :disabled, main [aria-disabled="true"]').filter({ hasText: /^DOCX later/ })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'DOCX: choose a file. It can become PDF, HTML, MD, TXT, EPUB', exact: true })).toBeEnabled();
+  await expect(page.locator('main :disabled, main [aria-disabled="true"]').filter({ hasText: /^DOCX later/ })).toHaveCount(0);
   await page.goto(`${site.origin}/create.html`);
   await expect(page.locator('.apps a[href]')).toHaveCount(6);
   await expect(page.getByRole('button', { name: 'Go on later' })).toBeDisabled();
@@ -217,7 +222,7 @@ test('what is off takes no press and no key, and its words can be read', async (
       await page.goto(`${site.origin}/${home}.html`);
       await expect(page.locator('main .row').first()).toBeVisible();
       const off = page.locator(`main ${OFF}, main :disabled`), many = await off.count(), url = page.url();
-      expect(many, home).toBe({ index: 1, converter: 13, editor: 4, create: 1 }[home]);
+      expect(many, home).toBe({ index: 1, converter: 11, editor: 4, create: 1 }[home]);
       let opened = 0; page.on('filechooser', () => opened++);
       for (let i = 0; i < many; i++) {
         const one = off.nth(i);
@@ -489,9 +494,9 @@ test('info: only words that Pedro said yes to, and each licence whole', async ({
   expect(await page.locator('section', { has: page.getByRole('heading', { name: 'Copyright' }) }).innerText()).toBe(copyright);
   expect((await page.locator('section').evaluateAll(all => all.slice(0, 4).map(s => s.innerText))).map(plain)).toEqual([`Free tools for files, in the browser. ${LINE} Privacy`, 'converter Any file into another one.',
     'editor Change what is in the file. The original stays as it is until you say so.', 'create Make something new. What you make in one goes on in the next: a beat into a film, a font onto a poster.']);
-  await expect(page.locator('summary')).toHaveText(['hikite', 'libheif', 'jSquash', 'libwebp', 'Liberation Sans', 'DM Sans', 'Space Mono', 'UPNG', 'pako', 'pdf-lib.js', 'Standard Fonts', 'tslib', 'Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms']);
+  await expect(page.locator('summary')).toHaveText(['hikite', 'Inside Mammoth', 'mammoth', 'libheif', 'jSquash', 'libwebp', 'ag-psd-reader', 'base64-js', 'fflate', 'pdf.js-colours', 'Liberation Sans', 'DM Sans', 'Space Mono', 'UPNG', 'pako', 'pdf-lib.js', 'Standard Fonts', 'tslib', 'Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms', 'Inside Pdfmake', 'pdfmake']);
   const texts = await page.locator('details pre').evaluateAll(all => all.map(p => p.textContent));
-  expect(texts.map(plain)).toEqual(['LICENSE', 'converter/pictures/libheif/LICENSE-libheif.txt', 'converter/pictures/libwebp/LICENSE-jSquash.txt', 'converter/pictures/libwebp/LICENSE-libwebp.txt', 'editor/fill-pdf/face/OFL-liberation-sans.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt', ...['UPNG', 'pako', 'pdf-lib.js', 'standard-fonts', 'tslib'].map(n => `kit/pdf-lib/LICENSE-${n}.txt`), ...['Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms'].map(n => `kit/pdfjs/LICENSE-${n}.txt`)].map(f => plain(readFileSync(f, 'utf8'))));
+  expect(texts.map(plain)).toEqual(['LICENSE', ...['inside-mammoth', 'mammoth'].map(n => `converter/docx/mammoth/LICENSE-${n}.txt`), 'converter/pictures/libheif/LICENSE-libheif.txt', 'converter/pictures/libwebp/LICENSE-jSquash.txt', 'converter/pictures/libwebp/LICENSE-libwebp.txt', ...['ag-psd-reader', 'base64-js', 'fflate', 'pdf.js-colours'].map(n => `converter/psd/ag-psd/LICENSE-${n}.txt`), 'editor/fill-pdf/face/OFL-liberation-sans.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt', ...['UPNG', 'pako', 'pdf-lib.js', 'standard-fonts', 'tslib'].map(n => `kit/pdf-lib/LICENSE-${n}.txt`), ...['Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms'].map(n => `kit/pdfjs/LICENSE-${n}.txt`), ...['inside-pdfmake', 'pdfmake'].map(n => `kit/pdfmake/LICENSE-${n}.txt`)].map(f => plain(readFileSync(f, 'utf8'))));
   await page.locator('summary').first().press('Enter');
   await expect(page.locator('details pre').first()).toBeVisible();
   for (const width of [320, 390, 1440]) { await page.setViewportSize({ width, height: 844 }); expect(await room(page), `${width} px`).toEqual([]); }
