@@ -33,6 +33,8 @@ Minutes: 3
 
 Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR rule, and only MIT, BSD or Apache may come in now. RAR to ZIP was right in 40 of 40 samples. The converter shows both as later. Never make a RAR.
 
+From HK-56 (30 December 2026): `converter/zip/lzma/` packs a 7Z with the crate lzma-rust2 (Apache-2.0). The same crate opens LZMA and LZMA2, and that is what 7-Zip writes when nothing else is chosen: with it `lzma.wasm` grows by 24 KB (8 KB sent), measured. So most 7Z files can open with no LGPL; a password, PPMd, BZip2 and the filters for programs need more code. What is missing is a full reader of the head: `readHead` in `converter/zip/seven.ts` knows only what hikite writes. RAR has no such engine and still waits.
+
 ### 301-the-page-about-privacy-the-settings-of-escape · The page about privacy: the settings of escape (S · needs Pedro)
 
 escape stands in hikite since HK-42.5, and its page leads to the page about privacy of hikite. That page lists what the browser keeps: the copy of a file, the names of the last twelve files, the pages. escape keeps its settings too (colour, scene, haptics and the like), on the device alone. The promise is true as it is; the list is not whole.
@@ -161,7 +163,7 @@ Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF
 
 **Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 50 s to 6 min 52 s with 239, by the machine, and nothing is stopped at 10 minutes any more.
 
-**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s.
+**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s. HK-56 too, at 16:39 UTC: 365 unit and 370 page tests green in 14 min 23 s, and red for the limit alone. Pedro let it go in like that and leaves the repair for later: #70 (HK-64) makes the step shorter.
 
 **What is left:** the whole check takes 5 min 51 s, 7 min 50 s and 8 min 33 s in three runs of one commit. The first had a machine that is twice as fast. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The step needs 290 to 412 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
 
@@ -199,10 +201,6 @@ HK-47 could not open them: the museums are closed to the cloud machine. A sessio
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
 With the processor slowed four times and no graphics card one picture of the wave takes 42 to 44 ms at 390 px (it was 101 to 106), the whirl 30 to 35 (it was 82 to 84), all other scenes 12 to 27; 30 pictures a second allow 33. All eleven have one drawer of lines since HK-49; the table: design/tries/scenes/README.md. No real phone is measured. If the wave is slow there: fewer dots while it is slow, as the player of design/tries/living-pictures/ does, or the drawing in a second thread (item 112).
-
-### 211-zip-from-files-make-the-files-smaller · ZIP from files: make the files smaller (S)
-
-Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page says so. It needs a way to pack (CompressionStream deflate-raw, no library) and, for more than 4 GB or 65,535 files, ZIP64.
 
 ### 212-one-zip-reader-in-kit-for-zip-and-tables · One ZIP reader in kit for zip and tables (S)
 
@@ -438,10 +436,6 @@ HK-10, 30 December 2026: tests/page.spec.mjs, 'desk, dark: each file is in the b
 
 Review of HK-10: the loop over the resources in converter/psd/file.ts stops at a signature that is not 8BIM or MeSa, as PHUT. A profile that stands after it is not read, and the page does not say so.
 
-### 213-a-home-sends-any-file-to-a-new-zip · A home sends any file to a new ZIP
-
-Found by HK-19. tool.json lists file types one by one, so a home cannot give any file to the ZIP tool to pack it; a person opens the tool and chooses the files there. A folder that is dropped is not taken either.
-
 ### 220-kit-give-the-text-of-a-pdf-and-a-page-strip-with · kit: give the text of a PDF, and a page strip with no turn buttons (S)
 
 Found in HK-17. `kit/pdf-read.ts` draws pages and gives no text, so `converter/pdf-to-text/read.ts` opens the file a second time with the same engine: twice the memory, and the loader of the maps of letters stands twice. `kit/pages.ts` has no way to leave out the two turn buttons, so the tool hides them in its own `app.css`.
@@ -596,6 +590,14 @@ Found by WP-3. The web has the logo Half in all sizes. An app for Play needs mor
 
 Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.spec.mjs`, "each file is in the build, and a reload with no network": red one time with "/icon.svg: does not load". The likely cause: the test goes to the next home while the browser still loads the icon of the last one, and the browser stops that request (`net::ERR_ABORTED`). The build from before WP-3 does it as often: 30 of 69 requests, against 29 of 53, when the next page comes within 60 ms. The test itself was then green 24 of 24 times on each build. A request that the next page stopped is no lost file. (2) `converter/books/books.test.ts`, "a broken file, an empty one, ...": over its limit of 5 s two times in the full `npm test`; alone it is green, and needs 4 s. It reads books with 600,000 tags, one after the other: split into tests of their own, each has room.
 
+### 320-zip-and-7z-keep-the-date-of-each-file · ZIP and 7Z: keep the date of each file (S)
+
+Found by HK-56. A new archive gives each file the time of now, and the page says so. A browser tells the date of a file (File.lastModified), so a ZIP (time of DOS) and a 7Z (kMTime) can hold it. Then the sentence about what is lost gets shorter: only the rights. Taking files out cannot keep it: a page cannot set the date of a file that it writes.
+
+### 321-7z-more-than-one-processor-for-a-large-one · 7Z: more than one processor for a large one (S)
+
+Found by HK-56. A 7Z is packed by one worker: see converter/zip/README.md for the speed. Its blocks do not know each other, so two or more workers can pack them side by side, with 65 MB of memory for each.
+
 ### 341-rstr-says-by-its-theme-what-the-build-changes-now · rstr: a theme says where privacy stands and that nothing is asked elsewhere (S)
 
 The build of poster changes two texts in the built app (create/poster/build.js, words): the address of the page about privacy, and the address of Google Fonts, the reserve of rstr. It stops when one of them is not there. Better is a place for both in src/look.ts of rstr; then the two lines go out here. Small, in the same place: a lane brings the chosen one into sight when it is shown the first time (its words have no size yet, so kit/app/frame.ts does it now), and a second tap beside a door that opens does not shut it.
@@ -639,6 +641,14 @@ Closed by HK-55: the name takes the size that fits its door (`kit/title.ts`).
 Found by HK-51, and it was so before it: at 390 px the open door "documents" in converter.html shows "document" and "s" under it. The test "the homes fit the window" looks only at the door that is open first, "pictures". With one line for the name, the lines under it get 37 px back: at 390 by 700 px that door scrolls a little since its tools have lines there.
 
 Closed by HK-55: a title takes the size at which its longest word fits (`kit/title.ts`).
+
+### 213-a-home-sends-any-file-to-a-new-zip · A home sends any file to a new ZIP (S · closed 2026-12-30)
+
+Found by HK-19. tool.json lists file types one by one, so a home cannot give any file to the ZIP tool to pack it; a person opens the tool and chooses the files there. A folder that is dropped is not taken either.
+
+### 211-zip-from-files-make-the-files-smaller · ZIP from files: make the files smaller (S · closed 2026-12-30)
+
+Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page says so. It needs a way to pack (CompressionStream deflate-raw, no library) and, for more than 4 GB or 65,535 files, ZIP64.
 
 ### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
 

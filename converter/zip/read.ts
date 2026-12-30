@@ -33,7 +33,7 @@ export const METHODS: Record<number, string> = { 1: 'Shrink', 6: 'Implode', 9: '
 export const canUnpack = (e: Entry) => !e.locked && (e.method === 0 || e.method === 8);
 
 const TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
-const add = (sum: number, bytes: Uint8Array) => { for (let i = 0; i < bytes.length; i++) sum = TABLE[(sum ^ bytes[i]!) & 255]! ^ sum >>> 8; return sum; };
+export const add = (sum: number, bytes: Uint8Array) => { for (let i = 0; i < bytes.length; i++) sum = TABLE[(sum ^ bytes[i]!) & 255]! ^ sum >>> 8; return sum; };
 
 async function piece(file: Blob, from: number, to: number): Promise<DataView<ArrayBuffer>> {
   if (from < 0 || to > file.size || to < from) throw new Bad('broken');
@@ -141,7 +141,9 @@ export async function* unpack(file: Blob, entry: Entry, listEnd: number): AsyncG
   const start = entry.at + 30 + head.getUint16(26, true) + head.getUint16(28, true);
   if (start + entry.packed > listEnd) throw fail('broken');
   let stream = file.slice(start, start + entry.packed).stream() as ReadableStream<Uint8Array<ArrayBuffer>>;
-  if (entry.method === 8) stream = stream.pipeThrough(new DecompressionStream('deflate-raw'));
+  // small pieces: a browser unpacks each piece that it gets in one go, and 1.5 MB of packed zeros are 1.5 GB
+  const small = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({ transform(bytes, to) { for (let at = 0; at < bytes.length; at += 16_384) to.enqueue(bytes.subarray(at, at + 16_384)); } });
+  if (entry.method === 8) stream = stream.pipeThrough(small).pipeThrough(new DecompressionStream('deflate-raw'));
   const reader = stream.getReader();
   let length = 0, sum = 0xffffffff;
   try {
