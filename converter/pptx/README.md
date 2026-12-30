@@ -13,7 +13,7 @@ The layout of the slides is not kept, on purpose (`docs/decisions/0002`). The pa
 It writes by `kit/doc-write.ts` and `kit/pdf-write.ts`, checks by `kit/doc-check.ts` and opens pictures by `kit/doc-picture.ts`, as `converter/docx/` does.
 
 **What comes, and how:**
-- the slides in the order of `presentation.xml`; on a slide the title first, then from the top and from the left (from the right where a row is all read so); a group is one thing;
+- the slides in the order of `presentation.xml`; on a slide the title first, then from the top: what stands side by side is one row, from the left (from the right where a row is all read so), and two clear columns of boxes are read one after the other; a group is one thing;
 - bullets and numbers with their levels, also when only the design says that a line has one;
 - tables with joined cells; a chart as a table of its numbers; a diagram (SmartArt) as lists, one in the other;
 - text in both forms of a box (`mc:AlternateContent`) one time.

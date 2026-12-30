@@ -72,7 +72,9 @@ export const FORMATS: Record<string, Format> = {
   TXT: { door: '', type: 'text/plain', ends: ['txt'], words: 'text', to: [] }, // comes out; goes in when a tool takes it
   XLSX: { door: 'data', type: `${OFFICE}spreadsheetml.sheet`, ends: ['xlsx'], words: 'excel sheet', to: ['CSV', 'HTML', 'MD'] },
   CSV: { door: 'data', type: 'text/csv', ends: ['csv'], words: 'table', to: ['XLSX', 'HTML', 'MD'] },
-  ZIP: { door: 'archives', type: 'application/zip', also: ['application/x-zip-compressed'], ends: ['zip'], to: ['7Z'] },
+  ZIP: { door: 'archives', type: 'application/zip', also: ['application/x-zip-compressed'], ends: ['zip'], to: ['files', '7Z'] },
+  // what comes out of an archive: files of any type. No file of its own goes in by this name
+  files: { door: '', type: 'application/octet-stream', ends: [], to: [] },
   '7Z': { door: 'archives', type: 'application/x-7z-compressed', ends: ['7z'], to: ['ZIP'] },
   RAR: { door: 'archives', type: 'application/vnd.rar', also: ['application/x-rar-compressed'], ends: ['rar'], to: ['ZIP', '7Z'] },
 };

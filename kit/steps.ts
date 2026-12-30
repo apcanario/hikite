@@ -9,7 +9,7 @@ const OFFICE = 'application/vnd.openxmlformats-officedocument.';
 const NAMES: Record<string, string> = {
   'image/webp': 'WebP', 'image/heif': 'HEIC', 'image/vnd.adobe.photoshop': 'PSD', 'application/postscript': 'EPS', 'application/vnd.adobe.illustrator': 'AI', 'application/illustrator': 'AI',
   [`${OFFICE}wordprocessingml.document`]: 'DOCX', [`${OFFICE}presentationml.presentation`]: 'PPTX', [`${OFFICE}spreadsheetml.sheet`]: 'XLSX', 'application/x-mobipocket-ebook': 'MOBI',
-  'text/markdown': 'MD', 'text/plain': 'TXT', 'application/x-zip-compressed': 'ZIP', 'application/x-7z-compressed': '7Z', 'application/x-rar-compressed': 'RAR',
+  'text/markdown': 'MD', 'text/plain': 'TXT', 'application/x-zip-compressed': 'ZIP', 'application/x-7z-compressed': '7Z', 'application/x-rar-compressed': 'RAR', 'application/octet-stream': 'files',
 };
 /** What people call a file type: "JPEG" for image/jpeg. */
 export const nameOf = (type: string): string => NAMES[type] ?? type.split('/').pop()!.replace(/^(x-|vnd\.)+|\+.*$/g, '').toUpperCase();

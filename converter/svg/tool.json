@@ -1,0 +1,9 @@
+{
+  "id": "svg",
+  "name": "SVG",
+  "does": "An SVG as a PNG, a JPEG, a WebP or a PDF, in the size that you give",
+  "words": ["svg", "vector", "drawing", "logo", "icon", "png", "jpeg", "jpg", "webp", "pdf", "convert"],
+  "takes": ["image/svg+xml"],
+  "gives": ["image/png", "image/jpeg", "image/webp", "application/pdf"],
+  "load": ["libwebp", "pdf-lib", "pdfjs"]
+}

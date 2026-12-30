@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="240" viewBox="0 0 320 240">
+  <title>A sun over a hill</title>
+  <style>.hill { fill: #182833 } text { font-family: sans-serif; fill: #182833 }</style>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#457b9d"/><stop offset="1" stop-color="#e9c46a"/></linearGradient>
+    <mask id="half"><rect width="320" height="240" fill="#fff"/><rect x="240" width="80" height="80" fill="#000"/></mask>
+    <filter id="soft"><feGaussianBlur stdDeviation="1"/></filter>
+    <circle id="sun" r="34" fill="#eb6255"/>
+  </defs>
+  <rect x="20" y="20" width="280" height="200" fill="url(#sky)" mask="url(#half)"/>
+  <use xlink:href="#sun" x="100" y="115" filter="url(#soft)"/>
+  <path class="hill" d="M20 220 L200 130 L300 220 Z"/>
+  <text x="40" y="60" font-size="24">Morning</text>
+</svg>
