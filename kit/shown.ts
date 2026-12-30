@@ -56,12 +56,22 @@ export function shown(part: string, tools: Tool[]): Shown[] {
   return lines;
 }
 
-/** What stands in one door of hikiteOS: all that is on, and what is off as long as there is room for it. */
+/** What stands in one door of hikiteOS. The converter: the lines of its list in planned.ts that have a finished tool, and no other tool. Create: all that is on, and what is off as long as there is room for it. */
 export function front(part: string, tools: Tool[], room = 6): Shown[] {
   const all = shown(part, tools);
+  if (part === 'converter') return all.filter(l => l.address && LINES.converter.some(p => p.id === l.id));
   if (part === 'editor') return DOORS.editor.map(d => ({ ...d, name: d.front ?? d.name, address: all.some(l => l.door === d.id && l.address) ? `editor.html#${d.id}` : undefined })).filter(d => d.front || d.address);
   let free = room - all.filter(l => l.address).length;
   return all.filter(l => l.address || free-- > 0);
+}
+
+/** The door of the converter for a format; for one that no list knows, by its type. */
+const place = (name = '', type = '') => FORMATS[name]?.door || (type.startsWith('image/') ? 'pictures' : 'documents');
+
+/** The tools of the converter that no format there opens: another one takes the file first, or the format stays the same. Each has a line of its own, in the door of the first format that it takes. */
+export function others(tools: Tool[]): Shown[] {
+  const first = new Set(ways(tools).map(w => w.tool));
+  return tools.filter(t => t.part === 'converter' && !first.has(t)).map(t => ({ id: t.id, name: t.name, does: t.does, door: place(namesOf(t.takes)[0], t.takes?.[0]), address: t.address }));
 }
 
 /** Every format that goes in, by door. */
@@ -72,8 +82,7 @@ export function ways(tools: Tool[]): Way[] {
     const can = new Set(takers.flatMap(t => namesOf(t.gives)).filter(to => to !== name));
     if (!can.size && !planned.length) return [];
     const type = takers[0]?.takes?.find(p => namesOf([p]).includes(name)) ?? '';
-    const door = FORMATS[name]?.door || (type.startsWith('image/') ? 'pictures' : 'documents');
-    return [{ name, door, now: [...planned.filter(to => can.has(to)), ...[...can].filter(to => !planned.includes(to))], later: planned.filter(to => !can.has(to)), tool: takers[0] }];
+    return [{ name, door: place(name, type), now: [...planned.filter(to => can.has(to)), ...[...can].filter(to => !planned.includes(to))], later: planned.filter(to => !can.has(to)), tool: takers[0] }];
   });
 }
 

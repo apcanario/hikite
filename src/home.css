@@ -36,9 +36,6 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 .doors [data-el="body"] > p { flex: none; padding: 0 var(--side) 12px; color: var(--a-quiet); }
 .doors .rows { flex: none; margin-top: auto; }
 
-/* A door of hikiteOS with many tools: lower rows, so that all of them stand in it */
-:root:root[data-home="os"] .doors .rows:has(> li:nth-child(9)) .row { min-height: 44px; }
-
 /* The pictures behind the doors of the editor */
 .mini { flex: none; min-height: 150px; margin: auto var(--side) 16px; padding: 14px; overflow: hidden; border: 1px solid var(--a-line); background: var(--a-over); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; } .mini + .rows { margin-top: 0; }
 .mini b { display: block; margin-bottom: 6px; font-weight: 500; } .form u { display: block; margin-bottom: 6px; border-bottom: 1px solid var(--a-line); color: var(--a-quiet); text-decoration: none; } .form svg { width: 100%; height: 40px; fill: none; stroke: var(--a-tone); stroke-width: 2; }
