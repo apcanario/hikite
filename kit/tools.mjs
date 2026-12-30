@@ -18,7 +18,7 @@ export function faults(tool, part, folder) {
   need(list(tool.words), 'words: what people type to find it');
   need(!('next' in tool) || typeof tool.next === 'string' && tool.next.trim(), 'next: what a person reads when this tool is a next step, as "Put it on a poster"');
   if (part === 'create' && 'takes' in tool) need(list(tool.takes) && tool.takes.every(t => TYPE.test(t)), 'takes: a list of file types, as image/jpeg');
-  if (part === 'create') return need(/^\.\.\/[a-z0-9-]+\/$/.test(tool.address ?? ''), 'address: ../<repo>/'), bad;
+  if (part === 'create') return need(/^https:\/\/apcanario\.github\.io\/[a-z0-9-]+\/$/.test(tool.address ?? ''), 'address: https://apcanario.github.io/<repo>/'), bad;
   need(!('address' in tool), 'address: only a tool of create/ has one');
   for (const key of ['takes', 'gives']) need(list(tool[key]) && tool[key].every(t => TYPE.test(t)), `${key}: a list of file types, as image/jpeg`);
   need(Array.isArray(tool.load), 'load: the engines that come with the first use, each the name of its folder, in the tool or in kit/, or an empty list');

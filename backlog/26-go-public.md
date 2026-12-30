@@ -29,5 +29,5 @@ Device: laptop
 App: the browser, github.com/apcanario/hikite
 Button: Settings, General, Change visibility, Public. Then Settings, Pages, Source: GitHub Actions
 Paste: git -C toolkit pull && sh toolkit/guard/ruleset.sh --apply hikite
-You see: the page at apcanario.github.io/hikite, and no line with STOP
+You see: the page at hikite.org, and no line with STOP
 Minutes: about 10

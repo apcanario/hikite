@@ -1,5 +1,5 @@
-// The built site as GitHub Pages gives it out: in the folder /hikite/ of one address, with the apps of create in folders beside it. tests/page.spec.mjs gives this file what all pages share.
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+// The built site as it is given out: at the root of its own address (https://hikite.org/) and in the folder /hikite/ of another one. The apps of create stand at an address of their own. tests/page.spec.mjs gives this file what all pages share.
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pairs } from '../kit/shown.ts';
@@ -9,16 +9,15 @@ const pagesIn = dir => readdirSync(dir, { recursive: true }).map(f => f.replaceA
 const NOINDEX = '<meta name="robots" content="noindex">';
 /** The pages of the pairs (item 21): each a folder in the folder of its tool, with the code and the offline shell of the tool. */
 const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`);
-const APPS = ['esc', 'fnt', 'groovebox', 'rdr', 'rstr', 'vdo'];
+const APPS = ['esc', 'fnt', 'groovebox', 'rdr', 'rstr', 'vdo'], APPS_AT = 'https://apcanario.github.io/';
 
-export default ({ test, expect, serve, planted, inGroups }) => test.describe('the address /hikite/', () => {
+export default ({ test, expect, serve, planted, inGroups }) => { for (const folder of ['/', '/hikite/']) test.describe(`the address ${folder}`, () => {
   let box, site, home;
   test.beforeAll(async () => {
     box = mkdtempSync(join(tmpdir(), 'hikite-address-'));
-    cpSync('dist', join(box, 'hikite'), { recursive: true });
-    for (const app of APPS) { mkdirSync(join(box, app)); writeFileSync(join(box, app, 'index.html'), `<!doctype html><title>${app}</title><p>the app ${app}</p>`); }
+    cpSync('dist', join(box, folder), { recursive: true });
   });
-  test.beforeEach(async () => { site = await serve(box); home = `${site.origin}/hikite/`; });
+  test.beforeEach(async () => { site = await serve(box); home = site.origin + folder; });
   test.afterEach(() => site.close());
   test.afterAll(() => rmSync(box, { recursive: true, force: true }));
 
@@ -31,7 +30,7 @@ export default ({ test, expect, serve, planted, inGroups }) => test.describe('th
     page.on('pageerror', e => bad.push(e.message));
     return { context, page, asked, bad, offline: async () => { site.close(); await context.setOffline(true); } };
   }
-  /** What a page asks for lies in /hikite/, and nothing goes out with it. */
+  /** What a page asks for lies in the folder of the site, and nothing goes out with it. */
   const onlyHere = asked => { for (const [method, url, sent] of asked) { expect(url).toMatch(new RegExp(`^(blob:${site.origin}/|data:|${home})`)); expect([method, sent], url).toEqual(['GET', 0]); } };
 
   // All pages of the site, the tools in groups of a fixed size: a new tool makes no test longer than a full group takes.
@@ -85,7 +84,7 @@ export default ({ test, expect, serve, planted, inGroups }) => test.describe('th
     await t.page.goto(home, { waitUntil: 'networkidle' });
     // the tool comes late, so that the copy that waits for it can be seen
     let go; const wait = new Promise(ok => { go = ok; });
-    await t.context.route('**/hikite/pictures/', async r => { await wait; await r.continue(); });
+    await t.context.route(`${home}pictures/`, async r => { await wait; await r.continue(); });
     const [chooser] = await Promise.all([t.page.waitForEvent('filechooser'), t.page.getByRole('button', { name: 'Open a file', exact: true }).click()]);
     await chooser.setFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: photo });
     await expect.poll(async () => (await kept()).map(f => f.replace(/[^/]+\/([^/]+)$/, '<id>/$1')).sort(), 'the browser keeps a copy').toEqual(['hikite/pass/<id>/file', 'hikite/pass/<id>/note.json']);
@@ -102,7 +101,7 @@ export default ({ test, expect, serve, planted, inGroups }) => test.describe('th
 
     await t.page.goto(`${home}pictures/`, { waitUntil: 'networkidle' });
     await expect.poll(() => t.page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(`${home}pictures/sw.js`);
-    await t.context.unroute('**/hikite/pictures/');
+    await t.context.unroute(`${home}pictures/`);
     await t.offline();
     await t.page.reload();
     await t.page.locator('#pick').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: photo });
@@ -146,16 +145,34 @@ export default ({ test, expect, serve, planted, inGroups }) => test.describe('th
     await t.context.close();
   });
 
-  test('the six apps of create open at their addresses beside it', async ({ browser }) => {
-    const t = await person(browser);
+  test('the six apps of create open at their own address, from the homes, the search and the menu', async ({ browser }) => {
+    const t = await person(browser), { page } = t, tools = find('.').filter(x => x.part === 'create'), body = page.locator('p');
+    // no test asks the real network: the apps are played here, and no other page of that address is there
+    await t.context.route(`${APPS_AT}**`, r => { const app = APPS.find(a => r.request().url() === `${APPS_AT}${a}/`); return r.fulfill(app ? { contentType: 'text/html', body: `<!doctype html><title>${app}</title><link rel="icon" href="data:,"><p>the app ${app}</p>` } : { status: 404 }); });
     for (const p of ['', 'create.html']) {
-      await t.page.goto(home + p, { waitUntil: 'networkidle' });
-      const links = await t.page.locator('main a[href^="../"]').evaluateAll(all => all.map(a => a.href));
-      expect(links.sort()).toEqual(APPS.map(app => `${site.origin}/${app}/`));
-      for (const [i, link] of links.entries()) { expect((await t.page.goto(link)).status(), link).toBe(200); await expect(t.page.locator('p')).toHaveText(`the app ${APPS[i]}`); }
+      await page.goto(home + p, { waitUntil: 'networkidle' });
+      const names = tools.map(x => x.name), links = [];
+      for (const name of names) links.push(await page.locator('main a.row').filter({ hasText: new RegExp(`^\\s*${name}`) }).evaluate(a => a.href));
+      expect([...links].sort()).toEqual(APPS.map(app => `${APPS_AT}${app}/`));
+      for (const link of links) { expect((await page.goto(link)).status(), link).toBe(200); await expect(body).toHaveText(`the app ${link.split('/').at(-2)}`); }
+    }
+    // a home and a tool one folder down: the way to the homes is another one there
+    for (const p of ['', 'pictures/']) {
+      await page.goto(home + p, { waitUntil: 'networkidle' });
+      await page.getByRole('combobox', { name: 'What do you need?' }).fill('typeface');
+      await page.getByRole('option').first().click();
+      await page.waitForURL(`${APPS_AT}fnt/`);
+      await expect(body).toHaveText('the app fnt');
+      await page.goto(home + p, { waitUntil: 'networkidle' });
+      await page.evaluate(() => localStorage.setItem('hikite.last', JSON.stringify([{ tool: 'groove', name: 'slow one', at: 1 }])));
+      await page.locator('#menu-open').click();
+      await page.locator('#last a').click();
+      await page.waitForURL(`${APPS_AT}groovebox/`);
+      await expect(body).toHaveText('the app groovebox');
     }
     expect(t.bad).toEqual([]);
     await t.context.close();
+  });
   });
 
   test('each page says noindex to search machines, also a page that a later tool brings, and no robots.txt stops them from reading it', async ({ browser }) => {
@@ -166,4 +183,4 @@ export default ({ test, expect, serve, planted, inGroups }) => test.describe('th
     await expect(page.locator('head > meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     await page.close(); later.end();
   });
-});
+};

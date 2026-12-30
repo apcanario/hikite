@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, expect, test } from 'vitest';
-import { find } from '../kit/tools.mjs';
+import { faults, find } from '../kit/tools.mjs';
 import { buildTools } from '../tools/site.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
@@ -85,6 +85,8 @@ test('a tool imports from itself, kit/ and lib/ only', () => {
 });
 
 test('each folder of a part is a tool, and create/ holds addresses and no code', () => {
-  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['../esc/', '../fnt/', '../groovebox/', '../rdr/', '../rstr/', '../vdo/']);
+  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['esc', 'fnt', 'groovebox', 'rdr', 'rstr', 'vdo'].map(repo => `https://apcanario.github.io/${repo}/`));
+  // from the root of an address of its own, https://hikite.org/, a way beside the site leads nowhere
+  for (const [address, wrong] of [['../esc/', 1], ['esc/', 1], ['https://hikite.org/esc/', 1], ['https://apcanario.github.io/esc', 1], ['https://apcanario.github.io/esc/', 0]]) expect(faults({ id: 'x', name: 'x', does: 'x', words: ['x'], address }, 'create', 'x'), address).toHaveLength(wrong);
   for (const f of files(join(root, 'create'))) expect(f).toMatch(/(tool\.json|README\.md)$/);
 });
