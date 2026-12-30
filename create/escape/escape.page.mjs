@@ -15,6 +15,13 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
     const stored = key => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key), body = page.locator('body');
     return { page, context, errors, away, stored, body, end: async () => { expect([errors, away]).toEqual([[], []]); await context.close(); site.close(); } };
   }
+  /** A press lights its field as yours. escape can play the same field a moment later, and its quiet plate takes the place of yours: so the light is noted when it comes, and not looked for afterwards. */
+  const pressed = async field => {
+    const plate = field.locator('.hit');
+    await plate.evaluate(e => { new MutationObserver(() => { if (e.dataset.hand === '') e.wasHand = true; }).observe(e, { attributeFilter: ['data-hand'] }); });
+    await field.click();
+    await expect.poll(() => plate.evaluate(e => e.wasHand === true), 'the press is seen as yours').toBe(true);
+  };
   const mode = (page, name) => page.locator(`#mode [data-mode="${name}"]`).click();
   const setting = async (page, name, value) => { await page.locator(`.set:has(${name}) > button`).click(); await page.locator(name).getByRole('radio', { name: value, exact: true }).click(); };
 
@@ -76,9 +83,9 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
       expect(await page.evaluate(() => getComputedStyle(document.body).colorScheme), mood).toBe(mood === 'Sleep' ? 'dark' : 'light dark');
     }
     await mode(page, 'play');
-    const field = page.locator('#pan .field').first(); await field.click(); await expect(field.locator('.hit')).toHaveAttribute('data-hand', '');
+    await pressed(page.locator('#pan .field').first());
     await page.locator('#menu').click(); await setting(page, '#sPad', 'Slide'); await page.locator('#done').click();
-    const band = page.locator('#slide .band').nth(2); await band.click(); await expect(band.locator('.hit')).toHaveAttribute('data-hand', '');
+    await pressed(page.locator('#slide .band').nth(2));
     await mode(page, 'breathe'); await expect(title).toHaveText('What do you need?');
     for (const card of ['Panic', 'Calm down', 'Unwind', 'Sleep']) {
       await page.locator('.need', { has: page.locator('b', { hasText: new RegExp(`^${card}$`) }) }).click();
