@@ -188,7 +188,7 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     }
     await page.locator(menu).click(); if (app === 'groove') { await page.locator('.tabs [data-tab=mix], .rail [data-tab=mix]').click(); await page.locator('.seg button', { hasText: 'Audio' }).click(); } // its link stands on Mix, page Audio
     expect(await page.locator('a[href$="privacy.html"]').last().evaluate(a => a.href)).toBe(`${home}privacy.html`);
-    expect([t.bad, t.asked.filter(([, url]) => !url.startsWith(site.origin))]).toEqual([[], []]);
+    expect([t.bad, t.asked.filter(([, url]) => !url.startsWith(site.origin) && !url.startsWith(`blob:${site.origin}/`))]).toEqual([[], []]); // the sound of groove runs in modules that the page makes itself: a blob is no address
     await t.context.close();
   });
 
