@@ -11,5 +11,5 @@
 #list .why { grid-column: 1 / -1; color: var(--a-quiet); }
 #list .out { flex: none; min-width: 52px; min-height: 52px; margin: 0; border: 0; border-inline-start: 1px solid var(--a-line); border-radius: 0; background: var(--a-control); color: var(--a-ink); }
 #tool > #rest, #rest { width: 100%; min-height: 52px; border: 0; background: var(--a-control); }
-#note > p { max-width: 36em; } #note > .lost, #note > .bad { padding-bottom: 6px; }
+#note > p { max-width: 30em; } #note > .lost, #note > .bad { padding-bottom: 6px; }
 @media (min-width: 900px) { #sheets h2 { padding: 16px 24px; } #list :is(.file, .still) { padding-inline: 24px; } }

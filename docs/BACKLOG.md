@@ -53,6 +53,10 @@ Paste: "Yes to the living pictures", or the name of a picture and what is wrong 
 You see: the pictures move to design/approved/, and item 143 can begin.
 Minutes: 5
 
+### 210-7z-and-rar-open-them · 7z and RAR: open them (M · waits for Pedro: the licence (LGPL and the unRAR rule))
+
+Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR rule, and only MIT, BSD or Apache may come in now. RAR to ZIP was right in 40 of 40 samples. The converter shows both as later. Never make a RAR.
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -90,10 +94,6 @@ The same PDF writer as DOCX. HTML from a stranger is shown with no script.
 ### 17-pdf-to-text-docx-txt-markdown · PDF to text: DOCX, TXT, Markdown (S · blocked by 08-pdf-pages-in-and-out)
 
 Text only, on purpose. A scan has no text: say so.
-
-### 19-zip-7z-and-rar · ZIP, 7z and RAR (M · blocked by 07-the-result-page)
-
-fflate (MIT) for ZIP. 7z-wasm for the rest: LGPL and the unRAR rule, as a file of its own. RAR to ZIP was right in 40 of 40 samples. Never make a RAR. A limit on the size when an archive opens.
 
 ### 20-pass-a-file-to-hikite-poster · Pass a file to hikite poster (M · blocked by 07-the-result-page)
 
@@ -197,6 +197,14 @@ HK-47 could not open them: the museums are closed to the cloud machine. A sessio
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
 With the CPU slowed four times and no graphics card one frame of the wave takes 107 to 130 ms, of the whirl 90, of the aurora 75, and 30 pictures a second allow 33 (all numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (`sheet` in design/tries/escape/scenes.js, HK-45) and cost a fraction there. Give both sets one drawer of lines.
+
+### 211-zip-from-files-make-the-files-smaller · ZIP from files: make the files smaller (S)
+
+Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page says so. It needs a way to pack (CompressionStream deflate-raw, no library) and, for more than 4 GB or 65,535 files, ZIP64.
+
+### 212-one-zip-reader-in-kit-for-zip-and-tables · One ZIP reader in kit for zip and tables (S)
+
+Found by HK-19. Two readers stand: converter/zip/read.ts (ZIP64, a Blob in pieces, sums) and converter/tables/zip-read.ts. One of them moves to kit/.
 
 ## Inbox
 
@@ -402,6 +410,10 @@ Since `converter/tables/`, the converter door of hikiteOS holds six tools, so no
 - The checksums of the ZIP are not checked.
 - A file that Excel itself saved is not tried: the samples of HK-18 were saved by LibreOffice.
 
+### 213-a-home-sends-any-file-to-a-new-zip · A home sends any file to a new ZIP
+
+Found by HK-19. tool.json lists file types one by one, so a home cannot give any file to the ZIP tool to pack it; a person opens the tool and chooses the files there. A folder that is dropped is not taken either.
+
 ## Done
 
 ### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S · closed 2026-12-30)
@@ -532,6 +544,10 @@ Done in HK-23: `editor/fill-pdf/`. A form with fields, and one with lines only, 
 People look for the task and not for the suite. No page is written by hand.
 
 Built in HK-21: `pairs()` in `kit/shown.ts` says which pairs there are, `tools/pairs.mjs` writes `<tool>/<from>-to-<to>/index.html` from the built page of the tool, and `kit/pair.ts` gets the tool ready. How it works: `kit/README.md`, "A page for each pair".
+
+### 19-zip-7z-and-rar · ZIP (M · blocked by 07-the-result-page · closed 2026-12-30)
+
+HK-19 (30 December 2026): `converter/zip/`. The browser unpacks (DecompressionStream) and the writer is that of `kit/zip.ts`, so no library came in. 7z and RAR are item 210 and wait for Pedro. What is left of ZIP: 211 to 213.
 
 ### 18-xlsx-and-csv · XLSX and CSV (S · blocked by 07-the-result-page · closed 2026-12-30)
 
