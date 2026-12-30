@@ -1,0 +1,86 @@
+/* Where things stand in this tool. Colours, letters and lines are names of the look (look.css). The ids have more weight than the look. */
+@import '../../kit/bar.css';
+* { box-sizing: border-box; }
+[hidden], [data-off] { display: none !important; }
+.unseen { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html, body { height: 100%; }
+body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; margin: 0; background: var(--a-page); color: var(--a-ink); font: var(--a-weight) var(--a-size)/1.4 var(--a-font); }
+:focus-visible { outline: 2px solid var(--a-focus); outline-offset: -4px; }
+main { min-height: 0; overflow: clip; }
+
+/* a stage, and the blocks under it that meet. On a desk they stand at the foot of a column beside it */
+#tool { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); gap: 0; height: 100%; padding-bottom: env(safe-area-inset-bottom); --side: 0px; }
+#tool > :not(#stage) { position: relative; z-index: 2; border: 0; border-top: 1px solid var(--a-line); background: var(--a-ground); }
+/* the edge of the look is placed on the photo from here, so this one is no place of its own (front/theme.css) */
+#tool > #way { position: static; border: 0; background: none; } #way > [data-el="said"] { position: relative; z-index: 2; border-top: 1px solid var(--a-line); background: var(--a-ground); }
+#stage, #area { display: block; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; }
+#area { position: relative; overflow: clip; background: var(--a-over); }
+#photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+#nope { position: absolute; inset: 0 50% 0 0; display: grid; place-content: center; margin: 0; color: var(--a-quiet); font: 400 44px/1 var(--a-font-data); letter-spacing: -.07em; pointer-events: none; }
+#area[data-over]::after { content: ""; position: absolute; z-index: 3; inset: 0; border: 4px solid var(--a-ink); pointer-events: none; }
+.panel { position: absolute; z-index: 2; background: var(--a-over); }
+#tool #area > input { pointer-events: none; }
+
+/* the start: what goes in, and what each can become */
+#have { inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; border-inline-end: 1px solid var(--a-line); }
+.head { min-height: 0; padding: 18px 16px; overflow: clip; }
+.head svg { display: block; width: 40px; height: 40px; fill: none; stroke: var(--a-tone); stroke-width: 2; } .head .fill { fill: var(--a-tone); stroke: none; }
+.head h2 { margin: 20px 0 0; font: var(--a-weight-head) 38px/1.1 var(--a-font-head); letter-spacing: -.045em; } .head p { margin: 16px 0 0; color: var(--a-quiet); }
+.formats { display: grid; }
+#have .formats > button { display: grid; grid-template: auto / minmax(0, 1fr) auto; align-items: center; gap: 16px; width: 100%; min-height: 66px; padding: 8px 24px 8px 16px; border: 0; border-top: 1px solid var(--a-line); text-align: start; white-space: normal; }
+/* the name and what it becomes are lines of one block of words, as in the homes */
+.formats .word { font: 400 12px/14px var(--a-font-data); letter-spacing: -.02em; } .formats b { font: 400 20px/23px var(--a-font-data); letter-spacing: -.02em; } .formats small { display: inline; font: inherit; letter-spacing: inherit; } .formats button:active small { color: inherit; }
+#have .formats > button { background: var(--a-control); } @media (hover: hover) { #have .formats > button:hover { background: var(--a-over); } } #have .formats > button:active { background: var(--a-full); color: var(--a-on-full); }
+/* a thin plus: a file comes in */
+.formats i, #more::after, #tool > #main[data-plus]::after, #tool > #main[value="choose"]::after { content: ""; flex: none; grid-area: 1 / 2; width: 16px; height: 16px; background: currentColor; clip-path: polygon(0 47%, 47% 47%, 47% 0, 53% 0, 53% 47%, 100% 47%, 100% 53%, 53% 53%, 53% 100%, 47% 100%, 47% 53%, 0 53%); }
+#tool > #main[value="choose"]::after { width: 22px; height: 22px; }
+
+/* the other half of the door: what it can become, and what is lost */
+#leaf { inset: 0 0 0 50%; border-inline-start: 1px solid var(--a-line); overflow: clip; }
+#plates { position: absolute; inset: 0; }
+.plate { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 14px 16px 16px; overflow-y: auto; background: var(--a-over); }
+.plate p, .plate ul { margin: 0; padding: 0; list-style: none; overflow-wrap: break-word; } .plate .small { color: var(--a-quiet); font-size: 15px; }
+.plate > :first-child { margin-bottom: auto; padding-bottom: 12px; } .to { padding-bottom: 10px; font: 400 44px/1.1 var(--a-font-data); letter-spacing: -.07em; }
+.why { font-size: 15px; line-height: 1.35; } .why > .small { margin-top: 12px; } .why li { padding-top: 5px; overflow-wrap: anywhere; }
+.layers { font-family: var(--a-font-data); }
+
+/* the work: the edge of the door is that of the look (front/theme.css); the number goes with it */
+#tool > #way { display: block; padding: 0; } #way > [data-el="said"] { padding: 14px 16px 16px; }
+main:not([data-now="working"]) #way > [data-el="value"], main:not([data-now="working"]) #way > [data-el="bar"] { display: none; } #way > [data-el="bar"] { position: absolute; }
+/* what is not done yet has no colour, as in design/approved/working-* */
+#way::before { backdrop-filter: grayscale(1); }
+/* a small door: right of the edge, and left of it when there is no more room */
+#way > [data-el="value"] { --x: calc(var(--at, 0) * (100% - var(--side))); position: absolute; z-index: 1; top: 0; left: var(--x); padding: 8px 12px 10px; background: var(--a-over); color: var(--a-ink); font: var(--a-weight-head) 56px/1 var(--a-font-head); letter-spacing: -.06em; white-space: nowrap; }
+#tool[data-late] #way > [data-el="value"] { translate: -100% 0; }
+
+/* what one chooses and presses */
+/* two choices, side by side */
+#tool > #become { background: var(--a-line); } #become { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; }
+#become > button { min-width: 0; min-height: 50px; margin: 0; border: 0; border-radius: 0; background: var(--a-control); color: var(--a-ink); font: 400 16px/1.2 var(--a-font-data); letter-spacing: -.02em; cursor: pointer; }
+#become > [aria-checked="true"] { background: var(--a-over); box-shadow: inset 0 -3px var(--a-accent); } #become > button:active { background: var(--a-full); color: var(--a-on-full); }
+#tool > [data-el="rows"] { background: var(--a-ground); } #tool [data-el="row"] { display: block; padding: 12px 16px; border: 0; }
+#name { display: block; font: 400 14px/1.4 var(--a-font-data); overflow-wrap: anywhere; } #tool [data-el="size"] { display: block; padding: 2px 0 0; color: var(--a-quiet); font: 400 14px/1.4 var(--a-font-data); letter-spacing: -.02em; text-align: start; justify-self: stretch; white-space: normal; }
+#tool > #note { background: none; margin: 0; padding: 12px 16px; color: var(--a-quiet); }
+#tool > :is(#more, #stop) { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 8px 20px 8px 16px; background: var(--a-control); text-align: start; } #tool > :is(#more, #stop):active { background: var(--a-full); }
+#stop::after { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; clip-path: polygon(0 5%, 5% 0, 50% 45%, 95% 0, 100% 5%, 55% 50%, 100% 95%, 95% 100%, 50% 55%, 5% 100%, 0 95%, 45% 50%); }
+#tool > #main { border-top: 0; background: var(--a-accent); } #tool > #main:active { background: var(--a-full); color: var(--a-on-full); } #tool > #main:disabled { background: var(--a-control); color: var(--a-quiet); }
+
+/* a short window: first the letters, then the head in one line, then what only explains goes (DESIGN.md) */
+@media (max-width: 899px) and (max-height: 700px) {
+  .head { display: flex; align-items: center; gap: 12px; padding: 10px 16px; } .head svg { width: 28px; height: 28px; } .head h2 { margin: 0; font-size: 26px; } .head p { margin: 0 0 0 auto; }
+  #have .formats > button { min-height: 52px; padding-block: 5px; } .formats b { font-size: 18px; line-height: 20px; }
+  .to { padding-bottom: 6px; font-size: 32px; } .plate { padding-block: 10px; } .why, .plate .small { font-size: 14px; } #tool > #main { min-height: 64px; } #become > button { min-height: 44px; } #tool > :is(#more, #stop) { min-height: 46px; } #tool [data-el="row"] { padding-block: 8px; }
+}
+@media (max-width: 899px) and (max-height: 590px) { #have .formats > button { min-height: 46px; padding-block: 4px; } .plate > :first-child { display: none; } .to { font-size: 28px; } .plate > :nth-child(2) { margin-top: auto; } main[data-now="ready"] #tool [data-el="size"] { display: none; } }
+@media (min-width: 900px) {
+  #tool { --side: 340px; grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--side); align-content: end; }
+  #tool > #stage { grid-area: 1 / 1 / span 20; border-inline-end: 1px solid var(--a-line); } #tool > :not(#stage) { grid-column: 2; }
+  #tool::before { content: ""; grid-area: 1 / 2; }
+  #have { border: 0; } .head { padding: 28px 24px; } .head svg { width: 64px; height: 64px; } .head h2 { font-size: 52px; }
+  .formats { container-type: inline-size; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; border-top: 1px solid var(--a-line); background: var(--a-line); } #have .formats > button { min-height: 168px; align-content: end; padding: 24px; border: 0; } .formats b { font-size: clamp(28px, 5.2cqi, 56px); line-height: 1.5; letter-spacing: -.06em; } .formats .word { font-size: 14px; line-height: 18px; }
+  .plate { padding: 24px; } .to { font-size: 104px; } .why { max-width: 30em; font-size: 16px; } #nope { font-size: 104px; }
+  #way > [data-el="said"] { padding: 16px 24px 20px; } #way > [data-el="value"] { font-size: 96px; padding: 12px 20px 16px; } #become > button { min-height: 60px; } #tool [data-el="row"], #tool > #note { padding: 16px 24px; } #tool > :is(#more, #stop) { min-height: 60px; padding-inline: 24px; } #tool > #main { min-height: 112px; padding-inline: 24px; }
+}
+/* the page of one pair has one format: it takes the whole row */
+.formats > button:only-of-type { grid-column: 1 / -1; }
+@media (min-width: 900px) and (max-height: 700px) { .head { display: flex; align-items: center; gap: 16px; } .head h2 { margin: 0; } .head p { margin: 0 0 0 auto; } .to { font-size: 64px; } #tool > #main { min-height: 80px; } #have .formats > button { min-height: 120px; } }

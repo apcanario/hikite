@@ -1,0 +1,3 @@
+The numbers that turn CMYK into screen colours come from pdf.js (src/core/colorspace.js),
+Copyright 2012 Mozilla Foundation, under the Apache License, Version 2.0.
+The whole text of that licence stands on the page info of this site, under "pdf.js".
