@@ -1,5 +1,5 @@
 # hikite create
-Six apps that live in their own repos and run on their own. Here is only the address of each one, so that the homes find them. The home of create is `create.html`.
+Six apps that live in their own repos and run on their own. Here is the address of each one, so that the homes find them. An app that hikite shows in its own look has its theme here too, and nothing of the app itself: `escape/README.md` says how, and `tools/apps.mjs` builds it. The home of create is `create.html`.
 
 | Here | Repo of apcanario |
 |---|---|

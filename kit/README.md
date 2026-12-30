@@ -14,6 +14,7 @@ Each tool says what it is. The home, the search and the next step after a result
 | `next` | Optional: what a person reads when this tool is a next step after a result, as "Put it on a poster" |
 | `load` | The engines that come with the first use, never with the page. Each is the name of a folder, of the tool or of `kit/` when two tools use it, with the files as they came and their licences |
 | `address` | Only in `create/`: the app in its own repo, as `../vdo/` |
+| `open` | Only for an app of `create/` with a theme (`theme.ts`). `true`: the site has the app in the look of hikite at `/hikite/<id>/`, and the homes lead there. `false`: they lead to `address` |
 
 `tools.mjs` checks all of this. A fault stops the build.
 
@@ -109,3 +110,6 @@ All pages of one GitHub account share one storage. A tool keeps its things under
 2. It opens `<address>#from=<random id>`.
 3. The receiver copies the file and deletes the folder. What is older than 24 hours goes.
 4. Save is always offered. If the storage is full or not there, Save is the only way.
+
+## scenes/
+The eleven scenes in lines, with one drawer. escape uses them, video takes them next (item 143). How, and what a picture costs: `design/tries/scenes/README.md`.

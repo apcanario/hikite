@@ -8,6 +8,7 @@ import { build } from 'vite';
 import { plugin as bar } from '../kit/bar.mjs';
 import { find } from '../kit/tools.mjs';
 import { pairs } from '../kit/shown.ts';
+import { buildApp, themed } from './apps.mjs';
 import { pairPage } from './pairs.mjs';
 import { plugin as noindex } from './noindex.mjs';
 
@@ -55,6 +56,8 @@ export async function buildTools(root, out) {
     }
     shell(join(out, id), enginesOf(join(out, id), join(root, part, id), join(root, 'kit'), load), ['../tools.json']);
   }
+  // the apps of create/ that hikite shows in its own look, once Pedro has opened them
+  for (const app of existsSync(join(root, 'create')) ? themed(root).filter(a => a.open) : []) await buildApp(app, join(out, app.id), root);
   listOf(out, tools);
   return tools;
 }

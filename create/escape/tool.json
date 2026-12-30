@@ -8,5 +8,6 @@
     "calm",
     "relax"
   ],
-  "address": "../esc/"
+  "address": "../esc/",
+  "open": false
 }

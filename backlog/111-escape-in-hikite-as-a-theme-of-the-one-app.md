@@ -2,7 +2,7 @@
 id: 111-escape-in-hikite-as-a-theme-of-the-one-app
 type: code
 size: M
-state: ready
+state: done
 blocked_by: [110-escape-in-hikite-yes-or-no-to-the-drawing]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place:
 model:
 done_when: one app gives esc with its own look at its own address and escape in the look of hikite, and one change in it reaches both
 claim:
+closed: 2026-12-30
 ---
 
 # escape in hikite, as a theme of the one app

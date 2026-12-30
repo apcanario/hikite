@@ -5,6 +5,7 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, expect, test } from 'vitest';
 import { find } from '../kit/tools.mjs';
+import { names, themed } from '../tools/apps.mjs';
 import { buildTools } from '../tools/site.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
@@ -84,7 +85,30 @@ test('a tool imports from itself, kit/ and lib/ only', () => {
   for (const t of find(root).filter(t => t.part !== 'create')) expect(leaks(root, join(root, t.part, t.id))).toEqual([]);
 });
 
-test('each folder of a part is a tool, and create/ holds addresses and no code', () => {
+test('each folder of a part is a tool, and create/ holds addresses, and code only as the theme of an app', () => {
   expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['../esc/', '../fnt/', '../groovebox/', '../rdr/', '../rstr/', '../vdo/']);
-  for (const f of files(join(root, 'create'))) expect(f).toMatch(/(tool\.json|README\.md)$/);
+  // an app with a theme (tools/apps.mjs) has the theme beside its address and nothing of the app itself; it takes only from its folder, kit/ and lib/
+  const all = themed(root).map(a => join(root, 'create', a.id));
+  expect(all.map(d => relative(join(root, 'create'), d))).toEqual(['escape']);
+  for (const f of files(join(root, 'create'))) expect(f).toMatch(all.some(d => f.startsWith(d + '/')) ? /(\.ts|\.js|\.page\.mjs|style\.css|tool\.json|README\.md)$/ : /(tool\.json|README\.md)$/);
+  for (const d of all) expect(leaks(root, d)).toEqual([]);
+});
+
+test('an app with a theme is on the site only when its tool.json says open', () => {
+  const dir = join(box, 'create', 'later'), say = more => writeFileSync(join(dir, 'tool.json'), JSON.stringify({ id: 'later', name: 'later', does: 'waits', words: ['later'], address: '../far/', ...more }));
+  mkdirSync(dir, { recursive: true });
+  try {
+    say({ open: false }); expect(() => find(box)).toThrow(/create\/later: open, but it has no theme\.ts/);
+    writeFileSync(join(dir, 'theme.ts'), 'export default {};\n');
+    expect([find(box).find(t => t.id === 'later').address, themed(box)]).toEqual(['../far/', [{ id: 'later', name: 'later', open: false, repo: 'far' }]]);
+    say({ open: true }); expect(find(box).find(t => t.id === 'later').address).toBe('later/');
+    say({ open: 'yes' }); expect(() => find(box)).toThrow(/open: true or false/);
+  } finally { rmSync(join(box, 'create'), { recursive: true, force: true }); }
+});
+
+test('the look of hikite as names for an app with no armory: each colour once, light and dark', () => {
+  const css = names(readFileSync(join(root, 'front/design/tokens.css'), 'utf8'));
+  expect(css).toMatch(/--big: light-dark\(#efeeeb, #000000\);/);
+  expect(css).toMatch(/--letter: #161614;/);
+  expect(css).not.toMatch(/:host|\/\*/);
 });
