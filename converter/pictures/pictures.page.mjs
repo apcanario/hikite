@@ -32,7 +32,7 @@ function wide(width, height, white = .5) {
   return png(width, height, 1, 0, Buffer.concat(Array(height).fill(row)));
 }
 
-export default ({ test, expect, serve, room, longer }) => test.describe('converter/pictures', () => {
+export default ({ test, expect, serve, room, longer, shorter, visit }) => test.describe('converter/pictures', () => {
   let site;
   test.beforeAll(async () => { site = await serve('dist'); });
   test.afterAll(() => site?.close());
@@ -297,7 +297,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.close();
   });
 
-  test('a very large picture: 108 million dots go, 900 million are refused before they are opened, and WebP says its limit', async ({ browser }) => {
+  test('a very large picture: 108 million dots go, 900 million are refused before they are opened, and WebP says its limit', { tag: '@alone' }, async ({ browser }) => {
     test.setTimeout(90_000);
     const t = await open(browser);
     await t.give('huge.png', wide(30_000, 30_000));
@@ -375,7 +375,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.close();
   });
 
-  test('while a new file is read nothing can be done with the old one, and Stop does not bring it back', async ({ browser }) => {
+  test('while a new file is read nothing can be done with the old one, and Stop does not bring it back', { tag: '@alone' }, async ({ browser }) => {
     const slow = `{ const own = self.createImageBitmap; let n = 0; self.createImageBitmap = async f => { const d = f.type === 'image/png' ? 900 : 0; await new Promise(ok => setTimeout(ok, d)); return own.call(self, f); }; OffscreenCanvas.prototype.convertToBlob = () => new Promise(() => {}); }\n`;
     const t = await open(browser, { worker: slow });
     await t.give('photo.jpg', sample('photo.jpg'));
@@ -389,6 +389,8 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await expect(t.page.getByRole('radio')).toHaveText(['JPEG', 'WebP', 'TIFF', 'BMP', 'PDF']);
     await t.give('photo.jpg', sample('photo.jpg'));
     await expect(t.page.locator('#name')).toHaveText('photo.jpg');
+    // the name comes before the file is read, and until then the button does nothing: the choice of the new file says that it is read
+    await expect(t.page.getByRole('radio')).toHaveText(['PNG', 'WebP', 'TIFF', 'BMP', 'PDF']);
     await t.at('ready');
     await t.main.click();
     await t.at('working');
@@ -462,7 +464,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
 
   test('the home turns it on, gives it the file, and shows what was opened last', async ({ browser }) => {
     const t = await open(browser, { viewport: { width: 1440, height: 900 } }), { page } = t, last = () => page.evaluate(() => JSON.parse(localStorage.getItem('hikite.last') ?? '[]').map(l => `${l.tool} ${l.name}`));
-    await page.goto(`${site.origin}/converter.html`, { waitUntil: 'networkidle' });
+    await page.goto(`${site.origin}/converter.html`);
     await page.getByRole('button', { name: 'Close this note' }).click();
     for (const name of ['HEIC', 'JPEG', 'PNG', 'WebP', 'TIFF', 'BMP']) await expect(page.getByRole('button', { name: new RegExp(`^${name}`) })).toBeEnabled();
     const [window] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: /^PNG/ }).click()]);
@@ -521,7 +523,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await context.close();
   });
 
-  test('the panels slide for 0.68 s, and stand still for a person who asks for less', async ({ browser }) => {
+  test('the panels slide for 0.68 s, and stand still for a person who asks for less', { tag: '@alone' }, async ({ browser }) => {
     const t = await open(browser, { reducedMotion: 'no-preference' });
     const slides = () => t.page.evaluate(() => ['have', 'leaf'].map(id => document.getElementById(id).getAnimations().map(a => a.effect.getTiming().duration)));
     await t.give('photo.jpg', sample('photo.jpg'));
@@ -546,13 +548,15 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
         start: async () => {}, ready: async () => { await t.give('photo.jpg', sample('photo.jpg')); await t.at('ready'); await t.page.getByRole('radio', { name: 'WebP' }).click(); },
         result: async () => { await t.main.click(); await t.at('result'); }, unread: async () => { await t.give('a.pdf', Buffer.from('%PDF-1.7')); await t.at('unread'); },
       };
-      for (const long of [false, true]) for (const last of Object.keys(screens)) {
-        if (!long && last !== 'start') { await screens[last](); } else { await t.page.reload({ waitUntil: 'networkidle' }); for (const s of Object.keys(screens)) { await screens[s](); if (s === last) break; } }
-        if (long) await longer(t.page);
+      await visit(t.page);
+      // one way through the screens at each size: on each of them the words are looked at, made longer, looked at again and put back
+      for (const last of Object.keys(screens)) for (const long of [false, true]) {
+        if (long) await longer(t.page); else await screens[last]();
         const name = `${last}, ${width} by ${height}${long ? ', longer words' : ''}`;
         expect(await room(t.page), name).toEqual([]);
         await expect(last === 'result' ? t.page.getByRole('button', { name: /^Save/ }) : t.main, name).toBeInViewport({ ratio: .99 });
         await expect(t.page.locator('header button:visible, nav:visible'), 'one menu and no second navigation').toHaveCount(1);
+        if (long) await shorter(t.page);
       }
     }
     expect(t.errors).toEqual([]);
