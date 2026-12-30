@@ -13,8 +13,12 @@ test('a type has the same name here and in the homes', () => {
 
 test('only what is there and takes the file is a step; a tool is no step of its own result, and an app that takes no file is none', () => {
   expect(steps([], png)).toEqual([]);
-  expect(steps([pictures, tool('create', 'poster', { address: '../poster/' }), tool('converter', 'word', { takes: ['text/plain'], gives: ['application/pdf'] })], png)).toEqual([]);
+  expect(steps([pictures, tool('create', 'poster', { address: 'https://apcanario.github.io/poster/' }), tool('converter', 'word', { takes: ['text/plain'], gives: ['application/pdf'] })], png)).toEqual([]);
   expect(steps([pictures, tool('converter', 'pages', { takes: ['image/*'], gives: ['application/pdf'] })], png)).toEqual([{ words: 'Turn it into a PDF', name: 'pages', address: 'pages/' }]);
+});
+
+test('an app at another address is no step, also when it takes the file: the storage that passes a file belongs to one address', () => {
+  expect(steps([pictures, tool('create', 'poster', { address: 'https://apcanario.github.io/rstr/', takes: ['image/*'], next: 'Put it on a poster' })], png)).toEqual([]);
 });
 
 test('at most three, the best first: what the tool itself cannot do, then what takes just this type', () => {
@@ -42,7 +46,7 @@ test('the words: more than one goal is said, and a tool can bring its own', () =
   expect(words([tool('editor', 'sign', { takes: ['image/png'] })])).toEqual(['Open it in sign']);
   const said = { id: 'x', name: 'x', does: 'x', words: ['x'], takes: ['image/png'], gives: ['image/png'], load: [] };
   expect(faults({ ...said, next: 'Sign it' }, 'editor', 'x')).toEqual([]);
-  expect(faults({ ...said, address: '../x/', next: 'Put it on a poster' }, 'create', 'x')).toEqual([]);
-  expect(faults({ ...said, address: '../x/', next: 1, takes: 'image/png' }, 'create', 'x')).toHaveLength(2);
+  expect(faults({ ...said, address: 'https://apcanario.github.io/x/', next: 'Put it on a poster' }, 'create', 'x')).toEqual([]);
+  expect(faults({ ...said, address: 'https://apcanario.github.io/x/', next: 1, takes: 'image/png' }, 'create', 'x')).toHaveLength(2);
   expect(faults({ ...said, next: ' ' }, 'editor', 'x')[0]).toContain('next: what a person reads');
 });

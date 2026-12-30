@@ -18,11 +18,11 @@ const fits = (pattern: string, type: string) => pattern === type || pattern.ends
 const one = (name: string) => `${/^([AEIO]|[FHLMNRSX](?=[A-Z0-9])(?!OBI|AR$))/.test(name) ? 'an' : 'a'} ${name}`;
 
 /** At most `most` steps, the best first: what the tool of the result cannot do itself, then what takes just this type, then the order of tools.json.
-    `was` is the type of the original: nobody wants to go back to it. A tool with no `takes` cannot get the file, so it is no step. */
+    `was` is the type of the original: nobody wants to go back to it. A tool with no `takes` cannot get the file, so it is no step. Nor is an app at an address of its own: the storage that passes the file (pass.ts) belongs to one address. */
 export function steps(tools: Tool[], { type, was, from }: { type: string; was: string; from: string }, most = 3): Step[] {
   const own = tools.find(t => t.id === from)?.gives ?? [], found: (Step & { rank: number })[] = [];
   for (const t of tools) {
-    if (t.id === from || !t.takes?.some(p => fits(p, type))) continue;
+    if (t.id === from || t.address.includes('://') || !t.takes?.some(p => fits(p, type))) continue;
     let words = t.next ?? `Open it in ${t.name}`, known = false;
     if (t.part === 'converter') {
       const goals = (t.gives ?? []).filter(g => g !== type && g !== was).sort((a, b) => +own.includes(a) - +own.includes(b));

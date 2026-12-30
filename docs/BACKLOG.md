@@ -3,19 +3,13 @@
 
 ## Waiting
 
-### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M · needs Pedro)
+### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M)
 
 Later, and only on Pedro's word. First groove, by its approved pictures (design/approved/groove-*). Then drawings of the other five, poster, video, fonts, chords and escape, for his yes. The planner holds it as its rows HK-40 to HK-42.5. The apps stand in their own repos (docs/plans/move-the-apps.md).
 
 30 December 2026: groove and escape are approved. All screens of poster, video, fonts and chords stand in `design/tries/apps/` (HK-41), one design for each. Its README has the place of each function.
 
-#### For Pedro
-Device: phone or computer.
-App: Claude, the conversation of the design agent (HK-41).
-Button: open proposal-one-file.html, the strip at the top goes from app to app.
-Paste: for each app "Yes to poster", or what is wrong in it.
-You see: the drawing of that app moves to design/approved/.
-Minutes: 5
+30 December 2026, 14:17 UTC, his yes to all four: "Build and deploy them all, they look great and you can learn from your mistakes". The build is work in the four app repos, one row each; the planner has the order.
 
 ### 101-a-change-of-only-icons-does-not-publish-the-site · A change of only icons does not publish the site (S · needs Pedro)
 
@@ -61,7 +55,7 @@ Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a grad
 
 ### 20-pass-a-file-to-hikite-poster · Pass a file to hikite poster (M · blocked by 07-the-result-page)
 
-The form is in kit/README.md. It needs a change in the repo rstr as well. This is the picture of the case study: convert, make, and back again.
+The form is in kit/README.md. Since hikite stands at https://hikite.org/ and poster at https://apcanario.github.io/rstr/ (DM-2), the storage of the browser cannot pass the file: it belongs to one address. First choose another way, for example a window that is opened and gets the file by `postMessage`, with a check of the sender. `kit/steps.ts` shows no app at another address until then, and its test says so. It needs a change in the repo rstr as well. This is the picture of the case study: convert, make, and back again.
 
 ### 22-by-hand-a-phone-safari-and-firefox · By hand: a phone, Safari and Firefox (M · blocked by 24-hikite-editor-date-and-sign-a-pdf)
 
@@ -96,7 +90,7 @@ Device: laptop
 App: the browser, github.com/apcanario/hikite
 Button: Settings, General, Change visibility, Public. Then Settings, Pages, Source: GitHub Actions
 Paste: git -C toolkit pull && sh toolkit/guard/ruleset.sh --apply hikite
-You see: the page at apcanario.github.io/hikite, and no line with STOP
+You see: the page at hikite.org, and no line with STOP
 Minutes: about 10
 
 ### 41-the-drawing-of-a-button-comes-only-with-a-part-t · The drawing of a button comes only with a part that holds one (S)
@@ -544,7 +538,21 @@ Found in the review and the repairs of HK-15. kit/pdf-write.ts and pdfmake: the 
 
 HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB of memory for 1,000 letters. The other tools on kit/pdf-write.ts have no such limit, and their time limit was not looked at.
 
+### 301-the-switch-between-simple-and-advanced-is-easier · The switch between simple and advanced is easier to see
+
+Pedro, 30 December 2026: "One thing to think about later is how to make the advanced/simple toggle more evident, but I can't think of something now and it isn't urgent without adding more complexity to the screens". In the drawing of poster it stands in the menu (`design/tries/apps/`). Not urgent, and it may not add to the screens.
+
 ## Done
+
+### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
+
+Found by DM-2. The end of "What stays on your device" says: "Careful: that also deletes what you saved in my other apps at this address, such as groove." At https://hikite.org/ no other app stands, so it is not true there.
+
+The conductor passed on Pedro's answer of 30 December 2026: "Take the sentence out". DM-2 did not take a promise off the page on a message of another session, so it is a part of its own. No new words come in its place.
+
+The words stand in `src/privacy.html` and in `tests/privacy.test.mjs`. The page promises a new date for a new text.
+
+DM-3 (30 December 2026): the sentence is out of the page and of its test, no other word changed, and the page has the date 30 December 2026. Pedro's answer came to this row by the conductor, from the chat of the planner (12:13 UTC): "Take the sentence out".
 
 ### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
 

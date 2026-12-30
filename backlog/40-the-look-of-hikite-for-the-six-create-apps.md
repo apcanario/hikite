@@ -5,10 +5,10 @@ size: M
 state: waiting
 blocked_by: []
 touches:
-needs_pedro: his words to the proposal of poster, video, fonts and chords (design/tries/apps/), app by app
+needs_pedro:
 place:
 model:
-done_when: groove, poster, video, fonts, chords and escape stand in the look of the door, each as he approved it
+done_when: poster, video, fonts and chords are live with the theme of hikite, each as he approved it
 claim:
 ---
 
@@ -18,10 +18,4 @@ Later, and only on Pedro's word. First groove, by its approved pictures (design/
 
 30 December 2026: groove and escape are approved. All screens of poster, video, fonts and chords stand in `design/tries/apps/` (HK-41), one design for each. Its README has the place of each function.
 
-## For Pedro
-Device: phone or computer.
-App: Claude, the conversation of the design agent (HK-41).
-Button: open proposal-one-file.html, the strip at the top goes from app to app.
-Paste: for each app "Yes to poster", or what is wrong in it.
-You see: the drawing of that app moves to design/approved/.
-Minutes: 5
+30 December 2026, 14:17 UTC, his yes to all four: "Build and deploy them all, they look great and you can learn from your mistakes". The build is work in the four app repos, one row each; the planner has the order.

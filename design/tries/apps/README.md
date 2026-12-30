@@ -7,6 +7,8 @@
 One app, two themes: poster is `rstr`, video is `vdo`, fonts is `fnt`, chords is `rdr` (`create/<id>/tool.json`). Nothing was changed in those repos.
 **His second words, the same day:** "Yes, draw all the other screens, video first. For things that have horizontal scrolling, ro make it clear, lets add a square with an arrow, and then another when they start scrolling." Done: `lane` in `kit.js`, one time for all rows. The square at the right says that there is more, the one at the left comes when the row has moved, and a press on one goes on. It has an arrow and no chevron, for the chevron is the pull of a door.
 
+**Approved, all four, 30 December 2026, 14:17 UTC:** "Build and deploy them all, they look great and you can learn from your mistakes".
+
 The four stand in one folder and one file, and not in a folder each: they share one frame, so a change of a row is a change for all.
 
 ## The idea of each
