@@ -51,7 +51,7 @@ async function make({ goal, leaves, off, step }: Job<TextSource>): Promise<Resul
 
 pagesPage<TextSource>({
   id: 'pdf-to-text', accept: 'application/pdf,.pdf', many: false, engines: ['pdfjs'], result: resultPage,
-  words: { choose: 'Choose a PDF', more: 'Another file', hint: 'Give a PDF from this device. Only its text comes out: the layout is lost. It stays on your device.', working: goal => `Writing the ${NAME[goal as Kind]}. It is opened once, to check it. The PDF stays as it is.` },
+  words: { choose: 'Choose a PDF', more: 'Another file', hint: 'Give a PDF. The layout is lost: only text comes out. It stays on your device.', working: goal => `Writing the ${NAME[goal as Kind]}. It is opened once, to check it. The PDF stays as it is.` },
   goals: ([DOCX, 'text/plain', 'text/markdown'] as const).map(value => ({ value, name: NAME[value] })),
   read,
   about: (goal, leaves) => about(goal as Kind, facts(leaves)),

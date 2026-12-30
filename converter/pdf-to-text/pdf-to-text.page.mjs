@@ -18,7 +18,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
 
   test('DOCX, TXT and Markdown: the text in the order of reading, said before the start that the layout is lost, and nothing leaves the device', async ({ browser }) => {
     const t = await open(browser), n = t.asked.length;
-    await expect(t.note).toContainText('the layout is lost');
+    await expect(t.note).toContainText('layout is lost');
     for (const [goal, file] of [['DOCX', 'columns.docx'], ['TXT', 'columns.txt'], ['Markdown', 'columns.md']]) {
       await t.give('columns.pdf'); await t.at('ready'); await t.goal(goal);
       await expect(t.note).toContainText('Only the text comes out, the layout is lost.');
