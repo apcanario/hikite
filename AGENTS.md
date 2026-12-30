@@ -35,7 +35,7 @@ The text above this heading belongs to the shared process (toolkit `template/`).
 3. Its markup is that of armory (`data-part`, `lib/<part>.json`), and it links `./look.css`. `npm run look` makes that file from the parts that the page names. No colour and no font stands in a tool: names `--a-...` (`front/README.md`).
 4. It imports from its own folder, `kit/` and `lib/` only. An engine comes with the first use (`await import`), never with the page. It stands in a folder of its own that `load` names.
 5. Look inside each engine for its licence before it comes in: a package can say MIT and hold LGPL. AGPL never comes into this repo.
-6. The build writes `noindex` into its page (`tools/noindex.mjs`), until item 26. No `robots.txt` comes in: a machine that may not read a page does not see the `noindex`.
+6. The build writes the tags of a link into its page, from its title and its description (`tools/share.mjs`), with its one address for search machines, and puts the page into `sitemap.xml`. The site is open to search machines (Pedro, 30 December 2026).
 7. A line in `docs/CHANGELOG.md`. You change no other tool, no home and no list: its `tool.json` turns it on (`kit/README.md`).
 8. A new converter is then found in the home of the converter and by the search, with no change of a number in `tests/page.spec.mjs`. It does not come onto the converter door of hikiteOS: that door is one list, `LINES.converter` in `kit/planned.ts`, after the approved picture.
 

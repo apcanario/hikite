@@ -12,6 +12,16 @@ test('the manifest can be installed', () => {
   for (const icon of m.icons) expect(existsSync(at(`public/${icon.src}`)), icon.src).toBe(true);
 });
 
+test('each home has the logo in every size, and the maskable one is a drawing of its own', () => {
+  const m = JSON.parse(read('public/manifest.webmanifest'));
+  expect(m.icons.filter(i => i.purpose === 'maskable').map(i => i.src)).toEqual(['icon-maskable-512.png']);
+  for (const page of ['index.html', 'converter.html', 'editor.html', 'create.html', 'info.html', 'src/privacy.html'])
+    for (const file of ['favicon.ico', 'icon.svg', 'apple-touch-icon.png']) {
+      expect(read(page), page).toContain(`href="/${file}"`);
+      expect(existsSync(at(`public/${file}`)), file).toBe(true);
+    }
+});
+
 test('the page links the manifest and registers the offline shell', () => {
   expect(read('index.html')).toMatch(/rel="manifest"/);
   expect(read('src/main.ts')).toMatch(/^offline\(\);$/m);
