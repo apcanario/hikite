@@ -205,7 +205,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
   test('the editor shows "Join and split" too, and the next step goes on with the new file', async ({ browser }) => {
     const t = await open(browser);
     await t.page.evaluate(() => localStorage.setItem('hikite.closed', '{"free":true}'));
-    await t.page.goto(`${site.origin}/editor.html#pdf`, { waitUntil: 'networkidle' });
+    await t.page.goto(`${site.origin}/editor.html#pdf`);
     await t.page.getByRole('link', { name: 'Join and split' }).click();
     await expect(t.page).toHaveURL(/\/join-pdf\/$/);
     await t.give('sums.pdf'); await t.at('ready'); await t.work();

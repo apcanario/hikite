@@ -1,7 +1,7 @@
 // The pull of the doors in the built pages, in Chromium: a small square with a line chevron, drawn one time in front/theme.css. tests/page.spec.mjs gives it what all pages share.
 import { readFileSync, readdirSync } from 'node:fs';
 
-export default ({ test, expect, serve, known }) => test.describe('the pull', () => {
+export default ({ test, expect, serve, known, visit }) => test.describe('the pull', () => {
   let site;
   test.beforeAll(async () => { site = await serve('dist'); });
   test.afterAll(() => site.close());
@@ -21,7 +21,7 @@ export default ({ test, expect, serve, known }) => test.describe('the pull', () 
     const context = await known(await browser.newContext(phone)), page = await context.newPage();
     for (const [width, height] of [[390, 844], [360, 740], [360, 560], [320, 640], [768, 1024], [360, 500], [844, 390]]) {
       await page.setViewportSize({ width, height });
-      await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
+      await visit(page, `${site.origin}/${home}.html`);
       const count = await page.locator('.doors [data-el="name"]').count();
       for (let i = 0; i < count; i++) {
         await page.locator('.doors [data-el="name"]').nth(i).evaluate(n => n.click()); // the open one is off for a press
@@ -45,7 +45,7 @@ export default ({ test, expect, serve, known }) => test.describe('the pull', () 
 
   for (const how of ['touch', 'mouse', 'keyboard']) test(`a door opens by its pull with ${how}, and the chevron of the strip on the other side turns`, async ({ browser }) => {
     const context = await known(await browser.newContext({ ...phone, hasTouch: how === 'touch' })), page = await context.newPage();
-    await page.goto(`${site.origin}/index.html`, { waitUntil: 'networkidle' });
+    await visit(page, `${site.origin}/index.html`);
     const editor = page.getByRole('button', { name: 'editor', exact: true }), [{ square }] = await strips(page);
     await expect(editor, 'the name for a screen reader, and that it is closed').toHaveAttribute('aria-expanded', 'false');
     if (how === 'touch') await page.touchscreen.tap(square.x + 16, square.y + 16);
@@ -59,7 +59,7 @@ export default ({ test, expect, serve, known }) => test.describe('the pull', () 
   for (const how of ['touch', 'mouse', 'keyboard']) test(`compare: the small square goes both ways, by ${how}`, async ({ browser }) => {
     const context = await known(await browser.newContext({ ...phone, hasTouch: how === 'touch' })), page = await context.newPage();
     page.on('filechooser', () => {});
-    await page.goto(`${site.origin}/pictures/`, { waitUntil: 'networkidle' });
+    await visit(page, `${site.origin}/pictures/`);
     await page.locator('#pick').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: readFileSync('converter/pictures/samples/photo.jpg') });
     await expect(page.locator('main')).toHaveAttribute('data-now', 'ready');
     await page.getByRole('radio', { name: 'PNG' }).click();
@@ -88,7 +88,7 @@ export default ({ test, expect, serve, known }) => test.describe('the pull', () 
   test('fill-pdf: what makes a text wider is a plain square with no chevron, beside the line of its box, with 44 px to press', async ({ browser }) => {
     const context = await known(await browser.newContext(phone)), page = await context.newPage();
     page.on('filechooser', () => {});
-    await page.goto(`${site.origin}/fill-pdf/`, { waitUntil: 'networkidle' });
+    await visit(page, `${site.origin}/fill-pdf/`);
     await page.locator('#pick').setInputFiles({ name: 'lines.pdf', mimeType: '', buffer: readFileSync('editor/fill-pdf/samples/lines.pdf') });
     await page.getByRole('button', { name: 'Text', exact: true }).click();
     const over = await page.locator('#over').boundingBox();
