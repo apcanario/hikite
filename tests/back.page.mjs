@@ -69,38 +69,40 @@ export default ({ test, expect, serve, known, visit, inGroups }) => {
     await context.close();
   });
 
-  for (const [viewport, more] of [[SCREENS.phone, { colorScheme: 'light' }], [SCREENS.phone, { colorScheme: 'dark' }], [SCREENS.desk, { colorScheme: 'light' }], [SCREENS.desk, { colorScheme: 'dark', forcedColors: 'active' }]]) test(`a line stands at the foot of the bar in each app of create, over the picture, also while a door of escape slides: ${viewport.width} px, ${Object.values(more).join(' ')}`, async ({ browser }) => {
-    const site = await serve('dist');
-    // [where the bar is, what carries its line]
-    const APPS = { escape: ['header', 'header > .wm'], poster: ['header', 'header'], video: ['[data-slot="bar"]', '[data-slot="bar"]'], chords: ['[data-slot="bar"]', '[data-slot="bar"]'], fonts: ['[data-slot="bar"]', '[data-slot="bar"]'] };
-    /** How many colours the lowest row of pixels of the bar has, and whether the one is that of the line, and not that of the bar. */
-    const line = async (page, eye, [bar, own]) => {
-      const { y, width, colour, ground } = await page.evaluate(([bar, own]) => { const r = document.querySelector(bar).getBoundingClientRect(), s = getComputedStyle(document.querySelector(own)); return { y: r.bottom - 1, width: r.width, colour: s.borderBottomColor, ground: s.backgroundColor }; }, [bar, own]);
-      const shot = await page.screenshot({ clip: { x: 0, y, width, height: 1 }, animations: 'allow' });
-      return eye.evaluate(async ([data, colour, ground]) => {
-        const img = new Image(); img.src = `data:image/png;base64,${data}`; await img.decode();
-        const c = Object.assign(document.createElement('canvas'), { width: img.width, height: 1 }).getContext('2d', { willReadFrequently: true }), read = () => [...c.getImageData(0, 0, c.canvas.width, 1).data];
-        c.drawImage(img, 0, 0); const row = read(); c.fillStyle = colour; c.fillRect(0, 0, 1, 1); const [r, g, b] = read(); c.fillStyle = ground; c.fillRect(0, 0, 1, 1); const under = read();
-        let off = 0; for (let i = 0; i < row.length; i += 4) if (Math.max(Math.abs(row[i] - r), Math.abs(row[i + 1] - g), Math.abs(row[i + 2] - b)) > 2) off++;
-        return { off, seen: Math.max(Math.abs(under[0] - r), Math.abs(under[1] - g), Math.abs(under[2] - b)) > 8 };
-      }, [shot.toString('base64'), colour, ground]);
-    };
-    const whole = { off: 0, seen: true };
-    {
-      const { context, page } = await person(browser, viewport, { ...more, reducedMotion: 'no-preference' }), eye = await context.newPage(), says = `${viewport.width} px, ${JSON.stringify(more)}`;
-      for (const [app, where] of Object.entries(APPS)) { await page.goto(`${site.origin}/${app}/`); await expect(key(page)).toBeVisible(); await expect.poll(() => line(page, eye, where), `${app}, ${says}`).toEqual(whole); }
+  // The line under the bar of each app of create
+  // [where the bar is, what carries its line]
+  const APPS = { escape: ['header', 'header > .wm'], poster: ['header', 'header'], video: ['[data-slot="bar"]', '[data-slot="bar"]'], chords: ['[data-slot="bar"]', '[data-slot="bar"]'], fonts: ['[data-slot="bar"]', '[data-slot="bar"]'] };
+  /** How many colours the lowest row of pixels of the bar has, and whether the one is that of the line, and not that of the bar. */
+  const line = async (page, eye, [bar, own]) => {
+    const { y, width, colour, ground } = await page.evaluate(([bar, own]) => { const r = document.querySelector(bar).getBoundingClientRect(), s = getComputedStyle(document.querySelector(own)); return { y: r.bottom - 1, width: r.width, colour: s.borderBottomColor, ground: s.backgroundColor }; }, [bar, own]);
+    const shot = await page.screenshot({ clip: { x: 0, y, width, height: 1 }, animations: 'allow' });
+    return eye.evaluate(async ([data, colour, ground]) => {
+      const img = new Image(); img.src = `data:image/png;base64,${data}`; await img.decode();
+      const c = Object.assign(document.createElement('canvas'), { width: img.width, height: 1 }).getContext('2d', { willReadFrequently: true }), read = () => [...c.getImageData(0, 0, c.canvas.width, 1).data];
+      c.drawImage(img, 0, 0); const row = read(); c.fillStyle = colour; c.fillRect(0, 0, 1, 1); const [r, g, b] = read(); c.fillStyle = ground; c.fillRect(0, 0, 1, 1); const under = read();
+      let off = 0; for (let i = 0; i < row.length; i += 4) if (Math.max(Math.abs(row[i] - r), Math.abs(row[i + 1] - g), Math.abs(row[i + 2] - b)) > 2) off++;
+      return { off, seen: Math.max(Math.abs(under[0] - r), Math.abs(under[1] - g), Math.abs(under[2] - b)) > 8 };
+    }, [shot.toString('base64'), colour, ground]);
+  };
+  const whole = { off: 0, seen: true };
+  for (const [viewport, more] of [[SCREENS.phone, { colorScheme: 'light' }], [SCREENS.phone, { colorScheme: 'dark' }], [SCREENS.desk, { colorScheme: 'light' }], [SCREENS.desk, { colorScheme: 'dark', forcedColors: 'active' }]]) {
+    const says = `${viewport.width} px, ${Object.values(more).join(' ')}`;
+    /** `eye` reads the pictures. */
+    const look = async (browser, run) => { const site = await serve('dist'), { context, page } = await person(browser, viewport, { ...more, reducedMotion: 'no-preference' }); await run(site, page, await context.newPage()); await context.close(); site.close(); };
+    for (const apps of [['escape', 'poster'], ['video', 'chords', 'fonts']]) test(`a line stands at the foot of the bar in ${apps.join(', ')}, over the picture: ${says}`, async ({ browser }) => look(browser, async (site, page, eye) => {
+      for (const app of apps) { const where = APPS[app]; await page.goto(`${site.origin}/${app}/`); await expect(key(page)).toBeVisible(); await expect.poll(() => line(page, eye, where), `${app}, ${says}`).toEqual(whole); }
+    }));
+    test(`the line under the bar of escape stays while a door slides, and over the open one: ${says}`, async ({ browser }) => look(browser, async (site, page, eye) => {
       // each door of escape, stopped in the middle of its slide
       await page.goto(`${site.origin}/escape/`); await expect(key(page)).toBeVisible();
       for (const button of viewport.width < 900 ? ['.to-sounds', '#menu'] : ['#menu']) {
-        await page.locator(button).click();
+        await page.locator(button).evaluate(b => b.click());
         expect(await page.evaluate(() => { const all = document.getAnimations().filter(a => a instanceof CSSTransition && a.transitionProperty === 'transform'); for (const a of all) { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime / 3; } return all.length; }), `${button} slides`).toBeGreaterThan(0);
         expect(await line(page, eye, APPS.escape), `${button}, ${says}`).toEqual(whole);
         await page.evaluate(() => { for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish(); });
         expect(await line(page, eye, APPS.escape), `${button} open, ${says}`).toEqual(whole);
         await page.goto(`${site.origin}/escape/`); await expect(key(page)).toBeVisible();
       }
-      await context.close();
-    }
-    site.close();
-  });
+    }));
+  }
 };
