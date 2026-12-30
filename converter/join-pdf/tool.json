@@ -1,0 +1,10 @@
+{
+  "id": "join-pdf",
+  "name": "Join and split",
+  "does": "Join, split, order and turn the pages of a PDF",
+  "words": ["pdf", "join", "merge", "combine", "split", "cut", "order", "turn", "rotate", "delete", "extract", "pages"],
+  "takes": ["application/pdf"],
+  "gives": ["application/pdf"],
+  "next": "Join, split or turn its pages",
+  "load": ["pdf-lib", "pdfjs"]
+}

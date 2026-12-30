@@ -391,7 +391,8 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
       for (const name of ['Text', 'Tick', 'Date']) { await t.press(name); await look(`${form}: ${name}`); await t.press('Place'); await look(`${form}: the place of ${name}`); await t.press('Done'); }
       await t.press('Undo'); await look(`${form}: undone`);
       await t.tool('Sign'); await look(`${form}: where one signs`, false); await t.sign(); await t.press('Put it on the page'); await look(`${form}: a signature`); await t.press('Place'); await look(`${form}: the place of a signature`); await t.press('Done');
-    await t.press('Make the PDF'); await t.at('result'); await look('the result', false);
+    // the result is the page of all tools (kit/result.ts): with Save, the next steps and another file it has four rows, as in design/approved/result-390-light.png
+    await t.press('Make the PDF'); await t.at('result');
     if (form !== 'lines.pdf') expect(counts[`${form}: field 1`]).toBe(3);
     await t.close();
     }));

@@ -16,6 +16,8 @@ claim:
 
 Found in HK-43. The page info stands with approved lines only: those of the homes, the copyright and the licences. Proposed words stand in the pull request of HK-43, under The words.
 
+HK-08 (29 December 2026): the proposed words are not in the page. **Pedro has not read this**, and each merge publishes. With his yes they go in by a row of their own.
+
 ## For Pedro
 Device: phone or computer.
 App: Claude, the conversation of the planner.
