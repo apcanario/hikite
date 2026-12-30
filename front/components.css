@@ -38,12 +38,12 @@ i { font-style: normal; pointer-events: none; }
 .slide[aria-checked="true"] > .slot { background: var(--word); border-color: var(--word); } .slide[aria-checked="true"] > .slot::before { inset-inline-start: 24px; border-color: var(--big); }
 @media (hover: hover) { .slide:hover { background: var(--field); } } .slide:active { background: color-mix(in srgb, var(--word) 22%, var(--around)); } .slide:disabled { color: color-mix(in srgb, var(--word) 45%, var(--around)); cursor: default; } .slide:disabled > .slot { opacity: .45; }
 
-/* Slider: a line, and the pull on it. So far it is thick */
+/* Slider: a line, and a small plain square on it. So far it is thick. The chevron of the pull is only for a door. One presses the whole height of the rail, 56 px */
 .level { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0 12px; } .level > output { font: 400 18px/1.2 var(--mono); }
-.rail { --way: to right; width: 100%; height: 56px; margin: 0; -webkit-appearance: none; appearance: none; cursor: ew-resize; background: linear-gradient(var(--way), var(--word) calc(9px + var(--at) * (100% - 18px)), transparent 0) 50% 50% / 100% 5px no-repeat, linear-gradient(var(--soft) 0 0) 50% 50% / 100% 1px no-repeat; }
+.rail { --way: to right; --thumb: 22px; width: 100%; height: 56px; margin: 0; -webkit-appearance: none; appearance: none; cursor: ew-resize; background: linear-gradient(var(--way), var(--word) calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb))), transparent 0) 50% 50% / 100% 5px no-repeat, linear-gradient(var(--soft) 0 0) 50% 50% / 100% 1px no-repeat; }
 .rail:dir(rtl) { --way: to left; }
-.rail::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 40px; border: 1px solid var(--word); border-radius: 0; background: linear-gradient(var(--tone) 0 0) 50% 50% / 6px 28px no-repeat var(--big); }
-.rail::-moz-range-thumb { width: 18px; height: 40px; border: 1px solid var(--word); border-radius: 0; background: linear-gradient(var(--tone) 0 0) 50% 50% / 6px 28px no-repeat var(--big); }
+.rail::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 1px solid var(--word); border-radius: 0; background: var(--big); }
+.rail::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 1px solid var(--word); border-radius: 0; background: var(--big); }
 .rail:active::-webkit-slider-thumb { background: var(--word); } .rail:active::-moz-range-thumb { background: var(--word); } .rail:disabled { opacity: .4; cursor: default; } .rail:focus-visible { outline-offset: 0; }
 
 /* Tabs: the chosen one is of one piece with the leaf below it */
