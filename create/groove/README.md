@@ -11,7 +11,7 @@ One app, two themes. The app is `apcanario/groovebox`: its sound, its engine, it
 | `build.js` | `over`: the sheets of the app stay under these, in a layer, so what no line here names works too |
 | `groove.page.mjs` | the tests of the built page |
 
-`npm run apps` builds it into `.apps/groove/`, `npm run page-create` tests it, `node design/tries/apps/check/built.mjs groove <folder>` puts it beside its approved picture. A change of the app: `node tools/apps.mjs --take groovebox`, the tests, a pull request.
+`npm run apps` builds it into `.apps/groove/`, `npm run page-create` tests it, `node design/tries/apps/check/built.mjs groove <folder>` puts it beside its approved picture; so it looked when it went live: `design/tries/os/pictures/groove-built-390.jpg`, `-1024` and `-1440` (at 1024 there is no approved picture, only the older drawing). A change of the app: `node tools/apps.mjs --take groovebox`, the tests, a pull request.
 
 ## What is saved
 All under `hikite.groove`: the songs that a person plays or changes, with the moves of the last recording of each (IndexedDB), and the settings: Simple or Advanced, movement, which vibes came at the last starts. An MP3 is not kept. What one saved in the app at its own address stays there.

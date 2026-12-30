@@ -26,7 +26,7 @@ export default ({ test, expect, serve }) => test.describe('create/groove', () =>
   test('phone, with movement: the rows of the drawing, and each key does its work', async ({ browser }) => {
     const t = await open(browser, PHONE, MOVES), { page } = t, rows = [];
     for (const s of ['.hdr', '.vibectl', '.nowlist', '.secs', '.top', '.tabs', '.droprow']) rows.push(await box(page, s));
-    for (const [i, r] of rows.entries()) { expect([r.x, r.w]).toEqual([0, 390]); if (i) expect(Math.abs(r.y - rows[i - 1].end), `row ${i} meets the one over it`).toBeLessThanOrEqual(1); } expect(rows.at(-1).end).toBe(844);
+    for (const [i, r] of rows.entries()) { expect([r.x, r.w]).toEqual([0, 390]); if (i) expect(Math.abs(r.y - rows[i - 1].end), `row ${i} meets the one over it`).toBeLessThanOrEqual(1); } expect(rows.at(-1).end).toBe(844); expect((await box(page, '.hdr a')).end, 'the way back ends at the line of the bar').toBeGreaterThanOrEqual(rows[0].end - 1);
     await expect(page.locator('#play')).toHaveAccessibleName('Play'); await page.locator('#play').click(); await expect.poll(() => engine(page, 'e.running')).toBe(true); await expect.poll(() => engine(page, 'e.position().playing')).toBe(true);
     await expect(page.locator('.sec.playing'), 'the name of the section that plays stays').toHaveAttribute('data-says', 'Groove');
     // one line through all lanes: at the same place in each
