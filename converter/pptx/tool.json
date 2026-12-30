@@ -1,0 +1,9 @@
+{
+  "id": "pptx",
+  "name": "PowerPoint to PDF and more",
+  "does": "A PPTX as a PDF, a web page, Markdown or plain text",
+  "words": ["powerpoint", "pptx", "presentation", "slides", "deck", "pdf", "html", "web page", "markdown", "md", "txt", "text", "convert"],
+  "takes": ["application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+  "gives": ["application/pdf", "text/html", "text/markdown", "text/plain"],
+  "load": ["pdfmake", "pdfjs"]
+}

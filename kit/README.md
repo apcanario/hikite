@@ -45,7 +45,7 @@ One for the homes and for each tool: the way back, the name, the search, and one
 `last.ts`. The recent files, in the menu: seen only when there is one. The homes write the file that they give to a tool. A tool calls `remember('<its id>', '<name of the file or the work>')` for a file that a person opens in the tool itself, or a work that is saved. The newest stands first, twelve at the most, and a press opens the tool. The X of a line calls `forget(tool, name)`: the name goes from the device, until it is opened again. The key is `hikite.last`, a list of `{ tool, name, at }`: names only, no content. The name stays on the device, and the page about privacy says so. `hikite.closed` holds `{ free: true }` when the pop-up of the first opening was closed.
 
 ## Tests of the built page
-`tests/page.spec.mjs` finds `<id>.page.mjs` and gives it `{ test, expect, serve, room, longer, shorter, visit, buildTools }`. Two tests run at the same time, on a machine with 2 cores: the check has 5 minutes for all of them.
+`tests/page.spec.mjs` finds `<id>.page.mjs` and gives it `{ test, expect, serve, room, longer, shorter, visit, buildTools }`. Two tests run at the same time, on a machine with 2 cores: the check has 5 minutes for all of them. A check that walks through all tools takes them in groups of four (`inGroups`): a test that takes them all grows with each tool, and goes over its time.
 - **Each test has its own** context, and with it its own store and offline shell; `serve` takes a free port. A file that a test writes has a folder of its own.
 - **Wait for a sign,** never for a time and never for `networkidle`: that is half a second for each page. `visit(page, url)` opens a page and waits until it stands; with no address it loads it again. `networkidle` stays only where a test asks what the network or the offline shell did.
 - **One way through the screens** at each size: `longer(page)` makes the words longer, `shorter(page)` puts them back, so that nothing is made twice.
@@ -80,7 +80,8 @@ page.hide(); // when the next file comes
 
 ## Documents
 What the tools for documents share. One reads a file into a text, others write it.
-- `doc.ts`: the text: headings, paragraphs, lists, tables, pictures, notes. `letters` and `missing` count what a new file does not have.
+- `doc.ts`: the text: headings, paragraphs, lists, tables, pictures, notes, and blocks of code (`pre`). `letters` and `missing` count what a new file does not have.
+- `doc-write.ts`: that text as HTML, Markdown, plain text and a book (EPUB). `doc-check.ts`: opens a new file by another reader: all letters and all pictures must be there. `doc-picture.ts`: opens the pictures of a document, in a worker. `converter/docx/`, `converter/markdown/` and `converter/pptx/` use them.
 - `pdf-write.ts`: that text as a PDF, by pdfmake. `writePdf(doc, await loadPdfEngine(), devicePen())` in a worker (`pdf-engine.ts`); a test gives a pen of its own. A word with a letter that Liberation Sans does not have, and all that is read from right to left, is a picture made with the letters of the device, with the word itself unseen under it (`pdf-blank.ts`), so it is found and copied. `foreign` says which letters these are: tell a person before the work.
 - `Pdf.holds()` of `pdf-read.ts` gives the words and the pictures of a PDF, for the check.
 - `zip-read.ts` opens a ZIP of a stranger with a limit on what comes out; `xml.ts` reads and writes XML in a worker, and refuses what can grow.

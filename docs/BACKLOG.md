@@ -57,14 +57,6 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a gradient becomes a picture; SVG to EPS crashes when a picture is inside; AI works only when it was saved with the PDF option. Open: its own page, or behind the same page as the others. Pedro makes the empty repo when this item starts; ask him then.
 
-### 14-pptx-out-pdf-html-markdown-txt · PPTX out: PDF, HTML, Markdown, TXT (M · blocked by 13-docx-out-pdf-html-markdown-txt-epub)
-
-docs/decisions/0002 has the three faults and their repairs. Dates, footers and slide numbers are left out.
-
-### 15-markdown-html-and-txt · Markdown, HTML and TXT (S · blocked by 13-docx-out-pdf-html-markdown-txt-epub)
-
-The same PDF writer as DOCX. HTML from a stranger is shown with no script.
-
 ### 16-epub-and-mobi · EPUB and MOBI (M · blocked by 15-markdown-html-and-txt)
 
 @prose-reader/mobi-to-epub (MIT), tested on 28 December with an old MOBI and an AZW3 made by calibre. A book with copy protection is refused in plain words. Nothing writes MOBI: say that Kindle takes EPUB.
@@ -452,6 +444,22 @@ Minutes: 5
 
 `dots()` in `converter/svg/file.ts` keeps each side at 1 dot or more and at 8,192 or less. A drawing of 1,000,000 to 1 then gets another shape than it has, with no word about it. Found by the review of HK-11.
 
+### 240-a-saved-page-of-a-site-its-text-alone-without-me · A saved page of a site: its text alone, without menus and side parts (S)
+
+Found in HK-15. A saved page of Wikipedia gives all its words, the menus too, before the first heading. An idea, not asked for.
+
+### 241-the-head-of-a-table-is-not-bold-in-a-pdf · The head of a table is not bold in a PDF (S)
+
+Found in HK-15 by eye. `kit/pdf-write.ts` sets bold on the cell, and each word sets its own over it. Both document tools have it.
+
+### 242-the-docx-writer-of-the-converter-of-markdown-goe · The DOCX writer of the converter of Markdown goes to kit/ (S)
+
+Found in HK-15. `converter/markdown/docx.ts` writes headings, lists, tables, pictures, notes and links. `converter/pdf-to-text/write.ts` has a small one of its own.
+
+### 243-a-docx-from-markdown-opened-in-microsoft-word · A DOCX from Markdown opened in Microsoft Word (S)
+
+Found in HK-15. Only LibreOffice and our own reader opened them.
+
 ### 250-converter-the-name-documents-breaks-over-two-lin · converter: the name documents breaks over two lines on a phone when its door is open (S)
 
 Found by HK-51, and it was so before it: at 390 px the open door "documents" in converter.html shows "document" and "s" under it. The test "the homes fit the window" looks only at the door that is open first, "pictures". With one line for the name, the lines under it get 37 px back: at 390 by 700 px that door scrolls a little since its tools have lines there.
@@ -460,9 +468,53 @@ Found by HK-51, and it was so before it: at 390 px the open door "documents" in 
 
 Found by HK-51 by hand, and it was so before it: when only the letters are made two times as large, not the whole page, the name "converter" runs under the next door at 1440 px. The zoom of the browser to 200 percent is right: there the page of the phone comes. On a phone the name breaks and nothing is cut.
 
+### 255-a-real-deck-of-an-office-through-the-converter · A real deck of an office through the converter of PPTX (S)
+
+Found in HK-14. The three files of the test of 28 December are not in this repo; public files of Apache POI stand for them. No phone, no Safari. A real deck does not come into this repo.
+
+### 256-pictures-inside-a-diagram · The pictures inside a diagram of a PPTX (S)
+
+Found in HK-14. The words of a diagram come as a list; its pictures stay out, and the page says so.
+
+### 257-a-pptx-with-other-prefixes · A PPTX that names its XML with other prefixes (S)
+
+Found in HK-14. PowerPoint, LibreOffice, POI and python-pptx use the usual ones. Another writer of files might not: today hikite then says that the file is no presentation.
+
+### 258-pptx-what-the-review-of-hk-14-left · PPTX: what the review of HK-14 left (S)
+
+Points 8, 11 and 12 of the review.
+
+- A group that is scaled (`chExt` against `ext`) is put into rows in its own measure: a group made 10 times larger gave the lower box before the upper one (`converter/pptx/read.ts`, `p:grpSp`).
+- "Slide 7 of ten" keeps its number when the field of the slide number stands among other words, while the list of what is lost says that slide numbers are lost.
+- In Markdown two lists side by side have only an empty line between them, so by the rules of Markdown they join into one list. Seen in the source, not rendered (`kit/doc-write.ts`).
+
 ### 275-toolkit-the-types-of-the-part-stage-are-wrong · Toolkit: the types of the part stage are wrong (S)
 
 Found in HK-52. The newer armory ships types made from its contracts. For `stage`, `stage.js` exports `show(el, one)` and the types do not name it; `lays(work, view)` is typed with two `DOMRect`, and the library gives the two elements. hikite has its own declaration in `editor/fill-pdf/stage.d.ts` and two casts in `editor/fill-pdf/main.ts`.
+
+### 280-the-test-of-the-converter-door-grows-with-each-tool · The test of the converter door searches for each tool, so it grows with each one (S)
+
+Seen in HK-53: `tests/page.spec.mjs`, "the door of the converter in hikiteOS", types each tool of the converter into the search, and picks each format, in one test: 9.7 s of 30 on a machine of four cores with 11 converters. The tests of all tools run in groups of four since HK-53 (`inGroups`); this one does not yet.
+
+### 285-the-alignment-of-the-columns-of-a-table-stays · The alignment of the columns of a table stays (S)
+
+Found in the review of HK-15. Today the words stand at the start, and "Lost" says it. kit/doc.ts has no place for the alignment.
+
+### 286-front-matter-with-a-comment-or-a-key-of-two-word · Front matter with a comment or a key of two words (S)
+
+Found in the review of HK-15. A comment line, or a key of two words, makes the block no front matter, and it comes out as text. A text that begins with a rule and then 'Note: ...' is taken for front matter.
+
+### 287-a-list-in-a-quote-has-no-indent-in-the-docx-of-m · A list in a quote has no indent in the DOCX of Markdown (S)
+
+Found in the review of HK-15: converter/markdown/docx.ts.
+
+### 288-a-very-long-word-or-paragraph-takes-very-long-to · A very long word or paragraph takes very long to a PDF (S)
+
+Found in the review and the repairs of HK-15. kit/pdf-write.ts and pdfmake: the time grows with the square of one paragraph. The tool of Markdown stops after two minutes.
+
+### 289-docx-and-pptx-the-limit-for-a-pdf-that-a-phone-h · DOCX and PPTX: the limit for a PDF that a phone holds (S)
+
+HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB of memory for 1,000 letters. The other tools on kit/pdf-write.ts have no such limit, and their time limit was not looked at.
 
 ## Done
 
@@ -627,6 +679,18 @@ HK-18 (30 December 2026): `converter/tables/`. The reader and the writer are our
 ### 17-pdf-to-text-docx-txt-markdown · PDF to text: DOCX, TXT, Markdown (S · blocked by 08-pdf-pages-in-and-out · closed 2026-12-30)
 
 Text only, on purpose. A scan has no text: say so.
+
+### 15-markdown-html-and-txt · Markdown, HTML and TXT (S · blocked by 13-docx-out-pdf-html-markdown-txt-epub · closed 2026-12-30)
+
+The same PDF writer as DOCX. HTML from a stranger is shown with no script.
+
+HK-15 (30 December 2026): `converter/markdown/`. One reader of HTML for both formats (parse5, after markdown-it for Markdown); the writers of 13 are in `kit/` now (`doc-write.ts`, `doc-check.ts`, `doc-picture.ts`). The DOCX writer is in the folder of the tool. Real texts: two READMEs, two pages of MIT packages (a saved page of Wikipedia was tried by hand, outside the repo), two pages of LibreOffice. No file of Microsoft Word, no phone, no Safari. What is left: 240 to 243.
+
+After a blind review (HK-15, 30 December 2026): the repairs are in `converter/markdown/review.test.ts`, one test for each finding. Left: 285 to 289.
+
+### 14-pptx-out-pdf-html-markdown-txt · PPTX out: PDF, HTML, Markdown, TXT (M · blocked by 13-docx-out-pdf-html-markdown-txt-epub · closed 2026-12-30)
+
+docs/decisions/0002 has the three faults and their repairs. Dates, footers and slide numbers are left out.
 
 ### 13-docx-out-pdf-html-markdown-txt-epub · DOCX out: PDF, HTML, Markdown, TXT, EPUB (M · blocked by 07-the-result-page · closed 2026-12-30)
 

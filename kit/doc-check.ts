@@ -1,10 +1,13 @@
 // The new file is opened again before a person hears "done": by a reader that did not write it. All words must be there, and all pictures.
-import { letters, missing } from '../../kit/doc.ts';
-import { openPdf } from '../../kit/pdf-read.ts';
-import { unzip } from '../../kit/zip.ts';
-import type { Goal } from './words.ts';
-import type { Must } from './work.ts';
-import { markdownHolds, type Holds } from './write.ts';
+import { letters, missing } from './doc.ts';
+import { openPdf } from './pdf-read.ts';
+import { unzip } from './zip.ts';
+import { markdownHolds, type Holds } from './doc-write.ts';
+
+/** What the tools for documents can write. A tool offers all of these or some. */
+export type Written = 'application/pdf' | 'text/html' | 'text/markdown' | 'text/plain' | 'application/epub+zip';
+/** What the new file must hold. */
+export interface Must { letters: Map<string, number>; pictures: number }
 
 /** What a page of HTML shows, and only when nothing in it can start or load. */
 function pageHolds(text: string, type: 'text/html' | 'application/xhtml+xml', src: (at: string) => boolean): Holds | null {
@@ -14,7 +17,7 @@ function pageHolds(text: string, type: 'text/html' | 'application/xhtml+xml', sr
   const pictures = [...page.images];
   return pictures.every(i => src(i.getAttribute('src') ?? '')) ? { words: page.body.textContent ?? '', pictures: pictures.length } : null;
 }
-async function holds(made: Blob, to: Goal, off: AbortSignal): Promise<(Holds & { pages?: number }) | null> {
+async function holds(made: Blob, to: Written, off: AbortSignal): Promise<(Holds & { pages?: number }) | null> {
   if (to === 'text/plain') return { words: await made.text(), pictures: 0 };
   if (to === 'text/markdown') return markdownHolds(made);
   if (to === 'text/html') return pageHolds(await made.text(), to, at => /^data:image\/(png|jpeg);base64,./.test(at));
@@ -27,7 +30,7 @@ async function holds(made: Blob, to: Goal, off: AbortSignal): Promise<(Holds & {
   try { return { ...await pdf.holds(off), pages: pdf.pages.length }; } finally { pdf.close(); }
 }
 /** null: it is not right. `pages`: of a PDF. */
-export async function check(made: Blob, to: Goal, must: Must, off: AbortSignal): Promise<{ pages?: number } | null> {
+export async function check(made: Blob, to: Written, must: Must, off: AbortSignal): Promise<{ pages?: number } | null> {
   const is = await holds(made, to, off).catch(e => { if (off.aborted) throw e; return null; });
   return is && is.pictures >= must.pictures && !missing(must.letters, letters(is.words)) ? { pages: is.pages } : null;
 }

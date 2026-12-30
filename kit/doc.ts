@@ -4,7 +4,7 @@ export type Inline = ({ is: 'text'; text: string } & Look) | { is: 'break' } | {
 /** `cols`, `rows`: how many cells of the grid it takes. */
 export interface Cell { blocks: Block[]; cols: number; rows: number }
 export type Block =
-  | { is: 'heading'; level: number; text: Inline[] } | { is: 'text'; text: Inline[] } | { is: 'quote'; blocks: Block[] }
+  | { is: 'heading'; level: number; text: Inline[] } | { is: 'text'; text: Inline[]; /** Code as it stands: each space and each line counts. */ pre?: true; lang?: string } | { is: 'quote'; blocks: Block[] }
   | { is: 'list'; ordered: boolean; start?: number; items: Block[][] } | { is: 'table'; head: number; rows: Cell[][] } | { is: 'rule' };
 /** `width`, `height`: dots. */
 export interface Picture { data: Blob; type: 'image/jpeg' | 'image/png'; width: number; height: number }
@@ -34,17 +34,23 @@ export function letters(text: string, only = /[^\p{Z}\p{C}]/u): Map<string, numb
 }
 /** How many letters of `must` are not in `is`. */
 export const missing = (must: Map<string, number>, is: Map<string, number>) => [...must].reduce((n, [c, many]) => n + Math.max(0, many - (is.get(c) ?? 0)), 0);
-/** A table as a full grid: of a cell that takes more places, the others say so. */
+/** The most places of a grid. A small file can claim billions of them; a real table of 5,000 rows and 30 columns has 150,000. */
+const PLACES = 400_000;
+/** A table as a full grid: of a cell that takes more places, the others say so. A RangeError: it is too large. */
 export function grid(rows: Cell[][]): ({ cell: Cell; first: boolean } | null)[][] {
+  let taken = 0;
   const out: ({ cell: Cell; first: boolean } | null)[][] = rows.map(() => []);
   for (const [y, row] of rows.entries()) {
     let x = 0;
     for (const cell of row) {
       while (out[y]![x]) x++;
-      for (let v = y; v < Math.min(rows.length, y + cell.rows); v++) for (let u = x; u < x + cell.cols; u++) out[v]![u] ??= { cell, first: v === y && u === x };
+      const end = Math.min(rows.length, y + cell.rows);
+      if ((taken += (end - y) * cell.cols) > PLACES) throw new RangeError('a table too large');
+      for (let v = y; v < end; v++) for (let u = x; u < x + cell.cols; u++) out[v]![u] ??= { cell, first: v === y && u === x };
       x += cell.cols;
     }
   }
-  const wide = Math.max(0, ...out.map(r => r.length));
+  const wide = out.reduce((most, r) => Math.max(most, r.length), 0);
+  if (wide * rows.length > PLACES) throw new RangeError('a table too large');
   return out.map(r => Array.from({ length: wide }, (_, i) => r[i] ?? null));
 }

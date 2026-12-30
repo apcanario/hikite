@@ -11,7 +11,7 @@ const NOINDEX = '<meta name="robots" content="noindex">';
 const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`);
 const APPS = ['esc', 'fnt', 'groovebox', 'rdr', 'rstr', 'vdo'];
 
-export default ({ test, expect, serve, planted }) => test.describe('the address /hikite/', () => {
+export default ({ test, expect, serve, planted, inGroups }) => test.describe('the address /hikite/', () => {
   let box, site, home;
   test.beforeAll(async () => {
     box = mkdtempSync(join(tmpdir(), 'hikite-address-'));
@@ -34,21 +34,37 @@ export default ({ test, expect, serve, planted }) => test.describe('the address 
   /** What a page asks for lies in /hikite/, and nothing goes out with it. */
   const onlyHere = asked => { for (const [method, url, sent] of asked) { expect(url).toMatch(new RegExp(`^(blob:${site.origin}/|data:|${home})`)); expect([method, sent], url).toEqual(['GET', 0]); } };
 
-  test('all pages open, all that they ask for is in the folder, and after the first visit they open with no network', async ({ browser }) => {
-    const t = await person(browser), pages = pagesIn('dist').filter(p => !PAIRS.includes(p)), words = {}, tools = pages.filter(p => p.includes('/'));
-    expect(tools.length, 'a tool is in the site').toBeGreaterThan(0);
-    expect(pagesIn('dist').length - pages.length, 'only the pages of the pairs are left out').toBe(PAIRS.length);
-    const at = async p => { await t.page.goto(home + p.replace(/(^|\/)index\.html$/, '$1'), { waitUntil: 'networkidle' }); return t.page.locator('body').innerText(); };
-    for (const p of pages) { words[p] = await at(p); expect(words[p].trim().length, p).toBeGreaterThan(20); }
-    onlyHere(t.asked);
-    expect(t.bad).toEqual([]);
-    // a new device, and one visit: the home, and each tool. That is enough for all pages
+  // All pages of the site, the tools in groups of a fixed size: a new tool makes no test longer than a full group takes.
+  const ALL = pagesIn('dist').filter(p => !PAIRS.includes(p)), HOME = ALL.filter(p => !p.includes('/'));
+  const FOLDERS = [...new Set(ALL.filter(p => p.includes('/')).map(p => p.slice(0, p.indexOf('/') + 1)))];
+  const bare = p => p.replace(/(^|\/)index\.html$/, '$1');
+
+  test('each page of the site is in one of the tests that follow, but for the pages of the pairs', () => {
+    expect(FOLDERS.length, 'a tool is in the site').toBeGreaterThan(0);
+    expect(pagesIn('dist').length - ALL.length, 'only the pages of the pairs are left out').toBe(PAIRS.length);
+  });
+
+  // The tool after a group is visited after it: a tool that takes away what another one has kept is found, also over the edge of a group. The pages of the home are read with each group: a tool that breaks them is found.
+  for (const [i, group] of inGroups(FOLDERS).entries()) test(`all pages of the home and of ${group.join(' ')} open, all that they ask for is in the folder, and after the first visit they open with no network`, async ({ browser }) => {
+    const pages = [...HOME, ...ALL.filter(p => group.some(f => p.startsWith(f)))], words = {};
+    const visits = [...new Set(['', ...group, FOLDERS[(4 * i + group.length) % FOLDERS.length]])];
+    // a new device, and one visit of each. That is enough for the pages
     const first = await person(browser);
-    for (const p of ['', ...tools.map(p => p.replace(/index\.html$/, ''))]) { await first.page.goto(home + p, { waitUntil: 'networkidle' }); await first.page.evaluate(() => navigator.serviceWorker.ready); await expect.poll(() => first.page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(`${home}${p}sw.js`); }
+    await Promise.all([
+      (async () => { for (const p of visits) { await first.page.goto(home + p, { waitUntil: 'networkidle' }); await first.page.evaluate(() => navigator.serviceWorker.ready); await expect.poll(() => first.page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(`${home}${p}sw.js`); } })(),
+      // meanwhile other devices read the words of each page with the network
+      ...[HOME, ...group.map(f => ALL.filter(p => p.startsWith(f)))].map(async some => {
+        const t = await person(browser);
+        for (const p of some) { await t.page.goto(home + bare(p), { waitUntil: 'networkidle' }); words[p] = await t.page.locator('body').innerText(); expect(words[p].trim().length, p).toBeGreaterThan(20); }
+        onlyHere(t.asked);
+        expect(t.bad).toEqual([]);
+        await t.context.close();
+      }),
+    ]);
     await first.offline();
-    for (const p of pages) { await first.page.goto(home + p.replace(/(^|\/)index\.html$/, '$1')); await expect.poll(() => first.page.locator('body').innerText(), `${p} with no network`).toBe(words[p]); }
+    for (const p of pages) { await first.page.goto(home + bare(p)); await expect.poll(() => first.page.locator('body').innerText(), `${p} with no network`).toBe(words[p]); }
     expect(first.bad).toEqual([]);
-    await t.context.close(); await first.context.close();
+    await first.context.close();
   });
 
   test('the first converter from the home to Save: the copy goes when the tool takes it, only the name stays, no file is sent; and again with no network', async ({ browser }) => {

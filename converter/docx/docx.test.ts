@@ -8,10 +8,10 @@ import { foreign, writePdf, type Engine, type Pen } from '../../kit/pdf-write.ts
 import { parse } from '../../kit/xml.ts';
 import { unzip } from '../../kit/zip.ts';
 import { docx, p, picture, png, t } from './samples/make.mjs';
-import { plainJpeg, sizeOf } from './picture.ts';
+import { plainJpeg, sizeOf } from '../../kit/doc-picture.ts';
 import { NoDocx, readDocx, type LookAt, type Read } from './read.ts';
 import { about, type Goal } from './words.ts';
-import { epub, html, markdown, markdownFile, markdownHolds, picturesIn, plain } from './write.ts';
+import { epub, html, markdown, markdownFile, markdownHolds, picturesIn, plain } from '../../kit/doc-write.ts';
 
 const NAMES = ['headings', 'lists', 'table', 'pictures', 'links', 'letter', 'letter-office', 'letters', 'back', 'hidden'], own = (name: string) => new Uint8Array(readFileSync(new URL(name, import.meta.url)));
 let mammoth: any, engine: Engine, all: Record<string, Read>;

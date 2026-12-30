@@ -150,12 +150,17 @@ async function planted(tools, all = false) {
 }
 const OFF = '[aria-disabled="true"]';
 const TOOLS = JSON.parse(readFileSync('dist/tools.json', 'utf8')).filter(t => t.part !== 'create');
+/** `list` in groups of four at the most: a test of all tools grows with each one, and goes over its time. */
+const inGroups = list => Array.from({ length: Math.ceil(list.length / 4) }, (_, i) => list.slice(4 * i, 4 * i + 4));
+/** A red test of a group says which tool it is. */
+const named = (name, run) => run().catch(e => { e.message = `${name}: ${e.message}`; throw e; });
 
-for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 844 }, desk: { width: 1440, height: 900 } })) test(`${screen}: a tool has the bar and the menu of the homes, in the same place and with the same look, and its ways go to the right pages`, async ({ browser }) => {
+// The tools in groups of a fixed size: the tools of a group wait at the same time, and a new tool makes no test longer than a full group takes.
+for (const group of inGroups(TOOLS)) for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 844 }, desk: { width: 1440, height: 900 } })) test(`${screen}, ${group.map(t => t.id).join(', ')}: each tool has the bar and the menu of the homes, in the same place and with the same look, and its ways go to the right pages`, async ({ browser }) => {
   const site = await serve('dist');
   const homes = {}; // the look of the bar in the home of each part, one time for all its tools
-  // each tool on a device of its own, all at the same time: mostly a page waits, and the test stays inside its time also with many tools
-  await Promise.all(TOOLS.map(async ({ part, address: at }) => {
+  // each tool on a device of its own, all of the group at the same time: mostly a page waits
+  await Promise.all(group.map(({ part, address: at }) => named(at, async () => {
   const context = await known(await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' })), page = await context.newPage(), { button, box } = menuOf(page), errors = [];
   page.on('pageerror', e => { if (!/ViewTransition opt-in/.test(e.message)) errors.push(e.message); });
   await page.route('**/groovebox/', r => r.fulfill({ body: 'groove' }));
@@ -187,8 +192,23 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
   }
   expect(errors).toEqual([]);
   await context.close();
-  }));
+  })));
   site.close();
+});
+
+test('words that are typed in the search before a tool has its list get their answers when the list comes', async ({ browser }) => {
+  const site = await serve('dist'), context = await known(await browser.newContext({ serviceWorkers: 'block' })), page = await context.newPage();
+  let come; const wait = new Promise(ok => { come = ok; });
+  try {
+    await page.route('**/tools.json', async r => { await wait; await r.continue(); });
+    // the part asks for answers after a person rests: the list comes only after that
+    await page.addInitScript(() => document.addEventListener('partchange', e => { if (e.detail.text) window.asked = true; }, true));
+    await page.goto(`${site.origin}/${TOOLS[0].address}`);
+    await page.getByRole('combobox', { name: 'What do you need?' }).fill('typeface');
+    await page.waitForFunction(() => window.asked);
+    come();
+    await expect(page.getByRole('option').first()).toBeVisible();
+  } finally { come(); await context.close(); site.close(); }
 });
 
 test('hikiteOS: the three doors, the six apps of create at their addresses, and the rest is off and says so', async ({ browser }) => {
@@ -538,9 +558,9 @@ test('info: only words that Pedro said yes to, and each licence whole', async ({
   expect(await page.locator('section', { has: page.getByRole('heading', { name: 'Copyright' }) }).innerText()).toBe(copyright);
   expect((await page.locator('section').evaluateAll(all => all.slice(0, 4).map(s => s.innerText))).map(plain)).toEqual([`Free tools for files, in the browser. ${LINE} Privacy`, 'converter Any file into another one.',
     'editor Change what is in the file. The original stays as it is until you say so.', 'create Make something new. What you make in one goes on in the next: a beat into a film, a font onto a poster.']);
-  await expect(page.locator('summary')).toHaveText(['hikite', 'Inside Mammoth', 'mammoth', 'libheif', 'jSquash', 'libwebp', 'ag-psd-reader', 'base64-js', 'fflate', 'pdf.js-colours', 'Liberation Sans', 'DM Sans', 'Space Mono', 'UPNG', 'pako', 'pdf-lib.js', 'Standard Fonts', 'tslib', 'Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms', 'Inside Pdfmake', 'pdfmake']);
+  await expect(page.locator('summary')).toHaveText(['hikite', 'Inside Mammoth', 'mammoth', 'entities', 'Linkify It', 'markdown-it-footnote', 'Markdown It', 'mdurl', 'parse5', 'punycode', 'libheif', 'jSquash', 'libwebp', 'ag-psd-reader', 'base64-js', 'fflate', 'pdf.js-colours', 'Liberation Sans', 'DM Sans', 'Space Mono', 'UPNG', 'pako', 'pdf-lib.js', 'Standard Fonts', 'tslib', 'Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms', 'Inside Pdfmake', 'pdfmake']);
   const texts = await page.locator('details pre').evaluateAll(all => all.map(p => p.textContent));
-  expect(texts.map(plain)).toEqual(['LICENSE', ...['inside-mammoth', 'mammoth'].map(n => `converter/docx/mammoth/LICENSE-${n}.txt`), 'converter/pictures/libheif/LICENSE-libheif.txt', 'converter/pictures/libwebp/LICENSE-jSquash.txt', 'converter/pictures/libwebp/LICENSE-libwebp.txt', ...['ag-psd-reader', 'base64-js', 'fflate', 'pdf.js-colours'].map(n => `converter/psd/ag-psd/LICENSE-${n}.txt`), 'editor/fill-pdf/face/OFL-liberation-sans.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt', ...['UPNG', 'pako', 'pdf-lib.js', 'standard-fonts', 'tslib'].map(n => `kit/pdf-lib/LICENSE-${n}.txt`), ...['Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms'].map(n => `kit/pdfjs/LICENSE-${n}.txt`), ...['inside-pdfmake', 'pdfmake'].map(n => `kit/pdfmake/LICENSE-${n}.txt`)].map(f => plain(readFileSync(f, 'utf8'))));
+  expect(texts.map(plain)).toEqual(['LICENSE', ...['inside-mammoth', 'mammoth'].map(n => `converter/docx/mammoth/LICENSE-${n}.txt`), ...['entities', 'linkify-it', 'markdown-it-footnote', 'markdown-it', 'mdurl', 'parse5', 'punycode'].map(n => `converter/markdown/parsers/LICENSE-${n}.txt`), 'converter/pictures/libheif/LICENSE-libheif.txt', 'converter/pictures/libwebp/LICENSE-jSquash.txt', 'converter/pictures/libwebp/LICENSE-libwebp.txt', ...['ag-psd-reader', 'base64-js', 'fflate', 'pdf.js-colours'].map(n => `converter/psd/ag-psd/LICENSE-${n}.txt`), 'editor/fill-pdf/face/OFL-liberation-sans.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt', ...['UPNG', 'pako', 'pdf-lib.js', 'standard-fonts', 'tslib'].map(n => `kit/pdf-lib/LICENSE-${n}.txt`), ...['Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms'].map(n => `kit/pdfjs/LICENSE-${n}.txt`), ...['inside-pdfmake', 'pdfmake'].map(n => `kit/pdfmake/LICENSE-${n}.txt`)].map(f => plain(readFileSync(f, 'utf8'))));
   await page.locator('summary').first().press('Enter');
   await expect(page.locator('details pre').first()).toBeVisible();
   for (const width of [320, 390, 1440]) { await page.setViewportSize({ width, height: 844 }); expect(await room(page), `${width} px`).toEqual([]); }
@@ -713,6 +733,6 @@ test.describe('front/example/: the parts of the first converter', () => {
 // The result page of all tools
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer, visit });
 // The site in the folder /hikite/, as it is published
-(await import('./address.page.mjs')).default({ test, expect, serve, planted });
+(await import('./address.page.mjs')).default({ test, expect, serve, planted, inGroups });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
 for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer, shorter, visit, buildTools });
