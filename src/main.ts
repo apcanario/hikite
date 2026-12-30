@@ -5,6 +5,7 @@ import { remember } from '../kit/last.ts';
 import { drawing, isOff, make, row } from '../kit/lines.ts';
 import { offline } from '../kit/offline.ts';
 import { pass } from '../kit/pass.ts';
+import { fit } from '../kit/title.ts';
 import { mount } from '../lib/core.js';
 import { toast } from '../lib/toast.js';
 import { DOORS, PARTS, type Door } from '../kit/planned.ts';
@@ -73,8 +74,8 @@ function doorsOf(box: HTMLElement, list: Door[], rows: (d: Door) => Node[]): voi
   // nobody pressed: another window is no slide
   const still = () => { for (const a of box.getAnimations({ subtree: true })) if (a instanceof CSSTransition) a.finish(); };
   wide.addEventListener('change', () => { big = null; draw(); still(); });
-  addEventListener('resize', () => { room(); still(); });
-  document.fonts?.ready.then(room);
+  addEventListener('resize', () => { fit(box); room(); still(); });
+  document.fonts?.ready.then(() => { fit(box); room(); });
 }
 
 /** The filled field: on when there is something that it can do. */
@@ -144,8 +145,10 @@ function goOn(list: Recent[]): void {
 
 const tools: Tool[] = await toolsOf('').catch(() => { say('The list of tools did not load. Try it again.'); return []; });
 const choose = files(tools);
+/** The last line of a door of hikiteOS leads to all that the part has, and its words are bold: the lines above it are only a few of them. */
+const whole = (line: HTMLLIElement) => { line.firstElementChild!.classList.add('all'); return line; };
 const inDoor = (list: Shown[], id: string) => list.filter(l => l.door === id).map(l => row(l.name, l.address));
-if (home === 'os') doorsOf(at('doors'), PARTS, p => [...front(p.id, tools).map(l => row(l.name, l.address, p.id === 'converter' ? undefined : l.icon ?? p.icon)), row(PARTS.find(x => x.id === p.id)!.all, `${p.id}.html`)]);
+if (home === 'os') doorsOf(at('doors'), PARTS, p => [...front(p.id, tools).map(l => row(l.name, l.address, p.id === 'converter' ? undefined : l.icon ?? p.icon)), whole(row(PARTS.find(x => x.id === p.id)!.all, `${p.id}.html`))]);
 else if (home === 'converter') { const all = ways(tools), more = others(tools); doorsOf(at('doors'), DOORS.converter, d => [...all.filter(w => w.door === d.id).map(w => format(w, choose)), ...inDoor(more, d.id)]); }
 else if (home === 'editor') { const all = shown('editor', tools); doorsOf(at('doors'), DOORS.editor, d => inDoor(all, d.id)); }
 else at('rows').replaceWith(Object.assign(make('ul', { class: 'apps' }, ...shown('create', tools).map(l => row(l.name, l.address, l.icon ?? 'create', l.does)))));
