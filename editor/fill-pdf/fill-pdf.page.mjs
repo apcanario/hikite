@@ -10,10 +10,12 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
   test.beforeAll(async () => { site = await serve('dist'); });
   test.afterAll(() => site?.close());
 
-  async function open(browser, more = {}) {
+  /** `quiet`: waits until nothing is fetched any more, for a test that counts it. Else the page is ready when its code has run, which gives the row of keys its face. */
+  const READY = page => page.locator('#row[data-face]').waitFor({ state: 'attached' });
+  async function open(browser, { quiet = false, ...more } = {}) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block', ...more }), page = await context.newPage(), asked = [], errors = [];
     page.on('filechooser', () => {}); page.on('request', r => asked.push(r.url())); page.on('pageerror', e => errors.push(e.message));
-    await page.goto(`${site.origin}/fill-pdf/`, { waitUntil: 'networkidle' });
+    await page.goto(`${site.origin}/fill-pdf/`, { waitUntil: quiet ? 'networkidle' : 'load' }); await READY(page);
     const at = now => expect(page.locator('main')).toHaveAttribute('data-now', now, { timeout: 25_000 }), press = name => page.getByRole('button', { name, exact: true }).click();
     return {
       page, asked, errors, at, press, main: page.locator('#main'),
@@ -36,7 +38,7 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
   }
 
   test('a first visit fetches no engine, also not for the offline store; from its first use on a form opens and is written with no network', async ({ browser }) => {
-    const t = await open(browser, { serviceWorkers: 'allow' }), all = []; t.page.context().on('request', r => all.push(r.url()));
+    const t = await open(browser, { serviceWorkers: 'allow', quiet: true }), all = []; t.page.context().on('request', r => all.push(r.url()));
     const heavy = list => list.filter(u => /pdf\.min|pdf\.worker|pdf-lib|openjpeg|jbig2|Foxit|Liberation/.test(u));
     const kept = () => t.page.evaluate(async () => (await Promise.all((await caches.keys()).map(async n => (await (await caches.open(n)).keys()).map(r => r.url)))).flat());
     await t.page.evaluate(() => navigator.serviceWorker.ready);
@@ -56,7 +58,7 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
   });
 
   test('a form with fields, by finger on a phone: text with Polish letters, a choice, ticks; saved, and nothing leaves the device', async ({ browser }) => {
-    const t = await open(browser, { hasTouch: true, isMobile: true }), before = sample('fields.pdf'), n = t.asked.length;
+    const t = await open(browser, { hasTouch: true, isMobile: true, quiet: true }), before = sample('fields.pdf'), n = t.asked.length;
     expect(t.asked.some(u => /pdf\.|pdf-lib|Liberation/.test(u)), 'no engine comes with the page').toBe(false);
     await t.give('fields.pdf');
     await t.at('ready');
@@ -376,11 +378,12 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     return many;
   });
   test('on a phone at most three rows stand under the page, in each state, and the page has more than half of the window', async ({ browser }) => {
+    // each form on a page of its own, all at the same time
+    await Promise.all(['va-21-0966.pdf', 'fields.pdf', 'lines.pdf'].map(async form => {
     const t = await open(browser, { hasTouch: true, isMobile: true }), counts = {}, high = async () => (await t.page.locator('#view').boundingBox()).height;
     const look = async (what, page = true) => { counts[what] = await rows(t.page); expect(counts[what], what).toBeLessThanOrEqual(3); expect(counts[what], what).toBeGreaterThan(0); if (page) expect(await high(), `${what}: the page is the large thing`).toBeGreaterThan(844 / 2); };
     await look('start', false);
     await t.give('letter.pdf', Buffer.from('Dear')); await t.at('unread'); await look('a file that does not go', false);
-    for (const form of ['va-21-0966.pdf', 'fields.pdf', 'lines.pdf']) {
       await t.give(form); await expect(t.page.locator('#name')).toHaveText(form); await t.at('ready'); await look(`${form}: the file`);
       if (form === 'lines.pdf') expect((await t.page.getByRole('button', { name: 'Another file' }).boundingBox()).width, 'with one key the words have the rest of the row').toBeLessThan(120);
       if (form !== 'lines.pdf') { await t.press('First field'); for (let i = 0; i < 9; i++) { await look(`${form}: field ${i + 1}`); await t.press('Next'); } await t.press('Done'); }
@@ -388,10 +391,10 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
       for (const name of ['Text', 'Tick', 'Date']) { await t.press(name); await look(`${form}: ${name}`); await t.press('Place'); await look(`${form}: the place of ${name}`); await t.press('Done'); }
       await t.press('Undo'); await look(`${form}: undone`);
       await t.tool('Sign'); await look(`${form}: where one signs`, false); await t.sign(); await t.press('Put it on the page'); await look(`${form}: a signature`); await t.press('Place'); await look(`${form}: the place of a signature`); await t.press('Done');
-    }
     await t.press('Make the PDF'); await t.at('result'); await look('the result', false);
-    expect(counts['fields.pdf: field 1']).toBe(3);
+    if (form !== 'lines.pdf') expect(counts[`${form}: field 1`]).toBe(3);
     await t.close();
+    }));
   });
 
   test('on a phone the keys that move the page are folded: a screen reader and the keyboard find them, they take no room, and the number of the page unfolds them', async ({ browser }) => {
@@ -493,17 +496,19 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     await t.close();
   });
 
-  for (const [width, height] of [[844, 390], [740, 360], [932, 430], [390, 844], [360, 560], [1440, 900]]) test(`${width} by ${height}: the whole paper of the signature is seen, with its line`, async ({ browser }) => {
+  test('the whole paper of the signature is seen, with its line: on a phone, on its side, on a desk', async ({ browser }) => {
+    await Promise.all([[844, 390], [740, 360], [932, 430], [390, 844], [360, 560], [1440, 900]].map(async ([width, height]) => {
     const t = await open(browser, { viewport: { width, height } }); await t.give('lines.pdf'); await t.at('ready'); await t.press('Sign');
     const paper = await t.page.locator('#ink [data-el="paper"]').boundingBox(), door = await t.page.locator('#cover').boundingBox();
-    expect(paper.y).toBeGreaterThanOrEqual(door.y); expect(paper.y + paper.height).toBeLessThanOrEqual(door.y + door.height + 1);
-    expect(paper.width, 'large enough for a finger').toBeGreaterThan(250); expect(Math.abs(paper.width / paper.height - 2)).toBeLessThan(.05);
-    expect(await room(t.page)).toEqual([]);
+    const at = `${width} by ${height}`; expect(paper.y, at).toBeGreaterThanOrEqual(door.y); expect(paper.y + paper.height, at).toBeLessThanOrEqual(door.y + door.height + 1);
+    expect(paper.width, `${at}: large enough for a finger`).toBeGreaterThan(250); expect(Math.abs(paper.width / paper.height - 2), at).toBeLessThan(.05);
+    expect(await room(t.page), at).toEqual([]);
     if (width === 390) { // the keyboard comes up
       await t.page.getByRole('radio', { name: 'Type' }).check(); const name = t.page.getByRole('textbox', { name: 'Your name' }); await name.focus(); await t.page.setViewportSize({ width, height: 470 });
       await expect.poll(async () => { const n = await name.boundingBox(), d = await t.page.locator('#cover').boundingBox(); return n.y >= d.y && n.y + n.height <= d.y + d.height; }).toBe(true);
     }
     await t.close();
+    }));
   });
 
   test('the focus stays with what one does: the arrows move what was just placed, and the end leads back to the key', async ({ browser }) => {
@@ -526,7 +531,7 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     if (code !== on) writeFileSync(file, on); else expect(code, 'the switch is one line').toContain('KEEPS: boolean = true;');
     await buildTools(box, join(box, 'out'));
     const own = await serve(join(box, 'out')), context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' }), page = await context.newPage(), store = () => page.evaluate(() => localStorage['hikite.fill-pdf'] ?? null);
-    const start = async () => { await page.goto(`${own.origin}/fill-pdf/`, { waitUntil: 'networkidle' }); await page.locator('#pick').setInputFiles({ name: 'lines.pdf', buffer: sample('lines.pdf'), mimeType: '' }); await expect(page.locator('main')).toHaveAttribute('data-now', 'ready', { timeout: 25_000 }); await page.getByRole('button', { name: 'Sign', exact: true }).click(); };
+    const start = async () => { await page.goto(`${own.origin}/fill-pdf/`, { waitUntil: 'load' }); await READY(page); await page.locator('#pick').setInputFiles({ name: 'lines.pdf', buffer: sample('lines.pdf'), mimeType: '' }); await expect(page.locator('main')).toHaveAttribute('data-now', 'ready', { timeout: 25_000 }); await page.getByRole('button', { name: 'Sign', exact: true }).click(); };
     try {
       await start(); const r = await page.locator('#ink [data-el="paper"]').boundingBox();
       await page.mouse.move(r.x + 60, r.y + 90); await page.mouse.down(); await page.mouse.move(r.x + 200, r.y + 40, { steps: 5 }); await page.mouse.up();
@@ -542,8 +547,11 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     } finally { await context.close(); own.close(); rmSync(box, { recursive: true, force: true }); }
   });
 
-  for (const [width, height] of [[320, 568], [390, 844], [360, 560], [1024, 540], [1440, 900]]) for (const colorScheme of ['light', 'dark']) test(`${width} by ${height}, ${colorScheme}: nothing is cut or too small to press, also with longer words`, async ({ browser }) => {
-    const t = await open(browser, { viewport: { width, height }, colorScheme }), fine = async (what, words = false) => {
+  for (const [width, height] of [[320, 568], [390, 844], [360, 560], [1024, 540], [1440, 900]]) test(`${width} by ${height}, light and dark: nothing is cut or too small to press, also with longer words`, async ({ browser }) => {
+    // both at the same time: mostly a page waits, and the gate has 10 minutes for all pages
+    await Promise.all(['light', 'dark'].map(async colorScheme => {
+    const t = await open(browser, { viewport: { width, height }, colorScheme }), fine = async (state, words = false) => {
+      const what = `${colorScheme}: ${state}`;
       expect(await room(t.page), what).toEqual([]);
       const main = await t.page.locator('[data-kind="main"]:visible').first().boundingBox();
       expect(main.y + main.height, `${what}: the main action is in sight`).toBeLessThanOrEqual(height + 1);
@@ -551,7 +559,7 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     };
     await fine('start');
     await t.give('letter.pdf', Buffer.from('Dear')); await t.at('unread'); await fine('a file that does not go', true);
-    await t.page.reload({ waitUntil: 'networkidle' });
+    await t.page.reload({ waitUntil: 'load' }); await READY(t.page);
     await t.give('va-21-0966.pdf'); await t.at('ready'); await fine('an office form');
     expect((await t.page.locator('#view').boundingBox()).height, 'one still sees the page').toBeGreaterThan(110);
     await t.press('First field'); await t.page.keyboard.type('12'); await fine('a field');
@@ -575,5 +583,6 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     await t.page.locator('[value="text"]').click(); await t.page.locator('[value="place"]').click(); expect(await room(t.page), 'the numbers, longer words').toEqual([]);
     await t.page.locator('#close').click(); await t.page.locator('[value="sign"]').click(); expect(await room(t.page), 'where one signs, longer words').toEqual([]);
     await t.close();
+    }));
   });
 });
