@@ -21,8 +21,7 @@ Two things from 29 December 2026, when Pedro took his address off the page about
 - [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
 
 From HK-44, when the site got its address before this item:
-- [ ] Switch the search part on (ready since WP-3): `PUBLIC` in `tools/share.mjs` becomes `true`. Then `noindex` goes, and each page gets its one address (canonical), the home and the tools say what they are (JSON-LD), and `robots.txt` and `sitemap.xml` are in the build. That also closes 160.
-- [ ] With the switch: the tests that say "off" change (`tests/share.test.mjs`, the last one of `tests/address.page.mjs`, and for escape `create/escape/escape.page.mjs` and `tests/foundation.test.mjs`), and step 6 of "Add a tool" in `AGENTS.md` and the words about `noindex` in `README.md` and `docs/NEXT.md`.
+- [x] The site is open to search machines since WP-6, on Pedro's word of 30 December 2026: no `noindex`, and `robots.txt` and `sitemap.xml` are on. What is left here is the repo.
 - [ ] Pages is on already then: only the visibility and the ruleset are left of the action below.
 
 ## For Pedro

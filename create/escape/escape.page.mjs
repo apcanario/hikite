@@ -21,7 +21,7 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
   test('it is on the site, not to be listed, and the homes lead to it (Pedro, 30 December 2026: "Escape looks great, continue")', () => {
     expect(JSON.parse(readFileSync('dist/tools.json', 'utf8')).find(t => t.id === 'escape').address).toBe('escape/');
     const page = readFileSync('dist/escape/index.html', 'utf8');
-    expect(page).toContain('<meta name="robots" content="noindex">'); expect(page).toContain('href="../privacy.html"');
+    expect(page).toContain('<link rel="canonical" href="https://hikite.org/escape/">'); expect(page).not.toContain('noindex'); expect(page).toContain('href="../privacy.html"');
     for (const f of ['index.html', 'style.css', 'front/theme.js']) expect(readFileSync(`dist/escape/${f}`, 'utf8').replace(/\?v=\w+/g, ''), f).toBe(readFileSync(`.apps/escape/${f}`, 'utf8').replace(/\?v=\w+/g, ''));
   });
 
