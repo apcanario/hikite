@@ -160,10 +160,9 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     expect(measured).toBe(0); await t.end();
   });
 
-  // Brutalist is the cheap one to draw with no graphics card
   for (const [name, size] of [['phone', PHONE], ['a small desk', { width: 1280, height: 800 }]]) test(`${name}: the shapes of the film are in sight with no door open, one changes the film, and Undo, Next, Export and a reload know it`, async ({ browser }) => {
     const t = await open(browser, size), { page } = t, cells = page.getByRole('radiogroup', { name: 'Format' }).getByRole('radio'), on = page.locator('[data-slot="format"] [aria-checked="true"]'), now = async () => (await state(page)).work.format, film = () => page.locator('#app > [data-slot="picture"] .stage > canvas:not(.was)').evaluate(c => { const r = c.getBoundingClientRect(); return r.width / r.height; });
-    await choice(page, 'theme', 2).click(); await expect(page.locator('.sheet')).toHaveCount(0); await expect(cells).toHaveText(['Screen', '9:16', '4:5', 'Square', '16:9']); await expect(on).toHaveText('Screen');
+    await expect(page.locator('.sheet')).toHaveCount(0); await expect(cells).toHaveText(['Screen', '9:16', '4:5', 'Square', '16:9']); await expect(on).toHaveText('Screen');
     const at = await cells.evaluateAll(l => l.map(b => { const r = b.getBoundingClientRect(); return { top: r.top, wide: r.width, high: r.height, hit: b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) }; })), work = await page.locator('#app > [data-slot="picture"]').boundingBox();
     expect(at.every(r => r.hit && r.high >= 44 && r.top === at[0].top), 'one row, and nothing lies over it').toBe(true); expect(Math.max(...at.map(r => r.wide)) - Math.min(...at.map(r => r.wide)), 'equal cells').toBeLessThanOrEqual(1); expect(Math.abs(at[0].top - work.y - work.height), 'at the foot of the picture').toBeLessThanOrEqual(1);
     for (const [word, format, ratio] of [['16:9', '16:9', 16 / 9], ['Square', '1:1', 1], ['4:5', '4:5', 4 / 5], ['9:16', '9:16', 9 / 16]]) { await cells.filter({ hasText: word }).click(); await expect(on).toHaveText(word); expect(await now()).toBe(format); await expect.poll(async () => Math.abs(await film() - ratio)).toBeLessThan(.02); }
@@ -175,8 +174,24 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     await t.end();
   });
 
+  test('the shape of the film: Kept, Start again, while it plays, and no more in Form', async ({ browser }) => {
+    const t = await open(browser), { page } = t, on = page.locator('[data-slot="format"] [aria-checked="true"]'), press = f => page.locator(`[data-format="${f}"]`).click(), menu = async () => { await key(page, 'menu').click(); await page.waitForTimeout(400); }, now = async () => (await state(page)).work.format;
+    await press('16:9'); await key(page, 'keep').click(); await press('4:5'); await menu(); await page.locator('.sheet [data-way]').filter({ hasText: 'Kept' }).click(); await page.waitForTimeout(400); await page.locator('.sheet .kept .pic').first().click(); await expect(on).toHaveText('16:9'); expect(await now()).toBe('16:9');
+    await expect(page.locator('.sheet')).toHaveCount(0); await page.waitForTimeout(400); await main(page).click(); await expect(main(page)).toHaveAccessibleName('Pause'); await press('9:16'); await expect(on).toHaveText('9:16'); await expect(main(page), 'it plays on').toHaveAccessibleName('Pause'); await main(page).click();
+    await menu(); await page.getByRole('button', { name: /^Start again/ }).click(); await expect(on).toHaveText('Screen'); expect(await now()).toBe('screen');
+    await expect(page.locator('.sheet')).toHaveCount(0); await page.waitForTimeout(400); await group(page, 'Form'); await expect(page.locator('#app > [data-slot="tiles"] [data-name]').first()).toBeVisible(); await expect(page.locator('#app > [data-slot="tiles"] [data-name="format"], [data-control="format"]')).toHaveCount(0);
+    await t.end();
+  });
+
+  test('the shape of the film beside an open Export: it can be pressed where no door covers it, and rests while the film is made', async ({ browser }) => {
+    for (const size of [{ width: 1280, height: 800 }, { width: 844, height: 390 }]) { const t = await open(browser, size), { page } = t, says = page.locator('.sheet .shape'), wide = page.locator('[data-format="16:9"]'), square = page.locator('[data-format="1:1"]');
+      await key(page, 'out').click(); await page.waitForTimeout(400); await wide.click(); await expect(says).toHaveAttribute('data-says', '16:9, 1920 x 1080');
+      await main(page).click(); await expect(main(page)).toHaveAccessibleName('Making the film'); await expect(square).toBeDisabled(); await expect(says).toHaveAttribute('data-says', '16:9, 1920 x 1080');
+      await page.locator('.sheet .stop').click(); await expect(main(page)).toHaveAccessibleName('Save the film'); await expect(square).toBeEnabled(); await square.click(); await expect(says).toHaveAttribute('data-says', 'square, 1080 x 1080'); await t.end(); }
+  });
+
   test('the row of the shapes leaves with the others for See and for the pads, and it fits each window', async ({ browser }) => {
-    const t = await open(browser), { page } = t, row = page.locator('[data-slot="format"]'); await choice(page, 'theme', 2).click(); await page.locator('[data-format="16:9"]').click();
+    const t = await open(browser), { page } = t, row = page.locator('[data-slot="format"]'); await page.locator('[data-format="16:9"]').click();
     await key(page, 'see').click(); await expect(row).not.toBeVisible(); await page.mouse.click(200, 400); await expect(row).toBeVisible();
     await key(page, 'play').click(); await expect(row).not.toBeVisible(); await page.getByRole('button', { name: 'Pads' }).click(); await expect(row).toBeVisible();
     for (const [width, height] of [[320, 480], [320, 640], [360, 560], [390, 664], [568, 320], [844, 390], [932, 430], [932, 520], [768, 1024], [1024, 768], [1440, 900]]) { await page.setViewportSize({ width, height });

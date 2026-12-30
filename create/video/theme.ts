@@ -55,7 +55,9 @@ function formats({ root, run }: Shell) {
     row.addEventListener('keydown', e => { const all = [...row!.children] as HTMLElement[], i = all.indexOf(document.activeElement as HTMLElement), to = ({ ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 } as Record<string, number>)[e.key]; if (to === undefined || i < 0) return; e.preventDefault(); const b = all[(to + all.length) % all.length]; b.focus(); b.click(); });
     root.querySelector(':scope > [data-slot="picture"]')!.after(row);
   }
-  const now = c.get(run.s); [...row.children].forEach((b, i) => { const v = String(i === now); if (b.getAttribute('aria-checked') !== v) b.setAttribute('aria-checked', v); (b as HTMLElement).tabIndex = i === now ? 0 : -1; });
+  const now = c.get(run.s); [...row.children].forEach((b, i) => { const v = String(i === now); if (b.getAttribute('aria-checked') !== v) b.setAttribute('aria-checked', v); (b as HTMLButtonElement).tabIndex = i === now ? 0 : -1;
+    // the film that is being made has its shape already: the row rests, so the door says the right one
+    const rests = root.hasAttribute('data-making'); if ((b as HTMLButtonElement).disabled !== rests) (b as HTMLButtonElement).disabled = rests; });
 }
 
 /** The lines of a door that vdo has as buttons in a row. */
@@ -102,10 +104,10 @@ function look({ root, run }: Shell) {
   for (const r of runs) if (!r.matches('.sheet .acts')) { const box = r.parentElement!; for (const m of box.querySelectorAll(':scope > .more')) if (box.lastElementChild !== m && m.nextElementSibling === r) box.append(m); arrows(box, r); }
 }
 
-/** What lies under a door: on a phone the picture and the rows, on a desktop what the group holds. It cannot be reached with the keyboard while the door is open. The bar and the main action stay. */
+/** What lies under a door: on a phone the picture and the rows, on a desktop what the group holds. On a phone on its side the shapes stand beside the door. It cannot be reached with the keyboard while the door is open. The bar and the main action stay. */
 function cover(root: HTMLElement) {
-  const door = !!root.querySelector(':scope > .sheet:not(.gone)'), desk = matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
-  for (const e of root.querySelectorAll<HTMLElement>('[data-slot="picture"], [data-slot="format"], [data-slot="own"], [data-slot="line"], [data-slot="tiles"], [data-slot="groups"]')) { const v = door && (!desk || ['line', 'tiles'].includes(e.dataset.slot!)); if (e.inert !== v) e.inert = v; }
+  const door = !!root.querySelector(':scope > .sheet:not(.gone)'), desk = matchMedia('(min-width: 900px) and (min-height: 600px)').matches, beside = desk || matchMedia('(orientation: landscape) and (max-height: 599px)').matches;
+  for (const e of root.querySelectorAll<HTMLElement>('[data-slot="picture"], [data-slot="format"], [data-slot="own"], [data-slot="line"], [data-slot="tiles"], [data-slot="groups"]')) { const v = door && (e.dataset.slot === 'format' ? !beside : !desk || ['line', 'tiles'].includes(e.dataset.slot!)); if (e.inert !== v) e.inert = v; }
 }
 /** vdo writes some words again with each picture of the film, the same ones: that is no change. */
 const real = (m: MutationRecord) => m.type === 'attributes' ? m.oldValue !== (m.target as Element).getAttribute(m.attributeName!) : m.type === 'characterData' ? m.oldValue !== m.target.textContent : !(m.removedNodes.length === 1 && m.addedNodes.length === 1 && m.removedNodes[0].nodeType === 3 && m.addedNodes[0].nodeType === 3 && m.removedNodes[0].textContent === m.addedNodes[0].textContent);
@@ -124,6 +126,7 @@ function hear(shell: Shell) {
     if (went && !came && went.dataset.is === 'export' && document.activeElement === document.body) root.querySelector<HTMLElement>('[data-slot="own"] > [data-name="out"]')?.focus({ preventScroll: true });
     if (came) look(shell); else if (l.some(real)) later();
   }).observe(root, { childList: true, subtree: true, characterData: true, characterDataOldValue: true, attributes: true, attributeOldValue: true, attributeFilter: ['aria-checked', 'aria-pressed', 'aria-label', 'hidden', 'data-wide'] });
+  new MutationObserver(() => formats(shell)).observe(root, { attributes: true, attributeFilter: ['data-making'] });
   for (const type of ['pointerdown', 'click'] as const) addEventListener(type, e => { if (performance.now() - since < 350 && (type === 'pointerdown' || (e as MouseEvent).detail) && (e.target as Element).closest?.('.sheet, [data-slot="format"], [data-slot="own"], [data-slot="line"], [data-slot="tiles"], [data-slot="groups"], [data-slot="picture"]')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   // another scene comes from the foot of the picture. Not in the pads: there it waits for the bar, and the film itself goes over to it
   root.addEventListener('click', e => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-control="theme"] button, [data-control="scene"] button, [data-control="walk"] button, [data-name="next"], [data-name="undo"], .kept .pic'), film = root.querySelector<HTMLCanvasElement>(':scope > [data-slot="picture"] .stage > canvas:not(.was)'); if (b && !b.disabled && film && b.getAttribute('aria-checked') !== 'true' && !b.closest('.more')) rise(film); }, true);
