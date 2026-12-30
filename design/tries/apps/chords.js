@@ -1,5 +1,5 @@
 // chords: rdr. Where a dot stands, when it sounds and how the voices glide is counted by its own engines (engines/rdr.js). The drawing is new: flat, in lines. Nothing sounds here.
-import { css, el, row, rule, sign, size, still, wide } from './kit.js';
+import { css, el, face, row, rule, sign, size, still, wide } from './kit.js';
 import { bloom as B, harmony as H, melody as M } from './engines/rdr.js';
 const DARK = ['#f0806a', '#e9c46a', '#4fc9ac', '#7fb0f5', '#b094ee', '#ffc04d'], LIGHT = ['#b5402a', '#7a5f00', '#0f7463', '#1f5cba', '#6b3fc0', '#a65f00'], NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], PROG = { 'i · VI · III · VII': [0, 5, 2, 6], 'i · iv': [0, 3], 'i · VII · VI · VII': [0, 6, 5, 6], 'i only': [0] };
 const pct = v => v ? `${Math.round(v * 100)}%` : 'off', step3 = (a, b, c) => v => v < .35 ? a : v < .7 ? b : c, place = (lo, hi) => v => ['low', 'low-mid', 'mid', 'mid-high', 'high'][Math.min(4, Math.floor(5 * (v - lo) / (hi - lo + 1)))], laps = v => `${v} laps`;
@@ -34,7 +34,7 @@ export const chords = {
   /** time goes from left to right, the pitch from the foot up: one line for each voice, the past thick and what comes thin */
   bloom(g, w, h, C) { const T = this.s.T, L = 12, x0 = w / 2, lo = 30, hi = 88, Y = p => h * (1 - (p - lo) / (hi - lo)); for (const [a, b, lw] of [[-L / 2, 0, 5], [0, L / 2, 1.5]]) { const rows = []; for (let i = 0; i <= 60; i++) { const t = a + (b - a) * i / 60; rows.push([x0 + t / L * w, this.voices(T + t)]); } for (let v = 0; v < 8; v++) { g.strokeStyle = C.set[v % 6]; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath(); rows.forEach(([x, p], i) => i ? g.lineTo(x, Y(p[v])) : g.moveTo(x, Y(p[v]))); g.stroke(); } } g.strokeStyle = C.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(x0) + .5, 0); g.lineTo(Math.round(x0) + .5, h); g.stroke(); this.voices(T).forEach((p, v) => { g.fillStyle = C.set[v % 6]; g.fillRect(x0 - 6, Y(p) - 6, 13, 13); }); },
   bar() { return [null, null, { html: 'reset', wide: 2, press: () => { Object.assign(this.s, { P: fresh(), scale: 'minor', prog: 'i · VI · III · VII', bprog: 0, order: 'low to high', sync: true, own: false, also: {}, T: 0, hits: [] }); this.draw(); } }]; },
-  own() { return [['radar', 'Radar'], ['pad', 'Pad'], ['bloom', 'Bloom']].map(([id, html]) => ({ html, on: this.s.view === id, press: () => this.turn(id) })); },
+  own() { return [['radar', 'Radar'], ['pad', 'Pad'], ['bloom', 'Bloom']].map(([id, html]) => ({ html, on: this.s.view === id, press: () => this.turn(id) })).map((c, i) => ({ ...c, html: face(['radar', 'pad', 'bloom'][i], c.html) })); },
   get groups() { return [['melody', 'Melody'], ['harmony', this.s.view === 'bloom' ? 'Bloom' : 'Harmony'], ['sound', 'Sound'], ['fx', 'FX'], ['drum', 'Drum']]; },
   view(g0, all) {
     const s = this.s, me = this, g = g0 === 'harmony' && s.view === 'bloom' ? 'bloom' : g0, ranges = Object.entries(DEF).filter(([, d]) => d[5] === g).map(([id, [name, min, max, step, say]]) => ({ app: 'c', id, name, min, max, step, say, get: () => s.P[id], set: v => { s.P[id] = v; } }));
@@ -45,6 +45,6 @@ export const chords = {
     const list = [...more, ...ranges]; if (all) return { tiles: el('div', {}, ...ranges.map(rule), ...more.flatMap(c => [el('p', { class: 'head' }, c.name), c.list()])), line: null };
     const now = list.find(c => c.id === s.pick[g]) ?? list[0]; return { tiles: row(g, list.map(c => ({ id: c.id, html: c.name, on: c === now, press: () => { s.pick[g] = c.id; me.draw(); } }))), line: now.list ? now.list() : rule(now) };
   },
-  black: { word: 'Dice', sign: 'dice', press() { this.s.P.seed = 1 + Math.floor(Math.random() * 9999); this.draw(); } }, main() { return this.s.on ? ['Stop', 'pause', true] : ['Start', 'play']; }, act() { this.s.on = !this.s.on; this.draw(); },
+  black: { word: 'Dice', sign: 'dice', press() { this.s.P.seed = 1 + Math.floor(Math.random() * 9999); this.draw(); } }, main() { return this.s.on ? ['Stop', 'stop', true] : ['Start', 'play']; }, act() { this.s.on = !this.s.on; this.draw(); },
   sides: { menu() { return ['chords', [['Your own chords', 'on this device'], ['Privacy policy', '']]]; } },
 };

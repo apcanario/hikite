@@ -1,5 +1,5 @@
 // poster: rstr. The sheets were made by the live app and are shown as they came; the drawing chooses among them.
-import { el, row, sign } from './kit.js';
+import { el, face, row, sign } from './kit.js';
 import LIST from './posters/list.json';
 const files = import.meta.glob('./posters/*.webp', { eager: true, query: '?url', import: 'default' }), url = id => files[`./posters/${id}.webp`];
 const cap = w => w[0].toUpperCase() + w.slice(1), MOODS = ['clean', 'geometric', 'text only', 'quirky', 'raw', 'dreamy'], PARTS = ['layout', 'colour', 'graphic', 'type'], TREAT = ['Auto', 'Colour', 'Mono', 'Duotone', 'Halftone', 'Threshold', 'Posterise', 'Dither'];
@@ -10,7 +10,7 @@ export const poster = {
   show() { const p = this.now(), img = el('img', { src: url(p.id), alt: `Poster: Signal and noise. ${cap(p.mood)}, ${p.layout}, ${p.colour}`, class: this.box.children.length ? 'come' : undefined }); img.addEventListener('animationend', () => { while (img.isConnected && this.box.firstChild !== img) this.box.firstChild.remove(); }); this.box.append(img); if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.box.replaceChildren(img); },
   go(f) { const { mood, form, at } = this.s; this.s.past.push({ mood, form, at }); const was = this.now(); f(); const p = this.now(); /* what is held and did not stay is let go: the lock never says what the sheet does not */ for (const k of PARTS) if (p[k] !== was[k]) this.s.held[k] = false; this.show(); this.draw(); },
   bar() { const s = this.s; return [{ html: sign('undo'), label: 'Undo', press: () => { const p = s.past.pop(); if (p) { Object.assign(s, p); this.show(); this.draw(); } } }, { html: sign('keep'), label: 'Keep', press: () => { s.kept++; this.draw(); } }, { html: `<span>kept <span data-num>${s.kept}</span></span>`, wide: 2, press: () => this.open('menu') }]; },
-  own() { const p = this.now(); return PARTS.map(k => ({ on: this.s.held[k], label: `${cap(k)}: ${p[k]}. Hold it`, html: `<span><span class="held">${sign('lock')}</span>${cap(k)}</span><small>${p[k]}</small>`, press: () => { this.s.held[k] = !this.s.held[k]; this.draw(); } })); },
+  own() { const p = this.now(); return PARTS.map(k => ({ on: this.s.held[k], label: `${cap(k)}: ${p[k]}. Hold it`, html: face(this.s.held[k] ? 'lock' : k, cap(k), p[k]), press: () => { this.s.held[k] = !this.s.held[k]; this.draw(); } })); },
   groups: [['mood', 'Mood'], ['text', 'Text'], ['photo', 'Photo'], ['colour', 'Colour'], ['look', 'Look']],
   view(g) {
     const s = this.s, one = (list, key, then) => list.map(v => ({ id: v, html: v, on: s[key] === v, press: () => { s[key] = v; then?.(); this.draw(); } }));

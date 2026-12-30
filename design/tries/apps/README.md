@@ -2,7 +2,7 @@
 
 30 December 2026, row HK-41, on Pedro's order of about 10:17 UTC: "Open an agent for me that takes what we learned from escape and gives me a proposal for the others. For video i want to keep the visualizers we have and add the new ones we created for escape in hikite. The rest of the work there will only be UI, not changing the visualizers".
 
-**Open `proposal-one-file.html`:** all four apps in one file, with a strip at the top to go from app to app and from light to dark. The strip is no part of the design. `#video` opens one app, `?mode=dark` holds a mode. It is a proposal of the main screens: he has not said yes to any of them, and the other screens wait for his words.
+**Open `proposal-one-file.html`:** all four apps in one file, with a strip at the top to go from app to app and from light to dark. The strip is no part of the design. `#video` opens one app, `?mode=dark` holds a mode. It is a proposal of the main screens. **His first words, 30 December 2026:** "They all look great but in video the main action is play not export. Switch that. Because these are very visual apps, for main actions where tiles are bigger, we need icons. Things like play, pause, etc." Both are done: Play fills the field in video, and the tiles of the row under the work have a sign beside the word. The six tests of fonts show their own letter and need none.
 
 One app, two themes: poster is `rstr`, video is `vdo`, fonts is `fnt`, chords is `rdr` (`create/<id>/tool.json`). Nothing was changed in those repos.
 
@@ -10,7 +10,7 @@ One app, two themes: poster is `rstr`, video is `vdo`, fonts is `fnt`, chords is
 | App | The work in the middle | The filled field | The black square |
 |---|---|---|---|
 | poster | The sheet, whole. A new one slides over the old one as a door. Hold a part, and Shuffle keeps it | Shuffle | Export |
-| video | The picture has all of the place. Escape stands beside the four themes, with its eleven scenes | Export | See: the rows leave |
+| video | The picture has all of the place. Escape stands beside the four themes, with its eleven scenes | Play, then a quiet Pause | See: the rows leave |
 | fonts | Your letters are the page, as large as the place takes. Each test shows its own a | Save TTF | As a page: a door with the letters in a text, on light and on dark |
 | chords | The rings stand on the door, and the chords run behind it at 10 percent. Bloom slides the door away | Start, then a quiet Stop | Dice |
 
@@ -29,8 +29,9 @@ The same rows in all four, from the foot up: main action, groups, what the group
 | | The full-size view | Export, last line |
 | video | Theme, Scene | The first group: themes in a row, scenes over it |
 | | Evolve, Speed; Density, Size, Echo; Colour, Ground; Effect, Strength; Sound | Film, Form, Colour, Effects, Sound |
-| | Stop, Next, Hold; Undo, Keep | The row under the picture; the bar. A tap on the picture holds it, as today |
-| | Play | The bar. Its own screen is not drawn yet |
+| | Play and Stop | The filled field, Play and Pause. The film stands still until one presses it |
+| | Next, Hold, Export; Undo, Keep | The row under the picture; the bar. A tap on the picture holds it, as today |
+| | Play, the screen with the pads | "pads" in the bar, for Play is the main action now. Its own screen is not drawn yet |
 | | Kept, next scenes, another film, start again, strip on a tablet | The menu |
 | | Inks, new colours, colour drift, React, Bass, Middle, High, Trigger, several effects at once, Afterglow, With sound, the shape of the picture | Not drawn yet: they belong to Colour, Sound, Effects and Export |
 | fonts | Test 1 to 6, rename, copy link, delete | The row under the letters; the bar; the menu |
