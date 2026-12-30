@@ -52,12 +52,17 @@ const MEANT_POSTER = [
   ['overflow', /^div#panel > .* > div\.lane > div\.run scrolls sideways/, 'the moods stand in one row that scrolls on a phone, with an arrow at its end'],
   ['clipped', /^div#panel > .* > button\.tile > span\.words > span\.fit\.name: "[A-Z][a-z ]+" runs out of .* > div\.lane, which clips it/, 'the same row: what is not in sight, or only in part'],
   ['rhythm', /^div#app > div\.app > div\.locks > button\.lock > span\.top > span\.fit "\w+" and .* > span\.fit\.val .*: 0\.\d px apart/, 'the name of a part and what it is now are one label'],
-  ['motion', /^the screen changed between two screenshots/, 'the poster is drawn after the page has come, and the small ones in the moods one after the other'],
 ];
+/** The pack looks at poster when the poster and the small ones in the moods are drawn: that is work, and no movement. */
+const drawn = browser => {
+  const wait = p => { const go = p.goto.bind(p); p.goto = async (...a) => { const r = await go(...a); await p.waitForFunction(() => window.__rstr?.app?.stage() && document.querySelector('[data-testid=export]:enabled')); await p.evaluate(() => window.__rstr.idle(300000)); await expect.poll(async () => { const was = await p.screenshot(); await p.waitForTimeout(250); return was.equals(await p.screenshot()); }).toBe(true); return r; }; return p; };
+  const from = o => new Proxy(o, { get: (t, k) => { const v = t[k]; return k === 'newPage' ? async (...a) => wait(await v.apply(t, a)) : k === 'newContext' ? async (...a) => from(await v.apply(t, a)) : typeof v === 'function' ? v.bind(t) : v; } });
+  return from(browser);
+};
 for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}, with what is meant there: ${theme}`, async ({ browser }) => {
   const site = await serve('dist');
   try {
-    const r = await checkTheme(browser, site.origin, `/${app}/`, resolveConfig({ base: 'dist', rhythm: ['body'] }), theme);
+    const r = await checkTheme(app === 'poster' ? drawn(browser) : browser, site.origin, `/${app}/`, resolveConfig({ base: 'dist', rhythm: ['body'] }), theme);
     expect(r.examined.contrast + r.examined.overflow).toBeGreaterThan(20);
     expect(r.findings.filter(f => !meant.some(([rule, says]) => f.rule === rule && says.test(f.detail) && (rule !== 'targets' || f.width >= 900)))).toEqual([]);
   } finally { site.close(); }

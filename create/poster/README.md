@@ -14,7 +14,7 @@ One app, two themes. The app is `apcanario/rstr`: its engine, its page, its file
 `npm run apps` builds it into `.apps/poster/`, `npm run page-create` tests it, `node design/tries/apps/check/built.mjs poster <folder>` puts each screen beside its drawing. A change of the app: `node tools/apps.mjs --take rstr`, the tests, a pull request.
 
 ## The fonts
-rstr asks Google for a font that is not in its bundle. No page of hikite calls another address, so here the whole bundle lies on the site: 36 MB in about 1700 files. Neither the package nor the git of rstr has it, but its site does, and the build takes it from there, one time for each edition (`node_modules/.cache/hikite`). It stops when a font of the app is missing. A visitor loads the list and the fonts of the posters that one makes, and these are kept for a time with no network.
+rstr asks Google for a font that is not in its bundle. No page of hikite calls another address, so here the whole bundle lies on the site: 36 MB in about 1700 files. Neither the package nor the git of rstr has it, but its site does, and the build takes it from there, one time for each edition (`node_modules/.cache/hikite`). It stops when a font of the app is missing. The hash of the edition is not in this repo on purpose: a new edition at rstr would then stop each build here. When the site does not answer, a machine that built before takes its last edition; a new one stops. A visitor loads the list and the fonts of the posters that one makes, and these are kept for a time with no network.
 
 ## What is saved
 Under names of its own that begin with `hikite.poster`: the settings, the posters, the photos and the fonts of a person. What one saved in rstr stays at the address of rstr, for a browser keeps the two apart.

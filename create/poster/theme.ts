@@ -1,6 +1,6 @@
 // poster: the app rstr with the theme of hikite. What a theme can say stands in src/look.ts of rstr; where things stand and how they look: kit/app/frame.css, and style.css beside this file. No poster is drawn and nothing is saved here.
 // rstr loads this file in the worker that makes files too: the page is used only inside the functions.
-import { doors, edge, keepUsed, rooms, says, slideAway, slideOver } from '../../kit/app/frame.ts';
+import { called, doors, edge, keepUsed, rooms, says, slideAway, slideOver } from '../../kit/app/frame.ts';
 import { BACK, sign, type Sign } from '../../kit/app/signs.ts';
 
 type Shown = { spec: { text: { id: string }[] }; door: string | null; desk: boolean; kept: number };
@@ -43,5 +43,8 @@ export default {
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', edge); const fit = () => rooms($$('.lane > .run')); addEventListener('resize', fit); void document.fonts.ready.then(fit);
     keepUsed('fonts/gf/');
   },
-  drawn(now: Shown) { edge(); lines(now); if (now.door !== door) { door = now.door; if (door) opened(); } if (!now.desk) queueMicrotask(() => rooms($$('.lane > .run'))); }, // after the app has put the words in
+  drawn(now: Shown) {
+    edge(); lines(now); called($$('[data-testid="close"], [data-testid="preview-close"]'), 'Done'); called($$('.sheet [data-testid="full"]'), 'Look at it in full'); called($$('[data-testid="back"]'), 'Undo');
+    if (now.door !== door) { door = now.door; if (door) opened(); } if (!now.desk) queueMicrotask(() => rooms($$('.lane > .run'))); // after the app has put the words in
+  },
 };
