@@ -486,6 +486,20 @@ export default ({ test, expect, serve, room, longer, buildTools }) => test.descr
     await t.close();
   });
 
+  test('a signature is on the page with the press, also when the browser is slow to write a picture, and the next press says where it goes', async ({ browser }) => {
+    const t = await open(browser), box = t.page.locator('#desk [data-el="box"]');
+    // Chromium writes the picture of toBlob only when the page rests: on a busy one its answer took 1 s or almost 7 s (HK-62). Here it always does
+    await t.page.evaluate(() => { const own = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (...a) { setTimeout(() => own.apply(this, a), 7000); }; });
+    await t.give('lines.pdf'); await t.at('ready');
+    const here = () => t.page.evaluate(() => { document.getElementById('main').click(); return document.querySelectorAll('#desk [data-el="box"]').length; }), middle = one => one.evaluate(b => [Number(b.dataset.x) + b.dataset.wide / 2, Number(b.dataset.y) + b.dataset.high * .7]);
+    await t.press('Sign'); await t.sign(); expect(await here(), 'drawn').toBe(1); await t.spot(300, 500);
+    const [x, y] = await middle(box); expect(Math.abs(x - 300)).toBeLessThan(2); expect(Math.abs(y - 500)).toBeLessThan(2);
+    await t.press('Done'); await t.press('Sign'); await t.page.getByRole('radio', { name: 'Type' }).check(); await t.page.getByRole('textbox', { name: 'Your name' }).fill('Ana Sá'); await here(); await expect(box, 'typed').toHaveCount(2); await t.spot(200, 300);
+    const [left, top] = await middle(box.last()); expect(Math.abs(left - 200)).toBeLessThan(2); expect(Math.abs(top - 300)).toBeLessThan(2);
+    expect(t.errors).toEqual([]);
+    await t.close();
+  });
+
   test('a small signature on free ground is found, down to the least size', async ({ browser }) => {
     const t = await open(browser); await t.give('lines.pdf'); await t.at('ready');
     await t.press('Sign'); await t.sign(); await t.press('Put it on the page'); await t.spot(400, 500);
