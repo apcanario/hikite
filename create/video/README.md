@@ -25,7 +25,7 @@ With no network it opens after the first visit.
 - Mix is made of the seven effects of vdo. Each one that is on has its own strength beside it.
 
 ## What is not as in the drawing
-- The shape of the film is always in sight, in a row at the foot of the picture: Screen, 9:16, 4:5, Square, 16:9. The drawing has it in Form. Pedro, 30 December 2026: "Yes, because some people will want to broadcast to external screens of different format than the controller". vdo has no place for a choice there, so `formats()` in `theme.ts` makes the row; what a press does is the control of vdo. The second window of the pads needs no choice: it takes the size of its own screen.
+- The shape of the film is always in sight, in a row at the foot of the picture: Screen, 9:16, 4:5, Square, 16:9. The drawing has it in Form. Pedro, 30 December 2026: a film is often shown on another screen than the one in the hand. vdo has no place for a choice there, so `formats()` in `theme.ts` makes the row; what a press does is the control of vdo. The second window of the pads needs no choice: it takes the size of its own screen.
 - Escape, the fifth theme with its eleven scenes, is the row HK-50 in vdo. With it video gets it by itself.
 - The pads begin to play when they open; in the drawing the film stood still there until Play.
 - Evolve says the time ("4½ min"), Shape in Export also the size of the film in px. Share makes the film and shares it, so "when it is saved" is not there.
