@@ -93,6 +93,14 @@ export default ({ test, expect, serve }) => test.describe('create/groove', () =>
     expect(bad).toEqual([]);
   });
 
+  test('320 px and 1024 px: the name of each of the vibes, and what its instruments play, has its room', async ({ browser }) => {
+    for (const [width, height] of [[320, 568], [1024, 768]]) { const t = await open(browser, { width, height }), { page } = t;
+      const bad = await page.evaluate(async () => { const out = [], room = (e, box) => { const r = document.createRange(); r.selectNodeContents(e); const a = r.getBoundingClientRect(), b = box.getBoundingClientRect(); return a.right <= b.right && a.left >= b.left; };
+        for (const v of globalThis.__vibes) { globalThis.__groovebox.loadSong(globalThis.__vibeSong(v.id), v.start); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const b = document.querySelector('#vibe-open > b'); if (!room(b, b.parentElement)) out.push(v.name); for (const s of document.querySelectorAll(':is(.now-tile, .deskrow) > span')) if (!room(s, s.parentElement)) out.push(`${v.name}: ${s.textContent}`); }
+        return [globalThis.__vibes.length, out]; });
+      expect(bad).toEqual([25, []]); await t.end(); }
+  });
+
   test('phone, with movement: a door comes from the right, "done" shuts it, and a double tap does one thing', async ({ browser }) => {
     const t = await open(browser, PHONE, MOVES), { page } = t, cdp = await t.context.newCDPSession(page); let clock = Date.now() / 1000;
     const twice = async (x, y) => { for (const wait of [0, .15]) { clock += wait; for (const type of ['touchStart', 'touchEnd']) await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [{ x, y }] : [], timestamp: clock += .02 }); } clock += 2; }; // the taps carry their own time: a slow machine changes nothing
