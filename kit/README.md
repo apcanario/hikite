@@ -84,6 +84,7 @@ What the tools for documents share. One reads a file into a text, others write i
 - `doc-write.ts`: that text as HTML, Markdown, plain text and a book (EPUB). `doc-check.ts`: opens a new file by another reader: all letters and all pictures must be there. `doc-picture.ts`: opens the pictures of a document, in a worker. `converter/docx/`, `converter/markdown/` and `converter/pptx/` use them.
 - `pdf-write.ts`: that text as a PDF, by pdfmake. `writePdf(doc, await loadPdfEngine(), devicePen())` in a worker (`pdf-engine.ts`); a test gives a pen of its own. A word with a letter that Liberation Sans does not have, and all that is read from right to left, is a picture made with the letters of the device, with the word itself unseen under it (`pdf-blank.ts`), so it is found and copied. `foreign` says which letters these are: tell a person before the work.
 - `Pdf.holds()` of `pdf-read.ts` gives the words and the pictures of a PDF, for the check.
+- `html-read.ts` reads a tree of HTML (parse5, which the tool brings) into that text, with the facts of what is lost, and turns bytes into text. `converter/markdown/` and `converter/books/` use it.
 - `zip-read.ts` opens a ZIP of a stranger with a limit on what comes out; `xml.ts` reads and writes XML in a worker, and refuses what can grow.
 
 ## Engines that more than one tool uses

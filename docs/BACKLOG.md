@@ -57,10 +57,6 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a gradient becomes a picture; SVG to EPS crashes when a picture is inside; AI works only when it was saved with the PDF option. Open: its own page, or behind the same page as the others. Pedro makes the empty repo when this item starts; ask him then.
 
-### 16-epub-and-mobi · EPUB and MOBI (M · blocked by 15-markdown-html-and-txt)
-
-@prose-reader/mobi-to-epub (MIT), tested on 28 December with an old MOBI and an AZW3 made by calibre. A book with copy protection is refused in plain words. Nothing writes MOBI: say that Kindle takes EPUB.
-
 ### 20-pass-a-file-to-hikite-poster · Pass a file to hikite poster (M · blocked by 07-the-result-page)
 
 The form is in kit/README.md. It needs a change in the repo rstr as well. This is the picture of the case study: convert, make, and back again.
@@ -488,6 +484,34 @@ Points 8, 11 and 12 of the review.
 - "Slide 7 of ten" keeps its number when the field of the slide number stands among other words, while the list of what is lost says that slide numbers are lost.
 - In Markdown two lists side by side have only an empty line between them, so by the rules of Markdown they join into one list. Seen in the source, not rendered (`kit/doc-write.ts`).
 
+### 265-books-a-long-novel-gets-no-pdf · books: a long novel gets no PDF (S)
+
+HK-16: a book over about 250 pages gets no PDF, for the limit that HK-15 measured (PDF_MOST in kit/html-read.ts). The page says so as soon as PDF is chosen. Many novels are longer. A way: make the PDF in parts, or measure a PDF engine that writes page by page.
+
+### 266-books-a-real-book-with-huff-cdic-and-epubs-of-sh · books: a real book with HUFF/CDIC, and EPUBs of shops (S)
+
+HK-16: HUFF/CDIC is tested with a book made byte by byte in converter/books/books.test.ts; calibre does not write it. No real file of KindleGen was tried, nor an EPUB of a shop, nor a phone or Safari.
+
+### 267-books-the-list-of-chapters-comes-into-the-new-fi · books: the list of chapters comes into the new file (S)
+
+HK-16: the nav (EPUB 3) or NCX (EPUB 2) is named in Lost when it is no page of the book. It could be written at the start, one time.
+
+### 268-books-the-style-sheets-of-a-book · books: the style sheets of a book (S)
+
+HK-16: no style sheet is read, as in 240 for HTML. A book that hides parts by CSS shows them; a book with vertical writing loses it with no line of its own (only 'the look').
+
+### 269-books-svg-files-as-pictures-of-a-book · books: SVG files as pictures of a book (S)
+
+HK-16, review finding 10: an SVG file that is a picture is named in "Lost" and does not come. Drawings are vector files: they must be drawn to dots, with nothing that they name fetched.
+
+### 270-books-topaz-and-kfx-are-named-as-formats-of-kind · books: Topaz and KFX are named as formats of Kindle (S)
+
+HK-16, review finding 11: such a file gets "This is no EPUB and no MOBI book". Both are Kindle formats that hikite does not read.
+
+### 271-markdown-a-link-to-a-row-or-cell-of-a-table-is-d · markdown: a link to a row or cell of a table is dropped with no word (S)
+
+HK-16 mended this for books only (kit/html-read.ts, when a file holds its pictures by name), so that Markdown and HTML gave what they gave. There a link to a row or cell, or into a block of code, keeps its words and loses the link with no line in "Lost".
+
 ### 275-toolkit-the-types-of-the-part-stage-are-wrong · Toolkit: the types of the part stage are wrong (S)
 
 Found in HK-52. The newer armory ships types made from its contracts. For `stage`, `stage.js` exports `show(el, one)` and the types do not name it; `lays(work, view)` is typed with two `DOMRect`, and the library gives the two elements. hikite has its own declaration in `editor/fill-pdf/stage.d.ts` and two casts in `editor/fill-pdf/main.ts`.
@@ -679,6 +703,10 @@ HK-18 (30 December 2026): `converter/tables/`. The reader and the writer are our
 ### 17-pdf-to-text-docx-txt-markdown · PDF to text: DOCX, TXT, Markdown (S · blocked by 08-pdf-pages-in-and-out · closed 2026-12-30)
 
 Text only, on purpose. A scan has no text: say so.
+
+### 16-epub-and-mobi · EPUB and MOBI (M · blocked by 15-markdown-html-and-txt · closed 2026-12-30)
+
+@prose-reader/mobi-to-epub (MIT), tested on 28 December with an old MOBI and an AZW3 made by calibre. A book with copy protection is refused in plain words. Nothing writes MOBI: say that Kindle takes EPUB.
 
 ### 15-markdown-html-and-txt · Markdown, HTML and TXT (S · blocked by 13-docx-out-pdf-html-markdown-txt-epub · closed 2026-12-30)
 

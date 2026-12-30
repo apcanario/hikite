@@ -2,7 +2,7 @@
 id: 16-epub-and-mobi
 type: code
 size: M
-state: ready
+state: done
 blocked_by: [15-markdown-html-and-txt]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: EPUB and MOBI give PDF, HTML, Markdown and TXT; MOBI gives EPUB
 claim:
+closed: 2026-12-30
 ---
 
 # EPUB and MOBI
