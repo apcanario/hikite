@@ -38,6 +38,10 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 
 /* A door of hikiteOS with many tools: lower rows, so that all of them stand in it */
 :root:root[data-home="os"] .doors .rows:has(> li:nth-child(9)) .row { min-height: 44px; }
+/* With more lines still, two beside each other; the way to all of them keeps its own line */
+:root:root[data-home="os"] .doors .rows:has(> li:nth-child(11)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } :root:root[data-home="os"] .doors .rows:has(> li:nth-child(11)) > li:last-child { grid-column: 1 / -1; }
+:root:root[data-home="os"] .doors .rows:has(> li:nth-child(11)) > li { display: grid; }
+@media (max-width: 899px) { :root:root[data-home="os"] .doors .rows:has(> li:nth-child(11)) .row { padding: 4px 8px; line-height: 1.2; } :root:root[data-home="os"] .doors .rows:has(> li:nth-child(11)) .sign { display: none; } }
 
 /* The pictures behind the doors of the editor */
 .mini { flex: none; min-height: 150px; margin: auto var(--side) 16px; padding: 14px; overflow: hidden; border: 1px solid var(--a-line); background: var(--a-over); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; } .mini + .rows { margin-top: 0; }
