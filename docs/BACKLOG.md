@@ -158,6 +158,18 @@ Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page 
 
 Found by HK-19. Three readers stand: kit/zip-read.ts (for documents: the whole file in memory, 20,000 files, no ZIP64, no sum), converter/tables/zip-read.ts, and converter/zip/read.ts (ZIP64, a Blob in pieces, sums, names in the old code of DOS). kit/ takes the pieces and the sums of the third one, and the two others go.
 
+### 302-the-case-study-of-hikiteos-pedro-s-yes-to-the-dr · The case study of hikiteOS: Pedro's yes to the draft, then the portfolio takes it (S · needs Pedro)
+
+The draft: `portfolio/case.toml`, `portfolio/case.md`. What needs his yes, and how the case gets to the site: `portfolio/proposed/proof.md`, the last two parts.
+
+#### For Pedro
+Device: phone
+App: the browser, logged in to Claude
+Button: open https://claude.ai/artifact/SA8VjWKsfBSX1kS1jAp51t (private)
+Paste: nothing
+You see: sixteen texts, each with its number; 1 and 12 speak for you, so change them as you like
+Minutes: about 5
+
 ## Inbox
 
 ### 30-polish-the-look-icons-and-interactions · Polish the look: icons and interactions (M)
