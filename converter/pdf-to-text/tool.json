@@ -1,0 +1,9 @@
+{
+  "id": "pdf-to-text",
+  "name": "PDF to text",
+  "does": "The text of a PDF, as a DOCX, a TXT or a Markdown file. The layout is lost",
+  "words": ["pdf", "text", "txt", "docx", "word", "markdown", "md", "extract", "copy", "words", "convert"],
+  "takes": ["application/pdf"],
+  "gives": ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/plain", "text/markdown"],
+  "load": ["pdfjs"]
+}
