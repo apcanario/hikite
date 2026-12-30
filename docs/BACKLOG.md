@@ -91,18 +91,6 @@ Paste: nothing.
 You see: five lanes with one line that runs through them, and the panel of the synth.
 Minutes: 3
 
-### 385-the-page-about-privacy-what-groove-keeps · The page about privacy: what groove keeps (S · needs Pedro)
-
-Proposed: "It also keeps the songs that you play or change in groove, what you moved in the last recording of each, and your settings there." Read in the code of groovebox: IndexedDB hikite.groove (songs, logs, meta) and localStorage hikite.groove.mode, .motion and .vibeBag. The MP3 is not kept. The sentence goes into src/privacy.html and tests/privacy.test.mjs.
-
-#### For Pedro
-Device: your phone or your computer.
-App: the chat of the planner.
-Button: the field for a message.
-Paste: "Yes: It also keeps the songs that you play or change in groove, what you moved in the last recording of each, and your settings there.", or your own words.
-You see: the sentence in https://hikite.org/privacy.html after the next merge.
-Minutes: 1
-
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -677,6 +665,12 @@ Found by the review of HK-67. fonts keeps the text that one writes in the memory
 Found in HK-72. "a broken file, an empty one, one that says it is huge, a bomb and a script" takes 4.2 to 4.3 s when it runs alone, and the limit of a unit test is 5 s. Beside the other files it went over the limit in three of five runs of `npm test` in a cloud container (5.3 to 6.0 s). The test has five cases in one: part it, and keep each case.
 
 ## Done
+
+### 385-the-page-about-privacy-what-groove-keeps · The page about privacy: what groove keeps (S)
+
+Proposed: "It also keeps the songs that you play or change in groove, what you moved in the last recording of each, and your settings there." Read in the code of groovebox: IndexedDB hikite.groove (songs, logs, meta) and localStorage hikite.groove.mode, .motion and .vibeBag. The MP3 is not kept. The sentence goes into src/privacy.html and tests/privacy.test.mjs.
+
+He said yes to these words on 30 December 2026, passed on by the conductor. They are in the page.
 
 ### 382-video-the-shape-of-a-film-in-sight-as-in-poster · video: the shape of a film in sight, as in poster (S · closed 2026-12-30)
 
