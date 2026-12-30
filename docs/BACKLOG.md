@@ -117,34 +117,44 @@ Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF
 
 **Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s. HK-56 too, at 16:39 UTC: 365 unit and 370 page tests green in 14 min 23 s, and red for the limit alone. Pedro let it go in like that and leaves the repair for later: #70 (HK-64) makes the step shorter.
 
-**What is left:** the whole check takes 5 min 51 s, 7 min 50 s and 8 min 33 s in three runs of one commit. The first had a machine that is twice as fast. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The step needs 290 to 412 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
+**Done in HK-64 (30 December 2026):** three workers and not two. With 362 tests the two cores wait for 13 to 34 percent of the time with two workers, and for 4 to 9 percent with three; four are slower than three. The whole list took 464 s and not 524 s, side by side on two processors of one machine, 11 percent less, and no test ran into its limit in three whole runs. On GitHub the gain is not shown: the machines differ by more than that. In HK-48 three workers were too many: the rule `rhythm` was slow then (150), and it is quick now.
 
-In `.agent/gate.toml`, `parts` of `[smoke]` becomes the first line, and the rest goes to the end of the file:
+**In the gate since HK-64:** the parts stand in `[smoke]` of `.agent/gate.toml`, one after the other on one machine. `timeout_minutes` stays 10, but it counts for each part and no longer for all page tests together, so no pull request is red by time alone. `tests/parts.test.mjs` and `tests/parts.page.mjs` are red when a part is not in the gate, or when a test is in no part or in two. A new tool falls into its part by its folder.
+
+**What is left:** more machines, so that the gate is under 5 minutes. Two files stand on the deny list of `.claude/settings.json`, so an agent does not write them: `.github/workflows/gate.yml` and `.agent/guard.lock`. Pedro does it by his own hand. At the end of `.agent/gate.toml`:
 
 ```toml
-parts = ["page-rules", "page-site", "page-converter", "page-editor", "release"]
-
 [split]
 on = true
 
 [split.seconds]
-page-rules = 100
-page-site = 130
-page-converter = 130
-page-editor = 75
-unit = 8
+page-rules = 134
+page-site = 195
+page-address = 100
+page-converter = 190
+page-editor = 87
+page-create = 41
+unit = 49
 typecheck = 1
 ```
 
-Then `python3 <toolkit>/guard/install.py .` of toolkit 0.31.0 writes `.github/workflows/gate.yml` with its three jobs, and `.agent/guard.lock`. Tried in a copy: `gate.py split` gives five machines, and `install.py . --check` is OK. It saves about 4 minutes for each check on a slow machine (8 and a half to a little over 4, reckoned and not measured), and costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
+Then, in the folder of hikite:
+
+```sh
+npm ci
+python3 node_modules/toolkit/guard/install.py .
+python3 node_modules/toolkit/guard/install.py . --check
+```
+
+The second command writes the two files; the third must say OK. The seconds are from run 52790765320 on GitHub, where the gate took 14 min 36 s in all on one machine. Tried in a copy in HK-64, with older seconds: five machines, and `--check` was OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
 
 #### For Pedro
-Device: phone or computer.
-App: Claude, the conversation of the planner.
-Button: none, it is a message.
-Paste: "Put the gate of hikite on more machines, as item 103 says. I put the label guard-change on it."
-You see: a pull request with these lines, and its check in under 5 minutes.
-Minutes: 3
+Device: computer.
+App: the terminal, in the folder of hikite, on a new branch.
+Button: none; then the label guard-change on the pull request.
+Paste: the lines above into `.agent/gate.toml`, then the three commands.
+You see: "OK" from the last command, and later a check in under 5 minutes.
+Minutes: 5
 
 ### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
 
@@ -157,6 +167,22 @@ With the processor slowed four times and no graphics card one picture of the wav
 ### 212-one-zip-reader-in-kit-for-zip-and-tables · One ZIP reader in kit for zip and tables (S)
 
 Found by HK-19. Three readers stand: kit/zip-read.ts (for documents: the whole file in memory, 20,000 files, no ZIP64, no sum), converter/tables/zip-read.ts, and converter/zip/read.ts (ZIP64, a Blob in pieces, sums, names in the old code of DOS). kit/ takes the pieces and the sums of the third one, and the two others go.
+
+### 313-a-change-of-only-gate-toml-runs-no-test · A change of only gate.toml runs no test (S · needs Pedro)
+
+Found in HK-64 by the review. In `.agent/gate.toml`, `docs` has `.agent/**`, so a pull request that changes only that file plans no test. If somebody takes `page-create` out of `parts` there, `tests/parts.test.mjs` would be red but does not run, and 17 tests are out of the gate until the next change of code. What holds today: the file needs the label guard-change, so Pedro sees each change of it. The repair: name the files of `.agent/` that are docs, and put `.agent/gate.toml` in `force`; `force` alone does not help, for `docs` wins.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request with this change.
+Button: the label guard-change.
+Paste: nothing.
+You see: the check guard turns green.
+Minutes: 2
+
+### 314-toolkit-a-part-that-the-clock-stops-leaves-its-p · Toolkit: a part that the clock stops leaves its processes (S)
+
+Found in HK-64 by the review, from reading `.agent/gate.py` (about line 398), not tried. When the clock stops a part, only `release.py` is stopped, not npm, Playwright and Chromium under it. They can still work while the next part builds `dist/` again, so later parts can be red with no fault of their own. The gate is red already then, so nothing false gets in. The file comes from apcanario/toolkit: the repair is there.
 
 ## Inbox
 
@@ -323,7 +349,7 @@ Left, a proposal of HK-47 and on his word only: one still in the empty state of 
 
 ### 151-toolkit-the-template-runs-page-tests-with-one-worker · Toolkit: the template runs page tests with one worker (S)
 
-Found in HK-48. Playwright takes half of the cores, so one worker on a machine of GitHub with 2 cores, and each app from the template has that. The script `page` of hikite shows the way: `--workers=2 --grep-invert @alone`, then `--workers=1 --grep @alone` for tests that read a movement or a very large picture. An app with no such test needs `--pass-with-no-tests` there. The config file stays as it is.
+Found in HK-48. Playwright takes half of the cores, so one worker on a machine of GitHub with 2 cores, and each app from the template has that. The script `page` of hikite shows the way: `--workers=3 --grep-invert @alone` (HK-64: three are quicker than two there, four are slower; measure it), then `--workers=1 --grep @alone` for tests that read a movement or a very large picture. An app with no such test needs `--pass-with-no-tests` there. The config file stays as it is.
 
 ### 152-toolkit-the-rule-motion-looks-before-the-page-is-drawn · Toolkit: the rule motion looks before the page is drawn (S)
 
@@ -547,6 +573,10 @@ Found by HK-56. A new archive gives each file the time of now, and the page says
 Found by HK-56. A 7Z is packed by one worker: see converter/zip/README.md for the speed. Its blocks do not know each other, so two or more workers can pack them side by side, with 65 MB of memory for each.
 
 ## Done
+
+### 312-a-test-says-when-the-parts-of-page-are-not-the-l · A test says when the parts of page are not the list of page (S · closed 2026-12-30)
+
+Found in HK-64 by the review. The gate will run the parts `page-*` in the place of `page` (103). A test that is in no part then goes out of the gate with no sign: the lines of 103 had lost the 17 tests of escape in this way. `playwright test --list` with the filters of each script gives the lists in about 10 s, but it needs `dist/`, which the unit tests do not have.
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
 
