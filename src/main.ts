@@ -110,11 +110,11 @@ const wordsFor = (tool: Tool, file: File): string => steps([tool], { type: tool.
 function offer(name: string, all: { words: string; go(): void }[]): void {
   const sheet = hello.cloneNode(true) as HTMLDialogElement, body = sheet.querySelector('[data-el="body"]')!;
   sheet.id = 'offer';
-  sheet.querySelector('h2')!.textContent = name;
+  const title = sheet.querySelector('h2')!;
+  title.textContent = name; title.id = 'offer-name'; sheet.setAttribute('aria-labelledby', title.id);
   sheet.querySelector('.close')!.setAttribute('aria-label', 'Close, and choose no way');
-  body.replaceChildren(...all.map(({ words, go }) => { const b = make('button', { class: 'row', text: words }); b.type = 'button'; b.append(drawing('sign', 'go')); b.addEventListener('click', () => { sheet.close(); go(); }); return b; }));
-  hello.after(sheet);
-  mount(document);
+  body.replaceChildren(...all.map(({ words, go }) => { const b = make('button', { class: 'row' }, make('span', { class: 'word', text: words })); b.type = 'button'; b.append(drawing('sign', 'go')); b.addEventListener('click', () => { sheet.close(); go(); }); return b; }));
+  hello.after(sheet); // the library sees a new part by itself
   sheet.addEventListener('close', () => sheet.remove());
   sheet.showModal();
 }

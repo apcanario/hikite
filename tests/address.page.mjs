@@ -87,6 +87,8 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     await t.context.route(`${home}pictures/`, async r => { await wait; await r.continue(); });
     const [chooser] = await Promise.all([t.page.waitForEvent('filechooser'), t.page.getByRole('button', { name: 'Open a file', exact: true }).click()]);
     await chooser.setFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: photo });
+    // any file can be packed too, so the home asks what this one becomes
+    await t.page.getByRole('dialog').getByRole('button', { name: 'Turn it into PNG, WebP or another' }).click();
     await expect.poll(async () => (await kept()).map(f => f.replace(/[^/]+\/([^/]+)$/, '<id>/$1')).sort(), 'the browser keeps a copy').toEqual(['hikite/pass/<id>/file', 'hikite/pass/<id>/note.json']);
     go();
     await t.page.waitForURL(`${home}pictures/**`);

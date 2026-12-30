@@ -119,7 +119,7 @@ export function search(tools: Tool[], question: string, most = 8): Found[] {
   const made = pairs(tools), any = packer(tools);
   // a RAR to a ZIP is another thing than a RAR in a ZIP
   const archive = !!way && Object.keys(FORMATS).some(n => FORMATS[n].door === 'archives' && holds(wordsOf(n), way[1]));
-  for (const to of any?.into ?? []) all.push({ name: `Any file to ${to}`, address: any!.tool.address, words: `${wordsOf(to)} files folder pack compress`, first: !!way && !archive && holds(wordsOf(to), way[2]) });
+  for (const to of any?.into ?? []) all.push({ name: `Any file to ${to}`, address: `${any!.tool.address}#to=${to.toLowerCase()}`, words: `${wordsOf(to)} files folder pack compress`, first: !!way && !archive && holds(wordsOf(to), way[2]) });
   for (const w of ways(tools).filter(w => !w.any)) for (const to of [...w.now, ...w.later]) {
     all.push({ name: `${w.name} to ${to}`, address: w.now.includes(to) ? pairOf(made, w.name, to)?.path : undefined, words: `${wordsOf(w.name)} ${w.door} ${wordsOf(to)} convert`, first: !!way && holds(wordsOf(w.name), way[1]) && holds(wordsOf(to), way[2]) });
   }

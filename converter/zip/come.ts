@@ -14,7 +14,12 @@ export function folderKey(has: boolean, agent: string, touch: number): boolean {
 }
 export const canFolder = () => folderKey('webkitdirectory' in HTMLInputElement.prototype, navigator.userAgent, navigator.maxTouchPoints);
 
-export const plain = (files: Iterable<File>): Come[] => Array.from(files, file => ({ path: file.webkitRelativePath || file.name, file }));
+/** A browser gives the files of a folder in the order of the disk: here they stand by name, "letter 2" before "letter 10". */
+const letters = new Intl.Collator('en', { numeric: true }), byName = (all: Come[]) => all.sort((a, b) => letters.compare(a.path, b.path));
+export function plain(files: Iterable<File>): Come[] {
+  const all = Array.from(files, file => ({ path: file.webkitRelativePath || file.name, file }));
+  return all.some(one => one.file.webkitRelativePath) ? byName(all) : all;
+}
 
 const inside = (dir: FileSystemDirectoryEntry) => {
   const reader = dir.createReader();
@@ -37,5 +42,5 @@ export function dropped(data: DataTransfer, most: number): Promise<Come[]> {
     if (!under.length) all.push({ path });
     for (const one of under) await walk(one, `${path}/`);
   };
-  return (async () => { for (const entry of entries) await walk(entry, ''); return all; })();
+  return (async () => { for (const entry of entries) await walk(entry, ''); return byName(all); })();
 }

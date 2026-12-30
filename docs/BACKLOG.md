@@ -47,6 +47,8 @@ Minutes: 5
 
 Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR rule, and only MIT, BSD or Apache may come in now. RAR to ZIP was right in 40 of 40 samples. The converter shows both as later. Never make a RAR.
 
+From HK-56 (30 December 2026): `converter/zip/lzma/` packs a 7Z with the crate lzma-rust2 (Apache-2.0). The same crate opens LZMA and LZMA2, and that is what 7-Zip writes when nothing else is chosen: with it `lzma.wasm` grows by 24 KB (8 KB sent), measured. So most 7Z files can open with no LGPL; a password, PPMd, BZip2 and the filters for programs need more code. What is missing is a full reader of the head: `readHead` in `converter/zip/seven.ts` knows only what hikite writes. RAR has no such engine and still waits.
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -159,10 +161,6 @@ HK-47 could not open them: the museums are closed to the cloud machine. A sessio
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
 With the processor slowed four times and no graphics card one picture of the wave takes 42 to 44 ms at 390 px (it was 101 to 106), the whirl 30 to 35 (it was 82 to 84), all other scenes 12 to 27; 30 pictures a second allow 33. All eleven have one drawer of lines since HK-49; the table: design/tries/scenes/README.md. No real phone is measured. If the wave is slow there: fewer dots while it is slow, as the player of design/tries/living-pictures/ does, or the drawing in a second thread (item 112).
-
-### 211-zip-from-files-make-the-files-smaller · ZIP from files: make the files smaller (S)
-
-Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page says so. It needs a way to pack (CompressionStream deflate-raw, no library) and, for more than 4 GB or 65,535 files, ZIP64.
 
 ### 212-one-zip-reader-in-kit-for-zip-and-tables · One ZIP reader in kit for zip and tables (S)
 
@@ -406,10 +404,6 @@ HK-10, 30 December 2026: tests/page.spec.mjs, 'desk, dark: each file is in the b
 
 Review of HK-10: the loop over the resources in converter/psd/file.ts stops at a signature that is not 8BIM or MeSa, as PHUT. A profile that stands after it is not read, and the page does not say so.
 
-### 213-a-home-sends-any-file-to-a-new-zip · A home sends any file to a new ZIP
-
-Found by HK-19. tool.json lists file types one by one, so a home cannot give any file to the ZIP tool to pack it; a person opens the tool and chooses the files there. A folder that is dropped is not taken either.
-
 ### 220-kit-give-the-text-of-a-pdf-and-a-page-strip-with · kit: give the text of a PDF, and a page strip with no turn buttons (S)
 
 Found in HK-17. `kit/pdf-read.ts` draws pages and gives no text, so `converter/pdf-to-text/read.ts` opens the file a second time with the same engine: twice the memory, and the loader of the maps of letters stands twice. `kit/pages.ts` has no way to leave out the two turn buttons, so the tool hides them in its own `app.css`.
@@ -540,6 +534,14 @@ Found in the review and the repairs of HK-15. kit/pdf-write.ts and pdfmake: the 
 
 HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB of memory for 1,000 letters. The other tools on kit/pdf-write.ts have no such limit, and their time limit was not looked at.
 
+### 301-zip-and-7z-keep-the-date-of-each-file · ZIP and 7Z: keep the date of each file (S)
+
+Found by HK-56. A new archive gives each file the time of now, and the page says so. A browser tells the date of a file (File.lastModified), so a ZIP (time of DOS) and a 7Z (kMTime) can hold it. Then the sentence about what is lost gets shorter: only the rights. Taking files out cannot keep it: a page cannot set the date of a file that it writes.
+
+### 302-7z-more-than-one-processor-for-a-large-one · 7Z: more than one processor for a large one (S)
+
+Found by HK-56. A 7Z is packed by one worker: see converter/zip/README.md for the speed. Its blocks do not know each other, so two or more workers can pack them side by side, with 65 MB of memory for each.
+
 ## Done
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
@@ -551,6 +553,14 @@ The conductor passed on Pedro's answer of 30 December 2026: "Take the sentence o
 The words stand in `src/privacy.html` and in `tests/privacy.test.mjs`. The page promises a new date for a new text.
 
 DM-3 (30 December 2026): the sentence is out of the page and of its test, no other word changed, and the page has the date 30 December 2026. Pedro's answer came to this row by the conductor, from the chat of the planner (12:13 UTC): "Take the sentence out".
+
+### 213-a-home-sends-any-file-to-a-new-zip · A home sends any file to a new ZIP (S · closed 2026-12-30)
+
+Found by HK-19. tool.json lists file types one by one, so a home cannot give any file to the ZIP tool to pack it; a person opens the tool and chooses the files there. A folder that is dropped is not taken either.
+
+### 211-zip-from-files-make-the-files-smaller · ZIP from files: make the files smaller (S · closed 2026-12-30)
+
+Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page says so. It needs a way to pack (CompressionStream deflate-raw, no library) and, for more than 4 GB or 65,535 files, ZIP64.
 
 ### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
 

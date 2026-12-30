@@ -1,16 +1,32 @@
 // What a person does with this tool, in the built page in Chromium. tests/page.spec.mjs finds this file and gives it what all pages share.
 // What the tool makes is checked by unzip and by python, not by its own reader.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { sumOf, zip } from '../../kit/zip.ts';
+
+// a browser on Linux that knows no language cannot read a name with accents from the disk (EncodingError): this process starts it
+if (!process.env.LC_ALL) process.env.LANG ||= 'C.UTF-8';
 
 const sample = name => readFileSync(new URL(`samples/${name}`, import.meta.url));
 const photo = readFileSync(new URL('../pictures/samples/photo.jpg', import.meta.url));
 const zipOf = async files => Buffer.from(await (await zip(files.map(([name, text]) => ({ name, data: new Blob([text]) })))).arrayBuffer());
 /** The folder window of the system cannot be pressed by a test: a folder of the private storage of the browser stands in for it. */
 const FOLDER = () => { window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('picked', { create: true }); };
+
+/** What stands in a folder of the disk: path -> bytes, and a folder is path/ -> null. */
+const walk = (dir, above = '') => Object.assign({}, ...readdirSync(dir).map(n => statSync(join(dir, n)).isDirectory() ? { [`${above}${n}/`]: null, ...walk(join(dir, n), `${above}${n}/`) } : { [above + n]: readFileSync(join(dir, n)) }));
+const lay = (box, files) => { for (const [name, bytes] of Object.entries(files)) if (bytes === null) mkdirSync(join(box, name), { recursive: true }); else { mkdirSync(dirname(join(box, name)), { recursive: true }); writeFileSync(join(box, name), bytes); } };
+const has7z = (() => { try { execFileSync('7z', ['i']); return true; } catch { return false; } })();
+/** The programs that open an archive, each into a folder of its own. On GitHub 7z is there and has to be; on another machine without it, samples/made.7z and pack.test.ts stand for it. */
+const openers = (file, seven) => [
+  ...seven && !has7z && !process.env.CI ? [] : [['7z', out => execFileSync('7z', ['x', '-y', `-o${out}`, file])]],
+  ...seven ? [] : [['unzip', out => execFileSync('unzip', ['-q', file, '-d', out])], ['python', out => execFileSync('python3', ['-I', '-c', 'import sys,zipfile\nwith zipfile.ZipFile(sys.argv[1]) as z:\n assert z.testzip() is None; z.extractall(sys.argv[2])', file, out])]],
+];
+/** Noise that nothing makes smaller, and text. */
+const noise = n => { let x = 1; return Buffer.from(Uint8Array.from({ length: n }, () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return x; })); };
+const letter = i => Buffer.from(`Letter ${i}: the tap in the kitchen is leaking.\n`.repeat(40 + i % 30));
 
 export default ({ test, expect, serve, room, longer, shorter }) => test.describe('converter/zip', () => {
   let site;
@@ -44,7 +60,8 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
 
   test('open a ZIP of the program zip: see it, take one file, take all into a new folder, and nothing leaves the device', async ({ browser }) => {
     const t = await open(browser), n = t.asked.length;
-    await expect(t.page.locator('#have .formats > button')).toHaveCount(2);
+    await expect(t.page.locator('#have .formats > button')).toHaveCount(3);
+    await expect(t.main).toHaveText('Pack files');
     expect(await room(t.page)).toEqual([]);
     await t.give('sample.zip', sample('plain.zip'));
     await t.at('list');
@@ -79,7 +96,7 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
     await t.choose([['a.txt', 'one'], ['A.TXT', 'two'], ['café.txt', 'three'], ['out.txt', 'no'], ['empty', '']]);
     await t.at('make');
     await expect(t.rows.locator('.path')).toHaveText(['a.txt', 'A (2).TXT', 'café.txt', 'out.txt', 'empty']);
-    await expect(t.note).toContainText('The files are not made smaller');
+    await expect(t.note).toContainText('Opens on every device.');
     await expect(t.note).toContainText('1 name was changed, so that no two are the same.');
     await t.page.getByRole('button', { name: 'Take out out.txt' }).click();
     await expect(t.rows).toHaveCount(4);
@@ -98,6 +115,142 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
     await t.page.reload(); await expect(t.main).toBeVisible();
     await t.give(name, bytes); await t.at('list');
     await expect(t.rows.locator('.path')).toHaveText(['a.txt', 'A (2).TXT', 'café.txt', 'empty']);
+    expect(t.errors).toEqual([]);
+    await t.close();
+  });
+
+  /** Drops files or folders of the disk on the page, as a person does. */
+  async function drop(page, files) {
+    const cdp = await page.context().newCDPSession(page), data = { items: [], files, dragOperationsMask: 1 };
+    for (const type of ['dragEnter', 'dragOver', 'drop']) await cdp.send('Input.dispatchDragEvent', { type, x: 150, y: 300, data });
+  }
+  /** Makes the archive, saves it, and opens it with the programs: the same names and bytes as `files`. */
+  async function made(t, box, kind, files, name) {
+    await t.page.locator(`#become [value="${kind}"]`).click();
+    await expect(t.main).toHaveText(`Make the ${kind}`);
+    await t.main.click(); await t.at('result');
+    const got = await t.save(), file = join(box, `made.${kind.toLowerCase()}`);
+    expect(got.name).toBe(name);
+    writeFileSync(file, got.bytes);
+    for (const [by, open] of openers(file, kind === '7Z')) {
+      const out = join(box, `${kind}-${by}`);
+      mkdirSync(out); open(out);
+      const found = walk(out);
+      expect(Object.keys(found).sort(), `${by}: the names`).toEqual(Object.keys(files).sort());
+      for (const [n, bytes] of Object.entries(files)) if (bytes) expect(found[n].equals(bytes), `${by}: ${n}`).toBe(true);
+    }
+    await t.page.getByRole('button', { name: 'Back to the files' }).click(); await t.at('make');
+    return got.bytes.length;
+  }
+
+  test('a dropped folder with folders inside, accents and an empty one: a ZIP and a 7Z, opened by unzip, 7z and python; the size before and after is said', async ({ browser }) => {
+    const t = await open(browser), box = mkdtempSync(join(tmpdir(), 'hikite-pack-'));
+    const files = { 'férias/': null, 'férias/dia 1/': null, 'férias/dia 1/olá é.txt': letter(1), 'férias/dia 1/fundo/': null, 'férias/dia 1/fundo/日本.txt': letter(2), 'férias/vazia/': null, 'férias/nada.txt': Buffer.alloc(0), 'férias/foto.bin': noise(1_100_000), 'férias/longo.txt': Buffer.concat(Array.from({ length: 900 }, (_, i) => letter(i))) };
+    try {
+      lay(join(box, 'in'), files);
+      await drop(t.page, [join(box, 'in', 'férias')]); await t.at('make');
+      await expect(t.page.locator('#what')).toHaveText(/^New ZIP · 5 files, /);
+      await expect(t.rows.locator('.path')).toHaveText(['férias/dia 1/fundo/日本.txt', 'férias/dia 1/olá é.txt', 'férias/foto.bin', 'férias/longo.txt', 'férias/nada.txt', 'férias/vazia/']);
+      await expect(t.note).not.toContainText('Empty folders');
+      expect(await room(t.page)).toEqual([]);
+      const total = Object.values(files).reduce((n, b) => n + (b?.length ?? 0), 0), n = t.asked.length;
+      expect(await made(t, box, 'ZIP', files, 'férias.zip')).toBeLessThan(total / 2);
+      expect(t.asked.slice(n).filter(u => u.endsWith('.wasm')), 'the engine of 7Z does not come with a ZIP').toEqual([]);
+      expect(await made(t, box, '7Z', files, 'férias.7z')).toBeLessThan(total / 2);
+      await t.main.click(); await t.at('result');
+      await expect(t.page.locator('.result .data')).toHaveText(/^7Z, 5 files, 3[.,]?\d* MB before, 1[.,]1 MB now$/);
+      for (const url of t.asked.slice(n)) expect(url).toMatch(new RegExp(`^(blob:)?${site.origin}/`));
+      expect(t.errors).toEqual([]);
+    } finally { rmSync(box, { recursive: true, force: true }); await t.close(); }
+  });
+
+  test('one file, and 200 files; a second drop goes into the same one, and a ZIP that is given by "Files" is packed and not opened', async ({ browser }) => {
+    const t = await open(browser), box = mkdtempSync(join(tmpdir(), 'hikite-pack-')), many = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`${i}.txt`, letter(i)]));
+    try {
+      mkdirSync(join(box, 'one')); mkdirSync(join(box, 'many'));
+      await t.choose([['carta.txt', letter(3)]]); await t.at('make');
+      for (const kind of ['ZIP', '7Z']) await made(t, join(box, 'one'), kind, { 'carta.txt': letter(3) }, `carta.${kind.toLowerCase()}`);
+      await t.page.getByRole('button', { name: 'Take out carta.txt' }).click(); await t.at('start');
+      await expect(t.main).toHaveText('Pack files');
+      await t.choose(Object.entries(many).slice(0, 150)); await t.at('make');
+      lay(join(box, 'in'), Object.fromEntries(Object.entries(many).slice(150)));
+      await drop(t.page, Object.keys(many).slice(150).map(f => join(box, 'in', f)));
+      await expect(t.page.locator('#what')).toContainText('200 files');
+      for (const kind of ['ZIP', '7Z']) await made(t, join(box, 'many'), kind, many, `files.${kind.toLowerCase()}`);
+      await t.page.reload(); await expect(t.main).toBeVisible();
+      await t.choose([['a.zip', sample('plain.zip')]]); await t.at('make');
+      await expect(t.rows.locator('.path')).toHaveText(['a.zip']);
+      await t.main.click(); await t.at('result');
+      expect((await t.save()).name, 'never the name of the original').toBe('a-new.zip');
+      expect(t.errors).toEqual([]);
+    } finally { rmSync(box, { recursive: true, force: true }); await t.close(); }
+  });
+
+  test('the key for a folder: the folders stay, an empty one is said, and a phone that cannot choose one does not show it', async ({ browser }) => {
+    // Chromium takes a folder from a test only in a window of 500 px and more
+    const t = await open(browser, { viewport: { width: 600, height: 844 } }), box = mkdtempSync(join(tmpdir(), 'hikite-pack-'));
+    try {
+      lay(join(box, 'casa'), { 'a 10.txt': 'x', 'a 2.txt': 'x', 'b/c.txt': 'y', 'vazia/': null });
+      await t.page.locator('#folder').setInputFiles(join(box, 'casa')); await t.at('make');
+      await expect(t.rows.locator('.path')).toHaveText(['casa/a 2.txt', 'casa/a 10.txt', 'casa/b/c.txt']);
+      await expect(t.note).toContainText('Empty folders do not come along with this key.');
+    } finally { rmSync(box, { recursive: true, force: true }); await t.close(); }
+    const old = await open(browser, { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1' });
+    await expect(old.page.locator('#have .formats > button b')).toHaveText(['Files', 'ZIP']);
+    expect(await room(old.page)).toEqual([]);
+    await old.close();
+  });
+
+  test('Stop ends the packing, and a 7Z whose engine does not come says so; a ZIP is made all the same', async ({ browser }) => {
+    const t = await open(browser);
+    await t.choose([['a.bin', Buffer.concat(Array.from({ length: 6000 }, (_, i) => letter(i)))]]); await t.at('make');
+    await t.page.locator('#become [value="7Z"]').click();
+    await t.page.route('**/*.wasm', r => r.abort());
+    await t.main.click();
+    await expect(t.note).toContainText('The part of hikite that packs a 7Z did not load.'); await t.at('make');
+    await t.page.unroute('**/*.wasm');
+    await t.main.click(); await t.at('working');
+    await t.page.getByRole('button', { name: 'Stop' }).click(); await t.at('make');
+    await expect(t.note).toContainText('Stopped.');
+    await t.page.locator('#become [value="ZIP"]').click(); await t.main.click(); await t.at('result');
+    expect(t.errors).toEqual([]);
+    await t.close();
+  });
+
+  test('with no network: a ZIP after the first visit, and a 7Z too once files were given', async ({ browser }) => {
+    const t = await open(browser, { serviceWorkers: 'allow' });
+    await expect.poll(() => t.page.evaluate(async () => { await navigator.serviceWorker.ready; return !!navigator.serviceWorker.controller; })).toBe(true);
+    await t.choose([['a.txt', letter(1)]]); await t.at('make');
+    await expect.poll(() => t.page.evaluate(async () => { for (const k of await caches.keys()) if ((await (await caches.open(k)).keys()).some(r => r.url.endsWith('.wasm'))) return true; return false; }), 'the engine is kept').toBe(true);
+    await t.page.context().setOffline(true);
+    await t.page.reload(); await expect(t.main).toHaveText('Pack files');
+    await t.choose([['a.txt', letter(1)]]); await t.at('make');
+    for (const kind of ['ZIP', '7Z']) { await t.page.locator(`#become [value="${kind}"]`).click(); await t.main.click(); await t.at('result'); await t.page.getByRole('button', { name: 'Back to the files' }).click(); }
+    expect(t.errors).toEqual([]);
+    await t.close();
+  });
+
+  test('the homes offer to pack any file: "Open a file" asks what it becomes, and "Any file" stands in the archives', async ({ browser }) => {
+    const t = await open(browser), { page } = t;
+    await page.addInitScript(() => localStorage.setItem('hikite.closed', '{"free":true}'));
+    const give = async (button, name, type) => { const [c] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: button }).click()]); expect(await c.element().getAttribute('accept')).toBe(''); await c.setFiles({ name, mimeType: type, buffer: photo }); };
+    const sheet = page.getByRole('dialog');
+    await page.goto(site.origin);
+    await give('Open a file', 'photo.jpg', 'image/jpeg');
+    await expect(sheet.getByRole('heading')).toHaveText('photo.jpg');
+    await expect(sheet.locator('.row')).toHaveText(['Turn it into PNG, WebP or another', 'Pack it into a ZIP', 'Pack it into a 7Z']);
+    expect(await room(page)).toEqual([]);
+    await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0);
+    await give('Open a file', 'a.fig', '');
+    await expect(sheet.locator('.row')).toHaveText(['Pack it into a ZIP', 'Pack it into a 7Z']);
+    await sheet.getByRole('button', { name: 'Pack it into a 7Z' }).click();
+    await t.at('make');
+    await expect(t.page.locator('#what')).toContainText('New 7Z · 1 file');
+    await expect(t.page.locator('#become [value="7Z"]')).toHaveAttribute('aria-checked', 'true');
+    await page.goto(`${site.origin}/converter.html#archives`);
+    await give(/^Any file: choose a file/, 'b.zip', 'application/zip');
+    await t.at('make');
+    await expect(t.page.locator('#what'), 'packed, not opened').toContainText('New ZIP · 1 file');
     expect(t.errors).toEqual([]);
     await t.close();
   });

@@ -12,6 +12,7 @@ Each tool says what it is. The home, the search and the next step after a result
 | `words` | What people type to find it |
 | `takes`, `gives` | File types, as `image/heic`. Every pair must work. The same type to itself does not count. If a pair does not work, make two tools |
 | `next` | Optional: what a person reads when this tool is a next step after a result, as "Put it on a poster" |
+| `packs` | Optional: what the tool packs any file into, as `application/zip`. Then the homes offer it for each file: the line "Any file" in its door, and "Open a file" asks what the file becomes. The address gets `#from=<id>&to=zip`, and that of the search `#to=zip`. Such a pair has no page of its own. One tool has this key |
 | `load` | The engines that come with the first use, never with the page. Each is the name of a folder, of the tool or of `kit/` when two tools use it, with the files as they came and their licences |
 | `address` | Only in `create/`: the app in its own repo, in full, as `https://apcanario.github.io/vdo/`. hikite stands at the root of https://hikite.org/, so a way beside it leads nowhere |
 
@@ -62,6 +63,7 @@ page.hide(); // when the next file comes
 - `box` is the element of the tool that it lies over; the parent of `box` has a height. While the page is open `box` is inert. The tool calls `mount(document)` of `lib/core.js` itself.
 - **The tool checks first:** the page says "Opened and checked", so `show` comes only after the tool has opened its own result. `file` is a `File` with its true type and a name that is not that of the original; `was` has its true type too.
 - `lost`: what this one file loses, in the words from before the work. Empty: "Nothing is lost."
+- `before`: for a file that was made smaller, how many bytes went in. The page then says "672 kB before, 41 kB now".
 - `seen`: both are pictures. If this browser cannot draw one of them, the type stands there in large letters and Save works all the same. `show` gives false when `hide` or a newer result came first.
 - `look`: for a type that no browser draws (HEIC, TIFF, PDF), a picture of the new file and of the original for the door. Make that of the new file from what you opened to check it.
 - `pages`: for a file that is no picture, as a PDF: a picture of the new one and one of the original, with a name for each. The door lies over them, and all of each page is seen; `seen` is false then.

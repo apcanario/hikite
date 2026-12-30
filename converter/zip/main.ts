@@ -174,6 +174,7 @@ function addFiles(files: Come[], key = false): void {
   chosen = chosen.concat(files.map(one => ({ ...one, name: '' })));
   rename();
   nope.hidden = true;
+  keep('lzma'); // from the first packing on, a 7Z works with no network too
   showMake();
   live.textContent = `${what.textContent}. ${note.textContent}`;
 }
@@ -266,7 +267,6 @@ function pack(): void {
     if ('part' in answer) return write(answer.part);
     if (!('made' in answer)) return stopped(notMade(as, answer));
     end(); write(1);
-    if (as === '7Z') keep('lzma');
     // the name of the one file, or of the one folder that holds all
     const top = new Set(chosen.map(c => c.name.split('/')[0]!)), one = chosen.length === 1 && first && !chosen[0]!.name.includes('/'), base = one ? first.name.replace(/\.[^.]{1,8}$/, '') || 'files' : top.size === 1 && !one ? [...top][0]! : 'files';
     const last = as.toLowerCase(), name = `${namer()(base)}.${last}`;
@@ -320,10 +320,10 @@ void toolsOf('../').catch(() => null).then(tools => bar(tools, '../'));
 offline();
 // a file that a person chose in a home comes with the page, and what it is to become: with no word for that a ZIP is opened
 const to = new URLSearchParams(location.hash.slice(1)).get('to')?.toUpperCase();
+if (to === '7Z') { kind = to; for (const b of become.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.value === to)); }
 void passed().then(from => {
   if (!from || open || chosen.length) return;
   given = from.name;
   if (to !== 'ZIP' && to !== '7Z') return void take(plain([from]));
-  if (to !== kind) become.querySelector<HTMLElement>(`[value="${to}"]`)!.click();
   addFiles(plain([from]));
 });

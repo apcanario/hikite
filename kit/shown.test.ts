@@ -80,7 +80,7 @@ test('a tool that packs any file: first in its door, and found by the search for
   expect(packer([pictures, zip])).toMatchObject({ tool: { id: 'zip' }, into: ['ZIP', '7Z'] });
   expect(ways([pictures, zip])[0]).toMatchObject({ name: 'Any file', door: 'archives', now: ['ZIP', '7Z'], later: [], any: true });
   expect(ways([pictures, zip]).filter(w => w.name !== 'Any file').length, 'the formats are as before').toBe(ways([]).length);
-  expect(search([pictures, zip], 'word to 7z', 1)).toEqual([{ name: 'Any file to 7Z', address: 'zip/' }]);
+  expect(search([pictures, zip], 'word to 7z', 1)).toEqual([{ name: 'Any file to 7Z', address: 'zip/#to=7z' }]);
   expect(search([pictures, zip], 'rar to zip')[0]!.name).toBe('RAR to ZIP');
   expect(typeByEnd('IMG_1.HEIC')).toBe('image/heic');
 });
