@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#1d5bd6"/>
-  <path d="M176 168h72l88 88-88 88h-72l88-88z" fill="#ffffff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="4" y1="12" x2="12" y2="4"><stop offset="0" stop-color="#4fcbea"/><stop offset="0.125" stop-color="#9fb8d9"/><stop offset="0.25" stop-color="#cba6c2"/><stop offset="0.375" stop-color="#e895a0"/><stop offset="0.5" stop-color="#ff8474"/><stop offset="0.75" stop-color="#ffa364"/><stop offset="1" stop-color="#ffc04d"/></linearGradient></defs><path d="M0 0h16v16H0z"/><path fill="url(#g)" fill-rule="evenodd" d="M14 14V7h-1a5 5 0 0 1-10 0H2v7zM13 7a5 5 0 0 0-10 0z"/></svg>

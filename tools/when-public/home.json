@@ -1,0 +1,8 @@
+{
+ "@context": "https://schema.org",
+ "@type": "WebSite",
+ "url": "https://hikite.org/",
+ "name": "hikite",
+ "description": "Free tools for files, in the browser.",
+ "inLanguage": "en"
+}
