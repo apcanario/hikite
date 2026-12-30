@@ -1,6 +1,6 @@
 # escape in hikite: a drawing to press
 
-29 December 2026, on Pedro's order: "Can you send an agent design how esc is going to look like in hikite? Remember, the standalone apps live on, but they will have the hikite version in the OS ui kit". And at 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So it is **one app with two themes**: one repo, one engine, one markup on the base of armory. esc keeps its address and its look; this is what it looks like with the theme of hikite. **Pedro saw it on 29 December 2026:** the circles and their animation are "so cool and japanese and calming". Two changes, both drawn since: the pan stands in the middle, clear of the pull, and the tall slot became a small square with a line chevron. It is a drawing: nothing sounds, nothing is saved, and the notes that light by themselves are made up. In create only groove and escape lead somewhere. Looked at beside it: esc 0.29, live, and its `docs/SPEC.md`.
+29 December 2026, on Pedro's order: "Can you send an agent design how esc is going to look like in hikite? Remember, the standalone apps live on, but they will have the hikite version in the OS ui kit". And at 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So it is **one app with two themes**: one repo, one engine, one markup on the base of armory. esc keeps its address and its look; this is what it looks like with the theme of hikite. **Pedro saw the scenes on 30 December 2026:** "the visualizers are perfect!", and the colours: "look absolutely gorgeous. Leave it at 10". So the drawing and the movement of the six scenes, their colours and the 10 percent are settled. **He saw the first form on 29 December 2026:** the circles and their animation are "so cool and japanese and calming". Two changes, both drawn since: the pan stands in the middle, clear of the pull, and the tall slot became a small square with a line chevron. It is a drawing: nothing sounds, nothing is saved, and the notes that light by themselves are made up. In create only groove and escape lead somewhere. Looked at beside it: esc 0.29, live, and its `docs/SPEC.md`.
 
 **Open `escape-one-file.html`:** the whole drawing in one file, to press on any device. It is made from the others by `node design/tries/escape/one-file.mjs`; run that after a change. Or open `index.html` through a server (`npx vite design/tries/escape`, or any file server at the root of the repo). `?theme=light` or `?theme=dark` holds one of the two.
 
@@ -27,8 +27,8 @@ The middle of the whole door, on both axes, at every size; the ring of the breat
 
 | Window | Pan | At the sides | Above and below |
 |---|---|---|---|
-| 320 x 640 | 280 | 20 | 82 |
-| 360 x 560 | 265 | 47 | 51 |
+| 320 x 640 | 280 | 20 | 78 |
+| 360 x 560 | 265 | 48 | 52 |
 | 390 x 844 | 342 | 24 | 133 |
 | 390 x 664 | 316 | 37 | 72 |
 | 1024 x 768 | 340 | 24 | 142 |
@@ -49,7 +49,7 @@ On a phone it has the whole width; it was 234 to 292 px beside the strip of the 
 | See, the eye | On a phone a black square with a light line eye, beside Start. The scene takes the stage; the pull at the edge and the same square bring the handpan back; after 5 s the controls leave too, and a touch brings them (auto-hide), as in esc. On a desktop "See" at the foot of the opening, and each block leaves to its own edge |
 | Six sounds in any mix | Six small doors: open is on, and one sees rain, leaves, birds, river, waves, brown |
 | Background; pace of change; next | Two lines with a word and no number; "next" below. On a desktop always in sight |
-| Colour, ten | Settings, colour, in the order of esc. They colour the scene only: its ground, a deep tone, its lines and its strong colour. The app keeps the look of hikite. First "Mood": each mood has its own. New, at the end: "hikite", stone or graphite with yellow-orange. Panic is aqua and blue, whatever is chosen (a proposal of the planner) |
+| Colour, ten | Settings, colour, in the order of esc. They colour the scene only: its ground, a deep tone, its lines and its strong colour. The app keeps the look of hikite. First "Mood": each mood has its own. New, at the end: "hikite", stone or graphite with yellow-orange. Panic is aqua and blue, whatever is chosen, with the ring and its card (a proposal of the planner) |
 | Scene: Mood or one of six | Settings, scene |
 | Haptics, stop after, play starts, motion, auto-hide in See | Settings, one row each with what is chosen |
 | Sleep | Three places, as in esc: the mood, the card (the sound fades), "stop after". The mood and the card are dark always |
@@ -122,6 +122,7 @@ The numbers of now are the middle of five series, and at 390 px of two runs; "be
 
 ## Checked
 In Chromium, ten sizes from 320 by 640 to 1920 by 1080, also 360 by 560, 1024 by 540 and a phone on its side; light and dark; words 40 percent longer: nothing cut, nothing over another word. Targets are 44 px and more, but the nine bands of Slide are 31 to 40 px high on a low screen; a finger slides over them. Less motion: blocks jump, the scene stands still (`check/still.mjs`).
+With a phone on its side the stage is the left half, but the scene is drawn for the whole frame: while the controls stand they cover half of the sun and the moon. When they leave, it is right.
 Not seen: a real phone, Safari, Firefox, a screen reader. What a scene costs on a real phone is not measured (item 111).
 
 The scripts that looked at it: `check/`. `escape.js` the presses, `pull.css` the pull, `scenes.js` the pictures, `escape.css` the look and the movement; colours and letters come from `../os-colour/colour.css`, the curve and the plates from `../motion/slide.js`.

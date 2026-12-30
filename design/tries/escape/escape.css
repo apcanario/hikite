@@ -77,7 +77,8 @@ body { overflow: hidden; }
 [data-hush] > header { transform: translateY(-101%); } [data-hush] > .door { transform: translateX(calc(-101% - var(--left))); } [data-hush] > .see { transform: translateX(calc(101% + var(--right, 0px))); } [data-hush] > .slot { transform: translateX(calc(1px - var(--left) - var(--line))); } [data-hush] > :is(.moods, .modes, .go) { transform: translateY(calc(var(--lm) + var(--lo) + var(--lg) + 4px)); } [data-hush] > .breath { transform: translateX(calc(50vw - var(--left) - var(--line) / 2)); }
 .esc[data-hush] > :is(header, .door, .see, .moods, .modes, .go, .side) { visibility: hidden; transition: transform var(--slide) var(--door), visibility 0s var(--slide); }
 
-[data-panic] .level { border-top-color: var(--aqua); } /* no yellow in Panic, where the ring stands on the picture */
+/* Panic: the ring stands on the aqua picture, so ring, level, card and "again" are aqua too: no black, no grey, no yellow. The other buttons stay as they are */
+[data-panic] > .breath { --ground: #0b4a66; --field: #0b4a66; --big: #0b4a66; --rule: #3fb4cc; --ink: #e2f8fa; --soft: #b4e4ea; --mine: #8ff0ee; color: var(--ink); } [data-panic] .level { background: #12708c; } [data-panic] .words { background: #083a52; }
 /* a phone: the scene lies under the whole stage. The door is a thin veil over it, so that the scene shows faintly, and See slides the veil away with the handpan */
 @media (max-width: 899px) {
   .door { border-right: 0; background: color-mix(in srgb, var(--big) calc(100% - var(--faint)), transparent); } .title, .title .plate { background: none; } .title:has(.plate + .plate) .plate { background: var(--big); }
@@ -86,6 +87,7 @@ body { overflow: hidden; }
   .esc .see { z-index: 6; background: light-dark(#191918, #000000); border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); } .see > :is(.leaf, span) { display: none; }
   .eye { position: absolute; inset: 0; display: grid; grid-template-columns: 100% 100%; transition: transform var(--slide) var(--door); } .eye .sign { place-self: center; width: 38px; height: 38px; stroke: #ebe9e4; stroke-width: 1.75; fill: none; } .eye circle { fill: #ebe9e4; stroke: none; } [data-see] .eye { transform: translateX(-100%); } .see:active { background: light-dark(#53524e, #242425); }
   .slot { left: 100vw; z-index: 1; visibility: hidden; transition: transform var(--slide) var(--door), visibility 0s var(--slide); } [data-see] > .slot { transform: translateX(-100vw); z-index: 10; visibility: visible; transition: transform var(--slide) var(--door); }
+  [data-see][data-side] > .slot { visibility: hidden; } .esc .slot::before { translate: -16px -50%; } /* 44 px to press, all of them in the frame */
   .esc[data-see] > .door { transform: translateX(-101%); visibility: hidden; transition: transform var(--slide) var(--door), visibility 0s var(--slide); } [data-hush] > .see { transform: translateY(calc(var(--lm) + var(--lo) + var(--lg) + 4px)); }
 }
 @media (max-width: 899px) and (max-height: 480px) { .slot { left: 50vw; } [data-see] > .slot { transform: translateX(-50vw); } [data-hush] > :is(.moods, .modes, .see, .go) { transform: translateX(50vw); } }

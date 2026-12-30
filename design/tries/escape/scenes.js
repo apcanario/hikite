@@ -62,7 +62,7 @@ function sheet(g, f) {
         }
       }
     },
-    under(from, to, top) { for (let i = Math.max(0, Math.round(from * k) - L), e = Math.min(W, Math.round(to * k) - L); i < e; i++) for (let j = clamp(Math.round(top((i + L + .5) / k) * k) - O, 0, H); j < H; j++) px[j * W + i] = ground; }, // the ground again under an edge
+    under(from, to, top, foot) { for (let i = Math.max(0, Math.round(from * k) - L), e = Math.min(W, Math.round(to * k) - L); i < e; i++) for (let j = clamp(Math.round(top((i + L + .5) / k) * k) - O, 0, H); j < Math.min(H, Math.round(foot * k) - O); j++) px[j * W + i] = ground; }, // the ground again, from an edge down to a height
     clear(from) { px.fill(ground, clamp(Math.round(from * k) - O, 0, H) * W); }, // the ground again, from this height down
     // all that follows is turned round a point
     turn(a, x, y) { const c = Math.cos(a) * k, s = Math.sin(a) * k; ma = c; mb = s; mc = -s; md = c; me = x * k - L; mf = y * k - O; },
@@ -199,7 +199,7 @@ function drift(g, f) {
   for (let i = 0; i <= n; i++) {
     const pitch = i ? 5 + .45 * i : 8, tone = f.T[i ? [1, 2, 1][i % 3] : 1], from = -4 * pitch;
     for (let c = 0; from + c * pitch < f.w + 4 * pitch; c++) { const u = from + c * pitch, x = u + 13 * Math.sin(u / 31 + f.t * .07 * (i % 2 ? 1 : -1) + i * 2) , top = i ? list[i - 1](x) : 0, end = low(i, x); if (end > top) { const l = S.line(tone, 1.5); l.moveTo(x, top); l.lineTo(x, end); } }
-    S.ink(); if (!i) { const x = f.w * .66, y = f.h * .21; S.disc(x, y, r, f.sun); if (low(1, x) < y + 3 * r) S.under(x - r - 2, x + r + 2, x => low(1, x)); } // the moon goes under the hill
+    S.ink(); if (!i) { const x = f.w * .66, y = f.h * .21; S.disc(x, y, r, f.sun); S.under(x - r - 2, x + r + 2, x => low(0, x), y + r + 2); } // the moon goes under the first hill, and under each that stands higher
   }
   for (let i = 1; i <= n; i++) trace(S.line(f.T[i % 3 === 1 ? 3 : 2], 2), M, k => (k - .5) * step, k => list[i - 1]((k - .5) * step), k => low(i, (k - .5) * step) - list[i - 1]((k - .5) * step));
   S.ink(); S.show();
