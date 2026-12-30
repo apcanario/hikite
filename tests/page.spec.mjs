@@ -198,9 +198,12 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   expect((await create.locator('a[href^="../"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
   await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/heic-to-jpg/');
-  for (const name of ['Word to PDF later', 'Text later']) await expect(page.getByRole('link', { name, exact: true, disabled: true })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Text later', exact: true, disabled: true })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'PDF', exact: true }), 'on since the first editor').toHaveAttribute('href', /.+/);
   await expect(page.getByRole('button', { name: 'Open a file', exact: true }), 'on since the first converter').toBeEnabled();
+  // six lines of the converter are on, so its door has no room for one that is off: Word to PDF says "later" in the home of the converter
+  await page.goto(`${site.origin}/converter.html`);
+  await expect(page.locator('main :disabled, main [aria-disabled="true"]').filter({ hasText: /^DOCX later/ })).toHaveCount(1);
   await page.goto(`${site.origin}/create.html`);
   await expect(page.locator('.apps a[href]')).toHaveCount(6);
   await expect(page.getByRole('button', { name: 'Go on later' })).toBeDisabled();
@@ -214,7 +217,7 @@ test('what is off takes no press and no key, and its words can be read', async (
       await page.goto(`${site.origin}/${home}.html`);
       await expect(page.locator('main .row').first()).toBeVisible();
       const off = page.locator(`main ${OFF}, main :disabled`), many = await off.count(), url = page.url();
-      expect(many, home).toBe({ index: 2, converter: 15, editor: 4, create: 1 }[home]);
+      expect(many, home).toBe({ index: 1, converter: 13, editor: 4, create: 1 }[home]);
       let opened = 0; page.on('filechooser', () => opened++);
       for (let i = 0; i < many; i++) {
         const one = off.nth(i);

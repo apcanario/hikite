@@ -1,0 +1,10 @@
+{
+  "id": "tables",
+  "name": "tables",
+  "does": "XLSX and CSV turn into each other, and into HTML or Markdown",
+  "words": ["table", "sheet", "spreadsheet", "excel", "xlsx", "csv", "html", "markdown", "md", "convert", "numbers"],
+  "takes": ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text/csv"],
+  "gives": ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text/csv", "text/html", "text/markdown"],
+  "next": "Turn its table into another file",
+  "load": []
+}
