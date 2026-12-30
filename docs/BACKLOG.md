@@ -152,6 +152,8 @@ Paste: "Put the gate of hikite on more machines, as item 103 says. I put the lab
 You see: a pull request with these lines, and its check in under 5 minutes.
 Minutes: 3
 
+**HK-14, the walk through all tools** ("a tool has the bar and the menu", `tests/page.spec.mjs`) takes all tools in one test, so each new tool makes it longer: with 12 tools it took 29 s and more than 30 s on GitHub, and 39 s on two cores by hand. Its limit now grows with the tools (30 s, and 3 s for each). Faster would be a walk that is split by tool.
+
 ### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
 
 After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine. The eleven scenes stand in one folder with one small interface, design/tries/scenes/, and go over as they are.

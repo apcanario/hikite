@@ -152,6 +152,8 @@ const OFF = '[aria-disabled="true"]';
 const TOOLS = JSON.parse(readFileSync('dist/tools.json', 'utf8')).filter(t => t.part !== 'create');
 
 for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 844 }, desk: { width: 1440, height: 900 } })) test(`${screen}: a tool has the bar and the menu of the homes, in the same place and with the same look, and its ways go to the right pages`, async ({ browser }) => {
+  // one walk for all tools, so its time grows with them: 30 s as before, and 3 s for each tool
+  test.setTimeout(30_000 + TOOLS.length * 3_000);
   const site = await serve('dist');
   const homes = {}; // the look of the bar in the home of each part, one time for all its tools
   // each tool on a device of its own, all at the same time: mostly a page waits, and the test stays inside its time also with many tools

@@ -46,3 +46,5 @@ Button: none, it is a message.
 Paste: "Put the gate of hikite on more machines, as item 103 says. I put the label guard-change on it."
 You see: a pull request with these lines, and its check in under 5 minutes.
 Minutes: 3
+
+**HK-14, the walk through all tools** ("a tool has the bar and the menu", `tests/page.spec.mjs`) takes all tools in one test, so each new tool makes it longer: with 12 tools it took 29 s and more than 30 s on GitHub, and 39 s on two cores by hand. Its limit now grows with the tools (30 s, and 3 s for each). Faster would be a walk that is split by tool.
