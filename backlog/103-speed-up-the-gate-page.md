@@ -22,37 +22,39 @@ Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF
 
 **Done in HK-64 (30 December 2026):** three workers and not two. With 362 tests the two cores wait for 13 to 34 percent of the time with two workers, and for 4 to 9 percent with three; four are slower than three. The whole list took 464 s and not 524 s, side by side on two processors of one machine, 11 percent less, and no test ran into its limit in three whole runs. On GitHub the gain is not shown: the machines differ by more than that. In HK-48 three workers were too many: the rule `rhythm` was slow then (150), and it is quick now.
 
-**What is left:** one machine cannot do it. The step took 548 s on 30 December with two workers. With three workers the parts took 662 s, one after the other, on a machine that is a third slower. So the step must go over more machines, and each new tool makes that more true. The parts are ready in `package.json`; together they are the list of `page`, each test one time (363 with HK-62). A new tool falls into its part by its folder. The lines that stood here before had no `page-create`: the 17 tests of escape would have gone out of the gate.
+**In the gate since HK-64:** the parts stand in `[smoke]` of `.agent/gate.toml`, one after the other on one machine. `timeout_minutes` stays 10, but it counts for each part and no longer for all page tests together, so no pull request is red by time alone. `tests/parts.test.mjs` and `tests/parts.page.mjs` are red when a part is not in the gate, or when a test is in no part or in two. A new tool falls into its part by its folder.
 
-In `.agent/gate.toml`, `parts` of `[smoke]` becomes the first line, and the rest goes to the end of the file:
+**What is left:** more machines, so that the gate is under 5 minutes. Two files stand on the deny list of `.claude/settings.json`, so an agent does not write them: `.github/workflows/gate.yml` and `.agent/guard.lock`. Pedro does it by his own hand. At the end of `.agent/gate.toml`:
 
 ```toml
-parts = ["page-rules", "page-site", "page-address", "page-converter", "page-editor", "page-create", "release"]
-
 [split]
 on = true
 
 [split.seconds]
-page-rules = 113
-page-site = 150
-page-address = 115
-page-converter = 171
-page-editor = 82
-page-create = 39
-unit = 38
+page-rules = 134
+page-site = 195
+page-address = 100
+page-converter = 190
+page-editor = 87
+page-create = 41
+unit = 49
 typecheck = 1
 ```
 
-Measured on GitHub, run 52783948274; `page-site` and `page-address` were one part of 257 s there and are shared out by the times of their tests.
+Then, in the folder of hikite:
 
-Then, after `npm ci`, `python3 node_modules/toolkit/guard/install.py .` writes `.github/workflows/gate.yml` with its three jobs, and `.agent/guard.lock`. Tried in a copy: `gate.py split` gives five machines, the longest with 171 s of tests, and `install.py . --check` is OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
+```sh
+npm ci
+python3 node_modules/toolkit/guard/install.py .
+python3 node_modules/toolkit/guard/install.py . --check
+```
 
-If only the line `parts` is changed, all runs on one machine as today and takes a little longer (the build runs six times), but each part has 10 minutes of its own: no pull request is red by time alone.
+The second command writes the two files; the third must say OK. The seconds are from run 52790765320 on GitHub, where the gate took 14 min 36 s in all on one machine. Tried in a copy in HK-64, with older seconds: five machines, and `--check` was OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
 
 ## For Pedro
-Device: phone or computer.
-App: Claude, the conversation of the planner.
-Button: none, it is a message.
-Paste: "Put the gate of hikite on more machines, as item 103 says. I put the label guard-change on it."
-You see: a pull request with these lines, and its check in under 5 minutes.
-Minutes: 3
+Device: computer.
+App: the terminal, in the folder of hikite, on a new branch.
+Button: none; then the label guard-change on the pull request.
+Paste: the lines above into `.agent/gate.toml`, then the three commands.
+You see: "OK" from the last command, and later a check in under 5 minutes.
+Minutes: 5
