@@ -8,8 +8,8 @@ import { inlines, wordsOf } from '../../kit/doc.ts';
 import { writePdf, type Engine, type Pen } from '../../kit/pdf-write.ts';
 import { openZip } from '../../kit/zip-read.ts';
 import { zip } from '../../kit/zip.ts';
-import { kindOf, sizeOf } from '../docx/picture.ts';
-import { html, markdown, plain } from '../docx/write.ts';
+import { kindOf, sizeOf } from '../../kit/doc-picture.ts';
+import { html, markdown, plain } from '../../kit/doc-write.ts';
 import { MOST, NoPptx, readPptx, type Crop, type LookAt, type Read } from './read.ts';
 import { about } from './words.ts';
 

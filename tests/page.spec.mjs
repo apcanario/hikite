@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { checkTheme, resolveConfig, serve, verifySite } from 'toolkit/verify';
 import { build } from 'vite';
+import { DOORS, FORMATS, LINES } from '../kit/planned.ts';
 import { pairs } from '../kit/shown.ts';
 import { find } from '../kit/tools.mjs';
 import { buildTools } from '../tools/site.mjs';
@@ -127,12 +128,13 @@ const LAST = [{ tool: 'groove', name: '<b>slow</b> one', at: 2 }, { tool: 'gone'
 const opened = (page, list) => page.evaluate(l => localStorage.setItem('hikite.last', JSON.stringify(l)), list);
 const menuOf = page => ({ button: page.getByRole('button', { name: 'Menu' }), box: page.getByRole('dialog', { name: 'Menu' }) });
 const LINE = 'Free, no account. Your files stay on your device.';
-/** A copy of the built home with tools planted beside it: the files of the home stay as they are, and tools.json is made by the real build. */
-async function planted(tools) {
+/** A copy of the built home with tools planted beside it: the files of the home stay as they are, and tools.json is made by the real build. `all`: the real tools are built beside them, as when a new one comes in. */
+async function planted(tools, all = false) {
   const box = mkdtempSync(join(resolve('node_modules'), '.planted-')), out = join(box, 'out');
   cpSync('create', join(box, 'create'), { recursive: true }); cpSync('kit', join(box, 'kit'), { recursive: true }); cpSync('dist', out, { recursive: true });
+  if (all) for (const d of ['converter', 'editor', 'design/icons']) cpSync(d, join(box, d), { recursive: true, filter: f => !/[\\/](samples|shots)$/.test(f) });
   // a tool that brings its own page and code takes the parts and a look with it
-  if (tools.some(t => t.main)) cpSync('lib', join(box, 'lib'), { recursive: true });
+  if (all || tools.some(t => t.main)) cpSync('lib', join(box, 'lib'), { recursive: true });
   for (const { part, html, main, ...tool } of tools) {
     const dir = join(box, part, tool.id);
     mkdirSync(dir, { recursive: true });
@@ -144,7 +146,7 @@ async function planted(tools) {
   await buildTools(box, out);
   for (const f of HOMES) expect(readFileSync(join(out, `${f}.html`), 'utf8'), `${f}.html is not changed`).toBe(readFileSync(`dist/${f}.html`, 'utf8'));
   const site = await serve(out);
-  return { origin: site.origin, end: () => { site.close(); rmSync(box, { recursive: true, force: true }); } };
+  return { origin: site.origin, tools: JSON.parse(readFileSync(join(out, 'tools.json'), 'utf8')), end: () => { site.close(); rmSync(box, { recursive: true, force: true }); } };
 }
 const OFF = '[aria-disabled="true"]';
 const TOOLS = JSON.parse(readFileSync('dist/tools.json', 'utf8')).filter(t => t.part !== 'create');
@@ -200,9 +202,6 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/heic-to-jpg/');
   await expect(page.getByRole('link', { name: 'Text later', exact: true, disabled: true })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Word to PDF', exact: true }), 'on since the converter of DOCX').toHaveAttribute('href', 'docx/docx-to-pdf/');
-  // the door of the converter is full, so no line that comes later stands in it
-  await expect(page.getByRole('link', { name: 'PSD', exact: true })).toHaveAttribute('href', 'psd/');
-  await expect(page.getByRole('link', { name: 'Word to PDF later' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'PDF', exact: true }), 'on since the first editor').toHaveAttribute('href', /.+/);
   await expect(page.getByRole('button', { name: 'Open a file', exact: true }), 'on since the first converter').toBeEnabled();
   // the converter of DOCX is on, so its line in the home of the converter takes a file and says no "later"
@@ -215,14 +214,60 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   await page.close(); site.close();
 });
 
-test('what is off takes no press and no key, and its words can be read', async ({ browser }) => {
-  const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 1440, height: 900 } }));
+test('the door of the converter in hikiteOS: the lines of the approved picture, each a finished tool and there one time; it never scrolls, and a new tool changes nothing on it but is found in the converter and by the search', async ({ browser }) => {
+  // one that brings a format, and one that takes a file that another tool takes first
+  const now = await serve('dist'), more = await planted([
+    { part: 'converter', id: 'made', name: 'Made for a test', takes: ['application/x-mobipocket-ebook'], gives: ['text/html'] },
+    { part: 'converter', id: 'zz-second', name: 'Second for a PDF', takes: ['application/pdf'], gives: ['text/html'] }], true);
+  const context = await known(await browser.newContext({ serviceWorkers: 'block' })), page = await context.newPage(), own = more.tools.filter(t => t.part === 'converter');
   try {
+    expect(own.map(t => t.id)).toEqual(expect.arrayContaining(['made', 'zz-second', ...TOOLS.filter(t => t.part === 'converter').map(t => t.id)]));
+    for (const site of [now, more]) for (const [width, height] of [[390, 700], [390, 844], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await visit(page, site.origin);
+      const at = `${site === now ? 'the tools of today' : 'two tools more'}, ${width} by ${height} px`, door = page.locator('.door').first();
+      await expect(door.getByRole('link'), at).toHaveText(['HEIC to JPEG', 'Word to PDF', 'PDF to pictures', 'All formats']);
+      const { ways, over, out } = await door.locator('[data-el="body"]').evaluate(b => { const box = b.getBoundingClientRect(), all = [...b.querySelectorAll('.row')]; return { ways: all.map(a => a.getAttribute('href')), over: b.scrollHeight - b.clientHeight, out: all.filter(a => { const r = a.getBoundingClientRect(); return r.top < box.top || r.bottom > box.bottom + .5; }).length }; });
+      expect({ over, out }, `${at}: it does not scroll, and no line is cut`).toEqual({ over: 0, out: 0 });
+      expect(await room(page), at).toEqual([]);
+      expect(ways.pop(), at).toBe('converter.html');
+      const tools = ways.map(w => own.find(t => w.startsWith(t.address))?.id);
+      expect(tools, `${at}: each line is a finished tool`).not.toContain(undefined);
+      expect(new Set(tools).size, `${at}: no tool two times`).toBe(tools.length);
+      for (const w of ways) expect((await page.request.get(`${site.origin}/${w}`)).status(), w).toBe(200);
+    }
+    // the converter: each tool has a line of its own, or a format that opens it
+    await visit(page, `${more.origin}/converter.html`);
+    const found = await page.locator('main a[href]').evaluateAll(all => all.map(a => a.getAttribute('href')));
+    await context.route(url => own.some(t => url.pathname === `/${t.address}`), r => r.fulfill({ contentType: 'text/html', body: 'the tool' }));
+    for (const name of await page.locator('button.format b').allInnerTexts()) {
+      await visit(page, `${more.origin}/converter.html`);
+      const [window] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: `${name}: choose a file` }).click()]);
+      await window.setFiles({ name: 'a', mimeType: FORMATS[name].type, buffer: Buffer.from('x') });
+      await expect(page.getByText('the tool')).toBeVisible();
+      found.push(new URL(page.url()).pathname.slice(1));
+    }
+    expect([...new Set(found)].sort(), 'each tool is found in the converter').toEqual(own.map(t => t.address).sort());
+    await visit(page, more.origin);
+    for (const t of own) { await page.getByRole('combobox', { name: 'What do you need?' }).fill(t.name); await expect(page.locator(`#found [data-value="${t.address}"]`), `the search finds ${t.name}`).toBeVisible(); }
+  } finally { await context.close(); now.close(); more.end(); }
+});
+
+test('what is off takes no press and no key, and its words can be read', async ({ browser }) => {
+  const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 1440, height: 900 } })), every = JSON.parse(readFileSync('dist/tools.json', 'utf8'));
+  // what must be off comes from the list of what is planned and from the tools: a new tool changes no number here
+  const none = part => LINES[part].filter(l => !every.some(t => t.id === l.id)).map(l => l.name), doors = DOORS.converter.map(d => d.id);
+  const taken = f => every.some(t => t.part === 'converter' && [f.type, ...f.also ?? []].some(x => t.takes.some(p => x.startsWith(p.replace('*', '')))) && t.gives.some(g => ![f.type, ...f.also ?? []].includes(g)));
+  const later = { converter: Object.entries(FORMATS).filter(([, f]) => f.to.length && !taken(f)).sort(([, a], [, b]) => doors.indexOf(a.door) - doors.indexOf(b.door)).map(([name]) => name), editor: none('editor'), create: [...none('create'), 'Go on'] };
+  try {
+    await page.goto(`${site.origin}/editor.html`);
+    const on = await page.locator('.door').evaluateAll(all => all.filter(d => d.querySelector('a[href]')).map(d => d.dataset.value));
+    later.index = [...DOORS.editor.filter(d => d.front && !on.includes(d.id)).map(d => d.front), ...none('create')];
     for (const home of HOMES) {
       await page.goto(`${site.origin}/${home}.html`);
       await expect(page.locator('main .row').first()).toBeVisible();
       const off = page.locator(`main ${OFF}, main :disabled`), many = await off.count(), url = page.url();
-      expect(many, home).toBe({ index: 1, converter: 11, editor: 4, create: 1 }[home]);
+      expect(await off.evaluateAll(all => all.map(e => (e.querySelector('b') ?? (e.querySelector('.word') ?? e.querySelector('span')).firstChild).textContent.trim())), `${home}: off is what is planned and has no tool, and nothing else`).toEqual(later[home]);
       let opened = 0; page.on('filechooser', () => opened++);
       for (let i = 0; i < many; i++) {
         const one = off.nth(i);
@@ -245,8 +290,7 @@ test('a tool.json alone turns a tool on: its formats, its pair in hikiteOS, the 
   try {
     await page.goto(site.origin);
     await expect(page.getByRole('link', { name: 'HEIC to JPEG' })).toHaveAttribute('href', 'planted/heic-to-jpg/');
-    await expect(page.getByRole('link', { name: 'Photos' })).toHaveAttribute('href', 'planted/');
-    await expect(page.getByRole('link', { name: 'Word to PDF later', disabled: true })).toHaveCount(1);
+    await expect(page.locator('.door').first().locator('.row'), 'a line with no finished tool is not on the door, nor is a tool that the list of the door does not name').toHaveText(['HEIC to JPEG', 'All formats']);
     const open = page.getByRole('button', { name: 'Open a file' });
     await expect(open).toBeEnabled();
     let window = page.waitForEvent('filechooser');
@@ -257,7 +301,7 @@ test('a tool.json alone turns a tool on: its formats, its pair in hikiteOS, the 
 
     await page.goto(`${site.origin}/converter.html`);
     await expect(page.locator('button.format')).toHaveText([/^HEIC ?to JPEG PNG ?later WebP TIFF BMP PDF$/, /^JPEG ?to PNG ?later WebP TIFF BMP PDF$/, /^PNG ?to JPEG ?later WebP TIFF BMP PDF$/]);
-    await expect(page.locator(`.format${OFF}`)).toHaveCount(19);
+    await expect(page.locator(`.format${OFF}`)).toHaveCount(Object.values(FORMATS).filter(f => f.to.length).length - 3);
     window = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'HEIC: choose a file' }).click();
     expect(await page.locator('#file').getAttribute('accept')).toBe('image/heic,image/heif,.heic,.heif');

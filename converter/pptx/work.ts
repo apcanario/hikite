@@ -1,15 +1,15 @@
 // The work, beside the page: reads the PPTX, and writes it as what a person chose. The presentation stays here between the two.
 import { everything, letters, wordsOf } from '../../kit/doc.ts';
+import type { Must } from '../../kit/doc-check.ts';
+import { html, markdownFile, picturesIn, plain } from '../../kit/doc-write.ts';
 import { devicePen, loadPdfEngine, normalFace } from '../../kit/pdf-engine.ts';
 import { foreign, writePdf } from '../../kit/pdf-write.ts';
-import { html, markdownFile, picturesIn, plain } from '../docx/write.ts';
 import { lookAt } from './picture.ts';
 import { NoPptx, readPptx, type Facts, type Read, type Why } from './read.ts';
 import type { Goal } from './words.ts';
 
 export type Ask = { do: 'read'; file: Blob } | { do: 'make'; to: Goal; name: string };
-/** What the new file must hold. */
-export interface Must { letters: Map<string, number>; pictures: number }
+export type { Must };
 export type Answer = { used: string } | { facts: Facts } | { step: number } | { done: Blob; must: Must } | { bad: Why | 'unread' | 'off' | 'failed' };
 
 const tell = (answer: Answer) => postMessage(answer);

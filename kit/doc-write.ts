@@ -1,7 +1,7 @@
 // The text as HTML, Markdown, plain text and a book (EPUB), and what stands in such a file when it is opened again. No page in here. The PDF is made by kit/pdf-write.ts.
-import { grid, inlines, wordsOf, type Block, type Doc, type Inline } from '../../kit/doc.ts';
-import { safe } from '../../kit/xml.ts';
-import { unzip, zip } from '../../kit/zip.ts';
+import { grid, inlines, wordsOf, type Block, type Doc, type Inline } from './doc.ts';
+import { safe } from './xml.ts';
+import { unzip, zip } from './zip.ts';
 
 export const endOf = (type: string) => type === 'image/png' ? 'png' : 'jpg';
 const pictureName = (doc: Doc, at: number) => `${at + 1}.${endOf(doc.pictures[at]!.type)}`;

@@ -1,5 +1,5 @@
 // A picture of a slide, cut as the slide shows it: what a person cut away must not come out in the new file. The rest is as for a DOCX. For a worker.
-import { lookAt as open } from '../docx/picture.ts';
+import { lookAt as open } from '../../kit/doc-picture.ts';
 import type { LookAt } from './read.ts';
 
 export const lookAt: LookAt = async (data, crop) => {

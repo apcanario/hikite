@@ -12,7 +12,7 @@ import { keep, offline } from '../../kit/offline.ts';
 import { pair } from '../../kit/pair.ts';
 import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
-import { check } from '../docx/check.ts';
+import { check } from '../../kit/doc-check.ts';
 import type { Facts } from './read.ts';
 import { about, base, count, END, GOALS, NAME, PPTX, REFUSED, type Goal } from './words.ts';
 import type { Answer, Ask, Must } from './work.ts';

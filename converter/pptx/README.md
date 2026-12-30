@@ -10,7 +10,7 @@ The layout of the slides is not kept, on purpose (`docs/decisions/0002`). The pa
 | `work.ts` | the worker. It holds the presentation between the reading and the work |
 | `words.ts` | what a person reads |
 
-It takes `write.ts`, `check.ts` and `picture.ts` of `converter/docx/`, and writes its PDF with `kit/pdf-write.ts`.
+It writes by `kit/doc-write.ts` and `kit/pdf-write.ts`, checks by `kit/doc-check.ts` and opens pictures by `kit/doc-picture.ts`, as `converter/docx/` does.
 
 **What comes, and how:**
 - the slides in the order of `presentation.xml`; on a slide the title first, then from the top and from the left (from the right where a row is all read so); a group is one thing;
@@ -22,4 +22,4 @@ It takes `write.ts`, `check.ts` and `picture.ts` of `converter/docx/`, and write
 
 **A file of a stranger:** each part is unpacked with a limit, and all parts together, the slides, the pictures, the cells and the points of a chart have one too. A relation to an address is not fetched. A link that is no address of the web goes.
 
-Tests: `pptx.test.ts` (node), `pptx.page.mjs` (browser).
+Tests: `pptx.test.ts` (node), `pptx.page.mjs` (browser). `shots/`: the screens, light above, dark below.

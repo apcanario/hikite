@@ -3,7 +3,7 @@
 
 | File | What it tests | From |
 |---|---|---|
-| `japanese.pptx` | Japanese and Gothic letters, lists, tables, links | Apache POI, `test-data/slideshow/with_japanese.pptx` (Apache-2.0, `LICENSE-poi.txt`) |
+| `japanese.pptx` | Japanese and Gothic letters, lists, tables, links | Apache POI, `test-data/slideshow/with_japanese.pptx` (Apache-2.0, `apache-2.0-of-poi.txt`) |
 | `chart.pptx` | a chart | Apache POI, `bar-chart.pptx` |
 | `diagram.pptx` | a diagram (SmartArt) | Apache POI, `smartart-simple.pptx` |
 | `show.pptx` | notes of the speaker | Apache POI, `SampleShow.pptx` |

@@ -1,6 +1,6 @@
-// The pictures of a document as each result can hold them: JPEG and PNG stay as they are, what the browser opens beside them becomes a PNG. For a worker.
-import { named } from '../../kit/pages-words.ts';
-import type { Picture } from '../../kit/doc.ts';
+// The pictures of a document (doc.ts) as each result can hold them: JPEG and PNG stay as they are, what the browser opens beside them becomes a PNG. For a worker.
+import { named } from './pages-words.ts';
+import type { Picture } from './doc.ts';
 
 /** The most dots that are opened: more than that takes the room of a phone. */
 const MOST = 80_000_000;
