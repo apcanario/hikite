@@ -113,9 +113,11 @@ Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF
 
 **Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 50 s to 6 min 52 s with 239, by the machine, and nothing is stopped at 10 minutes any more.
 
-**Done in HK-64 (30 December 2026):** three workers and not two. With 362 tests the two cores wait for 13 to 34 percent of the time with two workers, and for 4 to 9 percent with three; four are slower than three. It takes about 15 percent off, and no test ran into its limit. In HK-48 three workers were too many: the rule `rhythm` was slow then (150), and it is quick now.
+**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s.
 
-**What is left:** one machine cannot do it. The step took 548 s on 30 December with two workers. With three workers the parts took 662 s, one after the other, on a machine that is a third slower. So the step must go over more machines, and each new tool makes that more true. The parts are ready in `package.json`; together they are the list of `page`, 362 tests, each one time. A new tool falls into its part by its folder. The lines that stood here before had no `page-create`: the 17 tests of escape would have gone out of the gate.
+**Done in HK-64 (30 December 2026):** three workers and not two. With 362 tests the two cores wait for 13 to 34 percent of the time with two workers, and for 4 to 9 percent with three; four are slower than three. The whole list took 464 s and not 524 s, side by side on two processors of one machine, 11 percent less, and no test ran into its limit in three whole runs. On GitHub the gain is not shown: the machines differ by more than that. In HK-48 three workers were too many: the rule `rhythm` was slow then (150), and it is quick now.
+
+**What is left:** one machine cannot do it. The step took 548 s on 30 December with two workers. With three workers the parts took 662 s, one after the other, on a machine that is a third slower. So the step must go over more machines, and each new tool makes that more true. The parts are ready in `package.json`; together they are the list of `page`, each test one time (363 with HK-62). A new tool falls into its part by its folder. The lines that stood here before had no `page-create`: the 17 tests of escape would have gone out of the gate.
 
 In `.agent/gate.toml`, `parts` of `[smoke]` becomes the first line, and the rest goes to the end of the file:
 
@@ -140,7 +142,7 @@ Measured on GitHub, run 52783948274; `page-site` and `page-address` were one par
 
 Then, after `npm ci`, `python3 node_modules/toolkit/guard/install.py .` writes `.github/workflows/gate.yml` with its three jobs, and `.agent/guard.lock`. Tried in a copy: `gate.py split` gives five machines, the longest with 171 s of tests, and `install.py . --check` is OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
 
-If only the line `parts` is changed, all runs on one machine as today and takes as long, but each part has 10 minutes of its own: no pull request is red by time alone.
+If only the line `parts` is changed, all runs on one machine as today and takes a little longer (the build runs six times), but each part has 10 minutes of its own: no pull request is red by time alone.
 
 #### For Pedro
 Device: phone or computer.
@@ -165,6 +167,10 @@ Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page 
 ### 212-one-zip-reader-in-kit-for-zip-and-tables · One ZIP reader in kit for zip and tables (S)
 
 Found by HK-19. Three readers stand: kit/zip-read.ts (for documents: the whole file in memory, 20,000 files, no ZIP64, no sum), converter/tables/zip-read.ts, and converter/zip/read.ts (ZIP64, a Blob in pieces, sums, names in the old code of DOS). kit/ takes the pieces and the sums of the third one, and the two others go.
+
+### 312-a-test-says-when-the-parts-of-page-are-not-the-l · A test says when the parts of page are not the list of page (S)
+
+Found in HK-64 by the review. The gate will run the parts `page-*` in the place of `page` (103). A test that is in no part then goes out of the gate with no sign: the lines of 103 had lost the 17 tests of escape in this way. `playwright test --list` with the filters of each script gives the lists in about 10 s, but it needs `dist/`, which the unit tests do not have.
 
 ## Inbox
 
@@ -331,7 +337,7 @@ Left, a proposal of HK-47 and on his word only: one still in the empty state of 
 
 ### 151-toolkit-the-template-runs-page-tests-with-one-worker · Toolkit: the template runs page tests with one worker (S)
 
-Found in HK-48. Playwright takes half of the cores, so one worker on a machine of GitHub with 2 cores, and each app from the template has that. The script `page` of hikite shows the way: `--workers=2 --grep-invert @alone`, then `--workers=1 --grep @alone` for tests that read a movement or a very large picture. An app with no such test needs `--pass-with-no-tests` there. The config file stays as it is.
+Found in HK-48. Playwright takes half of the cores, so one worker on a machine of GitHub with 2 cores, and each app from the template has that. The script `page` of hikite shows the way: `--workers=3 --grep-invert @alone` (HK-64: three are quicker than two there, four are slower; measure it), then `--workers=1 --grep @alone` for tests that read a movement or a very large picture. An app with no such test needs `--pass-with-no-tests` there. The config file stays as it is.
 
 ### 152-toolkit-the-rule-motion-looks-before-the-page-is-drawn · Toolkit: the rule motion looks before the page is drawn (S)
 
@@ -533,6 +539,14 @@ From item 111. On a phone the scene is drawn for the whole window behind the han
 ### 293-take-the-armory-of-toolkit-237-into-hikite · Take the armory of toolkit 237 into hikite (S)
 
 Tried in HK-42.5 on 30 December 2026, at 7b402bd: lib/ comes in, the types hold, and the sheet of each of the 14 tools is written again (about 6,200 lines, each sheet larger; that of the home 114 kB). escape takes nothing from lib/ of hikite, so it is not in that row. The page tests were not run with it.
+
+### 302-toolkit-the-picture-of-a-signature-comes-with-th · Toolkit: the picture of a signature comes with the press (S)
+
+Found in HK-62. `picture()` asks for the PNG with `canvas.toBlob`. Chromium writes that only when the page rests: on a busy page the answer took 1.0 s or almost 7 s, measured with the processor slowed 6 and 8 times. An app that waits for it loses what a person presses in that time. hikite draws the same picture itself in `editor/fill-pdf/ink.ts` and reads it with `toDataURL` (0 to 3 ms, the same dots). The signature is small, so the page does not feel it.
+
+### 303-toblob-in-the-converters-waits-for-a-page-that-r · toBlob in three other places waits for a page that rests (S)
+
+Found in HK-62. Chromium writes a PNG or a JPEG of `canvas.toBlob` on the page only when the page rests: a busy page waits 1 s or almost 7 s for one picture. In the signature that lost a press, and it is repaired there. Three more pages ask with `toBlob`: `editor/fill-pdf/main.ts` for the two pictures of the result, `converter/svg/main.ts` and `converter/pdf-to-pictures/main.ts`. There nothing is lost, for one waits at a progress bar; it can only be slower than it must be. Not measured.
 
 ### 310-the-android-icon-in-the-logo-of-hikite · The Android icon in the logo of hikite (S)
 

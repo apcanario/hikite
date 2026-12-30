@@ -17,7 +17,7 @@
     "page-address": "npm run build && playwright test --workers=3 --grep ' (the address /|titles )' --grep-invert ' (light|dark)$|(converter|editor|create)/[a-z0-9-]+ |@alone'",
     "page-converter": "npm run build && playwright test --workers=3 --grep 'converter/[a-z0-9-]+ ' --grep-invert @alone",
     "page-editor": "npm run build && playwright test --workers=3 --grep 'editor/[a-z0-9-]+ ' --grep-invert @alone",
-    "page-create": "npm run build && npm run apps && playwright test --workers=3 --grep 'create/[a-z0-9-]+ '",
+    "page-create": "npm run build && npm run apps && playwright test --workers=3 --grep 'create/[a-z0-9-]+ ' --grep-invert @alone",
     "shot": "npm run build && node tools/shot.mjs",
     "check": "npm run types && npm test && npm run page",
     "icons": "node tools/icons.mjs",
