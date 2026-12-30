@@ -71,10 +71,6 @@ svg2pdf.js (MIT). For PDF to SVG try hayro-svg (MIT or Apache) first; it is Rust
 
 Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a gradient becomes a picture; SVG to EPS crashes when a picture is inside; AI works only when it was saved with the PDF option. Open: its own page, or behind the same page as the others. Pedro makes the empty repo when this item starts; ask him then.
 
-### 13-docx-out-pdf-html-markdown-txt-epub · DOCX out: PDF, HTML, Markdown, TXT, EPUB (M · blocked by 07-the-result-page)
-
-docs/decisions/0002. mammoth (BSD-2) and pdfmake (MIT). Look for letters that the font does not have before the tool says "done". Headers and footers: say that they are left out, or take them in.
-
 ### 14-pptx-out-pdf-html-markdown-txt · PPTX out: PDF, HTML, Markdown, TXT (M · blocked by 13-docx-out-pdf-html-markdown-txt-epub)
 
 docs/decisions/0002 has the three faults and their repairs. Dates, footers and slide numbers are left out.
@@ -326,6 +322,26 @@ Found in HK-46, and it is on main before that row too: the option "Rua do Almada
 
 A proposal of HK-47, on Pedro's word only: more scenes behind the door of escape; one still in the empty state of a tool, in the colour of its section; a ground and a film in poster and video. Not in the homes.
 
+### 170-a-real-letter-of-an-office-through-the-converter · A real letter of an office through the converter of DOCX (S)
+
+Found in HK-13. Its samples are made by a script and by LibreOffice: no file of Microsoft Word went through, and no phone. The seven public files of 28 December are named in the vault. A real letter does not come into this repo.
+
+### 171-the-words-of-charts-and-diagrams-of-a-docx · The words of charts and diagrams of a DOCX (S)
+
+Found in HK-13. The page says before the work that they are lost. They stand in word/charts/ and word/diagrams/data*.xml; PPTX (14) needs the same.
+
+### 172-the-header-and-the-footer-on-each-page-of-the-pdf · The header and the footer on each page of the PDF (S)
+
+Found in HK-13. They stand one time, before the text and after it, and the page says so. The number of a page in a footer is the one that was saved in the file.
+
+### 173-lists-from-right-to-left-in-the-pdf · Lists from right to left in the PDF (S)
+
+Found in HK-13. pdfmake puts it left of the words, or left of their column for long lines.
+
+### 174-one-liberation-sans-in-kit · One Liberation Sans in kit (S)
+
+Found in HK-13. The same 411 kB stand in editor/fill-pdf/face/ and kit/pdfmake/. A tool that changes no other one could not move it.
+
 ## Done
 
 ### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · closed 2026-12-29)
@@ -440,6 +456,12 @@ Done as a list: it became the items 32 to 35.
 "Just that, nothing more." Tested on 28 December: fields, text on top and Portuguese accents work with pdf-lib. It needs a font of its own, for letters such as the Polish ones. A real form from an office is a sample.
 
 Done in HK-23: `editor/fill-pdf/`. A form with fields, and one with lines only, by finger, mouse and key. Its blocker 08 was lifted by the planner: the two were built side by side. Open, as items of their own: 95 (forms that are locked against changes) and 96 (the words of the page for a screen reader). A real phone with its keyboard, Safari, Firefox and Acrobat: 22.
+
+### 13-docx-out-pdf-html-markdown-txt-epub · DOCX out: PDF, HTML, Markdown, TXT, EPUB (M · blocked by 07-the-result-page · closed 2026-12-30)
+
+docs/decisions/0002. mammoth (BSD-2) and pdfmake (MIT). Look for letters that the font does not have before the tool says "done". Headers and footers: say that they are left out, or take them in.
+
+HK-13 (30 December 2026): `converter/docx/`, with the PDF writer in `kit/pdf-write.ts` for 15 and the others. The seven files of the test of 28 December are not in this repo: ten samples of our own cover the same cases, one of them a letter with a header that LibreOffice wrote. Header and footer come in, one time. What is left: 170 to 174.
 
 ### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page · closed 2026-12-29)
 

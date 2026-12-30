@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="tdm-reservation" content="1">
+  <title>Word (DOCX) to PDF, HTML, Markdown, TXT and EPUB · hikite converter</title>
+  <meta name="description" content="Turn a Word document into a PDF, a web page, Markdown, plain text or a book. The file stays on your device.">
+  <meta name="theme-color" content="#e6e5e1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#19191a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eb6255' stroke-width='2'%3E%3Cpath fill='%23eb6255' stroke='none' d='M6.500 15.500a5.500 5.500 0 0 1 11 0z'/%3E%3Cpath d='M3 3h18v18h-18zM3 15.500h18'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./look.css">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body data-section="convert">
+<!-- bar name="converter" as="p" root="../" back="../converter.html" to="converter" -->
+<main id="content" data-now="start">
+<p id="live" class="unseen" role="status"></p>
+<h1 class="unseen">A DOCX of Word becomes a PDF, HTML, Markdown, TXT or EPUB</h1>
+<div data-part="upload" data-el="upload" id="tool" data-paste="page" data-wrong-type="This is no DOCX" data-too-large="Too large">
+<div data-part="field" data-el="field" id="stage">
+<label data-el="label" class="unseen" for="file">Document</label>
+<div data-el="area" id="area">
+<input data-el="input" id="file" type="file" tabindex="-1">
+<label data-el="call" class="unseen" for="file">Choose a DOCX, or drop it here</label>
+<p id="nope" aria-hidden="true"></p>
+<section id="have" class="panel" aria-labelledby="have-title">
+<div class="head"><svg data-own viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3h15v18h-15zM8.300 12.300l2.700 2.700 4.700-5.700"/></svg><h2 id="have-title">documents</h2><p>I have</p></div>
+<div class="formats">
+<button type="button" data-part="button" value="docx"><span class="word"><b>DOCX</b> <br><small>to PDF HTML MD TXT EPUB</small></span><i aria-hidden="true"></i></button>
+</div>
+</section>
+<section id="leaf" class="panel" aria-label="Can become" hidden><div id="plates"></div></section>
+</div>
+</div>
+<div data-part="progress" data-el="progress" id="way" hidden data-off><span data-el="label" class="unseen"></span><span data-el="value" aria-hidden="true"></span><progress data-el="bar" max="100" value="0" hidden></progress><p data-el="said" role="status"><span data-el="start" hidden><span data-el="of"></span> <span id="making"></span></span><span data-el="done" hidden><span data-el="of"></span> Ready</span><span data-el="failed" hidden><span data-el="of"></span> <span data-el="why"></span></span></p></div>
+<div data-part="choice" data-el="choice" id="become" aria-label="Can become" data-off></div>
+<ul data-el="rows" aria-label="Document" hidden data-off><li data-el="row" data-progress="way" hidden><span id="name"></span><span data-el="size"></span></li></ul>
+<p id="note">Give a document of Word. It stays on your device.</p>
+<button type="button" data-part="button" id="more" value="more" data-off>Another file</button>
+<button type="button" data-part="button" id="stop" value="stop" data-off>Stop</button>
+<button type="button" data-part="button" data-kind="main" data-wide id="main" value="choose">Choose a DOCX</button>
+</div>
+<input type="file" id="pick" aria-label="Choose a DOCX" hidden>
+</main>
+</body>
+</html>
