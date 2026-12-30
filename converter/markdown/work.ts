@@ -6,11 +6,11 @@ import { epub, html, markdownFile, picturesIn, plain } from '../../kit/doc-write
 import { devicePen, loadPdfEngine, normalFace } from '../../kit/pdf-engine.ts';
 import { foreign, writePdf } from '../../kit/pdf-write.ts';
 import { docx } from './docx.ts';
-import { NoText, readText, type Facts, type Parsers, type Read, type Why } from './read.ts';
+import { NoText, PDF_MOST, readText, weight, type Facts, type Parsers, type Read, type Why } from './read.ts';
 import { DOCX, type Goal } from './words.ts';
 
 export type Ask = { do: 'read'; file: Blob; name: string } | { do: 'make'; to: Goal; name: string };
-export type Answer = { used: string } | { facts: Facts } | { step: number } | { done: Blob; must: { letters: Map<string, number>; pictures: number } } | { bad: Why | 'unread' | 'off' | 'failed' };
+export type Answer = { used: string } | { facts: Facts } | { step: number } | { done: Blob; must: { letters: Map<string, number>; pictures: number } } | { bad: Why | 'unread' | 'off' | 'failed' | 'heavy' };
 
 const tell = (answer: Answer) => postMessage(answer);
 /** An engine that did not come, for there is no network. */
@@ -35,6 +35,8 @@ async function make(to: Goal, name: string): Promise<void> {
   tell({ step: 1 });
   let done: Blob;
   if (to === 'application/pdf') {
+    // said at once: the engine would take the memory of the tab, and the page with it
+    if (weight(doc) > PDF_MOST) return tell({ bad: 'heavy' });
     const engine = await loadPdfEngine().catch(off);
     const { bytes, pictures } = await writePdf(doc, engine, pen);
     done = new Blob([bytes], { type: to }); must.pictures = pictures;

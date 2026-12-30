@@ -12,6 +12,17 @@ export class NoText extends Error { why: Why; constructor(why: Why) { super(why)
 /** Bytes of a file; tags that are open in one another; tags in all; places of one table; tables in one another; pictures. */
 export const LIMITS = { md: 4 * 2 ** 20, html: 20 * 2 ** 20, deep: 200, tags: 150_000, wide: 200, places: 50_000, tables: 10, pictures: 300 };
 
+/** The largest text that becomes a PDF, in `weight`: about 250 pages, and near 600 MB at the most while it is made, which a phone holds. */
+export const PDF_MOST = 1_000_000;
+/** What a text costs the PDF engine in memory, measured: a letter counts 1 (near half a KB), each piece of another look 10 more, each block or cell 25 more. */
+export function weight(doc: Doc): number {
+  let sum = 0;
+  for (const i of everything(doc)) sum += 10 + (i.is === 'text' ? i.text.length : 0);
+  const blocks = (all: Block[]) => { for (const b of all) { sum += 25; if (b.is === 'quote') blocks(b.blocks); else if (b.is === 'list') b.items.forEach(blocks); else if (b.is === 'table') for (const row of b.rows) for (const cell of row) blocks(cell.blocks); } };
+  [doc.blocks, ...doc.notes].forEach(blocks);
+  return sum;
+}
+
 /** What a person must know of this file before the work. The numbers say how many. */
 export interface Facts {
   from: From; words: number; pictures: number;

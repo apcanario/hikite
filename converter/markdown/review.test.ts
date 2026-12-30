@@ -7,9 +7,13 @@ import { parse as parseXml } from '../../kit/xml.ts';
 import { unzip } from '../../kit/zip.ts';
 import { docx, docxHolds } from './docx.ts';
 import * as parsers from './parsers/parsers.js';
-import { readText, type LookAt, type Read } from './read.ts';
+import { PDF_MOST, readText, weight, type LookAt, type Read } from './read.ts';
+import { writePdf, type Engine, type Pen } from '../../kit/pdf-write.ts';
 import { about } from './words.ts';
 
+// @ts-ignore: this repo has no types of Node
+import { readFileSync } from 'node:fs';
+const face = new Uint8Array(readFileSync(new URL('../../kit/pdfmake/LiberationSans-Regular.ttf', import.meta.url)));
 const look: LookAt = async data => { const size = sizeOf(data); return size && data.length > 30 ? { data: new Blob([data]), type: data[0] === 0xff ? 'image/jpeg' : 'image/png', ...size } : { not: 'broken' }; };
 const read = (text: string | Uint8Array, name = 'a.html') => readText(typeof text === 'string' ? new TextEncoder().encode(text) : text, name, parsers, look);
 const txt = async (text: string, name?: string) => plain((await read(text, name)).doc);
@@ -58,6 +62,20 @@ test('4: stars and waves in code and in an address are not taken away', async ()
   expect(await back('<p><code>****1234</code> and <a href="https://a.b/****c">there</a> ~~~~x</p>')).toContain('`****1234` and [there](<https://a.b/****c>)');
   expect(await back('<p><b><code>a~~~~b</code></b></p>')).toContain('a~~~~b');
 });
+test('5: the words of one look go to the PDF engine as one piece, for each piece costs memory', async () => {
+  let content: any;
+  const stop = new Error('seen'), engine = { faces: { normal: face, bold: face, italics: face, bolditalics: face }, pdfmake: { addVirtualFileSystem() {}, setFonts() {}, setUrlAccessPolicy() {}, createPdf: (all: any) => { content = all.content; throw stop; } } } as unknown as Engine;
+  const pen: Pen = { wide: () => 500, has: () => true, draw: async () => '' };
+  await expect(writePdf((await read('<p>one two three <b>four five</b> six</p>')).doc, engine, pen)).rejects.toBe(stop);
+  expect(content[0].text.map((r: any) => r.text)).toEqual(['one two three ', 'four five', ' six']);
+});
+test('5: a text that is too long for a PDF on a phone is known by its weight', async () => {
+  const heavy = async (source: string) => weight((await read(source)).doc) > PDF_MOST;
+  expect(await heavy(`<p>${'word '.repeat(150_000)}</p>`.repeat(2))).toBe(true);
+  // many short lines cost more than their letters
+  expect(await heavy('<p>a b</p>'.repeat(45_000))).toBe(true);
+  expect(await heavy(`<p>${'word '.repeat(100)}</p>`.repeat(100))).toBe(false);
+}, 30_000);
 test('6: one bad byte does not turn a UTF-8 file into wrong letters, and it is counted', async () => {
   const bytes = new Uint8Array([...new TextEncoder().encode('# Olá coração '), 0xff, ...new TextEncoder().encode(' fim')]), r = await read(bytes, 'a.md');
   expect([plain(r.doc), r.facts.letters]).toEqual(['Olá coração \ufffd fim\n', 1]);

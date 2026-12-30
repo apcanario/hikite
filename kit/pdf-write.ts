@@ -72,6 +72,7 @@ export async function writePdf(doc: Doc, { pdfmake, faces }: Engine, pen: Pen): 
     let last = -1, from = 0;
     const parts = text.flatMap((i): { i: Inline; word: string; out: boolean }[] => i.is === 'text' ? clean(i.text).split(/(\s+)/).filter(Boolean).map(word => ({ i, word, out: back && !!word.trim() || !isOwn(cleanFor(word)) })) : [{ i, word: '', out: false }]);
     for (const [n, p] of parts.entries()) if (BACK.test(p.word)) { if (last >= 0 && parts.slice(last, n).every(q => q === parts[last] || q.i.is === 'text' && !STRONG.test(q.word))) for (const q of parts.slice(last, n)) if (q.word.trim()) q.out = true; last = n; } else if (STRONG.test(p.word)) last = -1;
+    let own: { of: Inline; run: { text: string } } | undefined;
     for (const { i, word, out } of parts) {
       if (i.is === 'anchor') { ids.push(i.id); continue; }
       if (i.is === 'note') { runs.push({ text: `[${i.at + 1}]`, sup: true, linkToDestination: `note-${i.at + 1}`, color: LINK }); continue; }
@@ -82,7 +83,12 @@ export async function writePdf(doc: Doc, { pdfmake, faces }: Engine, pen: Pen): 
         ...(all.under || all.strike || to) && { decoration: [...all.under || to ? ['underline'] : [], ...all.strike ? ['lineThrough'] : []] },
         ...to && (to[0] === '#' ? { linkToDestination: to.slice(1) } : !back && { link: to }),
       };
-      if (!out) { runs.push({ text: cleanFor(word), ...back ? {} : style }); continue; } // in a line that is read back these are only spaces
+      if (!out) { // in a line that is read back these are only spaces
+        // the words and spaces of one look go in one piece: pdfmake keeps an object for each piece, and with each word by itself a long text takes twice the memory
+        if (own && own.of === i) own.run.text += cleanFor(word); else runs.push((own = { of: i, run: { text: cleanFor(word), ...back ? {} : style } }).run);
+        continue;
+      }
+      own = undefined;
       for (const piece of pieces(word, all, most)) {
         // what is read back stands at another place of its line than pdfmake thinks: its link and its lines are drawn with it
         const turned = back || BACK.test(piece), at = placeFor(piece, all, turned ? to : undefined, turned), { decoration, link: address, ...rest } = style as typeof style & { decoration?: string[]; link?: string };

@@ -45,6 +45,22 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.close();
   });
 
+  test('a PDF that a phone cannot hold is not begun, and one that does not end is stopped', async ({ browser }) => {
+    test.setTimeout(90_000);
+    const t = await open(browser);
+    await t.page.clock.install();
+    await t.give({ name: 'long.html', buffer: Buffer.from('<p>a b</p>'.repeat(45_000)) }); await t.at('ready'); await t.goal('PDF'); await t.main.click();
+    await expect(said(t)).toContainText('too long for a PDF');
+    // one paragraph of many looks: the engine takes long over it
+    // on a page of its own: the clock of this test stands, so no screen says that a next file is being read
+    await t.page.reload({ waitUntil: 'networkidle' });
+    await t.give({ name: 'slow.html', buffer: Buffer.from(`<p>${'ab <b>cd</b> '.repeat(30_000)}</p>`) }); await t.at('ready'); await t.main.click(); await t.at('working');
+    await t.page.clock.fastForward(121_000);
+    await t.at('ready'); await expect(said(t)).toContainText('did not finish in two minutes');
+    await t.goal('TXT'); await t.work(); expect((await t.save()).name).toBe('slow.txt');
+    await t.close();
+  });
+
   test('once it was used it works with no network', async ({ browser }) => {
     const t = await open(browser, { serviceWorkers: 'allow' }), kept = () => t.page.evaluate(async () => { const all = new Set(); for (const key of await caches.keys()) for (const r of await (await caches.open(key)).keys()) { const [, name] = /(parsers|pdfmake|Liberation|pdf\.worker)/.exec(r.url) ?? []; if (name) all.add(name); } return all.size; });
     await t.page.evaluate(() => navigator.serviceWorker.ready);

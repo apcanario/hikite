@@ -120,7 +120,7 @@ function refuse(is: string, why: string): void {
   main.dataset.plus = '';
   go('unread');
 }
-/** A document that never ends takes no page with it. */
+/** A document that never ends takes no page with it: not while it is read, and not while the new file is made. */
 const LONG = 120_000;
 async function take(next: Item): Promise<void> {
   const mine = ++turn, working = content.dataset.now === 'working';
@@ -200,12 +200,14 @@ function walk(goal: number, end?: () => void): void {
 const WHY = {
   unread: 'The browser could not read this file. Try it again, or copy it to this device first.', off: 'A part of hikite did not load. Go online one time and try again: then it stays on this device.',
   slow: 'This file does not open in two minutes, so hikite stopped. Cut it into parts.', large: REFUSED.large,
+  heavy: 'This text is too long for a PDF: a phone cannot hold it. Choose another type, or cut the file into parts.',
+  late: 'hikite did not finish in two minutes, so it stopped. Choose another type, or cut the file into parts.',
   failed: 'hikite cannot write this file as this type. Choose another one.', wrong: 'The new file was not right when it was opened again: a word or a picture was not there. So it is not kept. Choose another type.',
 };
-function back(why: string): void { stopWalk(); off.abort(); off = new AbortController(); failed(item, why); go('ready'); way.removeAttribute('data-off'); }
+function back(why: string): void { clearTimeout(limit); stopWalk(); off.abort(); off = new AbortController(); failed(item, why); go('ready'); way.removeAttribute('data-off'); }
 /** Stop ends the worker, and with it the document that it keeps: the file is read again, which takes a moment. */
 function stopWork(): void { const next = item; if (!next) return; rest(); back('Stopped. The original is not changed.'); again = true; }
-let again = false;
+let again = false, limit: ReturnType<typeof setTimeout> | undefined;
 function start(): void {
   if (!item || !facts) return;
   const { file: from } = item, name = NAME[to], goal = to, mine = turn;
@@ -216,6 +218,8 @@ function start(): void {
   went(item, 0);
   go('working');
   const no = (why: string) => { if (mine === turn && content.dataset.now === 'working') back(`${why} The original is not changed.`); };
+  clearTimeout(limit);
+  limit = setTimeout(() => { if (mine !== turn || content.dataset.now !== 'working') return; rest(); back(`${WHY.late} The original is not changed.`); again = true; }, LONG);
   const work = () => ask({ do: 'make', to: goal, name: base(from.name) }, answer => {
     if ('step' in answer) return walk(answer.step / 4);
     if ('bad' in answer) return no(answer.bad in WHY ? WHY[answer.bad as keyof typeof WHY] : WHY.failed);
@@ -228,6 +232,7 @@ function start(): void {
     if (signal.aborted || mine !== turn) return;
     if (goal === 'application/pdf' && is) keep('pdfjs');
     if (!is) return no(WHY.wrong);
+    clearTimeout(limit);
     walk(1, () => {
       if (!facts) return;
       const type = made.type, end = type === 'application/zip' ? 'zip' : END[goal];
