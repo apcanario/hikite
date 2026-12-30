@@ -47,22 +47,6 @@ Minutes: 5
 
 Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR rule, and only MIT, BSD or Apache may come in now. RAR to ZIP was right in 40 of 40 samples. The converter shows both as later. Never make a RAR.
 
-### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · needs Pedro)
-
-Found by DM-2. The end of "What stays on your device" says: "Careful: that also deletes what you saved in my other apps at this address, such as groove." At https://hikite.org/ no other app stands, so it is not true there.
-
-The conductor passed on Pedro's answer of 30 December 2026: "Take the sentence out". DM-2 did not take a promise off the page on a message of another session, so it is a part of its own. No new words come in its place.
-
-The words stand in `src/privacy.html` and in `tests/privacy.test.mjs`. The page promises a new date for a new text.
-
-#### For Pedro
-Device: phone or computer.
-App: Claude, the conversation of the planner.
-Button: none, it is a message.
-Paste: "Item 300: take the sentence out".
-You see: a small pull request without that sentence, with the new date.
-Minutes: 2
-
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -557,6 +541,16 @@ Found in the review and the repairs of HK-15. kit/pdf-write.ts and pdfmake: the 
 HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB of memory for 1,000 letters. The other tools on kit/pdf-write.ts have no such limit, and their time limit was not looked at.
 
 ## Done
+
+### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
+
+Found by DM-2. The end of "What stays on your device" says: "Careful: that also deletes what you saved in my other apps at this address, such as groove." At https://hikite.org/ no other app stands, so it is not true there.
+
+The conductor passed on Pedro's answer of 30 December 2026: "Take the sentence out". DM-2 did not take a promise off the page on a message of another session, so it is a part of its own. No new words come in its place.
+
+The words stand in `src/privacy.html` and in `tests/privacy.test.mjs`. The page promises a new date for a new text.
+
+DM-3 (30 December 2026): the sentence is out of the page and of its test, no other word changed, and the page has the date 30 December 2026. Pedro's answer came to this row by the conductor, from the chat of the planner (12:13 UTC): "Take the sentence out".
 
 ### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
 
