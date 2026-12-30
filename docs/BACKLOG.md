@@ -87,10 +87,6 @@ The same PDF writer as DOCX. HTML from a stranger is shown with no script.
 
 Text only, on purpose. A scan has no text: say so.
 
-### 18-xlsx-and-csv · XLSX and CSV (S · blocked by 07-the-result-page)
-
-SheetJS (Apache-2.0). One CSV for each sheet. Dates and zeros at the start are the known traps.
-
 ### 19-zip-7z-and-rar · ZIP, 7z and RAR (M · blocked by 07-the-result-page)
 
 fflate (MIT) for ZIP. 7z-wasm for the rest: LGPL and the unRAR rule, as a file of its own. RAR to ZIP was right in 40 of 40 samples. Never make a RAR. A limit on the size when an archive opens.
@@ -411,6 +407,21 @@ Found in HK-13. The same 411 kB stand in editor/fill-pdf/face/ and kit/pdfmake/.
 
 Found in HK-13. A file with only a chart or a linked picture is refused with "There is nothing in this file. Copy it again" (converter/docx/read.ts, the last check). The file is not empty: it should say what is in it.
 
+### 180-tables-xls-xlsb-and-ods-come-in-and-tsv-goes-out · tables: XLS, XLSB and ODS come in, and TSV goes out (S)
+
+Today each of them is refused by its name, with the way on: save it as XLSX. Found by HK-18.
+
+### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later has room (S)
+
+Since `converter/tables/` and `converter/docx/`, the converter door of hikiteOS holds more than six lines that are on, so no line that says later has room (`front()` in `kit/shown.ts`, room 6). The home of the converter still says it. Found by HK-18.
+
+### 182-tables-what-the-review-of-hk-18-left · tables: what the review of HK-18 left (S)
+
+- A link over A1:A2 reaches only A1.
+- A format code of 100 kB of `[` costs 4 s.
+- The checksums of the ZIP are not checked.
+- A file that Excel itself saved is not tried: the samples of HK-18 were saved by LibreOffice.
+
 ## Done
 
 ### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S · closed 2026-12-30)
@@ -541,6 +552,12 @@ Done in HK-23: `editor/fill-pdf/`. A form with fields, and one with lines only, 
 People look for the task and not for the suite. No page is written by hand.
 
 Built in HK-21: `pairs()` in `kit/shown.ts` says which pairs there are, `tools/pairs.mjs` writes `<tool>/<from>-to-<to>/index.html` from the built page of the tool, and `kit/pair.ts` gets the tool ready. How it works: `kit/README.md`, "A page for each pair".
+
+### 18-xlsx-and-csv · XLSX and CSV (S · blocked by 07-the-result-page · closed 2026-12-30)
+
+SheetJS (Apache-2.0). One CSV for each sheet. Dates and zeros at the start are the known traps.
+
+HK-18 (30 December 2026): `converter/tables/`. The reader and the writer are our own, not SheetJS: the copy on npm has two known faults, and the repaired one stands only on the site of its maker, which the build machine does not reach (`converter/tables/README.md`). What is left: 180 to 182.
 
 ### 13-docx-out-pdf-html-markdown-txt-epub · DOCX out: PDF, HTML, Markdown, TXT, EPUB (M · blocked by 07-the-result-page · closed 2026-12-30)
 

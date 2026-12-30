@@ -202,6 +202,10 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   await expect(page.getByRole('link', { name: 'Text later', exact: true, disabled: true })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'PDF', exact: true }), 'on since the first editor').toHaveAttribute('href', /.+/);
   await expect(page.getByRole('button', { name: 'Open a file', exact: true }), 'on since the first converter').toBeEnabled();
+  // the converter of DOCX is on, so its line in the home of the converter takes a file and says no "later"
+  await page.goto(`${site.origin}/converter.html`);
+  await expect(page.getByRole('button', { name: 'DOCX: choose a file. It can become PDF, HTML, MD, TXT, EPUB', exact: true })).toBeEnabled();
+  await expect(page.locator('main :disabled, main [aria-disabled="true"]').filter({ hasText: /^DOCX later/ })).toHaveCount(0);
   await page.goto(`${site.origin}/create.html`);
   await expect(page.locator('.apps a[href]')).toHaveCount(6);
   await expect(page.getByRole('button', { name: 'Go on later' })).toBeDisabled();
@@ -215,7 +219,7 @@ test('what is off takes no press and no key, and its words can be read', async (
       await page.goto(`${site.origin}/${home}.html`);
       await expect(page.locator('main .row').first()).toBeVisible();
       const off = page.locator(`main ${OFF}, main :disabled`), many = await off.count(), url = page.url();
-      expect(many, home).toBe({ index: 1, converter: 14, editor: 4, create: 1 }[home]);
+      expect(many, home).toBe({ index: 1, converter: 12, editor: 4, create: 1 }[home]);
       let opened = 0; page.on('filechooser', () => opened++);
       for (let i = 0; i < many; i++) {
         const one = off.nth(i);
