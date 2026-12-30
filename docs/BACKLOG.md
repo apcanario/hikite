@@ -86,7 +86,8 @@ Two things from 29 December 2026, when Pedro took his address off the page about
 - [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
 
 From HK-44, when the site got its address before this item:
-- [ ] Take `noindex` out: `tools/noindex.mjs`, its two uses in `vite.config.ts` and `tools/site.mjs`, step 6 of "Add a tool" in `AGENTS.md`, the test in `tests/address.page.mjs`, and the words about it in `README.md` and `docs/NEXT.md`.
+- [ ] Switch the search part on (ready since WP-3): `PUBLIC` in `tools/share.mjs` becomes `true`. Then `noindex` goes, and each page gets its one address (canonical), the home and the tools say what they are (JSON-LD), and `robots.txt` and `sitemap.xml` are in the build. That also closes 160.
+- [ ] With the switch: the tests that say "off" change (`tests/share.test.mjs`, and the last one of `tests/address.page.mjs`), and step 6 of "Add a tool" in `AGENTS.md` and the words about `noindex` in `README.md` and `docs/NEXT.md`.
 - [ ] Pages is on already then: only the visibility and the ruleset are left of the action below.
 
 #### For Pedro
@@ -211,10 +212,6 @@ Found on 29 December 2026, when the look became a theme (item 31). Each has a ru
 - **--a-unit:** form-steps, history, list-to-select, own-columns, person, small-question and two-lists count heights or widths in px beside it. With 1.125 px they leave their place. The smaller letters of some of them in front/theme.css go with it: their tile has no more room. The days of a calendar as fields are a choice of the look and stay.
 - **take.py:** a look from outside armory cannot be taken, and a token with the name of an inner value (--on, --ground, --ink, --rule) changes that value too.
 - **AR-22:** twelve parts are still drawn by hand (front/components.css). When armory draws them from names, they go out.
-
-### 39-the-icon-of-the-app-in-the-look-of-hikite · The icon of the app in the look of hikite (S)
-
-public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
 
 ### 51-each-tool-takes-the-file-of-the-home-and-writes · Each tool takes the file of the home and writes to the last list (S)
 
@@ -347,9 +344,11 @@ Found in HK-48, and red by chance before it too (103 says so). `motion` sets the
 
 Found in HK-48. "a typed name is a signature too, all by key" (editor/fill-pdf/fill-pdf.page.mjs) was red one time on GitHub, run 52653483988: after Sign and Enter on "Put it on the page" no box came in 5 s. Then green 30 of 30 on GitHub and 130 of 130 in a session, also with ten workers on two cores. The cause is not known. Look first if the press is lost, or if `putInk` ends with no word because the picture was not made: a person would see a press that does nothing.
 
-### 160-let-search-engines-find-the-page-of-each-pair · Let search engines find the page of each pair (S)
+### 160-let-search-engines-find-the-page-of-each-pair · Let search engines find the page of each pair (S · blocked by 26-go-public)
 
 Found in HK-21. The pages of the pairs are reached by the search of hikite and by one line of hikiteOS. No page links to most of them, and there is no sitemap. A search engine finds them only when something leads there. It has no effect while noindex stands (item 26).
+
+WP-3: the sitemap with each pair is ready in `tools/share.mjs`, switched off. It comes with item 26.
 
 ### 161-the-words-of-a-pair-page-are-those-of-its-pair · The words of a pair page are those of its pair (S)
 
@@ -532,6 +531,10 @@ Found in the review and the repairs of HK-15. kit/pdf-write.ts and pdfmake: the 
 
 HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB of memory for 1,000 letters. The other tools on kit/pdf-write.ts have no such limit, and their time limit was not looked at.
 
+### 310-the-android-icon-in-the-logo-of-hikite · The Android icon in the logo of hikite (S)
+
+Found by WP-3. The web has the logo Half in all sizes. An app for Play needs more: the front and the ground as two pictures, one in a single colour, and 512 px for the store. hikite has no Android project today, and `npm run icons` (from the template) makes only 192, 512 and 1024 px from `public/icon.svg`, with no room for a round mask. The web picture with room is `public/icon-maskable-512.png`.
+
 ## Done
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
@@ -625,6 +628,10 @@ Minutes: 2
 ### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S · closed 2026-12-29)
 
 Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
+
+### 39-the-icon-of-the-app-in-the-look-of-hikite · The icon of the app in the look of hikite (S · closed 2026-12-30)
+
+public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
 
 ### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S · closed 2026-12-29)
 
