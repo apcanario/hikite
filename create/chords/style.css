@@ -1,0 +1,37 @@
+/* chords in hikite: what is only of chords. The frame stands before it (kit/app/frame.css), and before that rows.css of rdr, which says where its places are. The markup is that of rdr. */
+:root { --voice-1: light-dark(#b5402a, #f0806a); --voice-2: light-dark(#7a5f00, #e9c46a); --voice-3: light-dark(#0f7463, #4fc9ac); --voice-4: light-dark(#1f5cba, #7fb0f5); --voice-5: light-dark(#6b3fc0, #b094ee); --voice-6: light-dark(#a65f00, #ffc04d); }
+/* the frame keeps the places out of the notch */
+.places { height: auto; padding: 0; } /* a very low window, as at a large zoom: the page scrolls, the menu has all of it, and a narrow one shows the words without their signs */
+@media (max-height: 340px) { .places { overflow: hidden auto; } .places > [data-slot="door"] { --high: calc(100dvh - var(--st) - var(--lh)); bottom: 0; } .places .fact { flex-wrap: wrap; } } @media (max-height: 340px) and (max-width: 479px) { .places :is([data-slot="own"], [data-slot="main"]) .sign { display: none; } body [data-slot="own"] > button { padding: 0 2px; font-size: 15px; } }
+.facts > a::after, .places [data-el="mark"]::after { display: none; }
+
+/* the bar: a free field before reset, as wide as its word */
+.places [data-key="reset"] { grid-column: 5; border-left: 1px solid var(--seam); } .places [data-key="menu"] { grid-column: 6; }
+
+/* the picture: the rings and the pad on a door over the lines. Bloom slides it away, and then its pull comes */
+.front { background: color-mix(in srgb, var(--big) 90%, transparent); box-shadow: 1px 0 var(--seam); font-family: var(--mono); transition: transform var(--door-time) var(--door-way), visibility 0s; } [data-view="bloom"] .front { transform: translateX(-101%); transition: transform var(--door-time) var(--door-way), visibility 0s var(--door-time); }
+.low { background: var(--around); border-top: 1px solid var(--seam); }
+.places [data-key="pull"] { width: 32px; height: 32px; min-width: 0; min-height: 0; top: calc(50% - 16px); margin: 0; padding: 0; overflow: visible; border: 1px solid var(--seam); background: var(--around); translate: -101% 0; transition: translate var(--door-time) var(--door-way), left var(--door-time) var(--door-way), visibility 0s; } [data-key="pull"]::before { content: ""; position: absolute; inset: -7px; } .places [data-key="pull"]::after { display: none; } [data-key="pull"] .sign svg { width: 20px; height: 20px; } [data-key="pull"][data-way="right"] .sign { rotate: 180deg; } .places:is([data-view="bloom"], [data-wide]) [data-key="pull"] { translate: 0 0; }
+.places [data-slot="own"] > button { flex-direction: row; gap: 9px; } [data-slot="own"] .sign svg { stroke-width: 1.75; }
+
+/* the rows */
+[data-slot="line"] :is([data-pane], .item, .item > div:not(.lane)) { height: 100%; } .places .names > button:last-child { border-right: 0; } .places .lane > .go.more { display: grid; padding: 0; }
+.places .sl { height: 100%; padding: 0 16px; } .sl output { font-size: 16px; } .sl output[data-num] { font: 400 15px/1 var(--mono); letter-spacing: -.03em; } .item .say { height: 100%; padding: 0 16px; color: var(--soft); font-size: 16px; }
+
+/* the foot: Start slides away over Stop */
+[data-slot="second"] > span:not(.sign) { display: none; } body [data-slot="main"] { background: var(--field); color: var(--word); } .calm, .full { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: inherit; } .full { background: var(--sun); color: var(--letter); transition: transform var(--door-time) var(--door-way); } [data-playing] .full { transform: translateX(100%); } body [data-playing] [data-slot="main"]:active { background: var(--seam); } [data-slot="main"]:active .full { background: color-mix(in srgb, var(--sun) 82%, var(--letter)); }
+/* the filled field lies over the mark of the focus, so it has its own; and in high contrast what is chosen has a line round it already */
+[data-slot="main"]:focus-visible .full { outline: 2px solid var(--letter); outline-offset: -4px; } @media (forced-colors: active) { .places button:is([aria-pressed="true"], [aria-selected="true"]):focus-visible { outline: 3px double ButtonText; outline-offset: -8px; } }
+
+/* the menu: rdr keeps it on the page, so it slides in and out by itself */
+.places > [data-slot="door"] { animation: none; transform: translateX(101%); transition: transform var(--door-time) var(--door-way), visibility 0s var(--door-time); z-index: 4; } .places[data-door] > [data-slot="door"] { transform: none; transition: transform var(--door-time) var(--door-way), visibility 0s; }
+.places .facts > * { flex: none; margin-left: var(--strip); } .places .facts > * + * { min-height: 44px; padding: 0 16px; justify-content: space-between; border: 0; border-top: 1px solid var(--seam); background: none; } .places .facts > :last-child { border-bottom: 1px solid var(--seam); } .fact b { color: var(--soft); font-weight: 400; }
+.places [data-key="done"] { width: var(--strip); padding: 0 0 18px; }
+
+@media (min-width: 900px) and (min-height: 600px) {
+  .front { background: var(--big); } .places[data-wide] > [data-slot="groups"] .names > button { flex: 1 1 0; flex-direction: row; } .places [data-key="reset"] { grid-column: 3 / 5; border-left: 0; } .places > [data-slot="tiles"] { border-top: 0; }
+  .places > [data-slot="tiles"] .item:not(:has(.names)) { border-bottom: 1px solid var(--seam); } .places .sl { height: 58px; padding: 0 20px; column-gap: 12px; } .sl label { font-size: 16px; } .head { padding: 14px 20px 8px; color: var(--soft); font-size: 15px; } .item .say { min-height: 52px; padding: 0 20px; border-block: 1px solid var(--seam); }
+  .places > [data-slot="tiles"] .lane { height: auto; } .places > [data-slot="tiles"] .names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; border-top: 1px solid var(--seam); } .places [data-item="root"] .names { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .places > [data-slot="tiles"] .names > button { height: auto; min-height: 52px; padding: 0 8px; border-bottom: 1px solid var(--seam); background: var(--field); white-space: normal; } .places > [data-slot="tiles"] .names > button:active { background: var(--seam); } .places > [data-slot="tiles"] .go.more { display: none; }
+  .places [data-slot="second"] > span:not(.sign) { display: inline; } .places [data-slot="own"] > button { font-size: 20px; gap: 12px; } [data-slot="own"] .sign svg { width: 28px; height: 28px; }
+}

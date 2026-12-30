@@ -1,0 +1,66 @@
+/* fonts in hikite: what is only of fonts. The frame stands before it: kit/app/frame.css. The markup is that of fnt, and its own sheet for the places (src/ui/rows.css) lies under all of this.
+   [data-wide]: fnt opens all controls of a group, from 900 by 481 px on. */
+.places { height: auto; padding: 0; } .places :is(button, input, a) { min-width: 0; min-height: 0; } .places .names button { min-width: 48px; } .places :is(button, a) { touch-action: manipulation; }
+/* the bar: the way back, the name, a gap, the link, the menu */
+.places [data-slot="bar"] { display: grid; } .places [data-slot="bar"] h1 { display: grid; } [data-slot="bar"] > [data-key="link"] { grid-column: 5; border-left: 1px solid var(--seam); } [data-slot="bar"] > [data-key="menu"] { grid-column: 6; }
+
+/* the arrows of a row are those of fnt, at their edges in the way of the frame */
+.lane { position: relative; } .places .lane > .go[data-key] { position: absolute; inset-block: 0; display: grid; min-width: 46px; padding: 0; }
+[data-slot="own"] > .lane { grid-column: 1 / -1; } [data-slot="own"] .names button { min-width: 64px; } .places #tests:has(+ #mine[hidden]) > :last-child, .places #mine > :last-child { border-right: 0; } .places [data-slot="own"] .face { font-size: 27px; line-height: 1; }
+[data-slot] > [data-pane], [data-pane] > .lane, [data-pane] > .ag, .ag > .lane, [data-pane] > .sl, .places .pick { height: 100%; } .places .names > button:last-of-type { border-right: 0; }
+
+/* the letters are the page one writes on */
+[data-slot="words"] #say { padding: 16px; line-height: 1.06; background: none; } #say::placeholder { color: var(--soft); opacity: 1; }
+[data-slot="page"], [data-slot="notes"] { grid-area: work; }
+/* behind the eye: the same letters as a page, first on the ground of the mode, then on the other one. They come as a door, behind the rows */
+:is([data-slot="own"], [data-slot="line"], [data-slot="tiles"], [data-slot="groups"], [data-slot="main"], [data-slot="second"]) { position: relative; z-index: 3; }
+.places > [data-slot="page"] { container-type: size; grid-template: 1fr 1fr / minmax(0, 1fr); box-shadow: -1px 0 var(--seam); translate: 101% 0; transition: translate var(--door-time) var(--door-way), visibility 0s var(--door-time); } .places[data-page] > [data-slot="page"] { translate: 0 0; transition: translate var(--door-time) var(--door-way), visibility 0s; }
+.show { padding: clamp(14px, 5cqh, 48px) clamp(16px, 5cqw, 56px); background: var(--big); color: var(--word); } .show h3 { margin: 0 0 .35em !important; font-weight: 400; font-size: clamp(22px, 7.5cqh, 54px); line-height: 1.05; letter-spacing: 0; } .show p { font-size: clamp(13px, 3cqh, 21px); line-height: 1.36; max-width: 36em; letter-spacing: 0; } .show [contenteditable]:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (prefers-color-scheme: light) { .show.light { order: -1; } .show.dark { background: #19191a; color: #ebe9e4; } } @media (prefers-color-scheme: dark) { .show.light { background: #e6e5e1; color: #191918; } }
+/* what the app has to say: a plate over the foot of the words */
+[data-slot="notes"] > * { padding: 8px 16px; background: var(--big); color: var(--word); border-top: 1px solid var(--seam); font-size: 15px; line-height: 1.3; } [data-slot="notes"] > #saved[data-seen]:not(:empty) { display: block; }
+/* what is said about the hidden words waits while the page lies over them */
+[data-page] #lack:not(.hint) { display: none; }
+
+/* a slider: its name, its line, its word. The room of the word is the same for each word, so the line never moves under the finger */
+.places .s { grid-template-columns: fit-content(min(142px, 38vw)) minmax(60px, 1fr) 86px; column-gap: 14px; min-height: 0; padding: 0 16px; } .places .s:focus-visible { outline: 2px solid var(--word); outline-offset: -4px; } .places .s :is(.n, .v, .w) { padding-block: 2px; max-height: calc(2.3em + 4px); line-height: 1.1; } .places .s :is(.v, .w) { font-size: 16px; } .places .pick .s .v { max-height: calc(3.45em + 4px); }
+/* why a slider does nothing now can need three lines */
+.places .s:not([aria-label="Intensity"]) .w { padding-block: 1px; max-height: none; font-size: 13px; line-height: 1.05; } .places .pick[data-busy="true"] .s .v { padding-block: 1px; font-size: 13px; line-height: 1.05; } .places .pick[data-busy="true"] .s .v::after { content: "loading"; display: block; color: var(--soft); }
+.places .s .bar { margin: 0 8.5px; } .s .bar::before { content: ""; position: absolute; inset: 50% -8.5px auto; height: 1px; background: var(--seam); } .s .fill { margin-left: -8.5px; height: 3px; translate: 0 -1px; box-sizing: content-box !important; padding-right: 8.5px; background: var(--sun); } .s .k { width: 17px; height: 17px; background: var(--sun); }
+.glide :is(.fill, .k) { transition: left .34s var(--door-way), width .34s var(--door-way); } .places .pick :is(.less, .plus) { display: none; } .places:not([data-wide]) .ag { display: flex; } .ag > .lane { flex: 1; } .ag .why { flex: none; align-self: center; width: 42%; padding: 2px 12px; line-height: 1.1; } @media (max-width: 389px), (max-width: 779px) and (max-height: 599px) and (orientation: landscape) { .places:not([data-wide]) .ag .why { width: 58%; padding: 2px 8px; font-size: 12px; line-height: 1.05; } } .sl:not(:has(> :not([hidden]))) { display: none; }
+
+/* Decorative and Letter by letter: words, and what the app says to them */
+.pic, .places .box i, .places .wide i, .forms svg { display: none; } .places small { font-size: 13px; line-height: 1.25; color: var(--soft); } .places .box { flex-direction: column; gap: 0; } .places .box > small { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+[data-pane="deco"], [data-pane="wrong"] { height: 100%; } .places :is(.wide, .plain, #copy) { height: 100%; background: var(--around); border-right: 0; } .places .plain { padding: 0 14px; border-left: 1px solid var(--seam); } .places .wide { white-space: normal; line-height: 1.15; } .places .top { height: 100%; padding-left: 16px; } .places .top > button { height: 100%; padding: 0 16px; border: 0; border-left: 1px solid var(--seam); }
+.places :is(#ten, .strip) button { font-size: 23px; line-height: 1; } .places .strip .on::before { content: ""; position: absolute; right: 7px; top: 7px; width: 5px; height: 5px; background: var(--sun); }
+/* the line of help comes when Mix is on. On a phone it takes the place of the words */
+.places .wide:not([aria-checked="true"]) small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .places:not([data-wide]) .wide[aria-checked="true"] span { font-size: 0; } .places:not([data-wide]) .wide[aria-checked="true"] small { font-size: 15px; line-height: 1.2; color: var(--word); }
+
+/* the open page shows itself: on a phone the square needs no line for it */
+body [data-slot="second"][data-slot]::after { background: var(--word); }
+/* the font is on its way: the fill comes in as a door */
+body [data-making] [data-slot="main"] { background: light-dark(var(--field), color-mix(in srgb, var(--sun) 50%, var(--field))); color: var(--letter); } [data-slot="main"] > * { position: relative; z-index: 1; } [data-making] > [data-slot="foot"] [data-slot="main"]::before { content: ""; position: absolute; inset: 0; background: var(--sun); animation: made 2.6s linear; } @keyframes made { from { transform: translateX(-100%); } }
+@media not ((min-width: 900px) and (min-height: 600px)) { body [data-slot="second"][data-slot]::after { display: none; } [data-slot="second"] > :not(.sign) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+/* the menu: it stands in the page and moves in, and hears nothing while it is shut */
+.places > [data-slot="door"] { z-index: 5; animation: none; translate: 101% 0; transition: translate var(--door-time) var(--door-way), visibility 0s var(--door-time); } .places[data-door] > [data-slot="door"] { translate: 0 0; transition: translate var(--door-time) var(--door-way), visibility 0s; }
+.places [data-key="done"] { width: var(--strip); } .places .facts { flex: none; overflow: visible; } .places .facts h2 { margin-left: 0; border-top: 0; } .places .facts > * { min-height: 0; } .facts > :last-child { border-bottom: 1px solid var(--seam); }
+.places .fact { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; } .fact > :is(b, p) { padding: 10px 16px 11px 0; text-align: right; font-weight: 400; color: var(--soft); overflow-wrap: anywhere; } .fact[data-fact="own"] > span { width: 80px; } .places .fact input { grid-column: 1 / -1; width: 100%; height: 50px; padding: 0 16px; border-top: 1px solid var(--seam); background: var(--big); }
+.places .facts > :is(button, a) { display: flex; justify-content: start; height: 50px; padding: 0 16px; border: 0; border-top: 1px solid var(--seam); } .places .facts > a { height: auto; min-height: 44px; border-bottom: 1px solid var(--seam); background: none; }
+
+/* a large screen: all that a group holds, open */
+.places[data-wide] > [data-slot="tiles"] { background: var(--big); } [data-wide] [data-pane] { height: auto; } [data-wide] [data-slot="tiles"] :is(.lane, .names, .sl, .pick, .ag) { height: auto; overflow: visible; } [data-wide] [data-slot="tiles"] .go.go[data-key] { display: none; }
+[data-wide] .s { grid-template-columns: 112px minmax(0, 1fr) 88px; column-gap: 12px; height: 58px; padding: 0 20px; border-bottom: 1px solid var(--seam); font-size: 16px; }
+[data-wide] [data-slot="tiles"] .names { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); } [data-wide] .strip { --cols: 6; } [data-wide] #ten { --cols: 5; } [data-wide] [data-slot="tiles"] :is(.names > button, .wide, .plain, #copy) { height: auto; min-width: 0; min-height: var(--tall, 52px); padding: 4px 8px; white-space: normal; text-align: center; border: 0; border-right: 1px solid var(--seam); border-bottom: 1px solid var(--seam); background: var(--field); } [data-wide] :is(.box, #ten > button) { --tall: 74px; }
+[data-wide] [data-slot="tiles"] :is(.wide, .plain, #copy) { border-right: 0; } [data-wide] .wide small { margin-top: 3px; } [data-wide] [data-slot="tiles"] .names > button:disabled { background: none; } [data-wide] .top { height: auto; min-height: 56px; border-bottom: 1px solid var(--seam); } [data-wide] .top > button { align-self: stretch; height: auto; } [data-wide] .places .box > small { white-space: normal; }
+[data-wide] .ag .why { display: block; width: auto; padding: 10px 20px; }
+@media (min-width: 900px) and (min-height: 600px) {
+  .places [data-slot="bar"] > [data-key="link"] { grid-column: 3 / 5; border-left: 0; } .places [data-slot="bar"] > [data-key="menu"] { width: 64px; }
+  [data-slot="words"] #say { padding: 36px 44px; } .places > [data-slot="page"] { grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); }
+  body .places [data-slot="groups"] .names button { flex: 1 1 0; flex-direction: row; min-width: 0; } .places [data-slot="groups"] .lane { height: 100%; } .places > [data-slot="tiles"] { border-top: 0; } .places [data-slot="groups"] .names > button:last-of-type { border-bottom: 1px solid var(--seam); } .places [data-slot="groups"] .names button[aria-pressed="true"]::after { translate: 0 0; }
+}
+/* a low window that is wide: all controls of a group are open there too, so they get the room of two rows and scroll */
+@media (min-width: 900px) and (max-height: 599px) {
+  .places[data-wide] { grid-template: "bar bar" var(--lh) "work own" 48px "work tiles" minmax(0, 1fr) "work groups" 48px "work foot" var(--lg) / var(--half) minmax(0, 1fr); } .places[data-wide] > [data-slot="groups"] .names { flex-direction: row; } .places[data-wide] > [data-slot="tiles"] { overflow: hidden auto; }
+}
+@media (forced-colors: active) { .places .strip .on::before { forced-color-adjust: none; background: Highlight; } }

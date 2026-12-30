@@ -128,15 +128,18 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
     await t.end();
   });
 
-  test('each of the eleven scenes is drawn in each colour group, and less motion stands still', async ({ browser }) => {
-    const t = await open(browser, PHONE, { reducedMotion: 'no-preference' }), { page } = t;
-    const print = () => page.evaluate(() => { const c = document.querySelector('#scene'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 404) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return h; });
-    await page.locator('#go').click(); await page.locator('#menu').click(); await page.locator('.set:has(#sScene) > button').click();
-    const seen = new Set();
-    for (const id of ['tide', 'rings', 'light', 'wind', 'ink', 'drift', 'wave', 'aurora', 'mountain', 'river', 'whirl']) { await page.locator(`#sScene [data-v="${id}"]`).click(); await page.waitForTimeout(1100); seen.add(await print()); }
-    expect(seen.size).toBe(11);
-    await setting(page, '#sMotion', 'Low'); await page.waitForTimeout(300); const one = await print(); await page.waitForTimeout(500); expect(await print()).toBe(one);
-    await t.end();
+  // Each scene has 1.1 s to come, so eleven of them are too long for one test. The parts run one after the other in one worker, and the last one knows the pictures of all: one part alone (--grep) is red, for it does not know those before.
+  test.describe.serial('the eleven scenes', () => {
+    const PARTS = [['tide', 'rings', 'light', 'wind'], ['ink', 'drift', 'wave', 'aurora'], ['mountain', 'river', 'whirl']], seen = new Set();
+    const print = page => page.evaluate(() => { const c = document.querySelector('#scene'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 404) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return h; });
+    for (const [n, part] of PARTS.entries()) test(`${part.join(', ')}: each is another picture${n === 2 ? ' than all before, and less motion stands still' : ''}`, async ({ browser }) => {
+      const t = await open(browser, PHONE, { reducedMotion: 'no-preference' }), { page } = t, before = PARTS.slice(0, n).flat().length;
+      await page.locator('#go').click(); await page.locator('#menu').click(); await page.locator('.set:has(#sScene) > button').click();
+      for (const id of part) { await page.locator(`#sScene [data-v="${id}"]`).click(); await page.waitForTimeout(1100); seen.add(await print(page)); }
+      expect(seen.size).toBe(before + part.length);
+      if (n === 2) { expect(seen.size).toBe(11); await setting(page, '#sMotion', 'Low'); await page.waitForTimeout(300); const one = await print(page); await page.waitForTimeout(500); expect(await print(page)).toBe(one); }
+      await t.end();
+    });
   });
 
   test('phone: a double tap on done or on the pull does not reach what lies under it', async ({ browser }) => {

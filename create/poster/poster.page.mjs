@@ -32,8 +32,8 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
 
   test('phone: the rows of the drawing, a mood, an energy, a held part, Shuffle, Undo and Keep', async ({ browser }) => {
     const t = await open(browser), { page } = t, first = await stage(page);
-    const tops = await page.evaluate(() => ['header', '.stage', '.locks', '.line', '.head', '.tabs', '.actions'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top)));
-    expect(tops).toEqual([...tops].sort((a, b) => a - b)); expect(new Set(tops).size).toBe(7);
+    const tops = await page.evaluate(() => ['header', '.stage', '.app > .seg', '.locks', '.line', '.head', '.tabs', '.actions'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top)));
+    expect(tops).toEqual([...tops].sort((a, b) => a - b)); expect(new Set(tops).size).toBe(8);
     await page.locator('[data-mood="raw"]').click(); await page.locator('[data-energy="wild"]').click(); await settled(page); expect((await state(page)).spec.pick).toMatchObject({ mood: 'raw', energy: 'wild' });
     await page.locator('[data-lock="colour"]').click(); const was = (await state(page)).spec.seeds;
     await page.getByRole('button', { name: 'Shuffle' }).click(); await settled(page); const now = (await state(page)).spec.seeds;
@@ -78,6 +78,38 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
     await expect(row('layer-level')).toHaveAttribute('data-says', 'Body'); await expect(row('layer-order')).toHaveAttribute('data-says', '4 of 4');
     await page.locator('[data-move="-1"]').click(); await expect(row('layer-order')).toHaveAttribute('data-says', '3 of 4'); await page.locator('[data-level-to="caption"]').click(); await expect(row('layer-level')).toHaveAttribute('data-says', 'Caption');
     await shut(page); await settled(page); expect((await state(page)).spec.text.map(l => l.level)).toEqual(['headline', 'subhead', 'caption', 'data']);
+    await t.end();
+  });
+
+  for (const [name, size] of [['phone', PHONE], ['a small desk', { width: 1280, height: 800 }]]) test(`${name}: the four formats are in sight with no door open, one changes the poster, Shuffle keeps it and Export starts with it`, async ({ browser }) => {
+    const t = await open(browser, size), { page } = t, row = page.getByRole('radiogroup', { name: 'Format' }), cells = row.getByRole('radio'), on = page.locator('.app > .seg [aria-checked="true"]'), ORDER = ['Square', '3:4', 'A size', '9:16'];
+    const sheet = () => id(page, 'stage').evaluate(c => c.width / c.height), said = () => page.locator('.sheet [data-row="formats"] [aria-pressed="true"]').allTextContents();
+    await expect(page.locator('dialog')).toHaveCount(0); await expect(cells).toHaveText(ORDER); await expect(on).toHaveText('3:4');
+    const at = await cells.evaluateAll(l => l.map(b => { const r = b.getBoundingClientRect(); return { left: r.left, top: r.top, bottom: r.bottom, wide: r.width, high: r.height, hit: b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) }; }));
+    expect(at.every(r => r.hit), 'nothing lies over a cell').toBe(true); expect(at.map(r => r.left)).toEqual(at.map(r => r.left).toSorted((a, b) => a - b)); expect(new Set(at.map(r => r.top)).size, 'one row').toBe(1);
+    expect(Math.max(...at.map(r => r.wide)) - Math.min(...at.map(r => r.wide)), 'equal cells').toBeLessThanOrEqual(1); expect(at[0].high).toBeGreaterThanOrEqual(44);
+    const work = await page.locator('.stage').boundingBox(); expect(Math.abs(at[0].top - work.y - work.height), 'the row lies at the foot of the work').toBeLessThanOrEqual(1);
+    const seen = new Set([await stage(page)]);
+    for (const [word, format, ratio] of [['Square', '1:1', 1], ['A size', 'A', 1080 / 1527], ['9:16', '9:16', 9 / 16], ['3:4', '3:4', 3 / 4], ['9:16', '9:16', 9 / 16]]) {
+      await cells.filter({ hasText: word }).click(); await settled(page); expect((await state(page)).spec.format).toBe(format); await expect(on).toHaveText(word); expect(Math.abs(await sheet() - ratio)).toBeLessThan(.01); seen.add(await stage(page));
+      const was = (await state(page)).spec.seeds.layout; await id(page, 'shuffle').click(); await settled(page); const now = (await state(page)).spec; expect(now.seeds.layout).not.toBe(was); expect(now.format, 'Shuffle keeps it').toBe(format); await expect(on).toHaveText(word);
+      await id(page, 'export').click(); await expect(page.locator('.sheet [data-fmt]')).toHaveText(ORDER); expect(await said(), 'Export starts with it').toEqual([word]); await shut(page);
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(5);
+    // Export can take another one beside it, and the poster on the page stays as it is
+    await id(page, 'export').click(); await page.locator('[data-fmt="A"]').click(); await expect(page.locator('[data-row="formats"]')).toHaveAttribute('data-says', '2'); await shut(page); expect((await state(page)).spec.format).toBe('9:16'); await expect(on).toHaveText('9:16');
+    // the keys go through the row as the eye does
+    await on.focus(); await page.keyboard.press('ArrowLeft'); await settled(page); await expect(on).toHaveText('A size'); expect((await state(page)).spec.format).toBe('A');
+    await page.reload(); await settled(page); await expect(on).toHaveText('A size');
+    await t.end();
+  });
+
+  test('the row of the formats takes no more than its line: the poster is the largest thing on a phone', async ({ browser }) => {
+    const t = await open(browser), { page } = t;
+    for (const height of [664, 844]) { await page.setViewportSize({ width: 390, height }); await expect.poll(() => page.evaluate(() => { const high = s => document.querySelector(s).getBoundingClientRect().height, rows = ['.app > .seg', '.locks', '.line', '.head', '.tabs', '.actions'].map(high); return high('.stage canvas') > 3 * Math.max(...rows) && high('.stage') > innerHeight * .45; }), `${height}`).toBe(true); }
+    // on its side the row lies under the work, beside the foot
+    await page.setViewportSize({ width: 667, height: 375 });
+    await expect.poll(() => page.evaluate(() => { const box = s => document.querySelector(s).getBoundingClientRect(), work = box('.stage'), foot = box('.actions > .shuffle'); return [...document.querySelectorAll('.app > .seg > button')].map(b => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && Math.abs(r.top - work.bottom) <= 2 && r.right <= work.right + 1 && r.bottom <= innerHeight + 1 && Math.abs(r.top - foot.top) <= 2; }); })).toEqual([true, true, true, true]);
     await t.end();
   });
 
@@ -184,9 +216,10 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
     await t.end();
   });
 
-  test('it fits the window from 320 to 1920 px: nothing is cut, and what one presses is 44 px', async ({ browser }) => {
+  // in parts, for each window opens Export too: the machine of the gate is slow
+  for (const [name, sizes] of Object.entries({ 'a phone': [[320, 640], [320, 480], [360, 560], [390, 664]], 'a phone on its side': [[568, 320], [844, 390], [932, 370], [932, 430]], 'a tablet and a desk': [[768, 1024], [1024, 540], [1024, 768], [1440, 900], [1920, 1080]] })) test(`it fits the window of ${name}, from 320 to 1920 px in all: nothing is cut, and what one presses is 44 px`, async ({ browser }) => {
     const t = await open(browser), { page } = t, low = [];
-    for (const [width, height] of [[320, 640], [320, 480], [360, 560], [390, 664], [768, 1024], [568, 320], [844, 390], [932, 370], [932, 430], [1024, 540], [1024, 768], [1440, 900], [1920, 1080]]) {
+    for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height }); await page.waitForTimeout(80);
       const look = what => page.evaluate(([w, h, what]) => { const bad = [], at = `${w}x${h} ${what}`, door = document.querySelector('dialog');
         for (const b of (door ?? document).querySelectorAll('button, a[href]')) { if (b.matches('.more') || !b.checkVisibility({ visibilityProperty: true })) continue; const r = b.getBoundingClientRect(), name = b.getAttribute('aria-label') || b.textContent;
