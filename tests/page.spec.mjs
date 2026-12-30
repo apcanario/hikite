@@ -87,7 +87,8 @@ test('each page has the mark that keeps its words from the training of AI, and a
 
 /** What is wrong with the room: a page that goes out at the side, words that are cut at a side or at the foot, and a target under 44 px.
     Not looked at: what only a screen reader hears; a closed door, which is cut on purpose; the pictures of `stage`; and the words of `call`, which are hidden while a file fills the place. */
-const room = page => page.evaluate(() => {
+const room = page => page.evaluate(async () => {
+  await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); // what a person sees: a title gets its size with the frame after a new size of the window (kit/title.ts)
   const bad = [], name = e => `${e.dataset.el ?? e.localName} "${e.textContent.trim().slice(0, 30)}"`;
   if (document.documentElement.scrollWidth > innerWidth) bad.push(`the page goes ${document.documentElement.scrollWidth - innerWidth} px out at the side`);
   for (const e of document.querySelectorAll('body *')) {

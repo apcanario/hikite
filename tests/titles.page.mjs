@@ -6,7 +6,8 @@ import { find } from '../kit/tools.mjs';
 const WIDTHS = [[320, 640], [360, 740], [390, 844], [768, 1024], [1440, 900]];
 const HOMES = ['index', 'converter', 'editor', 'create'];
 
-/** What is wrong with the titles that a person sees now: a word on two lines, a word that goes out of its box, of a box that cuts, or of the window; letters under 12 px. And how many were read. */
+/** What is wrong with the titles that a person sees now: a word on two lines, a word that goes out of its box, of a box that cuts, or of the window; letters under 12 px, or under 16 in a title that was made smaller. And how many were read.
+    Not looked at: the titles that come with a file (the result page, the list of a ZIP). They hold the name of a file, which can be of any length and may break. */
 const faults = page => page.evaluate(() => {
   const bad = []; let read = 0;
   for (const title of document.querySelectorAll('h1, h2, h3, [role="heading"], .bar > .here, [data-part="top-bar"] > [data-el="name"], .apps .word')) {
@@ -22,7 +23,7 @@ const faults = page => page.evaluate(() => {
         const lines = [...range.getClientRects()].filter(r => r.width && r.height), r = range.getBoundingClientRect(), size = parseFloat(getComputedStyle(by).fontSize), up = getComputedStyle(by).writingMode !== 'horizontal-tb';
         read++;
         if (lines.length !== 1) bad.push(`"${word}" stands on ${lines.length} lines, ${size} px`);
-        if (size < 12) bad.push(`"${word}" has ${size} px`);
+        if (size < (by.closest('[style*="font-size"]') ? 16 : 12)) bad.push(`"${word}" has ${size} px`);
         // out at a side of the block that holds it, of a box above it that cuts, or of the window. In a strip a word goes up, and its sides are the top and the foot
         const [from, to] = up ? ['top', 'bottom'] : ['left', 'right'];
         const out = b => r[from] < b[from] - 1 || r[to] > b[to] + 1;
@@ -69,6 +70,19 @@ export default ({ test, expect, serve, known, visit, longer }) => test.describe(
         await look(page, `${home}, ${width} px, ${state}, the menu`);
       }
       await page.close();
+    }));
+    await context.close();
+  });
+
+  test('the pop-up of the first opening: no word of its title breaks or is cut, at each width', async ({ browser }) => {
+    const context = await browser.newContext(calm);
+    await Promise.all(Object.entries(STATES).map(async ([state, { long, big }]) => {
+      const page = await context.newPage();
+      if (big) await large(page);
+      await visit(page, site.origin);
+      if (long) await longer(page);
+      await expect(page.locator('#hello > h2')).toBeVisible();
+      for (const [width, height] of WIDTHS) { await page.setViewportSize({ width, height }); await look(page, `the pop-up, ${width} px, ${state}`); }
     }));
     await context.close();
   });
