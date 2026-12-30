@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LINES } from './planned.ts';
-import { accept, front, search, shown, toolFor, ways, type Tool } from './shown.ts';
+import { accept, front, others, search, shown, toolFor, ways, type Tool } from './shown.ts';
 
 const tool = (part: string, id: string, more: Partial<Tool> = {}): Tool => ({ part, id, name: id, does: `does ${id}`, words: [id], address: `${id}/`, ...more });
 const pictures = tool('converter', 'pictures', { takes: ['image/jpeg', 'image/png'], gives: ['image/jpeg', 'image/png'] });
@@ -26,12 +26,21 @@ test('a tool takes the place of the line with its id, or of the pair that it doe
   expect(shown('converter', [join])[0].address).toBe('join-pdf/');
 });
 
-test('hikiteOS shows each tool that is on, and what is off while there is room', () => {
-  const many = Array.from({ length: 8 }, (_, i) => tool('converter', `t${i}`, { takes: ['image/bmp'], gives: ['image/png'] }));
-  expect(front('converter', many).map(l => l.id)).toEqual(many.map(t => t.id));
-  expect(front('converter', [pictures]).length).toBe(4);
+test('the door of the converter in hikiteOS: only the lines of its list that have a tool, at most seven with "All formats"; the other doors as before', () => {
+  const heic = tool('converter', 'heic', { takes: ['image/heic'], gives: ['image/jpeg'] }), many = Array.from({ length: 12 }, (_, i) => tool('converter', `t${i}`, { takes: ['image/bmp'], gives: ['image/png'] }));
+  expect(LINES.converter.length).toBeLessThan(7);
+  expect(front('converter', [])).toEqual([]);
+  expect(front('converter', many)).toEqual([]);
+  expect(front('converter', [...many, heic]).map(l => [l.name, l.address])).toEqual([['HEIC to JPEG', 'heic/heic-to-jpg/']]);
+  expect(front('create', []).length).toBe(6);
   expect(front('editor', []).map(l => [l.name, l.address])).toEqual([['Text', undefined], ['PDF', undefined]]);
   expect(front('editor', [tool('editor', 'rows', { takes: ['text/csv'], gives: ['text/csv'] })]).map(l => [l.name, l.address])).toEqual([['Text', undefined], ['PDF', undefined], ['sheets', 'editor.html#sheets']]);
+});
+
+test('a tool that no format of the converter leads to has a line of its own there: the second one for a file, and one that keeps the format', () => {
+  const join = tool('converter', 'join-pdf', { takes: ['application/pdf'], gives: ['application/pdf'] }), second = tool('converter', 'second', { takes: ['image/png'], gives: ['application/pdf'] });
+  expect(others([join, pictures, second, tool('editor', 'draw', { takes: ['image/png'], gives: ['image/png'] })]).map(l => [l.id, l.door, l.address])).toEqual([['join-pdf', 'documents', 'join-pdf/'], ['second', 'pictures', 'second/']]);
+  expect(others([pictures])).toEqual([]);
 });
 
 test('a format is on for what a tool makes of it, and says what comes later; to itself does not count', () => {

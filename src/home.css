@@ -36,12 +36,9 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 .doors [data-el="body"] > p { flex: none; padding: 0 var(--side) 12px; color: var(--a-quiet); }
 .doors .rows { flex: none; margin-top: auto; }
 
-/* A door of hikiteOS with many tools: lower rows, so that all of them stand in it */
-:root:root[data-home="os"] .doors .rows:has(> li:nth-child(9)) .row { min-height: 44px; }
-/* With more lines still, two beside each other; the way to all of them keeps its own line */
-:root:root[data-home="os"] .doors .rows:has(> li:nth-child(11)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } :root:root[data-home="os"] .doors .rows:has(> li:nth-child(11)) > li:last-child { grid-column: 1 / -1; }
-:root:root[data-home="os"] .doors .rows:has(> li:nth-child(11)) > li { display: grid; }
-@media (max-width: 899px) { :root:root[data-home="os"] .doors .rows:has(> li:nth-child(11)) .row { padding: 4px 8px; line-height: 1.2; } :root:root[data-home="os"] .doors .rows:has(> li:nth-child(11)) .sign { display: none; } }
+/* A door of the converter with tools under its formats: lower rows, so that they stand in it */
+:root:root[data-home="converter"] .doors .row:not(.format) { min-height: 44px; }
+@media (max-width: 899px) { @container (min-height: 599px) { .rows:has(> li > .row:not(.format)) .format { min-height: 56px; } } }
 
 /* The pictures behind the doors of the editor */
 .mini { flex: none; min-height: 150px; margin: auto var(--side) 16px; padding: 14px; overflow: hidden; border: 1px solid var(--a-line); background: var(--a-over); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; } .mini + .rows { margin-top: 0; }
@@ -97,6 +94,8 @@ button.format { position: relative; } button.format .sign { position: absolute; 
     :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] { grid-template-columns: auto 1fr; align-items: center; gap: 16px; padding: 18px 24px; font-size: clamp(32px, 3.4vw, 52px); } :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] > .icon { width: 44px; height: 44px; stroke-width: 1.75; } .mini { min-height: 180px; }
     :root:root:not([data-home="os"]) .doors > .door > [data-el="head"] > [data-el="name"] { grid-template-columns: 1fr; gap: 8px; padding-block: 16px 15px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [data-el="name"] { font-size: clamp(21px, 1.9vw, 30px); } :root:root:not([data-home="os"]) .doors > .door > [data-el="head"] > [data-el="name"] > .icon { width: 36px; height: 36px; }
   }
+  /* tools under the formats: the small form of a format, the same height in all doors, so that the lines of the doors meet */
+  @container (min-height: 601px) and (max-height: 760px) { .doors:has(.row:not(.format)) { & .format { min-height: 57px; padding-block: 4px 8px; } & .format .word { font-size: 11px; line-height: 12px; } & .format b { font-size: 18px; line-height: 20px; } } }
   @container (max-height: 600px) { .format { min-height: 52px; } .format b { font-size: 18px; } .format { padding-block: 4px 8px; } .format .word { font-size: 11px; line-height: 12px; } .format b { line-height: 20px; }  .doors [data-el="body"] > p { padding-bottom: 8px; } .mini { min-height: 126px; margin-bottom: 12px; padding: 8px 10px; font-size: 12px; line-height: 1.4; } .mini.grid { padding: 0; } .doors .row:not(.format) { min-height: 48px; } }
   @container (max-height: 500px) { .mini, :root:root[data-home="converter"] .doors [data-el="body"] > p { display: none; } }
 }
