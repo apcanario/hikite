@@ -8,7 +8,7 @@ const put = (where, ...what) => { where.replaceChildren(...what.filter(Boolean))
 for (const a of APPS) {
   a.group = (a.groups)[0][0]; a.side = null; const part = name => el('div', { class: name }), P = a.parts = Object.fromEntries(['bar', 'work', 'own', 'line', 'tiles', 'groups', 'foot', 'side'].map(n => [n, part(n)]));
   a.root = el('main', { class: 'app', 'data-app': a.id, 'data-off': true, 'aria-label': `hikite ${a.id}` }, ...Object.values(P)); box.append(a.root);
-  a.open = what => { a.side = what; a.root.toggleAttribute('data-side', !!what); a.draw(); };
+  a.open = what => { a.side = what; a.dropping = false; /* Delete never waits behind a shut door */ a.root.toggleAttribute('data-side', !!what); a.draw(); };
   a.draw = () => {
     if (!a.ready) return; const at = document.activeElement, key = at && a.root.contains(at) ? [at.closest('.app > *')?.className, at.value || at.getAttribute('aria-label') || at.textContent] : null, was = Object.fromEntries(['own', 'line', 'tiles', 'groups'].map(n => [n, P[n].querySelector('.row')?.scrollLeft ?? 0])), same = a.drawn === a.group; a.drawn = a.group;
     const cell = i => i === null ? null : i.hold ? held(i) : button(i.html, { 'aria-label': i.label, 'aria-pressed': i.on === undefined ? undefined : String(!!i.on), class: i.wide ? `w${i.wide}` : undefined, onclick: i.press });

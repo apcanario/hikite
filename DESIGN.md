@@ -56,6 +56,11 @@ Approved on 29 December 2026: the Japanese sliding door, "slide over and under e
 - **Approved too:** how the converter starts ("Yeah, this is the right start"). It says what goes in and what comes out before one gives a file: the sections stay, each format is a button with all that it can become. A press picks only that kind, the large button only the kinds in the list. Then the file with every choice and what is lost in each. An error is the last way out, and it names a way on. `design/tries/file-first/`.
 - **Approved too:** the letters. **DM Sans** for words, light (300) in the large ones. **Space Mono** for what a machine says: formats, numbers, small facts. Names and actions stay in DM Sans, also beside numbers: "morph", "record".
 
+- **Approved too, 30 December 2026:** poster, video, fonts and chords, with all their screens ("Build and deploy them all, they look great"). `design/tries/apps/`. From his words there, for every app:
+  - A row that scrolls to the side has a square with an arrow at its right end, and a second one at the left when it has moved. It is an arrow and no chevron, for the chevron is the pull of a door.
+  - Large tiles that act have an icon beside the word. Small rows of choices are words.
+  - What plays has Play as its main action, not Export.
+
 ## Never
 - A red point or a red circle, except to record: "looks like record and not start or convert".
 - Two filled fields on one screen.

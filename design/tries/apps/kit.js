@@ -15,7 +15,7 @@ export const button = (word, set = {}) => el('button', { type: 'button', 'data-p
 export function row(name, items, { many = false, acts = false, cols, tall } = {}) {
   const box = el('div', { class: 'row', 'data-part': 'choice', 'data-many': many || acts, 'aria-label': name, 'data-tall': tall, style: cols ? `--cols:${cols}` : undefined });
   for (const i of items) box.append(el('button', { type: 'button', 'data-el': 'item', value: i.id, disabled: i.off, 'data-num': i.num || /^(\d|JPEG$|PNG$|WebP$)/.test(i.html), 'aria-label': i.label, [many || acts ? 'aria-pressed' : 'aria-checked']: acts ? undefined : String(!!i.on), html: i.html }));
-  box.addEventListener('partchange', e => { if (acts) e.preventDefault(); const i = items.find(i => String(i.id) === e.detail.value); if (i) queueMicrotask(() => i.press(e.detail.on)); });
+  box.addEventListener('partchange', e => { if (acts) e.preventDefault(); const i = items.find(i => String(i.id) === e.detail.value), t = box.children[items.indexOf(i)]; if (t && box.scrollWidth > box.clientWidth + 1) { /* the pressed tile comes out from under the arrows */ const x = t.offsetLeft - box.offsetLeft; if (x < box.scrollLeft + 48) box.scrollLeft = x - 48; else if (x + t.offsetWidth > box.scrollLeft + box.clientWidth - 48) box.scrollLeft = x + t.offsetWidth - box.clientWidth + 48; } if (i) queueMicrotask(() => i.press(e.detail.on)); });
   return lane(box);
 }
 /** A row that scrolls to the side says so with a square and an arrow at its right end; when it has moved, one stands at its left end too. A press goes on by most of what one sees. */
@@ -40,7 +40,7 @@ export const shelf = (me, list, src, open) => list.length ? el('div', {}, el('di
 export function rule(c) {
   const id = `r-${c.app}-${c.id}-${Math.random().toString(36).slice(2, 6)}`, out = el('output', { 'data-el': 'output', for: id }, String(c.say(c.get()))), input = el('input', { 'data-el': 'input', id, type: 'range', min: c.min ?? 0, max: c.max ?? 100, step: c.step ?? 1, value: c.get(), 'aria-valuetext': String(c.say(c.get())) }), box = el('div', { class: 'rule', 'data-part': 'slider' }, el('label', { 'data-el': 'label', for: id }, c.name), input, out); if (c.auto) { box.classList.add('has-auto'); box.append(el('button', { type: 'button', 'data-part': 'button', 'aria-pressed': String(c.auto.get()), onclick: c.auto.set }, 'Auto')); }
   const num = () => out.toggleAttribute('data-num', /^[\d]/.test(out.textContent)); num(); const at = () => box.style.setProperty('--at', (input.value - input.min) / (input.max - input.min)); at();
-  input.addEventListener('input', () => { at(); c.set(+input.value); const t = String(c.say(+input.value)); out.textContent = t; num(); input.setAttribute('aria-valuetext', t); }); return box;
+  input.addEventListener('change', () => c.done?.()); input.addEventListener('input', () => { at(); if (c.auto) box.querySelector('button').setAttribute('aria-pressed', 'false'); c.set(+input.value); const t = String(c.say(+input.value)); out.textContent = t; num(); input.setAttribute('aria-valuetext', t); }); return box;
 }
 /** The words take less room when all of them then fit. When they do not, the arrows say it (lane). */
 export function cut(r) { if (!r?.clientWidth || wide.matches) return; const at = v => r.style.setProperty('--room', `${v}px`); for (const v of [16, 13, 11, 9]) { at(v); if (r.scrollWidth <= r.clientWidth) return; } at(16); }
