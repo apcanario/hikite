@@ -41,6 +41,18 @@ Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the p
 You see: the look moves to design/approved/, and item 111 can begin.
 Minutes: 5
 
+### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · needs Pedro)
+
+Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. What was taken from where and where they could stand: its README.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of HK-47.
+Button: none, look at the picture sheet and the films. The page can be pressed: design/tries/living-pictures/living-pictures-one-file.html.
+Paste: "Yes to the living pictures", or the name of a picture and what is wrong in it, in the conversation of the planner.
+You see: the pictures move to design/approved/, and item 143 can begin.
+Minutes: 5
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -160,6 +172,14 @@ After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app
 - The cost of the scenes is not measured on a real phone. With the processor slowed four times, at 390 px and twice the pixels, a picture takes 30 to 47 ms; the table is in design/tries/escape/README.md. esc allows 12 ms at half the pixels: measure on a phone first. A wide screen is item 112.
 - Seen on a real phone, Safari and a screen reader.
 - First the lines MISSING of that table, in armory; then the lines SLOT, in esc; then the theme.
+
+### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
+
+HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced.
+
+### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
+
+With the CPU slowed four times and no graphics card one frame of the wave takes 107 to 130 ms, of the whirl 90, of the aurora 75, and 30 pictures a second allow 33 (all numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (`sheet` in design/tries/escape/scenes.js, HK-45) and cost a fraction there. Give both sets one drawer of lines.
 
 ## Inbox
 
@@ -301,6 +321,10 @@ A scene fills four times the pixels on a desktop: about 100 to 150 ms a picture 
 ### 130-the-front-check-says-1-0-1-for-a-chosen-line-of · The front check says 1.0:1 for a chosen line of pick-in-levels (S)
 
 Found in HK-46, and it is on main before that row too: the option "Rua do Almada" (on) has the contrast 1.0:1, in the light, the dark or both. One run of all parts gave no fault, so it hangs on the moment when the check looks. Not known yet: is the line unreadable for a person for a moment, or does the check look too early? No page of hikite uses the part.
+
+### 143-living-pictures-in-the-apps · Living pictures in the apps
+
+A proposal of HK-47, on Pedro's word only: more scenes behind the door of escape; one still in the empty state of a tool, in the colour of its section; a ground and a film in poster and video. Not in the homes.
 
 ## Done
 
