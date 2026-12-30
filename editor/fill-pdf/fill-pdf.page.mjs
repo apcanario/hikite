@@ -12,7 +12,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
   async function open(browser, more = {}) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block', ...more }), page = await context.newPage(), asked = [], errors = [];
     page.on('filechooser', () => {}); page.on('request', r => asked.push(r.url())); page.on('pageerror', e => errors.push(e.message));
-    await page.goto(`${site.origin}/fill-pdf/`, { waitUntil: 'networkidle' });
+    await page.goto(`${site.origin}/fill-pdf/`);
     const at = now => expect(page.locator('main')).toHaveAttribute('data-now', now, { timeout: 25_000 }), press = name => page.getByRole('button', { name, exact: true }).click();
     return {
       page, asked, errors, at, press, main: page.locator('#main'),
@@ -368,7 +368,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('editor/
     };
     await fine('start');
     await t.give('letter.pdf', Buffer.from('Dear')); await t.at('unread'); await fine('a file that does not go', true);
-    await t.page.reload({ waitUntil: 'networkidle' });
+    await t.page.reload();
     await t.give('va-21-0966.pdf'); await t.at('ready'); await fine('an office form');
     expect((await t.page.locator('#view').boundingBox()).height, 'one still sees the page').toBeGreaterThan(110);
     await t.press('First field'); await t.page.keyboard.type('12'); await fine('a field');

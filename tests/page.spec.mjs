@@ -86,9 +86,19 @@ const room = page => page.evaluate(() => {
 const longer = page => page.evaluate(() => {
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), all = [];
   while (walk.nextNode()) if (walk.currentNode.data.trim() && !walk.currentNode.parentElement.closest('script, style')) all.push(walk.currentNode);
+  window.words = all.map(n => [n, n.data]);
   for (const n of all) n.data = n.data.replace(/\p{L}{2,}/gu, w => w + w.slice(0, Math.ceil(w.length * .4)));
   return new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 50))));
 });
+
+/** The words as they were before `longer`. */
+const shorter = page => page.evaluate(() => { for (const [n, data] of window.words) n.data = data; });
+/** Opens a page, or loads it again with no address, and waits until it stands: the list of tools and the letters are in, and two frames are drawn. It waits for these and not for a time, so it is short on a quick machine and long enough on a slow one. */
+const visit = async (page, url) => {
+  await (url ? page.goto(url) : page.reload());
+  await page.waitForFunction(() => globalThis.hikiteTools || !document.getElementById('menu') || performance.getEntriesByType('resource').some(r => /\/tools\.json$/.test(r.name) && r.responseEnd));
+  await page.evaluate(() => document.fonts.ready.then(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))));
+};
 
 const HOMES = ['index', 'converter', 'editor', 'create'];
 /** A page, or all pages of a context, on a device where the pop-up of the first opening was closed before. */
@@ -128,29 +138,29 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
   await page.route('**/groovebox/', r => r.fulfill({ body: 'groove' }));
   // each part of the bar and of the open menu: its place, its colours and its letters
   const look = () => page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); return [...document.querySelectorAll('header, header :is(.back, .here, form, input, button), #menu, #menu :is(h2, h3, a, button, li, .icon, .word)')].filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return [e.className?.baseVal ?? e.className, r.x, r.y, r.width, r.height, s.color, s.backgroundColor, s.font, s.letterSpacing, s.border].join(' '); }); });
-  await page.goto(`${site.origin}/converter.html`, { waitUntil: 'networkidle' });
+  await visit(page, `${site.origin}/converter.html`);
   await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
-  const lookOf = async at => { await page.goto(`${site.origin}/${at}`, { waitUntil: 'networkidle' }); await button.click(); await expect(box).toBeVisible(); return look(); };
+  const lookOf = async at => { await visit(page, `${site.origin}/${at}`); await button.click(); await expect(box).toBeVisible(); return look(); };
   {
     const home = await lookOf(`${part}.html`);
     expect(home.length).toBeGreaterThan(15);
     expect(await lookOf(at), `${at} beside the home of its part`).toEqual(home);
-    const go = async () => { await page.goto(`${site.origin}/${at}`, { waitUntil: 'networkidle' }); };
-    await go();
+    const start = () => visit(page, `${site.origin}/${at}`);
+    await start();
     await expect(page.locator('header button:visible, nav:visible'), 'one menu and no second navigation').toHaveCount(1);
     await button.focus(); await page.keyboard.press('Enter');
     await expect(box.getByRole('button', { name: 'Close the menu' })).toBeFocused();
     await expect(page.locator('#last a')).toHaveText(['boat.heic', '<b>slow</b> one', 'flat']);
     await page.keyboard.press('Escape');
     await expect(box).toBeHidden(); await expect(button).toBeFocused();
-    for (const [name, url] of [['Privacy', /\/privacy\.html$/], ['Info', /\/info\.html$/], ['boat.heic', /\/pictures\/$/], ['<b>slow</b> one', /\/groovebox\/$/]]) { await go(); await button.click(); await box.getByRole('link', { name, exact: true }).click(); await expect(page).toHaveURL(url); }
-    await go(); await button.click(); await box.getByRole('button', { name: 'Take flat off the list' }).click();
+    for (const [name, url] of [['Privacy', /\/privacy\.html$/], ['Info', /\/info\.html$/], ['boat.heic', /\/pictures\/$/], ['<b>slow</b> one', /\/groovebox\/$/]]) { await start(); await button.click(); await box.getByRole('link', { name, exact: true }).click(); await expect(page).toHaveURL(url); }
+    await start(); await button.click(); await box.getByRole('button', { name: 'Take flat off the list' }).click();
     expect(await page.evaluate(() => localStorage.getItem('hikite.last'))).not.toContain('flat');
     await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
-    await go(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/${part}\\.html$`));
+    await start(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/${part}\\.html$`));
     const ask = page.getByRole('combobox', { name: 'What do you need?' });
-    await go(); await ask.fill('typeface'); await page.getByRole('option').first().click(); await expect(page).toHaveURL(/\/fnt\/$/);
-    await go(); await ask.fill('heic to jpeg'); await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG'); await ask.press('Enter'); await expect(page).toHaveURL(/\/pictures\/$/);
+    await start(); await ask.fill('typeface'); await page.getByRole('option').first().click(); await expect(page).toHaveURL(/\/fnt\/$/);
+    await start(); await ask.fill('heic to jpeg'); await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG'); await ask.press('Enter'); await expect(page).toHaveURL(/\/pictures\/$/);
   }
   expect(errors).toEqual([]);
   await context.close();
@@ -308,7 +318,7 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
       await expect(box, 'not closed yet: it is there again').toBeVisible();
       await close(page, box);
       await expect(box).toBeHidden();
-      for (const home of HOMES) { await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' }); await expect(page.locator('main .row').first()).toBeAttached(); await expect(page.locator('dialog[open]'), `${way}: never again, ${home}`).toHaveCount(0); }
+      for (const home of HOMES) { await visit(page, `${site.origin}/${home}.html`); await expect(page.locator('main .row').first()).toBeAttached(); await expect(page.locator('dialog[open]'), `${way}: never again, ${home}`).toHaveCount(0); }
       await context.close();
     }));
     site.close();
@@ -320,7 +330,7 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
     await Promise.all(HOMES.map(async home => {
       const context = await known(await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' })), page = await context.newPage(), { button, box } = menuOf(page);
       await page.route('**/groovebox/', r => r.fulfill({ body: 'groove' }));
-      await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
+      await visit(page, `${site.origin}/${home}.html`);
       const at = JSON.stringify(await button.boundingBox());
       places.push(at);
       expect(JSON.parse(at).x + JSON.parse(at).width, 'at the right end').toBe(viewport.width);
@@ -337,7 +347,7 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
       await button.click(); await page.mouse.click(5, 300); await expect(box, 'a press beside it').toBeHidden();
       await opened(page, LAST);
       for (const [name, url] of [['Privacy', /\/privacy\.html$/], ['Info', /\/info\.html$/], ['<b>slow</b> one', /\/groovebox\/$/]]) {
-      await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
+      await visit(page, `${site.origin}/${home}.html`);
       await button.click();
       await box.getByRole('link', { name, exact: true }).click();
       await expect(page).toHaveURL(url);
@@ -348,13 +358,13 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
     site.close();
   });
 
-  test(`${screen}: an opened file stands in the menu after a new load; taken off, it stays off until it is opened again`, async ({ browser }) => {
+  test(`${screen}: an opened file stands in the menu after a new load; taken off, it stays off until it is opened again`, { tag: '@alone' }, async ({ browser }) => {
     const site = await planted([{ part: 'converter', id: 'planted', name: 'Photos', takes: ['image/png'], gives: ['image/jpeg'] }]);
     const context = await known(await browser.newContext({ viewport, serviceWorkers: 'block' })), page = await context.newPage(), { button, box } = menuOf(page), files = page.locator('#last a');
     const open = async name => { const window = page.waitForEvent('filechooser'); await page.getByRole('button', { name: 'Open a file' }).click(); await (await window).setFiles({ name, mimeType: 'image/png', buffer: Buffer.from('x') }); await expect(page.locator('#got')).toContainText(name); await page.goBack(); };
-    const reload = async () => { await page.reload({ waitUntil: 'networkidle' }); await button.click(); await expect(box).toBeVisible(); };
+    const reload = async () => { await visit(page); await button.click(); await expect(box).toBeVisible(); };
     try {
-      await page.goto(site.origin, { waitUntil: 'networkidle' });
+      await visit(page, site.origin);
       for (const name of ['cup.png', 'boat.png', 'tree.png']) await open(name);
       await reload();
       await expect(files).toHaveText(['tree.png', 'boat.png', 'cup.png']);
@@ -406,7 +416,7 @@ test('the menu shows what a tool has written, as words and never as markup, and 
   await page.close(); site.close();
 });
 
-test('the menu and the pop-up slide for 0.68 s, in and out, and stand still for a person who asks for less', async ({ browser }) => {
+test('the menu and the pop-up slide for 0.68 s, in and out, and stand still for a person who asks for less', { tag: '@alone' }, async ({ browser }) => {
   const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 390, height: 844 } }), { button, box } = menuOf(page);
   const slides = id => page.evaluate(id => document.getElementById(id).getAnimations().filter(a => a.transitionProperty === 'translate').map(a => a.effect.getComputedTiming().duration), id);
   await page.goto(site.origin);
@@ -431,7 +441,7 @@ test('no home holds a notice or a word on privacy, and the panels have the whole
   await page.goto(site.origin); await opened(page, [{ tool: 'pictures', name: 'cup.png', at: 1 }]);
   for (const [width, height] of [[390, 844], [1024, 768], [1440, 900]]) {
     await page.setViewportSize({ width, height });
-    await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
+    await visit(page, `${site.origin}/${home}.html`);
     const at = `${home}, ${width} px`, words = await page.locator('body').innerText();
     await expect(page.locator('main .row:visible').first(), at).toBeVisible();
     expect(words, at).not.toMatch(/priva|account|your device|this device|cup\.png|until you say so|goes on in the next/i);
@@ -466,7 +476,7 @@ test('info: only words that Pedro said yes to, and each licence whole', async ({
   await page.close(); site.close();
 });
 
-test('the doors: on a phone one is open; on a desk the pressed one takes room and a second press gives it back; nothing moves for a person who asks for less', async ({ browser }) => {
+test('the doors: on a phone one is open; on a desk the pressed one takes room and a second press gives it back; nothing moves for a person who asks for less', { tag: '@alone' }, async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 390, height: 844 } }));
   const widths = () => page.locator('.door').evaluateAll(d => d.map(x => Math.round(x.getBoundingClientRect().width)));
   const slides = () => page.evaluate(() => [...document.querySelectorAll('.door')].flatMap(d => d.getAnimations().filter(a => a.transitionProperty === 'flex-grow').map(a => a.effect.getComputedTiming().duration)));
@@ -509,7 +519,7 @@ test('the words of the search field are whole on a phone, in each home', async (
   const page = await known(await browser.newPage());
   for (const width of [320, 340, 360, 375, 390, 412, 430]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
+    await visit(page, `${site.origin}/${home}.html`);
     const [words, room] = await page.locator('#need').evaluate(e => {
       const of = getComputedStyle(e), hint = getComputedStyle(e, '::placeholder'), pen = document.createElement('canvas').getContext('2d');
       pen.font = `${hint.fontWeight} ${hint.fontSize} ${hint.fontFamily}`; pen.letterSpacing = hint.letterSpacing === 'normal' ? '0px' : hint.letterSpacing;
@@ -532,7 +542,7 @@ test('the homes fit the window, nothing is cut also with words 40 percent longer
       for (const [width, height] of [[320, 640], [360, 560], [390, 844], [768, 1024], [1024, 540], [1024, 768], [1280, 800], [1440, 900]]) {
       const at = `${home}, ${width} by ${height} px`;
       await page.setViewportSize({ width, height });
-      await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'networkidle' });
+      await visit(page, `${site.origin}/${home}.html`);
       await expect(page.locator('header button:visible, nav:visible'), 'one menu and no second navigation').toHaveCount(1);
       expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), `${at}: the page is as high as the window`).toBeLessThan(1);
       await expect(page.locator('#main'), at).toBeInViewport({ ratio: 1 });
@@ -547,10 +557,10 @@ test('the homes fit the window, nothing is cut also with words 40 percent longer
     for (const [width, height] of [[320, 640], [360, 560], [390, 844], [740, 360], [768, 1024], [1024, 540], [1440, 900]]) {
       const at = `${width} by ${height} px`, fresh = await browser.newPage({ viewport: { width, height } });
       await page.setViewportSize({ width, height });
-      await page.goto(site.origin, { waitUntil: 'networkidle' });
+      await visit(page, site.origin);
       await opened(page, Array.from({ length: 12 }, (_, i) => ({ tool: 'groove', name: i ? `work ${i}` : 'a long name of a work '.repeat(9), at: 99 - i })));
       await menuOf(page).button.click();
-      await fresh.goto(site.origin, { waitUntil: 'networkidle' });
+      await visit(fresh, site.origin);
       for (const [what, one, box] of [['the menu', page, '#menu'], ['the pop-up', fresh, '#hello']]) {
         await expect(one.locator(box), `${what}, ${at}`).toBeVisible();
         await one.evaluate(() => { for (const a of document.getAnimations()) a.finish(); });
@@ -581,7 +591,7 @@ test.describe('front/example/: the parts of the first converter', () => {
     page.on('pageerror', e => errors.push(e.message));
     for (const width of [360, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
-      await page.goto(site.origin, { waitUntil: 'networkidle' });
+      await visit(page, site.origin);
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(colorScheme === 'light' ? 'rgb(230, 229, 225)' : 'rgb(25, 25, 26)');
       expect(await room(page), `${width} px`).toEqual([]);
       await longer(page);
@@ -591,9 +601,9 @@ test.describe('front/example/: the parts of the first converter', () => {
     await page.close();
   });
 
-  test('a door slides as DESIGN.md says: 0.68 s, what gives room goes a moment later, and nothing moves for a person who asks for less', async ({ browser }) => {
+  test('a door slides as DESIGN.md says: 0.68 s, what gives room goes a moment later, and nothing moves for a person who asks for less', { tag: '@alone' }, async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.goto(site.origin, { waitUntil: 'networkidle' });
+    await visit(page, site.origin);
     await page.getByRole('button', { name: 'documents' }).click();
     const slides = () => page.evaluate(() => [...document.querySelectorAll('[data-el="door"]')].flatMap(d => d.getAnimations().filter(a => a.transitionProperty === 'flex-grow').map(a => { const t = a.effect.getComputedTiming(); return { open: !!d.querySelector('[aria-expanded="true"]'), time: t.duration, wait: t.delay, curve: t.easing.startsWith('linear(0') }; })));
     expect(await slides()).toEqual([{ open: false, time: 680, wait: 60, curve: true }, { open: true, time: 680, wait: 0, curve: true }]);
@@ -603,9 +613,9 @@ test.describe('front/example/: the parts of the first converter', () => {
     await page.close();
   });
 
-  test('the work is the edge of a door over the photo', async ({ browser }) => {
+  test('the work is the edge of a door over the photo', { tag: '@alone' }, async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.goto(site.origin, { waitUntil: 'networkidle' });
+    await visit(page, site.origin);
     await page.locator('#photo').setInputFiles('design/directions/shared/photo.jpg');
     await page.getByRole('button', { name: 'Convert to JPEG' }).click();
     const veil = () => page.evaluate(() => { const way = document.getElementById('way'), s = getComputedStyle(way, '::before'), wide = document.querySelector('[data-el="area"]').offsetWidth; return [way.dataset.is, 1 - parseFloat(s.width) / wide - parseFloat(getComputedStyle(way).getPropertyValue('--at'))]; });
@@ -626,8 +636,8 @@ test.describe('front/example/: the parts of the first converter', () => {
 });
 
 // The result page of all tools
-(await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer });
+(await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer, visit });
 // The site in the folder /hikite/, as it is published
 (await import('./address.page.mjs')).default({ test, expect, serve, planted });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
-for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer });
+for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer, shorter, visit });
