@@ -64,17 +64,22 @@ function find(tools: Tool[], root: string, there: boolean): void {
     const marked = list.querySelector<HTMLElement>('[data-now]');
     go(marked ? marked.dataset.value : search(tools, input.value, 1)[0]?.address);
   });
+  const answer = (text: string) => {
+    list.replaceChildren(...(there ? search(tools, text) : []).map((f, i) => {
+      const li = make('li', {}, make('span', { class: 'word' }, f.name, ...f.does ? [' ', make('small', { text: f.does })] : []));
+      li.dataset.el = 'option'; li.dataset.value = f.address ?? `later ${i}`;
+      if (!f.address) { li.setAttribute('aria-disabled', 'true'); li.append(' ', make('small', { class: 'later', text: 'later' })); }
+      return li;
+    }));
+    list.removeAttribute('aria-busy');
+  };
   box.addEventListener('partchange', e => {
     const said = (e as CustomEvent<{ text?: string; value?: string; option?: HTMLElement; valid?: boolean }>).detail;
-    if (said.text !== undefined) {
-      list.replaceChildren(...(there ? search(tools, said.text) : []).map((f, i) => {
-        const li = make('li', {}, make('span', { class: 'word' }, f.name, ...f.does ? [' ', make('small', { text: f.does })] : []));
-        li.dataset.el = 'option'; li.dataset.value = f.address ?? `later ${i}`;
-        if (!f.address) { li.setAttribute('aria-disabled', 'true'); li.append(' ', make('small', { class: 'later', text: 'later' })); }
-        return li;
-      }));
-      list.removeAttribute('aria-busy');
-    } else if (said.valid !== undefined) e.preventDefault(); // words that are looked for are never wrong
+    if (said.text !== undefined) answer(said.text);
+    else if (said.valid !== undefined) e.preventDefault(); // words that are looked for are never wrong
     else if (said.option) e.preventDefault();
   });
+  // a tool gets the list after its page stands: the part may have asked before anybody heard it, and it does not ask for the same words again
+  const typed = box.querySelector<HTMLInputElement>('[data-el="input"]')!.value;
+  if (typed && list.getAttribute('aria-busy') === 'true') answer(typed);
 }

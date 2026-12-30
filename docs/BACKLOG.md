@@ -504,6 +504,10 @@ HK-16: no style sheet is read, as in 240 for HTML. A book that hides parts by CS
 
 Found in HK-52. The newer armory ships types made from its contracts. For `stage`, `stage.js` exports `show(el, one)` and the types do not name it; `lays(work, view)` is typed with two `DOMRect`, and the library gives the two elements. hikite has its own declaration in `editor/fill-pdf/stage.d.ts` and two casts in `editor/fill-pdf/main.ts`.
 
+### 280-the-test-of-the-converter-door-grows-with-each-tool · The test of the converter door searches for each tool, so it grows with each one (S)
+
+Seen in HK-53: `tests/page.spec.mjs`, "the door of the converter in hikiteOS", types each tool of the converter into the search, and picks each format, in one test: 9.7 s of 30 on a machine of four cores with 11 converters. The tests of all tools run in groups of four since HK-53 (`inGroups`); this one does not yet.
+
 ### 285-the-alignment-of-the-columns-of-a-table-stays · The alignment of the columns of a table stays (S)
 
 Found in the review of HK-15. Today the words stand at the start, and "Lost" says it. kit/doc.ts has no place for the alignment.
