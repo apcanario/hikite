@@ -1,6 +1,6 @@
 // Making a ZIP and a 7Z. That other programs open them is seen in zip.page.mjs (unzip, python, 7z); here the parts that no screen shows.
 import { expect, test } from 'vitest';
-import { folderKey } from './come.ts';
+import { dropped, folderKey, TooMany } from './come.ts';
 import { shrinks, type Item } from './pack.ts';
 import { Bad, list, unpack } from './read.ts';
 import { check, number, readHead, seven } from './seven.ts';
@@ -80,4 +80,14 @@ test('the key for a folder: not where a browser of a phone opens only files', ()
   expect([phone('18_3'), phone('17_6'), android('Chrome/131.0.0.0'), android('SamsungBrowser/28.0 Chrome/130.0.0.0'), 'Mozilla/5.0 (Android 14; Mobile; rv:141.0) Gecko/141.0 Firefox/141.0', pad('18.3')].map(a => folderKey(true, a, 5))).toEqual(Array(6).fill(false));
   expect([phone('18_4'), phone('26_1'), android('Chrome/132.0.0.0'), android('SamsungBrowser/29.0 Chrome/136.0.0.0'), 'Mozilla/5.0 (Android 14; Mobile; rv:142.0) Gecko/142.0 Firefox/142.0', pad('18.10')].map(a => folderKey(true, a, 5))).toEqual(Array(6).fill(true));
   expect([folderKey(true, pad('16.0'), 0), folderKey(false, 'any', 0)]).toEqual([true, false]);
+});
+
+test('a drop is taken whole or not at all: more than the limit, and a folder that cannot be read, are errors', async () => {
+  const file = (name: string) => ({ name, isFile: true, isDirectory: false, file: (ok: (f: File) => void) => ok(new File([], name)) });
+  const folder = (name: string, inside: object[], bad = false) => ({ name, isFile: false, isDirectory: true, createReader: () => { let given = false; return { readEntries: (ok: (e: object[]) => void, no: (e: Error) => void) => { if (bad) no(new Error('no')); else { ok(given ? [] : inside); given = true; } } }; } });
+  const drop = (...all: object[]) => ({ items: all.map(e => ({ kind: 'file', webkitGetAsEntry: () => e })), files: [] }) as unknown as DataTransfer;
+  const casa = folder('casa', [file('b 10'), file('b 2'), folder('vazia', [])]);
+  expect((await dropped(drop(casa), 3)).map(c => [c.path, !!c.file])).toEqual([['casa/b 2', true], ['casa/b 10', true], ['casa/vazia', false]]);
+  await expect(dropped(drop(casa), 2)).rejects.toBeInstanceOf(TooMany);
+  await expect(dropped(drop(casa, folder('bad', [], true)), 9)).rejects.toThrow('no');
 });

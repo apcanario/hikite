@@ -201,6 +201,37 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
     await old.close();
   });
 
+  test('drops that take long wait for each other and nothing is lost; a drop on the result begins a new one; the list can be emptied', async ({ browser }) => {
+    const t = await open(browser), box = mkdtempSync(join(tmpdir(), 'hikite-pack-')), paths = t.rows.locator('.path');
+    try {
+      lay(box, { 'A/1.txt': 'a', 'B/2.txt': 'b', 'B/C/3.txt': 'c', 'd.txt': 'd', 'e.txt': 'e' });
+      await t.page.evaluate(() => { const own = FileSystemDirectoryReader.prototype.readEntries; FileSystemDirectoryReader.prototype.readEntries = function (...a) { setTimeout(() => own.apply(this, a), 250); }; });
+      await drop(t.page, [join(box, 'A')]); await drop(t.page, [join(box, 'B')]);
+      await expect(t.main).toHaveText('Reading what you dropped');
+      await expect(t.main).toBeDisabled();
+      await expect(paths).toHaveText(['A/1.txt', 'B/2.txt', 'B/C/3.txt']);
+      await t.main.click(); await t.at('result');
+      await drop(t.page, [join(box, 'B'), join(box, 'd.txt')]);
+      await expect(paths).toHaveText(['B/2.txt', 'B/C/3.txt', 'd.txt']);
+      await t.main.click(); await t.at('result');
+      // "Another file" begins anew, "Back to the files" goes on
+      await t.page.getByRole('button', { name: 'Back to the files' }).click(); await t.at('make');
+      await expect(t.rows).toHaveCount(3);
+      await t.main.click(); await t.at('result');
+      const [c] = await Promise.all([t.page.waitForEvent('filechooser'), t.page.getByRole('button', { name: 'Another file' }).click()]);
+      await c.setFiles(join(box, 'e.txt')); await t.at('make');
+      await expect(paths).toHaveText(['e.txt']);
+      expect(await room(t.page)).toEqual([]);
+      await t.page.getByRole('button', { name: 'Empty the list' }).click(); await t.at('start');
+      await expect(t.main).toHaveText('Pack files');
+      await t.page.evaluate(() => { FileSystemDirectoryReader.prototype.readEntries = (ok, no) => no(new Error('no')); });
+      await t.give('no.zip', Buffer.from('Dear Mr Almeida')); await t.at('unread');
+      await drop(t.page, [join(box, 'A')]); await t.at('start');
+      await expect(t.note).toContainText('The browser could not read that folder, so nothing of it is taken.');
+      expect(t.errors).toEqual([]);
+    } finally { rmSync(box, { recursive: true, force: true }); await t.close(); }
+  });
+
   test('Stop ends the packing, and a 7Z whose engine does not come says so; a ZIP is made all the same', async ({ browser }) => {
     const t = await open(browser);
     await t.choose([['a.bin', Buffer.concat(Array.from({ length: 6000 }, (_, i) => letter(i)))]]); await t.at('make');

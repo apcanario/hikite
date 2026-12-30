@@ -93,7 +93,7 @@ function files(tools: Tool[]): (only?: Way) => void {
     const go = async (to: Tool, into = '') => {
       const address = await pass(file, 'home', to.address);
       remember(to.id, file.name);
-      location.href = address.includes('#') && into ? `${address}&to=${into}` : address;
+      location.href = into ? `${address}${address.includes('#') ? '&' : '#'}to=${into}` : address;
     };
     if (pack && asked?.any) return go(pack.tool, pack.into[0]);
     // any file can be packed: with no format asked for, a person says what it becomes

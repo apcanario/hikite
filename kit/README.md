@@ -68,6 +68,7 @@ page.hide(); // when the next file comes
 - `look`: for a type that no browser draws (HEIC, TIFF, PDF), a picture of the new file and of the original for the door. Make that of the new file from what you opened to check it.
 - `pages`: for a file that is no picture, as a PDF: a picture of the new one and one of the original, with a name for each. The door lies over them, and all of each page is seen; `seen` is false then.
 - `back`, beside `another`: a line "Change it again" for a tool where one can go on with the same file. The tool gives the words and what it does.
+- `given`: for a tool that takes more than one file, or folders. It gets all that is dropped or pasted, as it came, and `another` then gets no file.
 - `another` gets a file that is dropped or pasted, or nothing: then the tool opens its window for files. Until the next file is there, the result stays.
 - **The next steps** are read from `tools.json`: at most three tools whose `takes` has the type of the new file. First what the tool itself cannot do, then what takes just this type, then the order of the list. The tool of the result is no step, nor is the way back to the type of the original. A tool with no `takes` cannot get the file and is not shown: today that is so for all of create. An app of create that can take a file says so with `takes`.
 - The words: "Turn it into a PDF" for a converter, `next` when the tool has it, else "Open it in <name>". The file goes on by `pass.ts`; when that fails, the page stays and says so.

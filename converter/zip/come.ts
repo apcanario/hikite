@@ -28,14 +28,17 @@ const inside = (dir: FileSystemDirectoryEntry) => {
     more();
   });
 };
-/** What was dropped, with all that is in its folders. More than `most` is not walked: the page says that it is too much. A folder that cannot be read is an error, so that nothing is left out in silence. */
+/** More than one archive holds: nothing of it is taken, for a part of a folder would be a loss that nobody sees. */
+export class TooMany extends Error {}
+/** What was dropped, with all that is in its folders. It stops at more than `most` (TooMany). A folder that cannot be read is an error, so that nothing is left out in silence. */
 export function dropped(data: DataTransfer, most: number): Promise<Come[]> {
   // the list is empty as soon as the browser goes on, so it is read before the first wait
   const entries = [...data.items].filter(i => i.kind === 'file').map(i => i.webkitGetAsEntry?.() ?? null), files = [...data.files];
   if (!entries.some(e => e?.isDirectory)) return Promise.resolve(plain(files));
   const all: Come[] = [];
   const walk = async (entry: FileSystemEntry | null, above: string): Promise<void> => {
-    if (!entry || all.length > most) return;
+    if (!entry) return;
+    if (all.length >= most) throw new TooMany();
     const path = above + entry.name;
     if (entry.isFile) { all.push({ path, file: await new Promise<File>((ok, no) => (entry as FileSystemFileEntry).file(ok, no)) }); return; }
     const under = await inside(entry as FileSystemDirectoryEntry);

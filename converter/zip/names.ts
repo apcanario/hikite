@@ -18,9 +18,10 @@ function cut(name: string, room = LONG): string {
   while (letters.length && bytesOf(letters.join('') + end) > room) letters.pop();
   return letters.join('') + end;
 }
+/** A name that went through here once comes out the same the second time: a new ZIP is read back by its names. So what a cut leaves at the end is looked at again. */
 function part(one: string): string {
-  const safe = cut(one.replace(BAD, '_').replace(/[. ]+$/, ''));
-  return !safe ? '_' : safe.replace(DEVICE, '_$1');
+  const tail = /[. ]+$/, safe = cut(one.replace(BAD, '_').replace(tail, '').replace(DEVICE, '_$1')).replace(tail, '');
+  return safe.replace(DEVICE, '_$1') || '_';
 }
 /** The folders and the name of a file: "\\" counts as "/", and "..", "." and a start at the top are dropped. */
 export function parts(raw: string): string[] {
@@ -38,7 +39,7 @@ export function namer(): (raw: string, folder?: boolean) => string {
     if (!taken(key(join(name)))) return join(name);
     const [base, end] = split(name), at = key(join(name));
     for (let n = next.get(at) ?? 2; ; n++) {
-      const other = join(cut(base, LONG - 12) + ` (${n})` + end);
+      const other = join(cut(base, LONG - 12 - bytesOf(end)) + ` (${n})` + end);
       if (!taken(key(other))) { next.set(at, n + 1); return other; }
     }
   };

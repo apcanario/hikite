@@ -64,6 +64,15 @@ test('names of a stranger: no way out of the folder, no two the same, and both c
   expect([two('A/x'), two('a/y'), two('é'), two('é'), two('a', true)]).toEqual(['A/x', 'A/y', 'é', 'é (2)', 'A']);
 });
 
+test('a safe name stays as it is when it is read back, also a long one', () => {
+  const long = 'x'.repeat(199), far = 'é'.repeat(11), hard = [`${long} tail`, `${long}. tail/a.txt`, `con.${'y'.repeat(196)}`, `con.${'y'.repeat(260)}`, `${long}${long}.${far}`, `${long}${long}.${far}`, 'a. .', ' .b', `${'日'.repeat(80)} (2).txt`, `${'日'.repeat(80)} (2).txt`];
+  for (const folder of [false, true]) {
+    const one = namer(), first = hard.map(n => one(n, folder)), two = namer();
+    expect(first.map(n => two(n, folder))).toEqual(first);
+    for (const n of first) { expect(n).not.toMatch(/[. ](\/|$)/); for (const p of n.split('/')) expect(new TextEncoder().encode(p).length).toBeLessThanOrEqual(200); }
+  }
+});
+
 test('empty, cut, broken and no ZIP at all', async () => {
   expect((await list(await crafted([]))).entries).toEqual([]);
   const whole = bytes(plain);

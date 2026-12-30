@@ -9,16 +9,16 @@ import { keep, offline } from '../../kit/offline.ts';
 import { pair } from '../../kit/pair.ts';
 import { passed } from '../../kit/pass.ts';
 import { resultPage, type Result } from '../../kit/result.ts';
-import { canFolder, dropped, plain, type Come } from './come.ts';
+import { canFolder, dropped, plain, TooMany, type Come } from './come.ts';
 import { namer, parts } from './names.ts';
 import { canUnpack, type Entry, type Listing } from './read.ts';
 import { count, DOWNLOADS, files as filesOf, MADE, MADE_FILES, madeNotes, notes, notMade, off, problem, refusal, short, size, tooMuch, type Kind } from './words.ts';
 import type { Answer, Ask } from './work.ts';
 
-type Now = 'start' | 'reading' | 'list' | 'make' | 'unread' | 'working' | 'result';
+type Now = 'start' | 'reading' | 'dropping' | 'list' | 'make' | 'unread' | 'working' | 'result';
 type Picker = (options: { mode: 'readwrite'; id: string }) => Promise<FileSystemDirectoryHandle>;
 const at = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const content = at('content'), tool = at('tool'), area = at('area'), have = at('have'), sheets = at('sheets'), what = at('what'), list = at<HTMLUListElement>('list'), rest = at<HTMLButtonElement>('rest'), leaf = at('leaf'), nope = at('nope'), way = at('way'), note = at('note'), more = at<HTMLButtonElement>('more'), stop = at<HTMLButtonElement>('stop'), main = at<HTMLButtonElement>('main'), live = at('live'), picker = at<HTMLInputElement>('pick'), many = at<HTMLInputElement>('files'), whole = at<HTMLInputElement>('folder'), become = at('become');
+const content = at('content'), tool = at('tool'), area = at('area'), have = at('have'), sheets = at('sheets'), what = at('what'), list = at<HTMLUListElement>('list'), rest = at<HTMLButtonElement>('rest'), leaf = at('leaf'), nope = at('nope'), way = at('way'), note = at('note'), more = at<HTMLButtonElement>('more'), stop = at<HTMLButtonElement>('stop'), main = at<HTMLButtonElement>('main'), live = at('live'), picker = at<HTMLInputElement>('pick'), many = at<HTMLInputElement>('files'), whole = at<HTMLInputElement>('folder'), become = at('become'), adds = at<HTMLButtonElement>('adds'), again = at<HTMLButtonElement>('again');
 const progress = way.querySelector('progress')!, value = way.querySelector<HTMLElement>('[data-el="value"]')!;
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, words = '', name = '') => Object.assign(document.createElement(tag), { textContent: words, className: name });
 const button = (words: string, name = '') => Object.assign(make('button', words, name), { type: 'button' });
@@ -38,7 +38,7 @@ let writing = false;
 let home: 'start' | 'list' | 'make' = 'start';
 
 // ---- the screens
-const SHOWS: Record<Now, HTMLElement[]> = { start: [note, main], reading: [more, main], list: [note, more, main], make: [become, note, more, main], unread: [main], working: [way, stop], result: [] };
+const SHOWS: Record<Now, HTMLElement[]> = { start: [note, main], reading: [more, main], dropping: [main], list: [note, more, main], make: [become, note, more, adds, main], unread: [main], working: [way, stop], result: [] };
 function go(next: Now): void {
   const blocks = [...new Set(Object.values(SHOWS).flat())], focused = document.activeElement as HTMLElement | null;
   content.dataset.now = next;
@@ -51,6 +51,8 @@ function go(next: Now): void {
   leaf.hidden = next !== 'unread';
   sheets.hidden = !(next === 'list' || next === 'make' || next === 'working');
   sheets.inert = next === 'working';
+  again.hidden = home !== 'make';
+  adds.hidden = !canFolder();
   if (focused && focused !== document.body && (!focused.checkVisibility() || focused.closest('[inert]') || (focused as HTMLButtonElement).disabled)) (next === 'working' ? stop : next === 'list' || next === 'make' ? what : next === 'reading' ? more : main).focus({ preventScroll: true });
 }
 /** What stands under the list, before a person takes or makes. `bad`: what just did not go. */
@@ -59,7 +61,7 @@ function tell(words: string[], bad: string[] = []): void {
   note.tabIndex = note.scrollHeight > note.clientHeight ? 0 : -1;
   if (bad.length) live.textContent = bad.join(' ');
 }
-const result = resultPage(tool, { id: 'zip', another: f => f ? void take(plain([f])) : pick(), back: { words: 'Back to the files', go: () => { go(home); if (home === 'start') blank(); } } });
+const result = resultPage(tool, { id: 'zip', another: () => pick(), given: data => void drop(data), back: { words: 'Back to the files', go: () => { if (home === 'make') showMake(); else if (home === 'list') showList(); else begin(); } } });
 
 // ---- the worker
 let worker: Worker | null = null;
@@ -166,9 +168,11 @@ function openZip(file: File): void {
     else refuse('?', 'A part of hikite did not load, or there is not enough room. Open this page again, and give the file again.');
   });
 }
+/** After a result one begins anew: "Back to the files" is the way to add to the same archive. */
+const anew = () => { if (content.dataset.now === 'result') home = 'start'; };
 function addFiles(files: Come[], key = false): void {
   if (!files.length) return;
-  end(); open = null;
+  anew(); end(); open = null;
   if (home !== 'make') { chosen = []; byKey = false; }
   byKey ||= key;
   chosen = chosen.concat(files.map(one => ({ ...one, name: '' })));
@@ -195,21 +199,34 @@ function rename(): void {
 /** A drop, a paste or a home: one ZIP is opened, anything else goes into a new ZIP. While a new ZIP is being filled, all goes into it. */
 async function take(files: Come[]): Promise<void> {
   if (!files.length) return;
+  anew();
   const one = files[0]!.file;
-  if (files.length > 1 || !one || files[0]!.path !== one.name || home === 'make' && content.dataset.now !== 'start') return addFiles(files);
+  if (files.length > 1 || !one || files[0]!.path !== one.name || home === 'make') return addFiles(files);
   const start = new Uint8Array(await one.slice(0, 4).arrayBuffer().catch(() => new ArrayBuffer(0)));
   const zip = start[0] === 0x50 && start[1] === 0x4b && !/\.(docx|xlsx|pptx|odt|ods|odp|epub|jar|apk)$/i.test(one.name) || /\.(zip|rar|7z)$/i.test(one.name);
   if (zip) openZip(one); else addFiles(files);
 }
-/** What is dropped, also folders with all that is in them. */
-async function drop(data: DataTransfer): Promise<void> {
-  const before = content.dataset.now, come = dropped(data, MADE_FILES);
-  live.textContent = 'Reading what you dropped';
-  const all = await come.catch(() => null);
-  if (busy() || content.dataset.now !== before) return;
-  if (all) return take(all);
-  const why = ['The browser could not read that folder, so nothing of it is taken. Try it again.'];
-  if (before === 'make') showMake(why); else if (before === 'list') showList(why); else tell([HELLO], why);
+/** What is dropped, also folders with all that is in them. While it is read the page says so and takes no press; a second drop waits for the first. */
+let drops: Promise<void> = Promise.resolve();
+function drop(data: DataTransfer): Promise<void> {
+  // read at once: the browser empties `data` as soon as this ends. The error is told in its turn
+  const come = dropped(data, MADE_FILES).then(all => ({ all, many: false }), e => ({ all: null, many: e instanceof TooMany }));
+  return drops = drops.then(async () => {
+    const before = content.dataset.now as Now, fresh = before === 'result';
+    main.disabled = true; main.textContent = 'Reading what you dropped'; delete main.dataset.plus;
+    live.textContent = main.textContent;
+    go('dropping');
+    const { all, many } = await come;
+    if (all?.length) { if (fresh) home = 'start'; return take(all); }
+    const why = !all ? [many ? `This holds more than ${count(MADE_FILES)} files, so nothing of it is taken. Drop a smaller folder.` : 'The browser could not read that folder, so nothing of it is taken. Try it again.'] : [];
+    if (home === 'make') showMake(why); else if (home === 'list') showList(why); else begin(why);
+  });
+}
+/** The first screen, with nothing in it. */
+function begin(why: string[] = []): void {
+  end(); open = null; chosen = []; byKey = false; home = 'start'; nope.hidden = true; blank(); tell([HELLO], why);
+  main.textContent = START; main.dataset.plus = ''; main.disabled = false;
+  go('start');
 }
 const pick = () => (home === 'make' ? many : picker).click();
 
@@ -220,8 +237,10 @@ function save(blob: Blob, name: string): void {
   Object.assign(document.createElement('a'), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
-const stopped = (...why: string[]) => { done(); if (home === 'make') showMake(why); else showList(why); };
-const show = (made: Result) => void result.show(made).then(is => { if (is) { done(); go('result'); } });
+/** The result that is on its way: Stop takes it back. */
+let shows = 0;
+const stopped = (...why: string[]) => { shows++; done(); if (home === 'make') showMake(why); else showList(why); };
+const show = (made: Result) => { const mine = ++shows; void result.show(made).then(is => { if (is && mine === shows) { done(); go('result'); } }); };
 const gone = 'The work did not end well. There may not be enough room in this browser. The original is not changed.';
 
 function one(n: number): void {
@@ -287,12 +306,14 @@ list.addEventListener('click', e => {
   else if (b?.dataset.out !== undefined) {
     const n = Number(b.dataset.out);
     chosen.splice(n, 1); rename();
-    if (!chosen.length) { home = 'start'; blank(); tell([HELLO]); main.textContent = START; main.dataset.plus = ''; main.disabled = false; go('start'); main.focus(); return; }
+    if (!chosen.length) { begin(); main.focus(); return; }
     showMake(); (list.querySelectorAll<HTMLElement>('.out')[Math.min(n, ROWS - 1)] ?? list.querySelector<HTMLElement>('.out'))?.focus();
   }
 });
 rest.addEventListener('click', () => moreRows());
 more.addEventListener('click', pick);
+adds.addEventListener('click', () => whole.click());
+again.addEventListener('click', () => { begin(); main.focus(); });
 stop.addEventListener('click', () => {
   // a folder is being written: the worker ends itself, after it has taken away the unfinished file
   if (writing) worker?.postMessage({ do: 'stop' } satisfies Ask);
@@ -308,21 +329,22 @@ main.addEventListener('click', () => {
 // emptied at once: an input says nothing when the same file is picked twice
 picker.addEventListener('change', () => { const [one] = picker.files ?? []; picker.value = ''; if (one) openZip(one); });
 many.addEventListener('change', () => { const all = [...many.files ?? []]; many.value = ''; addFiles(plain(all)); });
-whole.addEventListener('change', () => { const all = plain(whole.files ?? []); whole.value = ''; if (all.length) addFiles(all, true); else tell([HELLO], ['That folder holds no file. Drop it on this page to pack it all the same.']); });
+whole.addEventListener('change', () => { const all = plain(whole.files ?? []); whole.value = ''; if (all.length) addFiles(all, true); else (home === 'make' ? showMake : begin)(['That folder holds no file. Drop it on this page to pack it all the same.']); });
 // a file that is dropped anywhere comes in: the browser would open it and leave. The page of the result has its own ear
-const carries = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files'), busy = () => content.dataset.now === 'working';
+const carries = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files'), busy = () => content.dataset.now === 'working', reading = () => content.dataset.now === 'dropping';
 document.addEventListener('dragover', e => { if (carries(e)) { e.preventDefault(); area.dataset.over = ''; } });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) delete area.dataset.over; });
 document.addEventListener('drop', e => { delete area.dataset.over; if (carries(e)) { const had = e.defaultPrevented; e.preventDefault(); if (!had && !busy()) void drop(e.dataTransfer!); } });
-document.addEventListener('paste', e => { const all = content.dataset.now === 'result' || busy() ? [] : [...e.clipboardData?.files ?? []]; if (all.length) { e.preventDefault(); void take(plain(all)); } });
+document.addEventListener('paste', e => { const all = content.dataset.now === 'result' || busy() || reading() ? [] : [...e.clipboardData?.files ?? []]; if (all.length) { e.preventDefault(); void take(plain(all)); } });
 main.textContent = START;
 void toolsOf('../').catch(() => null).then(tools => bar(tools, '../'));
 offline();
 // a file that a person chose in a home comes with the page, and what it is to become: with no word for that a ZIP is opened
-const to = new URLSearchParams(location.hash.slice(1)).get('to')?.toUpperCase();
+const words = new URLSearchParams(location.hash.slice(1)), to = words.get('to')?.toUpperCase();
 if (to === '7Z') { kind = to; for (const b of become.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.value === to)); }
 void passed().then(from => {
-  if (!from || open || chosen.length) return;
+  if (open || chosen.length || content.dataset.now !== 'start') return;
+  if (!from) { if (words.has('from')) tell([HELLO], ['The file did not come along. Choose it here.']); return; }
   given = from.name;
   if (to !== 'ZIP' && to !== '7Z') return void take(plain([from]));
   addFiles(plain([from]));
