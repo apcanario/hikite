@@ -534,6 +534,14 @@ From item 111. On a phone the scene is drawn for the whole window behind the han
 
 Tried in HK-42.5 on 30 December 2026, at 7b402bd: lib/ comes in, the types hold, and the sheet of each of the 14 tools is written again (about 6,200 lines, each sheet larger; that of the home 114 kB). escape takes nothing from lib/ of hikite, so it is not in that row. The page tests were not run with it.
 
+### 302-toolkit-the-picture-of-a-signature-comes-with-th · Toolkit: the picture of a signature comes with the press (S)
+
+Found in HK-62. `picture()` asks for the PNG with `canvas.toBlob`. Chromium writes that only when the page rests: on a busy page the answer took 1.0 s or almost 7 s, measured with the processor slowed 6 and 8 times. An app that waits for it loses what a person presses in that time. hikite draws the same picture itself in `editor/fill-pdf/ink.ts` and reads it with `toDataURL` (0 to 3 ms, the same dots). The signature is small, so the page does not feel it.
+
+### 303-toblob-in-the-converters-waits-for-a-page-that-r · toBlob in the converters waits for a page that rests (S)
+
+Found in HK-62. Chromium writes a PNG or a JPEG of `canvas.toBlob` on the page only when the page rests: a busy page waits 1 s or almost 7 s for one picture. In the signature that lost a press, and it is repaired there. Three more pages ask with `toBlob`: `editor/fill-pdf/main.ts` for the two pictures of the result, `converter/svg/main.ts` and `converter/pdf-to-pictures/main.ts`. There nothing is lost, for one waits at a progress bar; it can only be slower than it must be. Not measured.
+
 ## Done
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)

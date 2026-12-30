@@ -8,7 +8,7 @@ import '../../lib/select.js';
 import '../../lib/signature.js';
 import { mount, sync } from '../../lib/core.js';
 import { boxOf, put } from '../../lib/handles.js';
-import { picture as inkOf, put as sign, signatureOf } from '../../lib/signature.js';
+import { put as sign, signatureOf } from '../../lib/signature.js';
 import { over, place as look, placeOf, show } from '../../lib/stage.js';
 import { clear as clearSteps, did } from '../../lib/undo.js';
 import { arrived, failed, went, type UploadItem } from '../../lib/upload.js';
@@ -19,6 +19,7 @@ import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
 import faceAt from './face/LiberationSans-Regular.ttf?url&no-inline';
 import licenceAt from './face/OFL-liberation-sans.txt?url&no-inline';
+import { inkOf, letters as lettersOf, type Ink as Drawn } from './ink.ts';
 import { drop as unkeep, keep as keepInk, kept, KEEPS, type Kept } from './kept.ts';
 import { clean, face as readFace, lacks, LINE, type Face } from './face.ts';
 import { lay, SHAPES, type Laid } from './lay.ts';
@@ -30,7 +31,7 @@ import type { Change, Mark, Plan } from './write.ts';
 type Now = 'start' | 'reading' | 'ready' | 'unread' | 'working' | 'result';
 interface Item extends UploadItem { file: File; row: HTMLElement }
 /** The picture of a signature: its bytes go into the file, and the page shows it from its address. */
-interface Ink { bytes: Uint8Array<ArrayBuffer>; at: string; wide: number; high: number }
+interface Ink extends Drawn { at: string }
 /** A text, a mark or a signature that a person put on a page. Its place stands on its box, in points of the page. `date`: a text that began as the date of today. */
 interface Put { box: HTMLElement; page: number; kind: 'text' | 'mark' | 'sign'; text: string; size: number; shape: keyof typeof SHAPES; wide: boolean; fresh: boolean; date: boolean; ink: Ink | null }
 
@@ -526,14 +527,15 @@ function into(p: Put, f: Field, date: string): void {
 const inks: string[] = [], WIDE = 150, HIGH = 60; // points: how large a signature is on a form at the most, when it comes
 const sizeOf = ({ wide, high }: Ink) => { const by = Math.min(WIDE / wide, HIGH / high, size.wide * .5 / wide); return [Math.round(wide * by), high / wide * Math.round(wide * by)]; };
 function openPen(): void { if (field || held || shown === 'page') close(false); face('sign'); listKept(); signature.querySelector<HTMLElement>('[data-el="way"]:checked')?.focus({ preventScroll: true }); }
+/** The signature is on the page with the press, so that the next press can say where it goes. Only letters that are still on their way are waited for. */
 async function putInk(): Promise<void> {
-  const mine = run, blob = await inkOf(signature).catch(() => null);
-  if (mine !== run || shown !== 'sign') return;
-  if (!blob) { live.textContent = 'This browser made no picture of the signature. Try again.'; return; }
-  const bytes = new Uint8Array(await blob.arrayBuffer()), { width: wide, height: high } = await createImageBitmap(blob), src = URL.createObjectURL(blob);
-  if (mine !== run || shown !== 'sign') return URL.revokeObjectURL(src);
+  const mine = run, wait = lettersOf(signature);
+  if (wait) { await wait; if (mine !== run || shown !== 'sign') return; }
+  const ink = inkOf(signature);
+  if (!ink) { live.textContent = 'This browser made no picture of the signature. Try again.'; return; }
+  const src = URL.createObjectURL(new Blob([ink.bytes], { type: 'image/png' }));
   inks.push(src);
-  add('sign', { ink: { bytes, at: src, wide, high } });
+  add('sign', { ink: { ...ink, at: src } });
 }
 /** Those that a person kept: a press takes one, the X takes it off the device. With KEEPS off nothing of this is there (kept.ts). */
 function listKept(says = ''): void {
