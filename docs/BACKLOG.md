@@ -664,6 +664,10 @@ Found by the review of HK-67. fonts keeps the text that one writes in the memory
 
 Found in HK-72. "a broken file, an empty one, one that says it is huge, a bomb and a script" takes 4.2 to 4.3 s when it runs alone, and the limit of a unit test is 5 s. Beside the other files it went over the limit in three of five runs of `npm test` in a cloud container (5.3 to 6.0 s). The test has five cases in one: part it, and keep each case.
 
+### 386-the-page-info-leads-to-the-licences · The page info leads to the licences (S)
+
+Found by the review of HK-40. The MP3 writer of groove (lamejs) and the HEIC reader (libheif) are LGPL. Their texts are on the site, but no page links to them. One line in the page info would do it; its words are for Pedro, with item 60.
+
 ## Done
 
 ### 385-the-page-about-privacy-what-groove-keeps · The page about privacy: what groove keeps (S)
