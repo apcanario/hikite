@@ -3,10 +3,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 export default ({ test, expect, serve }) => test.describe('create/video', () => {
   const PHONE = { width: 390, height: 844 }, DESK = { width: 1440, height: 900 };
-  /** The page on a device: what went wrong, and each address that is not its own. */
-  async function open(browser, viewport = PHONE, how = {}) {
+  /** What vdo saved on a device where the last film was one of Brutalist. With no graphics card, as on GitHub, its shader starts in half a second, and that of a new visit in more than two. */
+  const LIGHT = { s: { work: { theme: 'brutalist', scene: 'crush' } } };
+  /** The page on a device: what went wrong, and each address that is not its own. `saved`: null is a first visit. */
+  async function open(browser, viewport = PHONE, { saved = LIGHT, ...how } = {}) {
     const site = await serve('.apps/video'), context = await browser.newContext({ viewport, hasTouch: viewport.width < 900, reducedMotion: 'reduce', serviceWorkers: 'block', ...how }), page = await context.newPage(), errors = [], away = [];
     page.on('pageerror', e => errors.push(e.message)); context.on('request', r => { if (!r.url().startsWith(site.origin) && !/^(data|blob):/.test(r.url())) away.push(r.url()); });
+    if (saved) await page.addInitScript(s => { if (!localStorage.getItem('hikite.video.vdo')) localStorage.setItem('hikite.video.vdo', s); }, JSON.stringify(saved));
     await page.goto(`${site.origin}/index.html`); await page.waitForFunction(() => window.vdo && document.querySelector('[data-slot="picture"] canvas')?.width > 200);
     return { page, context, site, end: async () => { expect([errors, away]).toEqual([[], []]); await context.close(); site.close(); } };
   }
@@ -21,17 +24,31 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     expect(code).toContain('../privacy.html'); expect(code).not.toContain('apcanario.github.io'); expect(readdirSync('dist/video').sort()).toEqual(['assets', 'index.html', 'sw.js']);
   });
 
-  test('phone: the rows of the drawing, a theme, a scene, Hold, Undo; the film waits for Play, and all of it is there after a reload', async ({ browser }) => {
-    const t = await open(browser), { page } = t;
+  test('a first visit: the rows of the drawing, and the first film', async ({ browser }) => {
+    const t = await open(browser, PHONE, { saved: null }), { page } = t;
     const tops = await page.evaluate(() => ['bar', 'picture', 'own', 'line', 'tiles', 'groups', 'foot'].map(s => Math.round(document.querySelector(`#app > [data-slot="${s}"]`).getBoundingClientRect().top)));
-    expect(tops).toEqual([...tops].sort((a, b) => a - b)); expect(new Set(tops).size).toBe(7);
-    await expect(main(page)).toHaveAccessibleName('Play'); await main(page).click(); await expect(main(page)).toHaveAccessibleName('Pause'); await main(page).click(); await expect(main(page)).toHaveAccessibleName('Play');
-    const first = (await state(page)).work;
-    await choice(page, 'theme', 2).click(); await choice(page, 'scene', 2).click(); /* not Phosphor: with no graphics card its light takes 4 s to begin, two times here */ const now = (await state(page)).work; expect(now.theme).toBe('brutalist'); expect(now.scene).not.toBe(first.scene);
+    expect(tops).toEqual([...tops].sort((a, b) => a - b)); expect(new Set(tops).size).toBe(7); expect((await state(page)).work.theme).toBe('swiss'); await expect(main(page)).toHaveAccessibleName('Play');
+    await t.end();
+  });
+
+  test('the film of a first visit waits for Play, and Pause stops it', async ({ browser }) => {
+    const t = await open(browser, PHONE, { saved: null }), { page } = t; await expect(main(page)).toHaveAccessibleName('Play'); await main(page).click(); await expect(main(page)).toHaveAccessibleName('Pause'); await main(page).click(); await expect(main(page)).toHaveAccessibleName('Play');
+    await t.end();
+  });
+
+  test('a theme, and Undo takes it back', async ({ browser }) => {
+    const t = await open(browser), { page } = t, first = (await state(page)).work; expect(first.theme).toBe('brutalist');
+    await choice(page, 'theme', 3).click(); const now = (await state(page)).work; expect(now.theme).toBe('liquid'); await key(page, 'undo').click(); expect((await state(page)).work).toMatchObject({ theme: 'brutalist', scene: first.scene });
+    await t.end();
+  });
+
+  test('a scene and Hold; and all of it is there after a reload, under names of its own', async ({ browser }) => {
+    const t = await open(browser), { page } = t, first = (await state(page)).work;
+    await choice(page, 'scene', 2).click(); const { scene } = (await state(page)).work; expect(scene).not.toBe(first.scene);
     await key(page, 'held').click(); expect((await state(page)).desk.held).toBe(true); await expect(key(page, 'held')).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('hikite.video.vdo') ?? '')).toContain(`"scene":"${now.scene}"`); expect(await page.evaluate(() => Object.keys(localStorage).filter(k => !k.startsWith('hikite.video')))).toEqual([]);
-    await page.reload(); await page.waitForFunction(() => window.vdo); expect((await state(page)).work.scene).toBe(now.scene);
-    await choice(page, 'theme', 0).click(); expect((await state(page)).work.theme).toBe('swiss'); await key(page, 'undo').click(); expect((await state(page)).work.theme).toBe('brutalist');
+    await expect.poll(() => page.evaluate(() => { const { work, desk } = JSON.parse(localStorage.getItem('hikite.video.vdo')).s; return [work.scene, desk?.held]; })).toEqual([scene, true]); expect(await page.evaluate(() => Object.keys(localStorage).filter(k => !k.startsWith('hikite.video')))).toEqual([]);
+    await page.reload(); await page.waitForFunction(() => window.vdo); expect((await state(page)).work.scene).toBe(scene); await expect(key(page, 'held')).toHaveAttribute('aria-pressed', 'true');
+    await key(page, 'undo').click(); expect((await state(page)).work.scene, 'the last steps are kept too').toBe(first.scene);
     await t.end();
   });
 
@@ -40,17 +57,19 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
       for (const b of all) { const r = b.getBoundingClientRect(), n = b.dataset.name ?? b.getAttribute('aria-label') ?? b.textContent; if (r.width < 43.5 || r.height < 43.5) out.push(`${what}: ${n} ${Math.round(r.width)}x${Math.round(r.height)}`); if (!b.closest('.lane, [data-slot="tiles"], [data-slot="line"], .sheet') && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`${what}: ${n} leaves the window`); if (b.scrollWidth > b.clientWidth + 1 && !b.matches('input, [data-slot="main"], [data-slot="second"]')) out.push(`${what}: ${n} is cut`); }
       if (![...document.querySelectorAll('[data-slot="picture"] canvas')].some(c => c.getBoundingClientRect().height >= 60)) out.push(`${what}: no picture`); return out; }, what);
   const WINDOWS = [['phone', PHONE], ['a small phone on its side', { width: 568, height: 320 }], ['a low wide window', { width: 1000, height: 520 }], ['desk', DESK]];
-  for (const [name, size] of WINDOWS) test(`${name}: each group and each of its controls can be used`, async ({ browser }) => {
-    const t = await open(browser, size), { page } = t, bad = [];
+  // Swiss has the most names for scenes and the most colours, so those groups are looked at on a first visit. Each theme has one shader, and with no graphics card its start takes about 2 s: a test starts one, or two at the most
+  for (const [name, size] of WINDOWS) for (const [groups, how] of [[['Scene'], { saved: null }], [['Film'], { saved: null }], [['Colour'], { saved: null }], [['Form', 'Effects'], {}], [['Sound'], {}]]) test(`${name}: ${groups.join(' and ')}, each of their controls can be used`, async ({ browser }) => {
+    const t = await open(browser, size, how), { page } = t, bad = [];
     const look = async what => bad.push(...await SIZES(page, what));
-    for (const g of ['Scene', 'Film', 'Form', 'Colour', 'Effects', 'Sound']) { await group(page, g); if (g === 'Sound') await choice(page, 'source', 1).click(); await look(g); for (const id of await page.locator('#app > [data-slot="tiles"] > .names > button').evaluateAll(l => l.map(b => b.dataset.name))) { await tile(page, id); await look(`${g}, ${id}`); } }
+    for (const g of groups) { await group(page, g); if (g === 'Sound') await choice(page, 'source', 1).click(); await look(g); for (const id of await page.locator('#app > [data-slot="tiles"] > .names > button').evaluateAll(l => l.map(b => b.dataset.name))) { await tile(page, id); await look(`${g}, ${id}`); } }
     expect(bad).toEqual([]);
     await t.end();
   });
 
-  for (const [name, size] of WINDOWS) test(`${name}: the pads, and each of their groups can be used`, async ({ browser }) => {
-    const t = await open(browser, size), { page } = t, bad = []; await key(page, 'play').click();
-    for (const g of ['Themes', 'Colours', 'Tempo', 'Sound', 'Output']) { await page.locator(`.play [data-name="${g}"]`).click(); bad.push(...await SIZES(page, g)); }
+  for (const [name, size] of WINDOWS) for (const [groups, work] of [[['Themes', 'Colours'], { theme: 'swiss', scene: 'one', source: 'beat' }], [['Tempo', 'Sound', 'Output'], { ...LIGHT.s.work, source: 'beat' }]]) test(`${name}: the pads with ${groups.join(', ')} can be used`, async ({ browser }) => {
+    // Swiss has the longest names on the pads and the most colours; with the beat on, as a person plays
+    const t = await open(browser, size, { saved: { s: { work } } }), { page } = t, bad = []; await key(page, 'play').click(); await expect(page.locator('.play-pads .pad').first()).toContainText(work.theme === 'swiss' ? 'Fine lines' : 'Slabs');
+    for (const g of groups) { await page.locator(`.play [data-name="${g}"]`).click(); bad.push(...await SIZES(page, g)); }
     expect(bad).toEqual([]); await t.end();
   });
 
@@ -67,19 +86,27 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     await t.end();
   });
 
-  test('a choice of two, several effects at once, a sound, and what a slider says', async ({ browser }) => {
+  test('a choice of two: a press on the one that is on changes nothing, and in the middle it is a switch', async ({ browser }) => {
     const t = await open(browser), { page } = t; await group(page, 'Colour'); await tile(page, 'wander');
     const two = page.locator('[data-control="wander"] .switch'), box = await two.boundingBox(), half = i => page.mouse.click(box.x + box.width * (i ? .75 : .25), box.y + box.height / 2);
     await half(0); expect((await state(page)).work.wander, 'a press on the one that is on changes nothing').toBe(false); await half(1); expect((await state(page)).work.wander).toBe(true); await half(1); expect((await state(page)).work.wander).toBe(true); await two.press('Enter'); expect((await state(page)).work.wander).toBe(false);
     // a voice presses in the middle: there it is a switch, both ways
     for (const now of [true, false]) { await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); expect((await state(page)).work.wander).toBe(now); }
-    await group(page, 'Effects'); await tile(page, 'mix'); await choice(page, 'mix', 0).click(); await choice(page, 'mix', 5).click(); expect((await state(page)).work.over).toMatchObject({ grain: 50, print: 50 });
+    await t.end();
+  });
+
+  test('several effects at once, and what a slider says', async ({ browser }) => {
+    const t = await open(browser), { page } = t; await group(page, 'Effects'); await tile(page, 'mix'); await choice(page, 'mix', 0).click(); await choice(page, 'mix', 5).click(); expect((await state(page)).work.over).toMatchObject({ grain: 50, print: 50 });
     await tile(page, 'over-print'); await page.locator('[data-control="over-print"] input').fill('90'); expect((await state(page)).work.over.print).toBe(90); await expect(page.locator('[data-control="over-print"] output')).toHaveAttribute('data-says', 'very high');
     // at its lowest the effect is still on, so the slider stays under the finger; Mix takes it away
     const strong = page.locator('[data-control="over-print"] input'), line = await strong.boundingBox(); await strong.press('Home'); await expect(strong).toBeFocused(); expect((await state(page)).work.over.print).toBe(1);
     await page.mouse.move(line.x + line.width / 2, line.y + 20); await page.mouse.down(); await page.mouse.move(line.x - 20, line.y + 20, { steps: 4 }); await page.mouse.move(line.x + line.width / 2, line.y + 20, { steps: 4 }); await page.mouse.up(); expect((await state(page)).work.over.print).toBeGreaterThan(30);
     await tile(page, 'mix'); await choice(page, 'mix', 5).click(); await expect(page.locator('[data-slot="tiles"] [data-name="over-print"]')).toHaveCount(0);
-    await group(page, 'Sound'); await expect(page.locator('.say')).toHaveText('The film goes by its own tempo'); await choice(page, 'source', 1).click(); await expect(page.locator('[data-slot="tiles"] [data-name="react"]')).toBeVisible();
+    await t.end();
+  });
+
+  test('a sound brings the controls that follow it', async ({ browser }) => {
+    const t = await open(browser), { page } = t; await group(page, 'Sound'); await expect(page.locator('.say')).toHaveText('The film goes by its own tempo'); await choice(page, 'source', 1).click(); await expect(page.locator('[data-slot="tiles"] [data-name="react"]')).toBeVisible();
     await t.end();
   });
 
@@ -94,7 +121,7 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
   });
 
   for (const [name, size] of [['phone', PHONE], ['desk', DESK]]) test(`${name}: Save begins to make the film and says so, and Cancel ends it`, async ({ browser }) => {
-    const t = await open(browser, size), { page } = t; await choice(page, 'theme', 2).click(); /* with no graphics card each picture of the first scene takes 5 times as long as one of Brutalist, and the page waits for it */ await key(page, 'out').click(); await expect(main(page)).toHaveAccessibleName('Save the film');
+    const t = await open(browser, size, { reducedMotion: 'no-preference' }), { page } = t; await key(page, 'out').click(); await expect(main(page)).toHaveAccessibleName('Save the film');
     // that the file is a film is tested in vdo: here it is only asked for, and ended again
     await main(page).click(); await expect(main(page)).toBeDisabled(); await expect(main(page)).toHaveAccessibleName('Making the film'); await expect(page.locator('#app')).toHaveAttribute('data-making', ''); await page.locator('.sheet .stop').click(); await expect(main(page)).toHaveAccessibleName('Save the film');
     await expect(page.locator('.toast'), 'it was ended, and not finished').toHaveText('Stopped: no file was made');
@@ -102,13 +129,18 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     await t.end();
   });
 
-  test('the menu: Kept, its Delete, Start again, and privacy', async ({ browser }) => {
-    const t = await open(browser), { page } = t; await key(page, 'keep').click(); await choice(page, 'theme', 2).click(); await key(page, 'keep').click(); await key(page, 'menu').click();
+  test('the menu: Kept, its Delete, and privacy', async ({ browser }) => {
+    const t = await open(browser), { page } = t; const { theme, scene } = (await state(page)).work; await key(page, 'keep').click(); await choice(page, 'scene', 4).click(); expect((await state(page)).work.scene).not.toBe(scene); await key(page, 'keep').click(); await key(page, 'menu').click();
     await expect(page.getByRole('heading', { name: 'video' })).toBeVisible(); await expect(page.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '../privacy.html'); await page.waitForTimeout(400);
     await page.getByRole('button', { name: /^Kept/ }).click(); await expect(page.locator('.kept .one')).toHaveCount(2); await page.waitForTimeout(400);
     await page.getByRole('button', { name: 'Delete', exact: true }).click(); const one = await page.locator('.kept .one').first().boundingBox(); await page.mouse.click(one.x + 20, one.y + 40); await expect(page.locator('.kept .one')).toHaveCount(1);
-    await page.getByRole('button', { name: 'Press the ones to delete' }).click(); await page.locator('.kept .pic').click(); await expect(page.locator('.sheet')).toHaveCount(0); expect((await state(page)).work.theme).toBe('swiss'); await page.waitForTimeout(400);
+    await page.getByRole('button', { name: 'Press the ones to delete' }).click(); await page.locator('.kept .pic').click(); await expect(page.locator('.sheet')).toHaveCount(0); expect((await state(page)).work).toMatchObject({ theme, scene }); await page.waitForTimeout(400);
     await key(page, 'menu').click(); await shut(page); await t.end();
+  });
+
+  test('Start again gives the first film, and Undo brings the other one back', async ({ browser }) => {
+    const t = await open(browser), { page } = t, { theme, scene } = (await state(page)).work; await key(page, 'menu').click(); await page.waitForTimeout(400); await page.getByRole('button', { name: /^Start again/ }).click(); await expect(page.locator('.sheet')).toHaveCount(0); expect((await state(page)).work.theme).toBe('swiss'); await page.waitForTimeout(400);
+    await key(page, 'undo').click(); expect((await state(page)).work).toMatchObject({ theme, scene }); await t.end();
   });
 
   test('a door holds the keyboard: Tab goes to no row that lies under it, and "done" gives the focus back', async ({ browser }) => {

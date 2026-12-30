@@ -55,7 +55,7 @@ function doorsOf(box: HTMLElement, list: Door[], rows: (d: Door) => Node[]): voi
   box.style.setProperty('--n', String(list.length));
   box.replaceChildren(...list.map(d => door(d, d === first, rows(d))));
   const all = [...box.children] as HTMLElement[], nameOf = (one: HTMLElement) => one.querySelector<HTMLElement>('[data-el="name"]')!;
-  let now = all[list.indexOf(first)], big: HTMLElement | null = null;
+  let now = all[list.indexOf(first)], big: HTMLElement | null = asked === first.id && wide.matches ? now : null; // the way back of a tool names the door of its area
   const room = () => {
     const own = all.map(one => { const s = getComputedStyle(nameOf(one)), word = nameOf(one).querySelector<HTMLElement>('.word')!; return Math.min(box.clientWidth / all.length, Math.max(all.length > 4 ? 178 : 200, word.getBoundingClientRect().left - one.getBoundingClientRect().left + word.scrollWidth + parseFloat(s.paddingRight))); });
     all.forEach((one, i) => { const rest = own.reduce((sum, w, n) => all[n] === big ? sum : sum + w, 0); one.style.flexGrow = wide.matches ? String(big ? one === big ? Math.max(own[i], box.clientWidth - rest) : own[i] : 1) : ''; });
@@ -69,13 +69,13 @@ function doorsOf(box: HTMLElement, list: Door[], rows: (d: Door) => Node[]): voi
     }
     room();
   };
-  draw();
-  box.addEventListener('partchange', e => { now = (e as CustomEvent<{ item: HTMLElement }>).detail.item; if (wide.matches) { big = big === now ? null : now; draw(); } else { for (const one of all) one.toggleAttribute('data-now', one === now); } });
-  // nobody pressed: another window is no slide
+  // nobody pressed: another window is no slide, and the first picture neither
   const still = () => { for (const a of box.getAnimations({ subtree: true })) if (a instanceof CSSTransition) a.finish(); };
+  draw(); still();
+  box.addEventListener('partchange', e => { now = (e as CustomEvent<{ item: HTMLElement }>).detail.item; if (wide.matches) { big = big === now ? null : now; draw(); } else { for (const one of all) one.toggleAttribute('data-now', one === now); } });
   wide.addEventListener('change', () => { big = null; draw(); still(); });
   addEventListener('resize', () => { fit(box); room(); still(); });
-  document.fonts?.ready.then(() => { fit(box); room(); });
+  document.fonts?.ready.then(() => { fit(box); room(); still(); });
 }
 
 /** The filled field: on when there is something that it can do. */

@@ -13,5 +13,7 @@ const FULL: Partial<Record<Sign, string>> = { layout: 'M4 3h16v6H4z', colour: 'M
 export type Sign = keyof typeof LINES;
 
 export const sign = (name: Sign): string => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${LINES[name]}"/>${FULL[name] ? `<path d="${FULL[name]}" fill="currentColor" stroke="none"/>` : ''}</svg>`;
-/** What stands at the start of the bar in each app: the way back to create. */
-export const BACK = `<a href="../create.html" aria-label="Back to create"><span class="sign">${sign('back')}</span></a>`;
+/** The way back of each app: always to hikiteOS with the door of create open, from wherever a person came, as in the bar of the tools (kit/bar.mjs). `look`: its class, for an app with a look of its own. */
+export const wayBack = (inside: string, look = ''): string => `<a${look && ` class="${look}"`} href="../#create" aria-label="Back to hikiteOS">${inside}</a>`;
+/** What stands at the start of the bar in each app. */
+export const BACK = wayBack(`<span class="sign">${sign('back')}</span>`);

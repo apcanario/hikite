@@ -93,7 +93,7 @@ export default ({ test, expect, serve }) => test.describe('create/fonts', () => 
     const t = await open(browser), { page } = t; await key(page, 'menu').click(); await expect(page.locator('[data-fact="own"]')).toContainText('Move a slider'); await expect(page.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '../privacy.html'); await key(page, 'done').click();
     await bar(page, 'Weight').press('End'); await key(page, 'menu').click(); await page.getByRole('textbox', { name: 'Name of this font' }).fill('Slow'); await page.keyboard.press('Enter'); await expect(page.locator('[data-fact="this"] b')).toHaveText('Slow');
     await page.waitForTimeout(450); await key(page, 'drop').click(); await expect(key(page, 'drop')).toHaveText('Undo delete'); expect(await fontsOn(page)).toEqual([]); await page.waitForTimeout(450); await key(page, 'drop').click(); await key(page, 'done').click(); await expect(page.locator('#mine button')).toHaveText(['Slow']); await expect(page.locator('[data-slot="door"]')).toBeHidden();
-    await expect(page.getByRole('link', { name: 'Back to create' })).toHaveAttribute('href', '../create.html');
+    await expect(page.getByRole('link', { name: 'Back to hikiteOS' })).toHaveAttribute('href', '../#create');
     await t.end();
   });
 
