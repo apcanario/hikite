@@ -25,7 +25,7 @@ The same rows in all four, from the foot up: main action, groups, what the group
 | App | Today | Here |
 |---|---|---|
 | poster | Shuffle; Back, Keep, Kept; Export | The filled field; the bar; the black square. Export opens a door with format, size and file, and the filled field becomes "Save 1 file" |
-| | 1:1, 3:4, 9:16, A | In Export. Today they are always in sight, and one Save can hold several |
+| | 1:1, 3:4, 9:16, A | Always in sight, one row of four equal cells at the foot of the sheet: Square, 3:4, A size, 9:16. Pedro, 30 December 2026: "In poster there is no way to choose image format. Should be square, 3:4, A size and 9:16". It takes the place of the drawing, which has them only in Export. Export starts with the chosen one, and one Save can hold several |
 | | Print size with bleed, several formats in one Save, Share | Export: any of the formats, A3 Print and its bleed when A is on, Share when it is saved |
 | | Holds of layout, colour, graphic, type | The row under the sheet, with the name of each |
 | | Mood and energy; text; photo; colour; look | Five groups with the words of today |

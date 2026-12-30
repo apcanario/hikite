@@ -9,6 +9,12 @@ body button > :is(svg:not(.dot), .sign):has(+ .fit) { display: none; } body :is(
 /* the app cuts a word at its box, so the box has the height of the letters */
 .fit { line-height: 1.31; }
 
+/* the format of the sheet: one row of four equal cells at the foot of the work, always in sight. On a phone on its side it lies beside the foot, so that no row at the right gets lower than a finger. The three grids are those of kit/app/frame.css with the place "format" more: a change there comes here too */
+.app { grid-template: "bar" var(--lh) "work" minmax(0, 1fr) "format" var(--lt) "own" var(--lo) "line" var(--line-row, var(--ll)) "tiles" var(--lt) "groups" var(--lt) "foot" var(--lg) / minmax(0, 1fr); }
+.app > .seg { grid-area: format; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-width: 0; min-height: 0; border-top: 1px solid var(--seam); } .app > .seg > :last-child { border-right: 0; }
+@media (orientation: landscape) and (max-height: 599px) { .app { grid-template: "bar bar" var(--lh) "work own" minmax(44px, 1fr) "work line" var(--line-row, minmax(44px, 1fr)) "work tiles" minmax(44px, 1fr) "work groups" minmax(44px, 1fr) "format foot" var(--lg) / var(--half) minmax(0, 1fr); } }
+@media (min-width: 900px) and (min-height: 600px) { .app { grid-template: "bar bar bar" var(--lh) "groups work tiles" minmax(0, 1fr) "groups format tiles" 52px "square own main" var(--lg) / var(--left) minmax(0, 1fr) var(--side); } }
+
 /* the four parts: a sign and its word, and what it is now */
 .lock .top { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; } .lock .sign svg { width: 17px; height: 17px; stroke-width: 2; } .lock { gap: 0 !important; } .lock .val { font-size: 13px !important; line-height: 1.31; color: var(--soft); } @media (max-width: 379px) { .lock .top { font-size: 15px; } }
 @media (max-height: 640px) { .lock .val { display: none; } } @media (max-width: 700px) and (orientation: landscape) { body .lock .sign { display: none; } }
@@ -37,7 +43,7 @@ body button > :is(svg:not(.dot), .sign):has(+ .fit) { display: none; } body :is(
 .sheet > .way { background: var(--field); } .sheet > .way > .cap { padding: 15px 16px 16px; } .sheet > .way[data-says]::after { padding: 15px 16px 16px 0; } .sheet > .way > button:active { background: color-mix(in srgb, var(--seam) 40%, transparent); } .sheet > :is(.way, [data-row="layer-remove"]):last-child { border-bottom: 1px solid var(--seam); }
 .sheet > .way[data-row="menu-mode"] { background: none; } .sheet > .way[data-row="menu-mode"] > .cap { padding: 10px 16px 11px; }
 .sheet [data-row="layer-remove"] .seg { border: 0; height: 50px; } .sheet [data-row="layer-remove"] button { justify-content: start; padding: 0 16px; }
-.sheet :is([data-fmt], [data-size]:not([data-size="print"]), [data-kind], [data-bleed="3mm"]) .fit { font-family: var(--mono); font-size: 15px; letter-spacing: -.03em; }
+:is([data-format], [data-fmt]):is([data-format*=":"], [data-fmt*=":"]):not([data-format="1:1"], [data-fmt="1:1"]) .fit, .sheet :is([data-size]:not([data-size="print"]), [data-kind], [data-bleed="3mm"]) .fit { font-family: var(--mono); font-size: 15px; line-height: 1.5; letter-spacing: -.03em; }
 .sheet > [data-row="file"] { border-bottom: 1px solid var(--seam); } .expinfo [data-said] { display: none; } .expinfo .fit { white-space: normal; font-size: 15px !important; }
 .sheet > .go { display: contents; } .go .act { flex: none; order: 2; margin-left: var(--strip); min-height: 50px; justify-content: start; padding: 0 16px; border: 0; border-bottom: 1px solid var(--seam); } .go .act .sign, .go .act > svg { display: none; } .go .act::before { content: "Share"; } .sheet .expinfo { order: 1; } .primary .fit { min-width: 0; }
 .sheethead .link { display: none; } .sheethead [data-testid="kept-bin"] { flex: none; order: 3; margin-left: var(--strip); min-height: 48px; border: 0; border-bottom: 1px solid var(--seam); } [data-testid="kept-bin"] > .sign { display: none; } [data-testid="kept-bin"]::before { content: "Delete"; } [data-testid="kept-bin"][aria-pressed="true"]::before { content: "Press the ones to delete"; }

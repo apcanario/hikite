@@ -1,5 +1,5 @@
 ---
-id: 382-fnt-an-open-tab-brings-the-text-back-after-the-d
+id: 364-fnt-an-open-tab-brings-the-text-back-after-the-d
 type: code
 size: S
 state: inbox

@@ -33,8 +33,8 @@ a { color: inherit; } :focus-visible { outline: 2px solid var(--ink); outline-of
 main { position: fixed; inset: var(--st) var(--sr) var(--sb) var(--sl); box-shadow: 0 0 0 100px var(--ground); z-index: 2; display: grid; overflow: hidden; grid-template: "head head" var(--lh) "door door" minmax(0, 1fr) "moods moods" var(--lm) "modes modes" var(--lo) "see go" var(--lg) / var(--lg) minmax(0, 1fr); }
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; background: var(--big); }
 footer, [data-slot="opening"] { display: contents; }
-header { grid-area: head; position: static; display: grid; grid-template-columns: var(--e) 25% 1fr var(--e); }
-header > :not(#eye) { position: relative; z-index: 6; background: var(--ground); border-right: 1px solid var(--rule); transition: transform var(--slide) var(--door), visibility 0s; }
+header { grid-area: head; position: static; display: grid; grid-template-rows: 100%; grid-template-columns: var(--e) 25% 1fr var(--e); }
+header > :not(#eye) { position: relative; z-index: 6; background: var(--ground); border: solid var(--rule); border-width: 0 1px 1px 0; transition: transform var(--slide) var(--door), visibility 0s; }
 header .back { display: grid; place-items: center; width: 100%; height: 100%; } .wm { text-align: center; font-weight: 500; font-size: 20px; letter-spacing: -.02em; line-height: var(--lh); } .to-sounds { width: 100%; height: 100%; } #menu { display: grid; place-items: center; background: var(--field); border-right: 0; }
 
 /* the door: the title and the round handpan. Its size and its places never change, whatever else does */

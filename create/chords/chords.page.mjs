@@ -34,7 +34,7 @@ export default ({ test, expect, serve }) => test.describe('create/chords', () =>
     await page.locator('[data-item="rings"] input').fill('9'); expect((await state(page)).rings).toBe(9); await key(page, 'reset').click(); expect((await state(page)).rings).toBe(5);
     for (const view of ['pad', 'bloom', 'radar']) { await key(page, view).click(); expect((await state(page)).view).toBe(view); await rest(page); await expect(page.locator('.front')).toBeVisible({ visible: view !== 'bloom' }); }
     await key(page, 'menu').click(); await expect(page.getByRole('dialog')).toBeVisible(); await expect(page.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '../privacy.html');
-    await page.getByRole('button', { name: 'done' }).click(); await expect(page.getByRole('dialog')).toBeHidden(); await expect(page.getByRole('link', { name: 'Back to create' })).toHaveAttribute('href', '../create.html');
+    await page.getByRole('button', { name: 'done' }).click(); await expect(page.getByRole('dialog')).toBeHidden(); await expect(page.getByRole('link', { name: 'Back to hikiteOS' })).toHaveAttribute('href', '../#create');
     await t.end();
   });
 

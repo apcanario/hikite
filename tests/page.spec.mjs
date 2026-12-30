@@ -91,10 +91,12 @@ const drawn = browser => {
   const from = (o, second = false) => new Proxy(o, { get: (t, k) => typeof t[k] !== 'function' ? t[k] : (...a) => { const r = t[k](...a), f = GIVES[k]; return f ? r instanceof Promise ? r.then(x => f(x, second)) : f(r, second) : r; } });
   return from(browser);
 };
-for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER], ['video', MEANT_VIDEO], ['chords', MEANT_CHORDS], ['fonts', MEANT_FONTS]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}, with what is meant there: ${theme}`, async ({ browser }) => {
+// Poster is drawn again at each width, so its widths go in three parts, for the machine of the gate is slow: each part runs all rules, and together they have every width.
+const WIDTHS = resolveConfig({ base: 'dist', pages: [] }).widths, PARTS = { poster: [[' in a narrow window', WIDTHS.slice(0, 2)], [' in a middle window', WIDTHS.slice(2, 4)], [' in a wide window', WIDTHS.slice(4)]] };
+for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER], ['video', MEANT_VIDEO], ['chords', MEANT_CHORDS], ['fonts', MEANT_FONTS]]) for (const [part, widths] of PARTS[app] ?? [['', WIDTHS]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}${part}, with what is meant there: ${theme}`, async ({ browser }) => {
   const site = await serve('dist');
   try {
-    const r = await checkTheme(app === 'poster' ? drawn(browser) : browser, site.origin, `/${app}/`, resolveConfig({ base: 'dist', rhythm: ['body'] }), theme);
+    const r = await checkTheme(app === 'poster' ? drawn(browser) : browser, site.origin, `/${app}/`, resolveConfig({ base: 'dist', rhythm: ['body'], widths }), theme);
     expect(r.examined.contrast + r.examined.overflow).toBeGreaterThan(20);
     expect(r.findings.filter(f => !meant.some(([rule, says, , from = 900]) => f.rule === rule && says.test(f.detail) && (rule !== 'targets' || f.width >= from)))).toEqual([]);
   } finally { site.close(); }
@@ -251,7 +253,7 @@ for (const group of inGroups(TOOLS)) for (const [screen, viewport] of Object.ent
     await start(); await button.click(); await box.getByRole('button', { name: 'Take flat off the list' }).click();
     expect(await page.evaluate(() => localStorage.getItem('hikite.last'))).not.toContain('flat');
     await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
-    await start(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/${part}\\.html$`));
+    await start(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/#${part}$`));
     const ask = page.getByRole('combobox', { name: 'What do you need?' });
     await start(); await ask.fill('typeface'); await page.getByRole('option').first().click(); await expect(page).toHaveURL(/\/fonts\/$/);
     await start(); await ask.fill('heic to jpeg'); await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG'); await ask.press('Enter'); await expect(page).toHaveURL(/\/pictures\/heic-to-jpg\/$/);
@@ -808,6 +810,9 @@ test.describe('front/example/: the parts of the first converter', () => {
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer, visit });
 // The site at the root of an address and in the folder /hikite/
 (await import('./address.page.mjs')).default({ test, expect, serve, planted, inGroups });
+// The way back of each tool, and the line under the bar of the apps of create.
+(await import('./back.page.mjs')).default({ test, expect, serve, known, visit, inGroups });
+
 // The parts of these tests: the gate runs them one by one
 (await import('./parts.page.mjs')).default({ test, expect });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.

@@ -127,8 +127,8 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     expect(await kept(), 'the tool took it').toEqual([]);
     expect(await t.page.evaluate(() => Object.fromEntries(Object.entries(localStorage).map(([k, v]) => [k, JSON.parse(v)])))).toEqual({ 'hikite.closed': { free: true }, 'hikite.last': [{ tool: 'pictures', name: 'photo.jpg', at: expect.any(Number) }] });
     await convert();
-    await t.page.getByRole('link', { name: 'Back to converter' }).click();
-    await expect(t.page).toHaveURL(`${home}converter.html`);
+    await t.page.getByRole('link', { name: 'Back to hikiteOS' }).click();
+    await expect(t.page).toHaveURL(`${home}#converter`);
     onlyHere(t.asked);
     expect(t.bad).toEqual([]);
 
@@ -161,8 +161,8 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     await expect(page).toHaveURL(`${home}pictures/`);
     await expect(page.locator('#have .formats button')).toHaveCount(6);
     await page.goBack();
-    await page.getByRole('link', { name: 'Back to converter' }).click();
-    await expect(page).toHaveURL(`${home}converter.html`);
+    await page.getByRole('link', { name: 'Back to hikiteOS' }).click();
+    await expect(page).toHaveURL(`${home}#converter`);
     // a tool of pages: the other format is chosen there too
     await page.goto(`${home}pdf-to-pictures/pdf-to-png/`, { waitUntil: 'networkidle' });
     await page.locator('#pick').setInputFiles('converter/pdf-to-pictures/samples/pages.pdf');
@@ -178,10 +178,10 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     await t.context.close();
   });
 
-  for (const [app, word, main, menu] of [['escape', 'handpan', 'Start', '#menu'], ['poster', 'flyer', 'Shuffle', '[data-testid=menu]'], ['video', 'visualizer', 'Play', '[data-name=menu]'], ['chords', 'generative', 'Start', '[data-key=menu]'], ['fonts', 'typeface', 'Save TTF', '[data-key=menu]']]) test(`${app} opens in hikite, from the homes, the search and the menu, and leads back to create`, async ({ browser }) => {
+  for (const [app, word, main, menu] of [['escape', 'handpan', 'Start', '#menu'], ['poster', 'flyer', 'Shuffle', '[data-testid=menu]'], ['video', 'visualizer', 'Play', '[data-name=menu]'], ['chords', 'generative', 'Start', '[data-key=menu]'], ['fonts', 'typeface', 'Save TTF', '[data-key=menu]']]) test(`${app} opens in hikite, from the homes, the search and the menu, and leads back to hikiteOS with the door of create open`, async ({ browser }) => {
     const t = await person(browser), { page } = t, there = async from => { await page.waitForURL(`${home}${app}/`); await expect(page.getByRole('button', { name: main }), from).toBeVisible(); await expect(page).toHaveTitle(app); };
     for (const p of ['', 'create.html']) { await page.goto(home + p, { waitUntil: 'networkidle' }); if (!p) await page.getByRole('button', { name: 'create' }).click(); await page.locator('main a.row').filter({ hasText: new RegExp(`^\\s*${app}`) }).click(); await there(p); }
-    await page.getByRole('link', { name: 'Back to create' }).click(); await page.waitForURL(`${home}create.html`);
+    await page.getByRole('link', { name: 'Back to hikiteOS' }).click(); await page.waitForURL(`${home}#create`);
     for (const p of ['', 'pictures/']) {
       await page.goto(home + p, { waitUntil: 'networkidle' }); await page.getByRole('combobox', { name: 'What do you need?' }).fill(word); await page.getByRole('option').first().click(); await there(`the search of ${p}`);
       await page.goto(home + p, { waitUntil: 'networkidle' }); await page.evaluate(tool => localStorage.setItem('hikite.last', JSON.stringify([{ tool, name: 'a pause', at: 1 }])), app);
