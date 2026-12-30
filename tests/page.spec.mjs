@@ -808,9 +808,10 @@ test.describe('front/example/: the parts of the first converter', () => {
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer, visit });
 // The site at the root of an address and in the folder /hikite/
 (await import('./address.page.mjs')).default({ test, expect, serve, planted, inGroups });
-// The parts of these tests: the gate runs them one by one
+// The way back of each tool, and the line under the bar of the apps of create.
 (await import('./back.page.mjs')).default({ test, expect, serve, known, visit, inGroups });
 
+// The parts of these tests: the gate runs them one by one
 (await import('./parts.page.mjs')).default({ test, expect });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
 for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer, shorter, visit, buildTools });

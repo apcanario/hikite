@@ -69,7 +69,7 @@ export default ({ test, expect, serve, known, visit, inGroups }) => {
     await context.close();
   });
 
-  test('a line stands at the foot of the bar in each app of create, over the picture, also while a door of escape slides', async ({ browser }) => {
+  for (const [viewport, more] of [[SCREENS.phone, { colorScheme: 'light' }], [SCREENS.phone, { colorScheme: 'dark' }], [SCREENS.desk, { colorScheme: 'light' }], [SCREENS.desk, { colorScheme: 'dark', forcedColors: 'active' }]]) test(`a line stands at the foot of the bar in each app of create, over the picture, also while a door of escape slides: ${viewport.width} px, ${Object.values(more).join(' ')}`, async ({ browser }) => {
     const site = await serve('dist');
     // [where the bar is, what carries its line]
     const APPS = { escape: ['header', 'header > .wm'], poster: ['header', 'header'], video: ['[data-slot="bar"]', '[data-slot="bar"]'], chords: ['[data-slot="bar"]', '[data-slot="bar"]'], fonts: ['[data-slot="bar"]', '[data-slot="bar"]'] };
@@ -86,7 +86,7 @@ export default ({ test, expect, serve, known, visit, inGroups }) => {
       }, [shot.toString('base64'), colour, ground]);
     };
     const whole = { off: 0, seen: true };
-    await Promise.all([[SCREENS.phone, { colorScheme: 'light' }], [SCREENS.phone, { colorScheme: 'dark' }], [SCREENS.desk, { colorScheme: 'light' }], [SCREENS.desk, { colorScheme: 'dark', forcedColors: 'active' }]].map(async ([viewport, more]) => {
+    {
       const { context, page } = await person(browser, viewport, { ...more, reducedMotion: 'no-preference' }), eye = await context.newPage(), says = `${viewport.width} px, ${JSON.stringify(more)}`;
       for (const [app, where] of Object.entries(APPS)) { await page.goto(`${site.origin}/${app}/`); await expect(key(page)).toBeVisible(); await expect.poll(() => line(page, eye, where), `${app}, ${says}`).toEqual(whole); }
       // each door of escape, stopped in the middle of its slide
@@ -100,7 +100,7 @@ export default ({ test, expect, serve, known, visit, inGroups }) => {
         await page.goto(`${site.origin}/escape/`); await expect(key(page)).toBeVisible();
       }
       await context.close();
-    }));
+    }
     site.close();
   });
 };

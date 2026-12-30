@@ -25,7 +25,7 @@ In esc: `data-slot` in `index.html`, and all that a theme can say in `engine/loo
 
 | Place | escape puts there |
 |---|---|
-| `bar-start` | the way back to create |
+| `bar-start` | the way back to hikiteOS with the door of create open (`wayBack` in `kit/app/signs.ts`) |
 | `bar-end` | "sounds" on a phone |
 | `play` | the words Start and Pause with their signs |
 | `opening` | the pull of the door |
