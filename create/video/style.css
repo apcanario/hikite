@@ -1,0 +1,77 @@
+/* video in hikite: what is only of video. The frame stands before it: kit/app/frame.css. The markup is that of vdo, and its own sheets for the places (src/shell/rows.css, src/play/rows.css) lie under all of this. */
+#app { height: auto; padding: 0; -webkit-user-select: none; user-select: none; }
+#app button { min-width: 0; min-height: 0; } #app [data-slot="main"] { min-height: 0 !important; } #app [data-slot="second"] { min-width: 0 !important; } #app > * > .sf-name { display: grid; }
+.play:not(.away) { display: contents; } /* the pads stand in the same places */
+[data-slot="picture"], .play-pads, .play-holds { touch-action: none; }
+.lane { position: relative; } .lane > .more { position: absolute; inset-block: 0; } .more[data-to="left"] { left: 0; } .more[data-to="right"] { right: 0; }
+.fill, .fill > .ctl { height: 100%; } .fill > .ctl { display: block; min-width: 0; } .fill > .ctl > .chips, [data-slot] > :is(.names, .chips, .play-banks, .play-colours) { height: 100%; } .fill > .rest, .none { display: none; }
+:is(.names, .chips, .play-banks, .play-colours) > :is(button:last-of-type) { border-right: 0; } [data-slot="line"] :is(.chips, .play-banks, .play-colours) > button { background: var(--around); }
+.say { height: 100%; display: flex; align-items: center; padding: 0 16px; color: var(--soft); font-size: 16px; line-height: 1.2; }
+#app button.nothing { order: -1; } [data-slot="bar"] > button::after { background: var(--word) !important; } [data-slot="bar"] > [data-name="menu"]::after { display: none; }
+.pin, .play-banks em { display: none; }
+
+/* the row under the picture: a sign beside its word */
+[data-slot="own"] > button { flex-direction: row !important; gap: 9px !important; } [data-slot="own"] .sign svg { stroke-width: 1.75; }
+.play-holds { grid-column: 1 / -1; height: 100%; } .play-holds > button { flex-direction: column; gap: 3px; height: 100%; padding: 0; font-size: 14px; } .play-holds > :last-child { border-right: 0; } .play-holds .sign svg { width: 22px; height: 22px; }
+
+/* colours to choose: the bands of each */
+.places .chips > button:has(> .dot) { gap: 0; } .places .chips .dot { flex: 1; max-width: 22px; min-width: 13px; height: 20px; } .places .bands { display: flex; width: 66px; height: 20px; } .places .bands i { flex: 1; width: auto; height: 100%; }
+.play-colours > button { background: var(--around) !important; }
+
+[data-control="ground"] .chips > button::before { content: attr(aria-label); } [data-control="ground"] .dot { display: none !important; }
+
+/* a choice of two that the app has as a switch: the line goes over from one to the other */
+.fill > .ctl-switch > .l { display: none; } .places .switch[data-one] { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100%; padding: 0; gap: 0; border-right: 0; background: var(--around); } .switch[data-one] > * { display: none; } .switch[data-one]::before { content: attr(data-one); } .places .switch[data-one] > i { display: grid !important; place-items: center; height: 100%; order: 1; font-style: normal; border-left: 1px solid var(--seam); } .switch[data-one] > i::before { content: attr(data-two); } .switch[data-one]::before { display: grid; place-items: center; }
+body .switch[data-one]::after { right: 50%; translate: 100% 0; } body .switch[data-one][aria-checked="true"]::after { translate: 0 0; } body [data-control="wander"] .switch[data-one]::after { translate: 0 0; } body [data-control="wander"] .switch[data-one][aria-checked="true"]::after { translate: 100% 0; }
+
+/* a slider: what it says is a word */
+.ctl-range { grid-template-columns: auto minmax(60px, 1fr) minmax(54px, auto) !important; padding: 0 16px; } .fill > .ctl-range { display: grid; } .places .ctl-range > .l { padding: 0; white-space: nowrap; } .ctl-range input[type="range"] { margin: 0 !important; background: linear-gradient(var(--sun) 0 0) 0 50% / var(--at) 3px no-repeat, linear-gradient(var(--seam) 0 0) 50% / 100% 1px no-repeat !important; } .places .ctl-range output { padding: 0; text-align: right; font-size: 16px; white-space: nowrap; } output[data-says] { font-size: 0 !important; } output[data-says]::after { content: attr(data-says); font-size: 16px; }
+.ctl [data-at]:is([aria-label^="No"]) { min-width: 0; }
+
+/* Play fills the field; while the film goes the field is quiet. The fill leaves to the right */
+body [data-slot="main"] { background: linear-gradient(var(--sun) 0 0) 100% 0 / 100% 100% no-repeat var(--field); transition: background-size var(--door-time) var(--door-way), color 0s .3s; } body [data-slot="main"][data-on] { background-size: 0 100%; color: var(--word); } body [data-slot="main"]:active { background-color: var(--seam); }
+/* the film is on its way: the fill comes in as a door, as far as it is */
+#app[data-making] [data-slot="main"] { background: linear-gradient(var(--sun) 0 0) 0 0 / calc(var(--made, 0) * 100%) 100% no-repeat var(--field); color: var(--word); transition: none; }
+
+/* what the app says: a plate at the top of the picture */
+.toast, .places .note, .play-note { position: absolute; z-index: 6; grid-area: work; inset: 0 0 auto; padding: 8px 16px; background: var(--big); color: var(--word); border-bottom: 1px solid var(--seam); font-size: 15px; line-height: 1.3; pointer-events: none; }
+
+/* the pads: eight scenes, large enough for a thumb */
+#app[data-play]:not(:has(.play.away)) { --lt-pads: calc(2.5 * var(--lt)); } .play-pads { height: 100%; grid-auto-rows: minmax(0, 1fr); } .play-pads > .pad { flex-direction: column; gap: 2px; padding: 0 3px; border-bottom: 1px solid var(--seam); } .play-pads > :nth-child(4n) { border-right: 0; } .play-pads > :nth-child(n + 5) { border-bottom: 0; } .pad b { font: 400 20px/1.1 var(--mono); } .pad span { font-size: 13px; line-height: 1.25; } .pad.waits span { font-size: 0; color: var(--soft); } .pad.waits span::after { content: "on the bar"; font-size: 13px; } .pad em, .play-loop em { background: var(--sun) !important; height: 3px !important; }
+.play-loop { flex-direction: column; gap: 2px; } .play-loop > span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; } .play-loop .sign svg { width: 28px !important; height: 28px !important; } .play-loop:not([data-state="off"]) em { visibility: visible; }
+.play-tap, .play-tap > span { font-family: var(--mono); font-size: 15px; letter-spacing: -.03em; } .play-figure b { font-weight: 400; } :is(.play-slower, .play-faster) { font-size: 20px; }
+
+/* See: the rows leave, each to its own edge, and the picture has the whole frame. A touch brings them back */
+#app > :is([data-slot="bar"], [data-slot="own"], [data-slot="line"], [data-slot="tiles"], [data-slot="groups"], [data-slot="foot"]) { transition: transform var(--door-time) var(--door-way), visibility 0s; }
+#app.whole { display: grid; } #app.whole > [data-slot="picture"] { grid-area: 1 / 1 / -1 / -1; height: 100%; }
+#app.whole > :is([data-slot="bar"], [data-slot="own"], [data-slot="foot"]) { display: grid; } #app.whole > :is([data-slot="line"], [data-slot="tiles"], [data-slot="groups"]) { display: block; }
+#app.whole > :is([data-slot="bar"], [data-slot="own"], [data-slot="line"], [data-slot="tiles"], [data-slot="groups"], [data-slot="foot"]) { visibility: hidden; transform: translateY(330px); transition: transform var(--door-time) var(--door-way), visibility 0s var(--door-time); } #app.whole > [data-slot="bar"] { transform: translateY(-101%); }
+
+/* the doors */
+.sheet { margin: 0 !important; z-index: 4; } .sheet.here { animation: none; } .places .sheet-body { overflow: visible; } .sheet-body > * { flex: none; }
+.sheet .ctl { display: block; min-height: 0; } .sheet .ctl > .chips { height: 46px; } .sheet .switch[data-one] { height: 46px; border-top: 1px solid var(--seam); } .sheet .switch[data-one], .sheet .chips > button { background: var(--field); } .sheet .ctl .why, .sheet .hint, .sheet summary { display: none; } .sheet[data-is="export"] > .sheet-body { display: flex; flex-direction: column; } .sheet[data-is="export"] > .sheet-body > div:first-child, .sheet .rest { display: contents; } .sheet .rest::details-content { display: contents; } .sheet .shape { order: 1; } .sheet [data-control="with"] { order: 2; } .sheet .files { order: 3; } .sheet .go { order: 4; }
+.sheet :is([data-control="seconds"], [data-control="frames"]) .chips > button, [data-control="format"] .chips > button:not(:first-child) { font-family: var(--mono); font-size: 15px; letter-spacing: -.03em; }
+.sheet .files { padding: 10px 16px; border-top: 1px solid var(--seam); font-size: 15px; line-height: 1.35; } .files[data-told] { display: none; }
+.places .sheet .go { display: block; border-block: 1px solid var(--seam); } .sheet .go > button { width: 100%; height: 50px; justify-content: start; padding: 0 16px; border: 0; } .sheet .go > .main { display: none; } .sheet .go > .stop { border-top: 1px solid var(--seam); }
+.places .sheet[data-is="menu"] .acts { display: block; height: auto; } .sheet [data-way] { width: 100%; height: 50px; justify-content: space-between; padding: 0 16px; border: 0; border-top: 1px solid var(--seam); } .sheet [data-way] > small { font-size: inherit; color: var(--soft); } .places .sheet[data-is="menu"] a { height: 50px; justify-content: start; padding: 0 16px; border: 0; border-block: 1px solid var(--seam); }
+.sheet .kept { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--seam); } .kept .one { aspect-ratio: 3 / 4; border-right: 1px solid var(--seam); border-bottom: 1px solid var(--seam); } .kept .one:nth-child(3n) { border-right: 0; } .kept .pic { width: 100%; height: 100%; padding: 8px; border: 0; } .places .kept canvas { width: 100%; height: 100%; object-fit: cover; } .places .kept .drop { display: none; } .sheet[data-drop] .kept .drop { display: block; inset: 0; width: 100%; height: 100%; opacity: 0; } .sheet[data-drop] .kept .drop:focus-visible { opacity: 1; background: none; color: transparent; } .kept .none { display: block; grid-column: 1 / -1; padding: 14px 16px; border-bottom: 1px solid var(--seam); color: var(--soft); } .sheet .drops { width: 100%; height: 46px; border: 0; border-bottom: 1px solid var(--seam); } .sheet:has(.kept > .none) .drops { display: none; }
+
+@media not ((min-width: 900px) and (min-height: 600px)) { [data-name="see"] > :not(.sign) { display: none; } }
+@media not ((min-width: 900px) and (min-height: 600px)) {
+  #app[data-play] { grid-template-rows: var(--lh) minmax(0, 1fr) var(--lo) var(--ll) calc(2.5 * var(--lt)) var(--lt) var(--lg); }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  #app > .sheet { grid-area: auto; }
+  [data-slot="own"] > button { font-size: 20px !important; gap: 12px !important; } [data-slot="own"] > button .sign svg { width: 28px; height: 28px; }
+  [data-slot="bar"] > [data-name="menu"] { justify-self: end; width: 64px; border-right: 0; border-left: 1px solid var(--seam); } body [data-slot="groups"] > .names { height: 100%; flex-direction: column; } [data-slot="groups"] > .names > button[aria-pressed="true"]::after { translate: 0 0 !important; }
+  [data-slot="tiles"] > .fill { height: auto; } #app > [data-slot="tiles"] > .fill > .ctl { height: auto; display: block; }
+  [data-slot="tiles"] > .fill > .ctl > .l { display: block; padding: 14px 20px 8px; color: var(--soft); font-size: 15px; border-bottom: 1px solid var(--seam); } [data-slot="tiles"] > .fill > :is([data-control="theme"], [data-control="scene"]) > .l { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  #app > [data-slot="tiles"] > .fill > .ctl > .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; overflow: visible; } #app > [data-slot="tiles"] > .fill > .ctl > .chips:has(> :nth-child(9)):not([data-control="scene"] > .chips), #app > [data-slot="tiles"] > .fill > [data-control="format"] > .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } #app > [data-slot="tiles"] > .fill > .ctl > .chips:has(> :only-child) { grid-template-columns: 1fr; }
+  #app > [data-slot="tiles"] > .fill > .ctl > .chips > button, #app > [data-slot="tiles"] > .fill .switch { min-height: 52px; height: auto; padding: 0 8px; white-space: normal; border-bottom: 1px solid var(--seam); background: var(--field); }
+  #app > [data-slot="tiles"] > .fill > .ctl-range { display: grid; grid-template-columns: 124px minmax(0, 1fr) 76px !important; gap: 12px; height: 58px; padding: 0 20px; border-bottom: 1px solid var(--seam); } #app > [data-slot="tiles"] > .fill > .ctl-range > .l { padding: 0; border: 0; color: var(--word); font-size: 16px; white-space: normal; }
+  .fill .hint { display: none; } .fill > [data-control="source"]:only-child > .hint { display: block !important; padding: 18px 20px; color: var(--soft); font-size: 16px; }
+  #app.whole > [data-slot="groups"] { transform: translateX(-101%); } #app.whole > [data-slot="tiles"] { transform: translateX(101%); } #app.whole > [data-slot="foot"] { display: none; }
+  /* the pads: at the right, and under them what the open group holds */
+  #app[data-play] { grid-template: "bar bar bar" var(--lh) "groups work tiles" 193px "groups work line" minmax(0, 1fr) "square own main" var(--lg) / var(--left) minmax(0, 1fr) var(--side); } .play [data-slot="line"] { border-top: 0; border-left: 1px solid var(--seam); background: var(--big); overflow: hidden auto; } .play [data-slot="line"] > * { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; overflow: visible; } .play [data-slot="line"] > .acts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .play [data-slot="line"] > * > button { min-height: 52px !important; height: auto; border-bottom: 1px solid var(--seam); background: var(--field) !important; } .play .more { display: none; }
+  .play-holds > button { flex-direction: row; gap: 9px; font-size: 17px; } .play-loop, .play-loop > span { flex-direction: row-reverse; } .play-loop > span { flex: 1; justify-content: space-between; font-size: 22px; } .play-loop .sign svg { width: 26px !important; height: 26px !important; }
+}

@@ -9,5 +9,6 @@
     "animation",
     "visualizer"
   ],
-  "address": "https://apcanario.github.io/vdo/"
+  "address": "https://apcanario.github.io/vdo/",
+  "open": true
 }

@@ -1,4 +1,5 @@
 // What a sheet cannot say, the same for each app of create in the look of hikite (kit/app/README.md). Nothing here runs while it loads: an app can load its theme in a worker, where there is no page.
+import { sign } from './signs.ts';
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const px = (name: string, on: Element) => getComputedStyle(on).getPropertyValue(name).trim();
 /** The time and the curve of a door, as the tokens say them. */
@@ -6,22 +7,39 @@ const door = () => { const s = px('--door-time', document.documentElement); retu
 const copyOf = (c: HTMLCanvasElement) => { const n = c.cloneNode() as HTMLCanvasElement; n.width = c.width; n.height = c.height; if (c.width && c.height) n.getContext('2d')!.drawImage(c, 0, 0); return n; };
 
 /** What was chosen in each row when it was looked at last. */
-const chosen = new WeakMap<Element, Element>();
-/** The words of a row take less room when all of them then fit. When they do not, the arrows of the lane say that there is more, and one that was chosen now comes out from under them. `runs`: what scrolls. To be called when the words are in. */
-export function rooms(runs: Iterable<HTMLElement>): void {
+const chosen = new WeakMap<Element, { on: Element; wide: number }>();
+/** The words of a row take less room when all of them then fit. When they do not, the arrows of the lane say that there is more, and one that was chosen now comes out from under them. `runs`: what scrolls; `one`: how the app marks the chosen one. To be called when the words are in. */
+export function rooms(runs: Iterable<HTMLElement>, one = '[aria-checked="true"], [aria-selected="true"]'): void {
   for (const r of runs) {
     if (!r.clientWidth) continue;
     const x = r.scrollLeft; // a narrower row moves back by itself
     const at = (v: number) => r.style.setProperty('--room', `${v}px`);
     if (![16, 13, 11, 9].some(v => { at(v); return r.scrollWidth <= r.clientWidth; })) at(16);
     r.scrollLeft = x;
-    const on = r.querySelector('[aria-checked="true"], [aria-selected="true"]');
-    if (!on || chosen.get(r) === on) continue;
-    chosen.set(r, on);
+    const on = r.querySelector(one);
+    if (!on) continue;
+    const was = chosen.get(r), wide = r.scrollWidth; // other letters came in: the same one can stand elsewhere
+    if (was?.on === on && was.wide === wide) continue;
+    chosen.set(r, { on, wide });
     const a = on.getBoundingClientRect(), b = r.getBoundingClientRect(), key = 56; // an arrow, and a little of the next word
     if (a.left < b.left + key) r.scrollLeft += a.left - b.left - key; else if (a.right > b.right - key) r.scrollLeft += a.right - b.right + key;
   }
 }
+
+/** The arrows of a row, for an app that has none itself: `run` scrolls, and `lane` is the box round it that the arrows stand in. To be called when the row is in, also for the same one again. */
+export function arrows(lane: HTMLElement, run: HTMLElement): void {
+  const now = () => { for (const [name, on] of [['data-left', run.scrollLeft > 2], ['data-right', run.scrollLeft + run.clientWidth < run.scrollWidth - 2]] as const) if (lane.hasAttribute(name) !== on) lane.toggleAttribute(name, on); };
+  if (!lane.querySelector(':scope > .more')) for (const [to, d] of [['left', -1], ['right', 1]] as const) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'more'; b.dataset.to = to; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); b.innerHTML = `<span class="sign">${sign('go')}</span>`;
+    b.addEventListener('click', () => { const r = runs.get(lane); r?.scrollBy({ left: d * Math.max(90, r.clientWidth - 150), behavior: still() ? 'instant' : 'smooth' }); });
+    lane.append(b);
+  }
+  lane.classList.add('lane');
+  if (runs.get(lane) !== run) { runs.set(lane, run); run.addEventListener('scroll', () => { if (runs.get(lane) === run) arrows(lane, run); }, { passive: true }); }
+  now();
+}
+const runs = new WeakMap<HTMLElement, HTMLElement>();
 
 /** A new picture slides over the old one from the right. `paint` draws it at once, so nothing waits for the movement. */
 export function slideOver(stage: HTMLCanvasElement, paint: () => void, fresh: boolean): void {
@@ -36,13 +54,13 @@ export function slideOver(stage: HTMLCanvasElement, paint: () => void, fresh: bo
   stage.animate([{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0)' }], door()).finished.then(gone, gone);
 }
 
-/** The app takes a door off the page at once; a copy of it slides away. It hears nothing and says nothing. */
-export function slideAway(d: HTMLElement): void {
+/** The app takes a door off the page at once; a copy of it slides away. `into`: where the sheet of the app finds it. It hears nothing and says nothing. */
+export function slideAway(d: HTMLElement, into: HTMLElement = document.body): void {
   if (still()) return;
   const copy = d.cloneNode(true) as HTMLElement, from = d.querySelectorAll('canvas'), top = d.scrollTop;
   copy.querySelectorAll('canvas').forEach((c, i) => c.replaceWith(copyOf(from[i]!)));
   copy.removeAttribute('data-part'); copy.setAttribute('open', ''); copy.inert = true; copy.setAttribute('aria-hidden', 'true'); copy.classList.add('gone');
-  document.body.append(copy); copy.scrollTop = top;
+  into.append(copy); copy.scrollTop = top;
   const gone = () => copy.remove();
   copy.animate([{ transform: 'none' }, { transform: 'translateX(101%)' }], { ...door(), fill: 'forwards' }).finished.then(gone, gone);
 }
