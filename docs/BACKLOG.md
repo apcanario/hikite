@@ -103,10 +103,6 @@ fflate (MIT) for ZIP. 7z-wasm for the rest: LGPL and the unRAR rule, as a file o
 
 The form is in kit/README.md. It needs a change in the repo rstr as well. This is the picture of the case study: convert, make, and back again.
 
-### 21-a-page-for-each-pair · A page for each pair (S · blocked by 07-the-result-page)
-
-People look for the task and not for the suite. No page is written by hand.
-
 ### 22-by-hand-a-phone-safari-and-firefox · By hand: a phone, Safari and Firefox (M · blocked by 24-hikite-editor-date-and-sign-a-pdf)
 
 Never done for any test up to now. Memory of large files too.
@@ -346,6 +342,14 @@ Found in HK-46, and it is on main before that row too: the option "Rua do Almada
 
 A proposal of HK-47, on Pedro's word only: more scenes behind the door of escape; one still in the empty state of a tool, in the colour of its section; a ground and a film in poster and video. Not in the homes.
 
+### 160-let-search-engines-find-the-page-of-each-pair · Let search engines find the page of each pair (S)
+
+Found in HK-21. The pages of the pairs are reached by the search of hikite and by one line of hikiteOS. No page links to most of them, and there is no sitemap. A search engine finds them only when something leads there. It has no effect while noindex stands (item 26).
+
+### 161-the-words-of-a-pair-page-are-those-of-its-pair · The words of a pair page are those of its pair (S)
+
+Found by the review of HK-21. 1. Words of the whole tool stay: "any file from this list" over a list of one; jpg-to-pdf/ says "Choose pictures" and takes JPEG only, also in "Add pictures" and "Choose another" (kit/pages.ts). 2. Before the script runs, the page shows all the formats of the tool (kit/pair.ts). 3. A JPG that is given to heic-to-jpg/ is offered PNG with no word about why.
+
 ## Done
 
 ### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · closed 2026-12-29)
@@ -464,6 +468,12 @@ The signature is a picture and no certified one, and the page says so. Tested in
 "Just that, nothing more." Tested on 28 December: fields, text on top and Portuguese accents work with pdf-lib. It needs a font of its own, for letters such as the Polish ones. A real form from an office is a sample.
 
 Done in HK-23: `editor/fill-pdf/`. A form with fields, and one with lines only, by finger, mouse and key. Its blocker 08 was lifted by the planner: the two were built side by side. Open, as items of their own: 95 (forms that are locked against changes) and 96 (the words of the page for a screen reader). A real phone with its keyboard, Safari, Firefox and Acrobat: 22.
+
+### 21-a-page-for-each-pair · A page for each pair (S · blocked by 07-the-result-page · closed 2026-12-30)
+
+People look for the task and not for the suite. No page is written by hand.
+
+Built in HK-21: `pairs()` in `kit/shown.ts` says which pairs there are, `tools/pairs.mjs` writes `<tool>/<from>-to-<to>/index.html` from the built page of the tool, and `kit/pair.ts` gets the tool ready. How it works: `kit/README.md`, "A page for each pair".
 
 ### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page · closed 2026-12-29)
 
