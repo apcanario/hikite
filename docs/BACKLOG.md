@@ -274,6 +274,10 @@ Minutes: 2
 
 Found in HK-09. The bar gives more ways out of the page: the search and the recent files. `editor/fill-pdf/` has no question before that, and what was written is gone. Partly older: the first bar had links too.
 
+### 130-the-front-check-says-1-0-1-for-a-chosen-line-of · The front check says 1.0:1 for a chosen line of pick-in-levels (S)
+
+Found in HK-46, and it is on main before that row too: the option "Rua do Almada" (on) has the contrast 1.0:1, in the light, the dark or both. One run of all parts gave no fault, so it hangs on the moment when the check looks. Not known yet: is the line unreadable for a person for a moment, or does the check look too early? No page of hikite uses the part.
+
 ## Done
 
 ### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · closed 2026-12-29)
