@@ -57,10 +57,6 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a gradient becomes a picture; SVG to EPS crashes when a picture is inside; AI works only when it was saved with the PDF option. Open: its own page, or behind the same page as the others. Pedro makes the empty repo when this item starts; ask him then.
 
-### 14-pptx-out-pdf-html-markdown-txt · PPTX out: PDF, HTML, Markdown, TXT (M · blocked by 13-docx-out-pdf-html-markdown-txt-epub)
-
-docs/decisions/0002 has the three faults and their repairs. Dates, footers and slide numbers are left out.
-
 ### 16-epub-and-mobi · EPUB and MOBI (M · blocked by 15-markdown-html-and-txt)
 
 @prose-reader/mobi-to-epub (MIT), tested on 28 December with an old MOBI and an AZW3 made by calibre. A book with copy protection is refused in plain words. Nothing writes MOBI: say that Kindle takes EPUB.
@@ -476,6 +472,26 @@ Found by HK-51, and it was so before it: at 390 px the open door "documents" in 
 
 Found by HK-51 by hand, and it was so before it: when only the letters are made two times as large, not the whole page, the name "converter" runs under the next door at 1440 px. The zoom of the browser to 200 percent is right: there the page of the phone comes. On a phone the name breaks and nothing is cut.
 
+### 255-a-real-deck-of-an-office-through-the-converter · A real deck of an office through the converter of PPTX (S)
+
+Found in HK-14. The three files of the test of 28 December are not in this repo; public files of Apache POI stand for them. No phone, no Safari. A real deck does not come into this repo.
+
+### 256-pictures-inside-a-diagram · The pictures inside a diagram of a PPTX (S)
+
+Found in HK-14. The words of a diagram come as a list; its pictures stay out, and the page says so.
+
+### 257-a-pptx-with-other-prefixes · A PPTX that names its XML with other prefixes (S)
+
+Found in HK-14. PowerPoint, LibreOffice, POI and python-pptx use the usual ones. Another writer of files might not: today hikite then says that the file is no presentation.
+
+### 258-pptx-what-the-review-of-hk-14-left · PPTX: what the review of HK-14 left (S)
+
+Points 8, 11 and 12 of the review.
+
+- A group that is scaled (`chExt` against `ext`) is put into rows in its own measure: a group made 10 times larger gave the lower box before the upper one (`converter/pptx/read.ts`, `p:grpSp`).
+- "Slide 7 of ten" keeps its number when the field of the slide number stands among other words, while the list of what is lost says that slide numbers are lost.
+- In Markdown two lists side by side have only an empty line between them, so by the rules of Markdown they join into one list. Seen in the source, not rendered (`kit/doc-write.ts`).
+
 ## Done
 
 ### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
@@ -638,6 +654,10 @@ Text only, on purpose. A scan has no text: say so.
 The same PDF writer as DOCX. HTML from a stranger is shown with no script.
 
 HK-15 (30 December 2026): `converter/markdown/`. One reader of HTML for both formats (parse5, after markdown-it for Markdown); the writers of 13 are in `kit/` now (`doc-write.ts`, `doc-check.ts`, `doc-picture.ts`). The DOCX writer is in the folder of the tool. Real texts: two READMEs, two pages of MIT packages (a saved page of Wikipedia was tried by hand, outside the repo), two pages of LibreOffice. No file of Microsoft Word, no phone, no Safari. What is left: 240 to 243.
+
+### 14-pptx-out-pdf-html-markdown-txt · PPTX out: PDF, HTML, Markdown, TXT (M · blocked by 13-docx-out-pdf-html-markdown-txt-epub · closed 2026-12-30)
+
+docs/decisions/0002 has the three faults and their repairs. Dates, footers and slide numbers are left out.
 
 ### 13-docx-out-pdf-html-markdown-txt-epub · DOCX out: PDF, HTML, Markdown, TXT, EPUB (M · blocked by 07-the-result-page · closed 2026-12-30)
 

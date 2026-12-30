@@ -1,4 +1,4 @@
-// The pictures of a document as each result can hold them: JPEG and PNG stay as they are, what the browser opens beside them becomes a PNG. For a worker.
+// The pictures of a document (doc.ts) as each result can hold them: JPEG and PNG stay as they are, what the browser opens beside them becomes a PNG. For a worker.
 import { named } from './pages-words.ts';
 import type { Picture } from './doc.ts';
 
