@@ -19,7 +19,7 @@ The pull of a sliding door is what one does here. The round handpan is on the do
 | The way back to create, and in again | the arrow, or `#create` | `phone-4-movement.jpg` |
 
 ## The pull
-`pull.css`, with a page to press, `pull.html`, and `pictures/pull.jpg`. A square of 32 px, 24 px on a small door, with the line chevron of the way back. It points the way the door slides next and turns when the door is open. It lies fully beside the line, on the side of the opening. The area to press is the whole opening or the whole row; alone it is 44 px. It is on the door of the scene and on the six doors of the sounds. The knobs of the two sliders stay.
+`pull.css`, with a page to press, `pull.html`, and `pictures/pull.jpg`. A square of 32 px, 24 px on a small door, with the line chevron of the way back. It points the way the door slides next and turns when the door is open. It lies fully beside the line, on the side of the opening. The area to press is the whole opening or the whole row; alone it is 44 px. It is on the door of the scene and on the six doors of the sounds. The knob of the two sliders is a plain square of 17 px on the line; the area to press is 44 px high.
 
 ## The place of the pan
 The middle of the whole door, on both axes, at every size; the ring of the breath stands in the same place. Measured, in px:
@@ -90,12 +90,24 @@ The smallest field of the pan is 44 px.
 
 Where the order of esc works it stands: title, handpan, moods, modes, play. Two things have another place, the sounds and See, and both are a SLOT.
 
-## The scenes in a flat look
-- **Four steps of tone and one colour.** No glow, no gradient, nothing see-through.
-- **Nothing fades.** A line grows from one end and is drawn in at the other. What is in front covers what is behind.
-- **Full:** Tide is waves one over the other, Rings is raked gravel, Light a flat sun over water, Wind lines in one field, Ink bands that go over and under each other, Drift curtains of upright lines.
-- With the door on its place one sees a strip of the whole picture, not a small one. esc shows no scene beside its controls; this is new.
-- A change of scene is an edge that goes up over the old one.
+## The scenes: line art, after Japanese patterns
+Pedro, 29 December 2026: "I want all as line art like the circles i saw which remind me of japanese patterns", "Filled frames of flowing scenery with color pops", and Ink as "a full frame fabric flowing, not just a line dancing on screen". Rings is the measure and does not change to the eye.
+- **Close parallel lines fill flat shapes,** one over the other, from edge to edge. Four steps of tone and one strong colour, in a few lines or in one shape. No empty ground, no loose stroke, no glow, no gradient.
+- **Tide:** swells before each other. **Rings:** raked gravel. **Light:** the sun goes down; the lines of the sky run round it as gravel round a stone, bands of mist cross it, the lines of the sea come out of the horizon and part, and the view goes nearer and away. **Wind:** gusts over each other, whose lines are pressed together and let go. **Ink:** a woven cloth fills the frame; the wind folds it, and each fold hides what is under it. **Drift:** hills at night of upright lines, with a small moon.
+- **Nothing fades.** A line goes under what lies before it. No loop is seen: each layer has its own pace.
+- With the door on its place one sees a strip of the whole picture, not a small one. esc shows no scene beside its controls; this is new. A change of scene is an edge that goes up over the old one.
+- **Less motion** (the device, or "motion: Low"): the scene and the small pictures of the sounds stand still. Only the breath goes on, for it is the guide.
+- **To take a scene:** `import { SCENES } from './scenes.js'`, then `SCENES.tide(g, { w, h, t, size, big, T, sun, notes: [], part })`. `g` may be scaled, not turned. The scene paints its ground itself. It writes its pixels straight on the canvas, so a clip does not hold it: `part`, a rectangle, does, and what is outside of it costs nothing. `layers()` makes a new scene of flat shapes full of lines from a list of edges.
+
+**The time of a picture,** in ms, at two times the pixels, the processor slowed four times, no graphics card (`check/cost.mjs 4`, each picture read back; 33 ms are 30 a second):
+
+| | Tide | Rings | Light | Wind | Ink | Drift |
+|---|---|---|---|---|---|---|
+| 390 px, before | 110 | 208 | 29 | 42 | 174 | 6 |
+| 390 px, now | 32 | 37 | 29 | 36 | 37 | 33 |
+| 1440 px, now | 128 | 186 | 107 | 155 | 142 | 134 |
+
+So Tide, Light and Drift keep 30 a second there; **Rings, Wind and Ink miss it by 3 to 4 ms** (37, 36 and 37), and between two runs a number moves by 3. Light, Wind and Drift were cheap before because most of the frame was empty. Beside the pan only the strip is drawn. A wide screen is over the time with a slowed processor (item 112). No real phone was measured.
 
 ## What follows from his verdicts, and could be other
 - **"Start", not "Play",** at the foot: "Play" is already the mode beside it.
@@ -107,7 +119,7 @@ Where the order of esc works it stands: title, handpan, moods, modes, play. Two 
 **New words:** Start, Pause and Back to create (esc says Play and Pause only to a screen reader), hikite as a colour, "escape guides a pace" for "esc guides a pace". For a screen reader also "Handpan, slide" and "Back to the controls". All others are those of esc.
 
 ## Checked
-In Chromium, ten sizes from 320 by 640 to 1920 by 1080, also 360 by 560, 1024 by 540 and a phone on its side; light and dark; words 40 percent longer: nothing cut, nothing over another word. Targets are 44 px and more, but the nine bands of Slide are 31 to 40 px high on a low screen; a finger slides over them. Less motion: blocks jump, the scene goes at half speed.
+In Chromium, ten sizes from 320 by 640 to 1920 by 1080, also 360 by 560, 1024 by 540 and a phone on its side; light and dark; words 40 percent longer: nothing cut, nothing over another word. Targets are 44 px and more, but the nine bands of Slide are 31 to 40 px high on a low screen; a finger slides over them. Less motion: blocks jump, the scene stands still (`check/still.mjs`).
 Not seen: a real phone, Safari, Firefox, a screen reader. What a scene costs on a real phone is not measured (item 111).
 
 The scripts that looked at it: `check/`. `escape.js` the presses, `pull.css` the pull, `scenes.js` the pictures, `escape.css` the look and the movement; colours and letters come from `../os-colour/colour.css`, the curve and the plates from `../motion/slide.js`.

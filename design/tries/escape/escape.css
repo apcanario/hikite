@@ -1,5 +1,5 @@
 /* escape in hikite, a drawing. Colours and letters: ../os-colour/colour.css. The clock and the curve of the door: ../motion/slide.js; --door is that curve in CSS.
-   A line of one row stands on the line of the next. Phone: 1/8 back and "done", 3/8 escape and the names of the sounds, 7/8 the door and the menu; the moods and the modes stand in thirds.
+   A line of one row stands on the line of the next. Phone: the handpan has the whole width, and the scene runs faintly behind it. The moods stand in one row that scrolls, the modes in thirds, and See is the black square beside Start.
    Desktop: the moods | the door | the scene | the side; the modes stand in thirds under the door and the scene, so that the edge of the door is one of their lines. */
 :root { --door: linear(0, .002, .011, .031, .066, .118, .189, .283, .4, .538, .653, .747, .822, .881, .925, .957, .978, .991, .997, 1, 1); --slide: .68s; }
 body { overflow: hidden; }
@@ -8,9 +8,10 @@ body { overflow: hidden; }
 @media (max-width: 899px) { .make header > b { padding-inline: 14px; } }
 @media (min-width: 900px) { .house.make { grid-template-rows: 64px minmax(0, 1fr) 80px; } .make .main { grid-column: 1 / -1; min-height: 80px; border-top: 1px solid var(--rule); } .make .bars { width: 64px; } .make .ask { padding-left: 22px; } }
 
-.esc { --fill: var(--sun); --mine: var(--sun); --lh: 56px; --lm: 96px; --lo: 52px; --lg: 80px; --left: 0px; --e: max(12.5vw, 45px); --line: calc(100vw - var(--e)); --side: 100vw;
+.esc { --fill: var(--sun); --mine: var(--sun); --lh: 56px; --lm: 48px; --lo: 52px; --lg: 80px; --left: 0px; --e: max(12.5vw, 45px); --line: 100vw; --side: 100vw; --foot: 181px;
+  --faint: 10%; /* how strong the scene shows behind the handpan on a phone. This is the one place */
   position: fixed; inset: 0; z-index: 2; display: grid; overflow: hidden; background: var(--big); color: var(--ink);
-  grid-template: "head head" var(--lh) "door see" minmax(0, 1fr) "moods moods" var(--lm) "modes modes" var(--lo) "go go" var(--lg) / minmax(0, 1fr) var(--e);
+  grid-template: "head head" var(--lh) "door door" minmax(0, 1fr) "moods moods" var(--lm) "modes modes" var(--lo) "see go" var(--lg) / var(--lg) minmax(0, 1fr);
   transition: transform var(--slide) var(--door); }
 .esc { box-shadow: -1px 0 var(--rule); } .esc[data-away] { transform: translateX(100%); } .esc[data-away][data-rest] { visibility: hidden; }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -76,6 +77,20 @@ body { overflow: hidden; }
 [data-hush] > header { transform: translateY(-101%); } [data-hush] > .door { transform: translateX(calc(-101% - var(--left))); } [data-hush] > .see { transform: translateX(calc(101% + var(--right, 0px))); } [data-hush] > .slot { transform: translateX(calc(1px - var(--left) - var(--line))); } [data-hush] > :is(.moods, .modes, .go) { transform: translateY(calc(var(--lm) + var(--lo) + var(--lg) + 4px)); } [data-hush] > .breath { transform: translateX(calc(50vw - var(--left) - var(--line) / 2)); }
 .esc[data-hush] > :is(header, .door, .see, .moods, .modes, .go, .side) { visibility: hidden; transition: transform var(--slide) var(--door), visibility 0s var(--slide); }
 
+[data-panic] .level { border-top-color: var(--aqua); } /* no yellow in Panic, where the ring stands on the picture */
+/* a phone: the scene lies under the whole stage. The door is a thin veil over it, so that the scene shows faintly, and See slides the veil away with the handpan */
+@media (max-width: 899px) {
+  .door { border-right: 0; background: color-mix(in srgb, var(--big) calc(100% - var(--faint)), transparent); } .title, .title .plate { background: none; } .title:has(.plate + .plate) .plate { background: var(--big); }
+  .pan { transition: transform var(--slide) var(--door); } [data-show~="run"] .pan { transform: translateX(-120cqw); } .rest { display: none; } [data-show~="run"] .needs > * { transform: translateX(-101%); }
+  .moods { display: flex; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; background: var(--field); } .moods::-webkit-scrollbar { display: none; } .moods .cell { flex: 1 0 auto; padding: 0 var(--room, 20px); border-right: 1px solid var(--rule); } .moods .cell:last-child { border-right: 0; } .moods .cell:focus-visible { outline-offset: -3px; }
+  .esc .see { z-index: 6; background: light-dark(#191918, #000000); border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); } .see > :is(.leaf, span) { display: none; }
+  .eye { position: absolute; inset: 0; display: grid; grid-template-columns: 100% 100%; transition: transform var(--slide) var(--door); } .eye .sign { place-self: center; width: 38px; height: 38px; stroke: #ebe9e4; stroke-width: 1.75; fill: none; } .eye circle { fill: #ebe9e4; stroke: none; } [data-see] .eye { transform: translateX(-100%); } .see:active { background: light-dark(#53524e, #242425); }
+  .slot { left: 100vw; z-index: 1; visibility: hidden; transition: transform var(--slide) var(--door), visibility 0s var(--slide); } [data-see] > .slot { transform: translateX(-100vw); z-index: 10; visibility: visible; transition: transform var(--slide) var(--door); }
+  .esc[data-see] > .door { transform: translateX(-101%); visibility: hidden; transition: transform var(--slide) var(--door), visibility 0s var(--slide); } [data-hush] > .see { transform: translateY(calc(var(--lm) + var(--lo) + var(--lg) + 4px)); }
+}
+@media (max-width: 899px) and (max-height: 480px) { .slot { left: 50vw; } [data-see] > .slot { transform: translateX(-50vw); } [data-hush] > :is(.moods, .modes, .see, .go) { transform: translateX(50vw); } }
+@media (min-width: 900px) { .eye { display: none; } .slot { pointer-events: none; } }
+
 /* one screen slides over the other when the light changes (Sleep is dark) */
 ::view-transition-old(root) { animation: none; mix-blend-mode: normal; } ::view-transition-new(root) { animation: shut var(--slide) var(--door) both; mix-blend-mode: normal; } @keyframes shut { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
 
@@ -87,17 +102,17 @@ body { overflow: hidden; }
 @media (max-width: 379px) { .make .ask { gap: 8px; padding: 0 8px; font-size: 15px; } .make header > b { padding-inline: 10px; font-size: 18px; } } @media (max-width: 339px) { .make .ask { font-size: 14px; } .make .ask .sign { display: none; } }
 /* less height: first the letters, then what only explains */
 @media (max-width: 899px) and (max-height: 700px) {
-  .esc { --lh: 48px; --lm: 92px; --lo: 46px; --lg: 64px; --foot: 202px; } .door, .breath { --tt: 64px; } .title .plate { padding-top: 7px; } .title h1 { font-size: 30px; } .title h1.ask { font-size: 26px; } .title small { margin: 0; } .esc .go { font-size: 25px; }
+  .esc { --lh: 48px; --lm: 46px; --lo: 46px; --lg: 64px; --foot: 157px; } .door, .breath { --tt: 64px; } .title .plate { padding-top: 7px; } .title h1 { font-size: 30px; } .title h1.ask { font-size: 26px; } .title small { margin: 0; } .esc .go { font-size: 25px; }
   .side .body h2 { padding: 7px 16px; } .line { min-height: 62px; padding-top: 5px; } .line::before { bottom: 17px; } .line::after { bottom: 16px; } .knob { bottom: 9px; } .esc .next { min-height: 44px; } .esc .set > button { min-height: 46px; } .see span { height: 72px; font-size: 25px; }
 }
-@media (max-width: 899px) and (max-height: 590px) { .esc { --lh: 45px; --lo: 45px; --lg: 56px; --foot: 193px; } .door, .breath { --tt: 44px; } .title .plate { padding-top: 5px; } .title h1.ask { font-size: 20px; line-height: 1; } .title .plate:has(.ask) { padding-top: 0; display: grid; align-content: center; } .title small, .side .body h2 { display: none; } .need b { font-size: 21px; } .need small { font-size: 13px; line-height: 1.2; } .esc .need { padding-block: 2px; } .lanes6 { min-height: 264px; } .line { min-height: 56px; } }
+@media (max-width: 899px) and (max-height: 590px) { .esc { --lh: 45px; --lm: 45px; --lo: 45px; --lg: 56px; --foot: 147px; } .door, .breath { --tt: 44px; } .title .plate { padding-top: 5px; } .title h1.ask { font-size: 20px; line-height: 1; } .title .plate:has(.ask) { padding-top: 0; display: grid; align-content: center; } .title small, .side .body h2 { display: none; } .need b { font-size: 21px; } .need small { font-size: 13px; line-height: 1.2; } .esc .need { padding-block: 2px; } .lanes6 { min-height: 264px; } .line { min-height: 56px; } }
 /* a phone on its side: the door left, the controls right */
-@media (max-width: 899px) and (max-height: 480px) { .esc { --e: 45px; --line: calc(50vw - 45px); --foot: 0px; --lm: 1fr; --lo: 1fr; --lg: 72px; grid-template: "head head head" var(--lh) "door see moods" minmax(0, 1.8fr) "door see modes" minmax(0, 1fr) "door see go" var(--lg) / calc(50vw - 45px) 45px 50vw; } .moods, .modes, .esc .go { border-left: 1px solid var(--rule); } [data-hush] > :is(.moods, .modes, .go) { transform: translateX(101%); } .side.sounds, .side.settings { grid-column: 3; grid-row: 2 / 4; } }
+@media (max-width: 899px) and (max-height: 480px) { .esc { --e: 45px; --line: 50vw; --foot: 0px; --lg: 72px; grid-template: "head head head" var(--lh) "door moods moods" minmax(0, 1fr) "door modes modes" minmax(0, 1fr) "door see go" var(--lg) / 50vw var(--lg) minmax(0, 1fr); } .moods, .modes, .esc .go { border-left: 1px solid var(--rule); } [data-hush] > :is(.moods, .modes, .go) { transform: translateX(101%); } .side.sounds, .side.settings { grid-column: 2 / 4; grid-row: 2 / 4; } .esc .see { border-left: 1px solid var(--rule); } [data-hush] > .see { transform: translateX(50vw); } }
 
 @media (min-width: 900px) {
   .esc { --lh: 64px; --lg: 80px; --left: 233px; --e: 80px; --side: 340px; --right: 340px; --line: calc((100vw - var(--left) - var(--side)) * .66667); --foot: 80px; grid-template: "head head head head" var(--lh) "moods door see side" minmax(0, 1fr) "moods modes modes go" var(--lg) / var(--left) var(--line) minmax(0, 1fr) var(--side); }
   .esc header { grid-template-columns: 112px 121px minmax(0, 1fr) 80px; } .to-sounds { display: none; } .room { display: block; }
-  .moods { grid-template: repeat(6, minmax(0, 1fr)) calc(var(--lg) - 1px) / 1fr; border-top: 0; border-right: 1px solid var(--rule); background: var(--rule); } .moods::after { content: ""; background: var(--ground); } .esc .moods .cell { text-align: left; padding: 0 24px; font-weight: 300; font-size: 30px; letter-spacing: -.04em; } .moods small { display: block; font: 400 14px/1.4 "DM Sans", sans-serif; letter-spacing: 0; } .cell::after { height: 4px; } .moods .cell::after { top: 0; right: auto; bottom: 0; width: 4px; height: auto; translate: -4px 0; } .moods .cell[aria-checked="true"]::after { translate: 0 0; }
+  .moods { display: grid; overflow: hidden; grid-template: repeat(6, minmax(0, 1fr)) calc(var(--lg) - 1px) / 1fr; border-top: 0; border-right: 1px solid var(--rule); background: var(--rule); } .moods::after { content: ""; background: var(--ground); } .esc .moods .cell { text-align: left; padding: 0 24px; font-weight: 300; font-size: 30px; letter-spacing: -.04em; } .moods small { display: block; font: 400 14px/1.4 "DM Sans", sans-serif; letter-spacing: 0; } .cell::after { height: 4px; } .moods .cell::after { top: 0; right: auto; bottom: 0; width: 4px; height: auto; translate: -4px 0; } .moods .cell[aria-checked="true"]::after { translate: 0 0; }
   .modes .cell { font-size: 20px; background: var(--field); } .door, .breath { --tt: 96px; --free: 64px; } .title .plate { padding: 16px 24px 0; } .title h1 { font-size: 44px; } .title h1.ask { font-size: 38px; } .title small { font-size: 14px; } .tone.ding { font-size: 38px; } .said { font-size: 56px; } .left { font-size: 17px; }
   .needs { grid-template-columns: 1fr 1fr; } .esc .need { padding: 24px; align-content: end; } .need:nth-child(odd) { border-right: 1px solid var(--rule); } .need b { font-size: 40px; } .need small { font-size: 16px; margin-top: 8px; } .need em { font-size: 14px; grid-area: 1 / 1; padding-bottom: 12px; } .need b { grid-area: 2 / 1 / 3 / 3; }
   .see span { writing-mode: horizontal-tb; height: 72px; font-size: 32px; }

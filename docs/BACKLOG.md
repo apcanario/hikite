@@ -31,12 +31,12 @@ Minutes: 3
 
 ### 110-escape-in-hikite-yes-or-no-to-the-drawing · escape in hikite: yes or no to the drawing (S · needs Pedro)
 
-He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
+He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
 
 #### For Pedro
 Device: phone or computer.
 App: GitHub, the pull request of HK-45.
-Button: none, look at the pictures. The page can be pressed: design/tries/escape/escape-one-file.html.
+Button: none, look at the pictures and the five short films (film-tide.mp4 and the others, in design/tries/escape/pictures/). The page can be pressed: design/tries/escape/escape-one-file.html.
 Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the planner.
 You see: the look moves to design/approved/, and item 111 can begin.
 Minutes: 5
@@ -165,7 +165,7 @@ The cause, shown on 4d9c011: in some loads (2 of 60) `front/example/` slides its
 
 After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine.
 
-- The cost of the scenes is not measured on a real phone. In a browser without a graphics card, at twice the pixels, Rings and Ink took 24 ms a picture at 390 px, and Rings 80 ms at 1440 px. With the processor slowed four times, at 390 px: Tide 63 ms, Rings 125, Light 19, Wind 30, Ink 123, Drift 3. esc allows 12 ms at half the pixels: measure first, then draw fewer marks or fewer pixels.
+- The cost of the scenes is not measured on a real phone. With the processor slowed four times, at 390 px and twice the pixels, a picture takes 30 to 40 ms; the table is in design/tries/escape/README.md. esc allows 12 ms at half the pixels: measure on a phone first. A wide screen is item 112.
 - Seen on a real phone, Safari and a screen reader.
 - First the lines MISSING of that table, in armory; then the lines SLOT, in esc; then the theme.
 
@@ -292,6 +292,10 @@ Minutes: 2
 ### 105-a-half-filled-pdf-form-ask-before-the-page-is-le · A half-filled PDF form: ask before the page is left (S)
 
 Found in HK-09. The bar gives more ways out of the page: the search and the recent files. `editor/fill-pdf/` has no question before that, and what was written is gone. Partly older: the first bar had links too.
+
+### 112-the-scenes-of-escape-on-a-wide-screen-fewer-pixe · the scenes of escape on a wide screen: fewer pixels or a second thread (S · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
+
+A scene fills four times the pixels on a desktop: about 100 to 150 ms a picture with the processor slowed four times, so 25 to 37 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/escape/README.md.
 
 ### 143-living-pictures-in-the-apps · Living pictures in the apps
 

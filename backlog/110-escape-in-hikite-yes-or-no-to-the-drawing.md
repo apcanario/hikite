@@ -14,12 +14,12 @@ claim:
 
 # escape in hikite: yes or no to the drawing
 
-He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
+He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
 
 ## For Pedro
 Device: phone or computer.
 App: GitHub, the pull request of HK-45.
-Button: none, look at the pictures. The page can be pressed: design/tries/escape/escape-one-file.html.
+Button: none, look at the pictures and the five short films (film-tide.mp4 and the others, in design/tries/escape/pictures/). The page can be pressed: design/tries/escape/escape-one-file.html.
 Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the planner.
 You see: the look moves to design/approved/, and item 111 can begin.
 Minutes: 5
