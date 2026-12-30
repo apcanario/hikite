@@ -5,7 +5,7 @@ import '../../lib/field.js';
 import '../../lib/progress.js';
 import { mount, sync } from '../../lib/core.js';
 import { sizeOf } from '../../lib/file-preview.js';
-import { arrived, failed, went } from '../../lib/upload.js';
+import { arrived, failed, went, type UploadItem } from '../../lib/upload.js';
 import { remember } from '../../kit/last.ts';
 import { bar, toolsOf } from '../../kit/bar.ts';
 import { keep, offline } from '../../kit/offline.ts';
@@ -18,7 +18,7 @@ import { about, base, count, END, GOALS, NAME, PPTX, REFUSED, type Goal } from '
 import type { Answer, Ask, Must } from './work.ts';
 
 type Now = 'start' | 'reading' | 'ready' | 'unread' | 'working' | 'result';
-interface Item { file: File; row: HTMLElement }
+interface Item extends UploadItem { file: File; row: HTMLElement }
 const at = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const content = at('content'), tool = at('tool'), stage = at('stage'), file = at<HTMLInputElement>('file'), picker = at<HTMLInputElement>('pick'), live = at('live'), leaf = at('leaf'), become = at('become'), main = at<HTMLButtonElement>('main'), more = at('more'), stop = at('stop'), way = at('way'), said = way.querySelector<HTMLElement>('[data-el="said"]')!;
 const rows = tool.querySelector<HTMLElement>('[data-el="rows"]')!, size = tool.querySelector<HTMLElement>('[data-el="size"]')!;
@@ -186,7 +186,7 @@ function walk(goal: number, end?: () => void): void {
   const tick = (t: number) => {
     const part = time ? Math.min(1, Math.max(0, (t - start) / time)) : 1;
     shown = from + (goal - from) * (1 - (1 - part) ** 3);
-    if (!went(mine, shown)) return;
+    if (!went(mine!, shown)) return;
     tool.toggleAttribute('data-late', shown > .6);
     if (part < 1) frame = requestAnimationFrame(tick); else end?.();
   };
@@ -197,7 +197,7 @@ const WHY = {
   slow: 'This presentation does not open in two minutes, so hikite stopped. Make it smaller in the program that made it.', large: REFUSED.large,
   failed: 'hikite cannot write this presentation as this type. Choose another one.', wrong: 'The new file was not right when it was opened again: a word or a picture was not there. So it is not kept. Choose another type.',
 };
-function back(why: string): void { clearTimeout(limit); stopWalk(); off.abort(); off = new AbortController(); failed(item, why); go('ready'); way.removeAttribute('data-off'); }
+function back(why: string): void { clearTimeout(limit); stopWalk(); off.abort(); off = new AbortController(); failed(item!, why); go('ready'); way.removeAttribute('data-off'); }
 /** Stop ends the worker, and with it the document that it keeps: the file is read again, which takes a moment. */
 function stopWork(): void { const next = item; if (!next) return; rest(); back('Stopped. The original is not changed.'); again = true; }
 let again = false;
@@ -209,7 +209,7 @@ function start(): void {
   stopWalk(); shown = 0; free = performance.now() + (still.matches ? 0 : TIME / 2);
   way.removeAttribute('data-is');
   at('making').textContent = `Making ${name}. Then it is opened once, to check it. The PPTX stays as it is.`;
-  went(item, 0);
+  went(item!, 0);
   go('working');
   const no = (why: string) => { if (mine === turn && content.dataset.now === 'working') back(`${why} The original is not changed.`); };
   clearTimeout(limit);
@@ -230,7 +230,7 @@ function start(): void {
     walk(1, () => {
       if (!facts) return;
       const type = made.type, end = type === 'application/zip' ? 'zip' : END[goal];
-      void result.show({ file: new File([made], `${base(from.name)}.${end}`, { type }), was: new Blob([from], { type: PPTX }), size: is.pages ? `${count(is.pages)} ${is.pages === 1 ? 'page' : 'pages'}` : `${count(facts.words)} words`, lost: about(facts, goal).lost, seen: false }).then(is => { if (is) { arrived(item); go('result'); } });
+      void result.show({ file: new File([made], `${base(from.name)}.${end}`, { type }), was: new Blob([from], { type: PPTX }), size: is.pages ? `${count(is.pages)} ${is.pages === 1 ? 'page' : 'pages'}` : `${count(facts.words)} words`, lost: about(facts, goal).lost, seen: false }).then(is => { if (is) { arrived(item!); go('result'); } });
     });
   }
 }
