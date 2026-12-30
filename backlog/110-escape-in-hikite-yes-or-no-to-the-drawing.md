@@ -14,7 +14,7 @@ claim:
 
 # escape in hikite: yes or no to the drawing
 
-He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
+He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. On a phone the moods stand in one row, the handpan has the whole width with the scene faintly behind it, and See is a black square beside Start; each mood has its own colours. He said of the scenes "the visualizers are perfect!" and of the colours "look absolutely gorgeous". The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
 
 ## For Pedro
 Device: phone or computer.

@@ -31,7 +31,7 @@ Minutes: 3
 
 ### 110-escape-in-hikite-yes-or-no-to-the-drawing · escape in hikite: yes or no to the drawing (S · needs Pedro)
 
-He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
+He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. On a phone the moods stand in one row, the handpan has the whole width with the scene faintly behind it, and See is a black square beside Start; each mood has its own colours. He said of the scenes "the visualizers are perfect!" and of the colours "look absolutely gorgeous". The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
 
 #### For Pedro
 Device: phone or computer.
@@ -179,7 +179,7 @@ HK-47 could not open them: the museums are closed to the cloud machine. A sessio
 
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
-With the CPU slowed four times and no graphics card one frame of the wave takes about 110 ms, of the whirl 90, of the aurora 75, and 30 pictures a second allow 33 (all numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (`sheet` in design/tries/escape/scenes.js, HK-45) and cost a fraction there. Give both sets one drawer of lines.
+With the CPU slowed four times and no graphics card one frame of the wave takes 107 to 130 ms, of the whirl 90, of the aurora 75, and 30 pictures a second allow 33 (all numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (`sheet` in design/tries/escape/scenes.js, HK-45) and cost a fraction there. Give both sets one drawer of lines.
 
 ## Inbox
 
@@ -317,6 +317,10 @@ Found in HK-09. The bar gives more ways out of the page: the search and the rece
 ### 112-the-scenes-of-escape-on-a-wide-screen-fewer-pixe · the scenes of escape on a wide screen: fewer pixels or a second thread (S · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
 
 A scene fills four times the pixels on a desktop: about 100 to 150 ms a picture with the processor slowed four times, so 25 to 37 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/escape/README.md.
+
+### 130-the-front-check-says-1-0-1-for-a-chosen-line-of · The front check says 1.0:1 for a chosen line of pick-in-levels (S)
+
+Found in HK-46, and it is on main before that row too: the option "Rua do Almada" (on) has the contrast 1.0:1, in the light, the dark or both. One run of all parts gave no fault, so it hangs on the moment when the check looks. Not known yet: is the line unreadable for a person for a moment, or does the check look too early? No page of hikite uses the part.
 
 ### 143-living-pictures-in-the-apps · Living pictures in the apps
 

@@ -71,7 +71,7 @@ function render() {
   for (const b of document.querySelectorAll('[data-n]')) say(b, 'aria-label', spoken(+b.dataset.n < 0 ? m.low : m.notes[b.dataset.n]));
   for (const b of document.querySelectorAll('[data-pick]')) { const on = String(S[b.dataset.pick]) === b.value; say(b, 'aria-checked', on); say(b, 'tabindex', on ? 0 : -1); }
   for (const b of document.querySelectorAll('[data-amb]')) { const on = S.amb.has(b.dataset.amb); say(b, 'aria-pressed', on); say(b.querySelector('.pull'), 'data-way', on ? 'left' : 'right'); } // the way it slides next
-  say($('.slot'), 'data-way', S.hush || S.see && !wide.matches ? 'right' : 'left'); $('.slot').inert = wide.matches || !S.see;
+  say($('.slot'), 'data-way', S.hush || S.see && !wide.matches ? 'right' : 'left'); $('.slot').inert = wide.matches || !S.see || !!S.side;
   for (const s of document.querySelectorAll('.set')) s.querySelector('output').textContent = SETS.find(x => x[0] === s.dataset.set)[2][S[s.dataset.set]];
   for (const l of document.querySelectorAll('.line')) { const k = l.dataset.of, w = words[k](S[k]); l.style.setProperty('--at', S[k]); plate(l.querySelector('.now'), w, 'bottom'); say(l.querySelector('input'), 'aria-valuetext', w); }
   say($('.see'), 'aria-pressed', S.see); say($('.see'), 'aria-label', S.see && !wide.matches ? 'Back to the handpan' : 'See'); say($('.go'), 'aria-label', S.playing ? 'Pause' : 'Start'); for (const b of document.querySelectorAll('[data-open]')) say(b, 'aria-expanded', S.side === b.dataset.open); $('.wake').hidden = !S.hush;
