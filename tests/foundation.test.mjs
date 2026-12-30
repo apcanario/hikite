@@ -1,10 +1,11 @@
 // The promise of this repo: a new tool changes no old one. The sample tools are made here and never published.
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, expect, test } from 'vitest';
 import { faults, find } from '../kit/tools.mjs';
+import { names, themed } from '../tools/apps.mjs';
 import { buildTools } from '../tools/site.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
@@ -84,9 +85,48 @@ test('a tool imports from itself, kit/ and lib/ only', () => {
   for (const t of find(root).filter(t => t.part !== 'create')) expect(leaks(root, join(root, t.part, t.id))).toEqual([]);
 });
 
-test('each folder of a part is a tool, and create/ holds addresses and no code', () => {
-  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['esc', 'fnt', 'groovebox', 'rdr', 'rstr', 'vdo'].map(repo => `https://apcanario.github.io/${repo}/`));
+test('each folder of a part is a tool, and create/ holds addresses, and code only as the theme of an app', () => {
+  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['escape/', ...['fnt', 'groovebox', 'rdr', 'rstr', 'vdo'].map(repo => `https://apcanario.github.io/${repo}/`)].sort());
   // from the root of an address of its own, https://hikite.org/, a way beside the site leads nowhere
   for (const [address, wrong] of [['../esc/', 1], ['esc/', 1], ['https://hikite.org/esc/', 1], ['https://apcanario.github.io/esc', 1], ['https://apcanario.github.io/esc/', 0]]) expect(faults({ id: 'x', name: 'x', does: 'x', words: ['x'], address }, 'create', 'x'), address).toHaveLength(wrong);
-  for (const f of files(join(root, 'create'))) expect(f).toMatch(/(tool\.json|README\.md)$/);
+  // an app with a theme (tools/apps.mjs) has the theme beside its address and nothing of the app itself; it takes only from its folder, kit/ and lib/
+  const all = themed(root).map(a => join(root, 'create', a.id));
+  expect(all.map(d => relative(join(root, 'create'), d))).toEqual(['escape']);
+  for (const f of files(join(root, 'create'))) expect(f).toMatch(all.some(d => f.startsWith(d + '/')) ? /(\.ts|\.js|\.page\.mjs|style\.css|tool\.json|README\.md)$/ : /(tool\.json|README\.md)$/);
+  for (const d of all) expect(leaks(root, d)).toEqual([]);
 });
+
+test('an app with a theme is on the site only when its tool.json says open', () => {
+  const dir = join(box, 'create', 'later'), say = more => writeFileSync(join(dir, 'tool.json'), JSON.stringify({ id: 'later', name: 'later', does: 'waits', words: ['later'], address: 'https://apcanario.github.io/far/', ...more }));
+  mkdirSync(dir, { recursive: true });
+  try {
+    say({ open: false }); expect(() => find(box)).toThrow(/create\/later: open, but it has no theme\.ts/);
+    writeFileSync(join(dir, 'theme.ts'), 'export default {};\n');
+    expect([find(box).find(t => t.id === 'later').address, themed(box)]).toEqual(['https://apcanario.github.io/far/', [{ id: 'later', name: 'later', does: 'waits', open: false, repo: 'far' }]]);
+    say({ open: true }); expect(find(box).find(t => t.id === 'later').address).toBe('later/');
+    say({ open: 'yes' }); expect(() => find(box)).toThrow(/open: true or false/);
+  } finally { rmSync(join(box, 'create'), { recursive: true, force: true }); }
+});
+
+test('the look of hikite as names for an app with no armory: each colour once, light and dark', () => {
+  const css = names(readFileSync(join(root, 'front/design/tokens.css'), 'utf8'));
+  expect(css).toMatch(/--big: light-dark\(#efeeeb, #000000\);/);
+  expect(css).toMatch(/--letter: #161614;/);
+  expect(css).not.toMatch(/:host|\/\*/);
+});
+
+test('the real build puts escape on the site, not to be listed, with the way back', async () => {
+  const one = join(box, 'opened'), dir = join(one, 'create', 'escape');
+  for (const d of ['create/escape', 'kit/scenes', 'kit/offline.ts']) cpSync(join(root, d), join(one, d), { recursive: true });
+  await buildTools(one, join(one, 'out'));
+  const page = readFileSync(join(one, 'out/escape/index.html'), 'utf8');
+  expect(page).toMatch(/<title>escape<\/title>/); expect(page).toMatch(/name="robots" content="noindex"/); expect(page).toMatch(/name="tdm-reservation"/); expect(page).not.toMatch(/ks esc/);
+  expect(page).toMatch(/<link rel="icon" href="data:image\/svg\+xml,/); expect(page).toContain('<meta name="description" content="Sound and moving pictures to calm down with">');
+  // each file that the shell asks for is there, with no hidden one, and a recording is known by its bytes: a changed one has another name for the shell
+  const sw = readFileSync(join(one, 'out/escape/sw.js'), 'utf8'), kept = JSON.parse(/const FILES = (.*);/.exec(sw)[1]), late = Object.values(JSON.parse(/const ENGINES = (.*);/.exec(sw)[1])).flat();
+  expect(late).toHaveLength(5);
+  for (const f of late) { const [path, hash] = f.split('?h='); expect(createHash('sha256').update(readFileSync(join(one, 'out/escape', path))).digest('hex').slice(0, 12), f).toBe(hash); }
+  expect(kept.filter(f => /\/\.|\.mp3/.test(f.slice(1)))).toEqual([]);
+  expect(readFileSync(join(one, 'out/escape/front/theme.js'), 'utf8')).toContain('../create.html');
+  expect(JSON.parse(readFileSync(join(one, 'out/tools.json'), 'utf8')).map(t => t.address)).toEqual(['escape/']);
+}, 20000);

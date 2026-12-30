@@ -25,23 +25,21 @@ Paste: "Change pages.yml as item 101 says. I put the label guard-change on it."
 You see: a pull request that changes that one line.
 Minutes: 3
 
-### 110-escape-in-hikite-yes-or-no-to-the-drawing · escape in hikite: yes or no to the drawing (S · needs Pedro)
-
-He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. On a phone the moods stand in one row, the handpan has the whole width with the scene faintly behind it, and See is a black square beside Start; each mood has its own colours. He said of the scenes "the visualizers are perfect!" and of the colours "look absolutely gorgeous". The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
-
-On 30 December 2026 he said of the five living pictures: "All of the living pictures go into escape and eventually into video too, they're gorgeous." They stand in the drawing since HK-49, in "scene" of the settings, beside the six. What waits for his yes is the rest: the door, the handpan, the places of the functions.
-
-#### For Pedro
-Device: phone or computer.
-App: GitHub, the pull request of HK-45.
-Button: none, look at the pictures and the five short films (film-tide.mp4 and the others, in design/tries/escape/pictures/). The page can be pressed: design/tries/escape/escape-one-file.html.
-Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the planner.
-You see: the look moves to design/approved/, and item 111 can begin.
-Minutes: 5
-
 ### 210-7z-and-rar-open-them · 7z and RAR: open them (M · waits for Pedro: the licence (LGPL and the unRAR rule))
 
 Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR rule, and only MIT, BSD or Apache may come in now. RAR to ZIP was right in 40 of 40 samples. The converter shows both as later. Never make a RAR.
+
+### 301-the-page-about-privacy-the-settings-of-escape · The page about privacy: the settings of escape (S · needs Pedro)
+
+escape stands in hikite since HK-42.5, and its page leads to the page about privacy of hikite. That page lists what the browser keeps: the copy of a file, the names of the last twelve files, the pages. escape keeps its settings too (colour, scene, haptics and the like), on the device alone. The promise is true as it is; the list is not whole.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps your settings of escape.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
 
 ## Ready
 
@@ -140,17 +138,9 @@ Paste: "Put the gate of hikite on more machines, as item 103 says. I put the lab
 You see: a pull request with these lines, and its check in under 5 minutes.
 Minutes: 3
 
-### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
-
-After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine. The eleven scenes stand in one folder with one small interface, design/tries/scenes/, and go over as they are.
-
-- The cost of the scenes is not measured on a real phone. The table with the processor slowed four times is in design/tries/scenes/README.md: nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it. esc allows 12 ms at half the pixels: measure on a phone first. A wide screen is item 112.
-- Seen on a real phone, Safari and a screen reader.
-- First the lines MISSING of that table, in armory; then the lines SLOT, in esc; then the theme.
-
 ### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
 
-HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced. The drawing is `wave` in design/tries/scenes/five.js; escape shows it too.
+HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced. The drawing is `wave` in kit/scenes/five.js; escape shows it too.
 
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
@@ -327,7 +317,7 @@ Found in HK-46, and it is on main before that row too: the option "Rua do Almada
 
 ### 143-living-pictures-in-the-apps · Living pictures in the apps
 
-Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder design/tries/scenes/ as it is.
+Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder kit/scenes/ as it is.
 
 Left, a proposal of HK-47 and on his word only: one still in the empty state of a tool, in the colour of its section; a ground in poster. Not in the homes. And a question for him, when video or poster offers them: the palettes stone, indigo and dusk (design/tries/living-pictures/colour.css), which he has not named.
 
@@ -530,7 +520,19 @@ Found in the review and the repairs of HK-15. kit/pdf-write.ts and pdfmake: the 
 
 HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB of memory for 1,000 letters. The other tools on kit/pdf-write.ts have no such limit, and their time limit was not looked at.
 
-### 301-the-switch-between-simple-and-advanced-is-easier · Research: how to make the switch between simple and advanced easier to see
+### 291-a-merge-in-esc-comes-to-hikite-by-itself · A merge in esc comes to hikite by itself (S)
+
+Pedro, 29 December 2026: "I update the app and both the standalone and hikite get the ui updated". The step is one line today, node tools/apps.mjs --take esc, and somebody must run it. A workflow of this repo runs it each hour or on a word from esc. HK-42.5 may not change .github.
+
+### 292-what-escape-costs-on-a-real-phone · What escape costs on a real phone (S)
+
+From item 111. On a phone the scene is drawn for the whole window behind the handpan while it plays. With the processor slowed four times nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it (design/tries/scenes/README.md). Also not seen: Safari, Firefox and a screen reader.
+
+### 293-take-the-armory-of-toolkit-237-into-hikite · Take the armory of toolkit 237 into hikite (S)
+
+Tried in HK-42.5 on 30 December 2026, at 7b402bd: lib/ comes in, the types hold, and the sheet of each of the 14 tools is written again (about 6,200 lines, each sheet larger; that of the home 114 kB). escape takes nothing from lib/ of hikite, so it is not in that row. The page tests were not run with it.
+
+### 302-the-switch-between-simple-and-advanced-is-easier · Research: how to make the switch between simple and advanced easier to see
 
 Pedro, 30 December 2026: "One thing to think about later is how to make the advanced/simple toggle more evident, but I can't think of something now and it isn't urgent without adding more complexity to the screens". In the drawing of poster it stands in the menu (`design/tries/apps/`). Not urgent, and it may not add to the screens.
 
@@ -547,6 +549,18 @@ The conductor passed on Pedro's answer of 30 December 2026: "Take the sentence o
 The words stand in `src/privacy.html` and in `tests/privacy.test.mjs`. The page promises a new date for a new text.
 
 DM-3 (30 December 2026): the sentence is out of the page and of its test, no other word changed, and the page has the date 30 December 2026. Pedro's answer came to this row by the conductor, from the chat of the planner (12:13 UTC): "Take the sentence out".
+
+### 290-escape-in-hikite-yes-or-no-to-the-built-app · escape in hikite: yes or no to the built app (S · closed 2026-12-30)
+
+HK-42.5 built it; nobody sees it on the site. After his yes: open true in create/escape/tool.json, the pin of esc at its main, and the offline shell for the page (it has none yet).
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of HK-42.5.
+Button: none, look at the pictures: left the drawing, right the built app.
+Paste: "Yes to the built escape", or what is wrong, in the conversation of the planner.
+You see: escape opens inside hikite, and esc stays at its own address.
+Minutes: 5
 
 ### 251-hikiteos-letters-alone-at-200-percent-cut-the-na · hikiteOS: letters alone at 200 percent cut the name converter on a desk (S · closed 2026-12-30)
 
@@ -578,6 +592,28 @@ The pin of toolkit is cfc5a88. On `info.html` with all licences open the rule ta
 Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. The drawings themselves stand in design/tries/scenes/ since HK-49.
 
 **Pedro said yes to all five** on 30 December 2026, 00:54 UTC: "All of the living pictures go into escape and eventually into video too, they're gorgeous." In escape they take the colours of the mood or of its palette. The three palettes of the page he did not name one by one: that question stands in 143. The pictures of the yes stand in design/tries/scenes/pictures/; the look moves to design/approved/ with the drawing of escape (110). What was taken from where and where they could stand: its README.
+
+### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing · closed 2026-12-30)
+
+After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine. The eleven scenes stand in one folder with one small interface, design/tries/scenes/, and go over as they are.
+
+- The cost of the scenes is not measured on a real phone. The table with the processor slowed four times is in design/tries/scenes/README.md: nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it. esc allows 12 ms at half the pixels: measure on a phone first. A wide screen is item 112.
+- Seen on a real phone, Safari and a screen reader.
+- First the lines MISSING of that table, in armory; then the lines SLOT, in esc; then the theme.
+
+### 110-escape-in-hikite-yes-or-no-to-the-drawing · escape in hikite: yes or no to the drawing (S · closed 2026-12-30)
+
+He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. On a phone the moods stand in one row, the handpan has the whole width with the scene faintly behind it, and See is a black square beside Start; each mood has its own colours. He said of the scenes "the visualizers are perfect!" and of the colours "look absolutely gorgeous". The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
+
+On 30 December 2026 he said of the five living pictures: "All of the living pictures go into escape and eventually into video too, they're gorgeous." They stand in the drawing since HK-49, in "scene" of the settings, beside the six. What waits for his yes is the rest: the door, the handpan, the places of the functions.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of HK-45.
+Button: none, look at the pictures and the five short films (film-tide.mp4 and the others, in design/tries/escape/pictures/). The page can be pressed: design/tries/escape/escape-one-file.html.
+Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the planner.
+You see: the look moves to design/approved/, and item 111 can begin.
+Minutes: 5
 
 ### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S · closed 2026-12-30)
 

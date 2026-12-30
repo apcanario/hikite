@@ -88,7 +88,7 @@ The drawing runs the engine of vdo itself (`engines/vdo.js`), not changed. The s
 | Phosphor, 13 | Hoops, Hills, Ribbon, Sound bars, Star flight, Sign rain, Sphere, Galaxy, Knot, Tunnel, Smoke, Constellations, Swarm |
 | Brutalist, 10 | Slabs, Blocks, Letters, Rubble, Hall, Towers, Dominoes, Cut disc, Sound bars, Waves |
 | Liquid, 8 | Contour lines, Ink drops, Combed ink, Stream, Tunnel, Waves, Smoke, Cells |
-| Escape, 11, new | Tide, Rings, Light, Wind, Ink, Drift, Wave, Aurora, Sun, River, Whirl, from `../scenes/`, with no copy |
+| Escape, 11, new | Tide, Rings, Light, Wind, Ink, Drift, Wave, Aurora, Sun, River, Whirl, from `kit/scenes/`, with no copy |
 
 Pixel, a fifth theme, lies in the source of vdo and is switched off there. It stays so.
 

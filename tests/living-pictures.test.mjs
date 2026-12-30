@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EFFECTS, frame, NAMES } from '../design/tries/living-pictures/living.js';
-import { FIVE as PICTURES } from '../design/tries/scenes/five.js';
+import { FIVE as PICTURES } from '../kit/scenes/five.js';
 
 const read = f => readFileSync(new URL(`../design/tries/living-pictures/${f}`, import.meta.url), 'utf8');
 const bare = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
@@ -18,7 +18,7 @@ const draw = (id, C, o = {}, t = 40, size = { w: 390, h: 844 }) => { const p = p
 const shape = p => JSON.stringify(p.log.filter(([k]) => k !== 'fillStyle' && k !== 'strokeStyle'));
 
 describe('one place for a colour', () => {
-  it('no colour stands in a picture, in the player or in the page', () => { for (const f of ['../scenes/five.js', '../scenes/sheet.js', '../scenes/hand.js', '../scenes/index.js', 'living.js', 'page.js', 'page.css', 'index.html']) expect([f, bare(read(f)).replace(/^\/\/.*$/gm, '').replace(/href="[^"]*"/g, '').match(COLOUR)]).toEqual([f, null]); });
+  it('no colour stands in a picture, in the player or in the page', () => { for (const f of ['../../../kit/scenes/five.js', '../../../kit/scenes/sheet.js', '../../../kit/scenes/hand.js', '../../../kit/scenes/index.js', 'living.js', 'page.js', 'page.css', 'index.html']) expect([f, bare(read(f)).replace(/^\/\/.*$/gm, '').replace(/href="[^"]*"/g, '').match(COLOUR)]).toEqual([f, null]); });
   it('three palettes, and each gives all five names', () => {
     const rules = [...bare(read('colour.css')).matchAll(/\.lp\[data-palette="(\w+)"\] \{([^}]*)\}/g)];
     expect(rules.map(r => r[1])).toEqual(['stone', 'indigo', 'dusk']);

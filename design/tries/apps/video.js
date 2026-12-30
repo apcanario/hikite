@@ -1,7 +1,7 @@
-// video: vdo. Its 48 scenes are drawn by its own engine (engines/vdo.js), not changed. The eleven of escape come from ../scenes/, the one place where they are drawn.
+// video: vdo. Its 48 scenes are drawn by its own engine (engines/vdo.js), not changed. The eleven of escape come from kit/scenes/, the one place where they are drawn.
 import { el, face, make, making, panel, pick as choose, row, rule, shelf, sign, size, still } from './kit.js';
 import { dress, EFFECTS, Film, GROUNDS, palettesOf, pick, plainOf, start, THEMES } from './engines/vdo.js';
-import { NAMES, SCENES, STILL } from '../scenes/index.js';
+import { NAMES, SCENES, STILL } from '../../../kit/scenes/index.js';
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), css = c => `#${c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 // the colours of escape, as in ../escape/escape.js: three, the ground, the strong one
 const PAL = { lagoon: ['Lagoon', ['#2a7fd0', '#19b3b0', '#35c48e'], '#0b3558', '#6df0b8'], sunset: ['Sunset', ['#6a2c91', '#e8457a', '#ff9a4a'], '#34124a', '#ffb04a'], reef: ['Reef', ['#2f6fe0', '#27c4c9', '#f07fb0'], '#12305f', '#ff9e80'], aurora: ['Aurora', ['#1f9c8f', '#5ad17a', '#8a5fd6'], '#0c3b40', '#b796ff'], dusk: ['Dusk', ['#5a4fa6', '#9c5596', '#cc7866'], '#2a2552', '#f29a7e'], deep: ['Deep sea', ['#1b4a9c', '#1a68a6', '#14808e'], '#0a2247', '#3fc4d4'], forest: ['Forest', ['#2c7a56', '#3c955c', '#78a64c'], '#12382a', '#b5dc72'], sand: ['Sand', ['#b08254', '#c29c68', '#8aa886'], '#4a3524', '#a9cfa4'], night: ['Night', ['#3a4664', '#2f5260', '#39504a'], '#131a2b', '#8fa3cf'] };

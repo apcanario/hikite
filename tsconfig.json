@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["front", "src", "kit", "converter", "editor", "vite.config.ts"]
+  "include": ["front", "src", "kit", "converter", "editor", "create", "vite.config.ts"]
 }

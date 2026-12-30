@@ -1,5 +1,5 @@
 ---
-id: 301-the-switch-between-simple-and-advanced-is-easier
+id: 302-the-switch-between-simple-and-advanced-is-easier
 type: text
 size:
 state: inbox
