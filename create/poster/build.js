@@ -8,6 +8,8 @@ export const words = [
   [/^assets\/.*\.js$/, /(?<=href:\s*[`'"])privacy\.html/g, '../privacy.html'], // the page about privacy is that of hikite
   [/^assets\/.*\.js$/, 'https://fonts.googleapis.com', 'fonts/none'], // the reserve of rstr for a lost font file. Here the app says that the font is not there, and draws with another one
   [/^index\.html$/, /[ \t]*<link rel="(?:icon|apple-touch-icon)"[^>]*>\n?/g, ''], // the icon is that of hikite (tools/apps.mjs)
+  [/^index\.html$/, '<meta name="tdm-reservation" content="1" />', '<meta name="tdm-reservation" content="1">'], // written as on each page of hikite, which a test compares
+  [/^index\.html$/, '<div id="app"></div>', '<div id="app"></div>\n    <noscript><p>poster needs JavaScript. <a href="../privacy.html">Privacy policy</a></p></noscript>'], // the script draws the whole page, and the link to privacy with it
 ];
 /** Files of rstr with no use here. */
 export const out = ['privacy.html', 'icon.svg', 'favicon-48.png', 'apple-touch-icon.png'];

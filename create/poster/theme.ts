@@ -34,7 +34,7 @@ export default {
   bar: ['name', 'back', 'keep', 'kept', 'menu'], foot: ['export', 'shuffle'], menu: ['mode', 'kept', 'full', 'seed', 'fonts', 'privacy'],
   panel: { phone: 'names', desk: 'open' }, rowMax: 40, lanes: true, layer: 'door',
   icons: { ...signs, close: 'done', more: 'more', kept: 'kept', add: '+' },
-  words: { Finish: 'Look', Formats: 'Formats, any of them', Print: 'A3 Print' },
+  words: { Finish: 'Look', Formats: 'Formats, any of them', Print: 'A3 Print', Privacy: 'Privacy policy' },
   turn: slideOver,
   away: (door: HTMLElement) => { if (door.matches('.sheet')) slideAway(door); },
   start(app: { open(door: null): void }) {
@@ -42,6 +42,8 @@ export default {
     document.addEventListener('click', e => { layer = (e.target as Element).closest<HTMLElement>('[data-more]')?.dataset.more ?? layer; }, true); // before the app opens the door
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', edge); const fit = () => rooms($$('.lane > .run')); addEventListener('resize', fit); void document.fonts.ready.then(fit);
     keepUsed('fonts/gf/');
+    // the headline can have lines, and its field shows one: always a whole one
+    document.addEventListener('scroll', e => { const f = e.target as HTMLElement, to = f.matches?.('textarea.field') ? Math.round(f.scrollTop / f.clientHeight) * f.clientHeight : f.scrollTop; if (Math.abs(to - f.scrollTop) > 1) f.scrollTop = to; }, true);
   },
   drawn(now: Shown) {
     edge(); lines(now); called($$('[data-testid="close"], [data-testid="preview-close"]'), 'Done'); called($$('.sheet [data-testid="full"]'), 'Look at it in full'); called($$('[data-testid="back"]'), 'Undo');
