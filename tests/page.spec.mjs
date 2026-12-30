@@ -251,7 +251,7 @@ for (const group of inGroups(TOOLS)) for (const [screen, viewport] of Object.ent
     await start(); await button.click(); await box.getByRole('button', { name: 'Take flat off the list' }).click();
     expect(await page.evaluate(() => localStorage.getItem('hikite.last'))).not.toContain('flat');
     await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
-    await start(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/${part}\\.html$`));
+    await start(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/#${part}$`));
     const ask = page.getByRole('combobox', { name: 'What do you need?' });
     await start(); await ask.fill('typeface'); await page.getByRole('option').first().click(); await expect(page).toHaveURL(/\/fonts\/$/);
     await start(); await ask.fill('heic to jpeg'); await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG'); await ask.press('Enter'); await expect(page).toHaveURL(/\/pictures\/heic-to-jpg\/$/);

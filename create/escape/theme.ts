@@ -1,5 +1,5 @@
 // escape: the app esc with the theme of hikite. What a theme can say stands in engine/look.js of esc; the look is style.css beside this file. No sound, no breath and no setting is made here: those are of the app, and stand once.
-import { keyOf } from '../../kit/back.ts';
+import { wayBack } from '../../kit/app/signs.ts';
 import { keep, offline } from '../../kit/offline.ts';
 import { LANES } from './lanes.js';
 import { MORE, drawings, lookOf, plain, strip, type Look, type Palette } from './scene.ts';
@@ -148,7 +148,7 @@ function start(given: App) {
 export default {
   key: 'hikite.escape', sounds: 'side', rows: true, cards: true, effects: false, play: ['Start', 'Pause'],
   slots: {
-    'bar-start': keyOf(sign(BACK), 'back key'),
+    'bar-start': wayBack(sign(BACK), 'back key'),
     'bar-end': '<button type="button" class="key to-sounds" aria-expanded="false">sounds</button>',
     play: `<span class="pause"><span>Pause</span>${sign('M8 4v16M16 4v16')}</span><span class="start"><span>Start</span>${sign('M7 4v16l13-8z')}</span>`,
     opening: `<button type="button" class="shut pull" data-way="left" aria-label="Back to the handpan">${sign(BACK)}</button>`,

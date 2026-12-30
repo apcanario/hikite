@@ -139,7 +139,7 @@ test('the fonts of poster: each face that the app can ask for is looked for', ()
 
 test('the real build puts escape on the site, open to search machines, with the way back', async () => {
   const one = join(box, 'opened'), dir = join(one, 'create', 'escape');
-  for (const d of ['create/escape', 'kit/scenes', 'kit/offline.ts', 'kit/back.ts']) cpSync(join(root, d), join(one, d), { recursive: true });
+  for (const d of ['create/escape', 'kit/scenes', 'kit/offline.ts', 'kit/app/signs.ts']) cpSync(join(root, d), join(one, d), { recursive: true });
   await buildTools(one, join(one, 'out'));
   const page = readFileSync(join(one, 'out/escape/index.html'), 'utf8');
   expect(page).toMatch(/<title>escape<\/title>/); expect(page).not.toMatch(/noindex/); expect(page).toMatch(/name="tdm-reservation"/); expect(page).not.toMatch(/ks esc/);
@@ -149,6 +149,6 @@ test('the real build puts escape on the site, open to search machines, with the 
   expect(late).toHaveLength(5);
   for (const f of late) { const [path, hash] = f.split('?h='); expect(createHash('sha256').update(readFileSync(join(one, 'out/escape', path))).digest('hex').slice(0, 12), f).toBe(hash); }
   expect(kept.filter(f => /\/\.|\.mp3/.test(f.slice(1)))).toEqual([]);
-  expect(readFileSync(join(one, 'out/escape/front/theme.js'), 'utf8')).toContain('../create.html');
+  expect(readFileSync(join(one, 'out/escape/front/theme.js'), 'utf8')).toContain('../#create');
   expect(JSON.parse(readFileSync(join(one, 'out/tools.json'), 'utf8')).map(t => t.address)).toEqual(['escape/']);
 }, 20000);

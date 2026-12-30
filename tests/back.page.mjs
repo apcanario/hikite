@@ -1,4 +1,4 @@
-// The way back of a tool: the key in its bar and the back of the browser end where the person came from, with the same door open and at the same place (kit/back.ts). tests/page.spec.mjs gives this file what all pages share.
+// The way back of a tool: the arrow in its bar leads always to hikiteOS with the door of its area open, from wherever a person came (kit/bar.mjs, kit/app/signs.ts). And the line under the bar of each app of create. tests/page.spec.mjs gives this file what all pages share.
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { search } from '../kit/shown.ts';
@@ -7,103 +7,100 @@ const TOOLS = JSON.parse(readFileSync('dist/tools.json', 'utf8')), ALL = TOOLS.f
 const SCREENS = { phone: { width: 390, height: 844 }, desk: { width: 1280, height: 800 } };
 
 export default ({ test, expect, serve, known, visit, inGroups }) => {
-  const key = page => page.locator('a[data-back]');
-  /** Where a person stands: the page, and in hikiteOS the open door, or the one that has the most room on a desktop. */
-  const stands = page => page.evaluate(() => ({ page: location.pathname, door: document.querySelector('.door:has([aria-expanded="true"], [aria-pressed="true"])')?.dataset.value }));
-  /** Opens a door of hikiteOS, and says no more when it is open already. */
-  const open = async (page, part) => { const name = page.locator(`.door[data-value="${part}"] [data-el="name"]`); if (!await name.evaluate(n => [n.ariaExpanded, n.ariaPressed].includes('true'))) await name.click(); await expect.poll(async () => (await stands(page)).door).toBe(part); };
+  const key = page => page.getByRole('link', { name: 'Back to hikiteOS', exact: true });
+  /** The open door of hikiteOS, or the one that has the most room on a desktop. */
+  const door = page => page.evaluate(() => { const all = [...document.querySelectorAll('.door')], open = all.filter(d => d.querySelector(':scope [aria-expanded="true"], :scope [aria-pressed="true"]')), wide = all.toSorted((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]; return [...open, wide].map(d => d?.dataset.value).join(' '); });
   /** Goes to a tool as a person does: by its line in what is open, or by the search when there is none. */
-  const go = async (page, tool, bySearch = false) => {
+  const go = async (page, tool) => {
     const line = page.locator(`main :is(.apps, [data-el="body"]:not([inert])) a[href="${tool.address}"]`).first();
-    if (!bySearch && await line.count()) await line.click();
+    if (await line.count()) await line.click();
     else { await page.getByRole('combobox', { name: 'What do you need?' }).fill([tool.name, ...tool.words].find(w => search(TOOLS, w).some(f => f.address === tool.address))); await page.locator(`#found [data-value="${tool.address}"]`).click(); }
-    await page.waitForURL(`**/${tool.address}`); await expect(key(page)).toBeVisible();
+    await page.waitForURL(`**/${tool.address}`);
   };
-  const back = async (page, url, press) => { await press(); await page.waitForURL(url); await expect(page.locator('main .row').first()).toBeAttached(); };
+  const back = async (page, home, part) => {
+    await key(page).click(); await page.waitForURL(`${home}#${part}`); await expect(page.locator('main .row').first()).toBeAttached();
+    expect(await door(page), 'the open door').toBe(`${part} ${part}`);
+  };
   const person = async (browser, viewport, more = {}) => { const context = await known(await browser.newContext({ viewport, reducedMotion: 'reduce', serviceWorkers: 'block', ...more })), page = await context.newPage(); page.setDefaultTimeout(15_000); return { context, page }; };
 
-  for (const [screen, viewport] of Object.entries(SCREENS)) for (const group of inGroups(ALL)) test(`the way back, ${screen}, ${group.map(t => t.id).join(', ')}: to hikiteOS with the same door, to the page of its group, and there too when it was opened by its address`, async ({ browser }) => {
-    const site = await serve('dist');
+  for (const [screen, viewport] of Object.entries(SCREENS)) for (const group of inGroups(ALL)) test(`the way back, ${screen}, ${group.map(t => t.id).join(', ')}: to hikiteOS with the door of the area open, from the home, from the page of the group and by the address`, async ({ browser }) => {
+    const site = await serve('dist'), home = `${site.origin}/`;
     // each tool on a device of its own, all of the group at the same time
     await Promise.all(group.map(async tool => {
-      const { context, page } = await person(browser, viewport), home = `${site.origin}/`, own = `${site.origin}/${tool.part}.html`;
+      const { context, page } = await person(browser, viewport);
       try {
-        await visit(page, home); await open(page, tool.part);
-        for (const press of [() => key(page).click(), () => page.goBack()]) {
-          await go(page, tool);
-          await expect(key(page)).toHaveAccessibleName('Back to hikiteOS'); await expect(key(page)).toHaveAttribute('href', `../#${tool.part}`);
-          await back(page, home, press);
-          await expect.poll(() => stands(page), tool.id).toEqual({ page: '/', door: tool.part });
-        }
-        await visit(page, own);
-        for (const press of [() => key(page).click(), () => page.goBack()]) {
-          await go(page, tool);
-          await expect(key(page)).toHaveAccessibleName(`Back to ${tool.part}`);
-          await back(page, own, press);
-        }
-        await page.goto(`${site.origin}/${tool.address}`);
-        await expect(key(page)).toHaveAccessibleName(`Back to ${tool.part}`);
-        await back(page, own, () => key(page).click());
+        for (const from of [home, `${home}${tool.part}.html`]) { await visit(page, from); await go(page, tool); await back(page, home, tool.part); }
+        await page.goto(home + tool.address); await back(page, home, tool.part);
       } catch (e) { e.message = `${tool.id}: ${e.message}`; throw e; }
       await context.close();
     }));
     site.close();
   });
 
-  test('the way back: the same place of the page, over a page between, over the page of a pair, in a new tab, and to no other site', async ({ browser }) => {
+  test('the way back from the page of a pair, from a home, and after another site; and the home stands with no slide', async ({ browser }) => {
     const site = await serve('dist'), home = `${site.origin}/`;
-    // another site: what it says of itself, in its address or behind the mark, is never where the key leads
-    const other = createServer((_, r) => r.setHeader('content-type', 'text/html').end(`<a href="${home}escape/#back=https://example.org/">hikite</a>`)); await new Promise(ok => other.listen(0, '127.0.0.1', ok));
-    const { context, page } = await person(browser, { width: 390, height: 420 });
+    // another site: what it puts behind the address is never where the arrow leads
+    const other = createServer((_, r) => r.setHeader('content-type', 'text/html').end(`<a href="${home}escape/?back=https://example.org/#back=https://example.org/">hikite</a>`)); await new Promise(ok => other.listen(0, '127.0.0.1', ok));
     try {
-      // the list of formats and the list of apps scroll in themselves
-      for (const [name, box, id] of [['converter.html', '.door:has([aria-expanded="true"]) > [data-el="body"]', 'join-pdf'], ['create.html', '.apps', 'fonts']]) {
-        await visit(page, home + name);
-        if (name === 'converter.html') await page.locator('.door [data-el="name"]').nth(2).click();
-        const list = page.locator(box), at = () => list.evaluate(e => Math.round(e.scrollTop)), door = (await stands(page)).door;
-        const down = await list.evaluate(e => { e.scrollTop = 60; return Math.round(e.scrollTop); }); expect(down, `${name} scrolls`).toBeGreaterThan(20);
-        for (const press of [() => key(page).click(), () => page.goBack()]) {
-          await go(page, ALL.find(t => t.id === id), true);
-          await back(page, home + name, press);
-          await expect.poll(at, `${name}: the same place`).toBe(down); expect((await stands(page)).door).toBe(door);
+      await Promise.all(Object.entries(SCREENS).map(async ([screen, viewport]) => {
+        const { context, page } = await person(browser, viewport, { reducedMotion: 'no-preference' });
+        // each slide of a door that shows: one that is ended before the first picture is none
+        await context.addInitScript(() => { window.slides = []; const look = () => { for (const a of document.getAnimations()) if (a instanceof CSSTransition && a.effect.target.closest('#doors')) window.slides.push(a.transitionProperty); requestAnimationFrame(look); }; requestAnimationFrame(look); });
+        await page.goto(`http://127.0.0.1:${other.address().port}/`); await page.getByRole('link').click(); await page.waitForURL('**/escape/**');
+        for (const [from, part] of [['', 'create'], ['pictures/heic-to-jpg/', 'converter'], ['fill-pdf/', 'editor'], ['create.html', 'create'], ['converter.html', 'converter'], ['editor.html', 'editor']]) {
+          if (from) await page.goto(home + from);
+          await back(page, home, part);
+          await page.evaluate(() => document.fonts.ready.then(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(ok))))));
+          expect(await page.evaluate(() => window.slides), `${screen}, ${from}`).toEqual([]);
         }
-      }
-      // hikiteOS, the home of create, escape, and all the way back by the keys
-      await visit(page, home); await open(page, 'create');
-      await page.getByRole('link', { name: 'All of create' }).click(); await page.waitForURL('**/create.html');
-      await go(page, ALL.find(t => t.id === 'escape'));
-      await back(page, `${home}create.html`, () => key(page).click());
-      await expect(key(page)).toHaveAccessibleName('Back to hikiteOS');
-      await back(page, home, () => key(page).click()); await expect.poll(() => stands(page)).toEqual({ page: '/', door: 'create' });
-      // the page of a pair stands one folder deeper
-      await open(page, 'converter'); await page.getByRole('link', { name: 'HEIC to JPEG' }).click(); await page.waitForURL('**/heic-to-jpg/'); await expect(key(page)).toHaveAccessibleName('Back to hikiteOS');
-      await back(page, home, () => key(page).click()); expect((await stands(page)).door).toBe('converter');
-      // privacy after the tool, then back and back again; and a tool that was loaded again
-      await open(page, 'create'); await go(page, ALL.find(t => t.id === 'poster'));
-      await page.evaluate(() => { location.href = '../privacy.html'; }); await page.waitForURL('**/privacy.html'); await page.goBack(); await page.waitForURL('**/poster/'); await page.reload(); await expect(key(page)).toBeVisible();
-      await back(page, home, () => key(page).click()); expect((await stands(page)).door).toBe('create');
-      // a new tab has no way back in it: the link leads to the same door
-      const [tab] = await Promise.all([context.waitForEvent('page'), page.locator('main a[href="escape/"]').click({ modifiers: ['Control'] })]);
-      await expect(key(tab)).toHaveAccessibleName('Back to hikiteOS'); await key(tab).click(); await tab.waitForURL(`${home}#create`); await expect.poll(async () => (await stands(tab)).door).toBe('create'); await tab.close();
-      // from another site
-      await page.goto(`http://127.0.0.1:${other.address().port}/`); await page.getByRole('link').click(); await page.waitForURL('**/escape/**');
-      await expect(key(page)).toHaveAccessibleName('Back to create'); await back(page, `${home}create.html`, () => key(page).click());
-    } finally { await context.close(); other.close(); site.close(); }
+        await context.close();
+      }));
+    } finally { other.close(); site.close(); }
   });
 
   test('the way back with no network, after the note of the first visit was closed', async ({ browser }) => {
     const site = await serve('dist'), home = `${site.origin}/`, context = await browser.newContext({ viewport: SCREENS.phone, reducedMotion: 'reduce' }), page = await context.newPage();
-    await page.goto(home); await page.getByRole('button', { name: 'Close this note' }).click();
     const kept = async () => { await page.evaluate(() => navigator.serviceWorker.ready); await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller?.state)).toBe('activated'); };
-    await kept();
-    const tools = ALL.filter(t => ['escape', 'pictures'].includes(t.id));
+    await page.goto(home); await page.getByRole('button', { name: 'Close this note' }).click(); await kept();
+    const tools = ALL.filter(t => ['escape', 'pictures', 'fill-pdf'].includes(t.id));
     for (const t of tools) { await page.goto(home + t.address); await expect(key(page)).toBeVisible(); await kept(); }
-    await visit(page, home);
     site.close(); await context.setOffline(true);
-    for (const t of tools) for (const press of [() => key(page).click(), () => page.goBack()]) {
-      await open(page, t.part); await go(page, t); await back(page, home, press);
-      await expect.poll(() => stands(page), t.id).toEqual({ page: '/', door: t.part }); await expect(page.locator('dialog[open]')).toHaveCount(0);
-    }
+    for (const t of tools) { await page.goto(home + t.address); await back(page, home, t.part); await expect(page.locator('dialog[open]')).toHaveCount(0); }
     await context.close();
+  });
+
+  test('a line stands at the foot of the bar in each app of create, over the picture, also while a door of escape slides', async ({ browser }) => {
+    const site = await serve('dist');
+    // [where the bar is, what carries its line]
+    const APPS = { escape: ['header', 'header > .wm'], poster: ['header', 'header'], video: ['[data-slot="bar"]', '[data-slot="bar"]'], chords: ['[data-slot="bar"]', '[data-slot="bar"]'], fonts: ['[data-slot="bar"]', '[data-slot="bar"]'] };
+    /** How many colours the lowest row of pixels of the bar has, and whether the one is that of the line, and not that of the bar. */
+    const line = async (page, eye, [bar, own]) => {
+      const { y, width, colour, ground } = await page.evaluate(([bar, own]) => { const r = document.querySelector(bar).getBoundingClientRect(), s = getComputedStyle(document.querySelector(own)); return { y: r.bottom - 1, width: r.width, colour: s.borderBottomColor, ground: s.backgroundColor }; }, [bar, own]);
+      const shot = await page.screenshot({ clip: { x: 0, y, width, height: 1 }, animations: 'allow' });
+      return eye.evaluate(async ([data, colour, ground]) => {
+        const img = new Image(); img.src = `data:image/png;base64,${data}`; await img.decode();
+        const c = Object.assign(document.createElement('canvas'), { width: img.width, height: 1 }).getContext('2d', { willReadFrequently: true }), read = () => [...c.getImageData(0, 0, c.canvas.width, 1).data];
+        c.drawImage(img, 0, 0); const row = read(); c.fillStyle = colour; c.fillRect(0, 0, 1, 1); const [r, g, b] = read(); c.fillStyle = ground; c.fillRect(0, 0, 1, 1); const under = read();
+        let off = 0; for (let i = 0; i < row.length; i += 4) if (Math.max(Math.abs(row[i] - r), Math.abs(row[i + 1] - g), Math.abs(row[i + 2] - b)) > 2) off++;
+        return { off, seen: Math.max(Math.abs(under[0] - r), Math.abs(under[1] - g), Math.abs(under[2] - b)) > 8 };
+      }, [shot.toString('base64'), colour, ground]);
+    };
+    const whole = { off: 0, seen: true };
+    await Promise.all([[SCREENS.phone, { colorScheme: 'light' }], [SCREENS.phone, { colorScheme: 'dark' }], [SCREENS.desk, { colorScheme: 'light' }], [SCREENS.desk, { colorScheme: 'dark', forcedColors: 'active' }]].map(async ([viewport, more]) => {
+      const { context, page } = await person(browser, viewport, { ...more, reducedMotion: 'no-preference' }), eye = await context.newPage(), says = `${viewport.width} px, ${JSON.stringify(more)}`;
+      for (const [app, where] of Object.entries(APPS)) { await page.goto(`${site.origin}/${app}/`); await expect(key(page)).toBeVisible(); await expect.poll(() => line(page, eye, where), `${app}, ${says}`).toEqual(whole); }
+      // each door of escape, stopped in the middle of its slide
+      await page.goto(`${site.origin}/escape/`); await expect(key(page)).toBeVisible();
+      for (const button of viewport.width < 900 ? ['.to-sounds', '#menu'] : ['#menu']) {
+        await page.locator(button).click();
+        expect(await page.evaluate(() => { const all = document.getAnimations().filter(a => a instanceof CSSTransition && a.transitionProperty === 'transform'); for (const a of all) { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime / 3; } return all.length; }), `${button} slides`).toBeGreaterThan(0);
+        expect(await line(page, eye, APPS.escape), `${button}, ${says}`).toEqual(whole);
+        await page.evaluate(() => { for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish(); });
+        expect(await line(page, eye, APPS.escape), `${button} open, ${says}`).toEqual(whole);
+        await page.goto(`${site.origin}/escape/`); await expect(key(page)).toBeVisible();
+      }
+      await context.close();
+    }));
+    site.close();
   });
 };
