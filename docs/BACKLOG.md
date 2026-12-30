@@ -33,24 +33,14 @@ Minutes: 3
 
 He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. On a phone the moods stand in one row, the handpan has the whole width with the scene faintly behind it, and See is a black square beside Start; each mood has its own colours. He said of the scenes "the visualizers are perfect!" and of the colours "look absolutely gorgeous". The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
 
+On 30 December 2026 he said of the five living pictures: "All of the living pictures go into escape and eventually into video too, they're gorgeous." They stand in the drawing since HK-49, in "scene" of the settings, beside the six. What waits for his yes is the rest: the door, the handpan, the places of the functions.
+
 #### For Pedro
 Device: phone or computer.
 App: GitHub, the pull request of HK-45.
 Button: none, look at the pictures and the five short films (film-tide.mp4 and the others, in design/tries/escape/pictures/). The page can be pressed: design/tries/escape/escape-one-file.html.
 Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the planner.
 You see: the look moves to design/approved/, and item 111 can begin.
-Minutes: 5
-
-### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · needs Pedro)
-
-Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. What was taken from where and where they could stand: its README.
-
-#### For Pedro
-Device: phone or computer.
-App: GitHub, the pull request of HK-47.
-Button: none, look at the picture sheet and the films. The page can be pressed: design/tries/living-pictures/living-pictures-one-file.html.
-Paste: "Yes to the living pictures", or the name of a picture and what is wrong in it, in the conversation of the planner.
-You see: the pictures move to design/approved/, and item 143 can begin.
 Minutes: 5
 
 ## Ready
@@ -62,10 +52,6 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 ### 10-psd-the-flat-picture-and-each-layer · PSD: the flat picture and each layer (S · blocked by 07-the-result-page)
 
 ag-psd (MIT), tested on 28 December with a made file. A PSD without its flat picture says so.
-
-### 11-svg-to-pictures-and-pdf-pdf-to-svg · SVG to pictures and PDF, PDF to SVG (M · blocked by 07-the-result-page)
-
-svg2pdf.js (MIT). For PDF to SVG try hayro-svg (MIT or Apache) first; it is Rust and needs a build for the browser. If it fails, PDF to SVG goes to the program for EPS.
 
 ### 12-eps-and-ai-a-program-of-its-own · EPS and AI: a program of its own (M · blocked by 11-svg-to-pictures-and-pdf-pdf-to-svg)
 
@@ -90,10 +76,6 @@ The same PDF writer as DOCX. HTML from a stranger is shown with no script.
 ### 17-pdf-to-text-docx-txt-markdown · PDF to text: DOCX, TXT, Markdown (S · blocked by 08-pdf-pages-in-and-out)
 
 Text only, on purpose. A scan has no text: say so.
-
-### 18-xlsx-and-csv · XLSX and CSV (S · blocked by 07-the-result-page)
-
-SheetJS (Apache-2.0). One CSV for each sheet. Dates and zeros at the start are the known traps.
 
 ### 19-zip-7z-and-rar · ZIP, 7z and RAR (M · blocked by 07-the-result-page)
 
@@ -188,19 +170,19 @@ Minutes: 3
 
 ### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
 
-After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine.
+After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine. The eleven scenes stand in one folder with one small interface, design/tries/scenes/, and go over as they are.
 
-- The cost of the scenes is not measured on a real phone. With the processor slowed four times, at 390 px and twice the pixels, a picture takes 30 to 47 ms; the table is in design/tries/escape/README.md. esc allows 12 ms at half the pixels: measure on a phone first. A wide screen is item 112.
+- The cost of the scenes is not measured on a real phone. The table with the processor slowed four times is in design/tries/scenes/README.md: nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it. esc allows 12 ms at half the pixels: measure on a phone first. A wide screen is item 112.
 - Seen on a real phone, Safari and a screen reader.
 - First the lines MISSING of that table, in armory; then the lines SLOT, in esc; then the theme.
 
 ### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
 
-HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced.
+HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced. The drawing is `wave` in design/tries/scenes/five.js; escape shows it too.
 
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
-With the CPU slowed four times and no graphics card one frame of the wave takes 107 to 130 ms, of the whirl 90, of the aurora 75, and 30 pictures a second allow 33 (all numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (`sheet` in design/tries/escape/scenes.js, HK-45) and cost a fraction there. Give both sets one drawer of lines.
+With the processor slowed four times and no graphics card one picture of the wave takes 42 to 44 ms at 390 px (it was 101 to 106), the whirl 30 to 35 (it was 82 to 84), all other scenes 12 to 27; 30 pictures a second allow 33. All eleven have one drawer of lines since HK-49; the table: design/tries/scenes/README.md. No real phone is measured. If the wave is slow there: fewer dots while it is slow, as the player of design/tries/living-pictures/ does, or the drawing in a second thread (item 112).
 
 ## Inbox
 
@@ -333,7 +315,7 @@ Found in HK-09. The bar gives more ways out of the page: the search and the rece
 
 ### 112-the-scenes-of-escape-on-a-wide-screen-fewer-pixe · the scenes of escape on a wide screen: fewer pixels or a second thread (S · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
 
-A scene fills four times the pixels on a desktop: about 100 to 150 ms a picture with the processor slowed four times, so 25 to 37 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/escape/README.md.
+A scene fills four times the pixels on a desktop: 43 to 89 ms a picture with the processor slowed four times (73 to 213 before HK-49), so about 11 to 22 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/scenes/README.md.
 
 ### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S)
 
@@ -365,7 +347,9 @@ Found in HK-46, and it is on main before that row too: the option "Rua do Almada
 
 ### 143-living-pictures-in-the-apps · Living pictures in the apps
 
-A proposal of HK-47, on Pedro's word only: more scenes behind the door of escape; one still in the empty state of a tool, in the colour of its section; a ground and a film in poster and video. Not in the homes.
+Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder design/tries/scenes/ as it is.
+
+Left, a proposal of HK-47 and on his word only: one still in the empty state of a tool, in the colour of its section; a ground in poster. Not in the homes. And a question for him, when video or poster offers them: the palettes stone, indigo and dusk (design/tries/living-pictures/colour.css), which he has not named.
 
 ### 150-toolkit-the-rule-rhythm-is-slow-on-a-long-page · Toolkit: the rule rhythm is slow on a long page (S)
 
@@ -391,7 +375,44 @@ Found in HK-21. The pages of the pairs are reached by the search of hikite and b
 
 Found by the review of HK-21. 1. Words of the whole tool stay: "any file from this list" over a list of one; jpg-to-pdf/ says "Choose pictures" and takes JPEG only, also in "Add pictures" and "Choose another" (kit/pages.ts). 2. Before the script runs, the page shows all the formats of the tool (kit/pair.ts). 3. A JPG that is given to heic-to-jpg/ is offered PNG with no word about why.
 
+### 180-tables-xls-xlsb-and-ods-come-in-and-tsv-goes-out · tables: XLS, XLSB and ODS come in, and TSV goes out (S)
+
+Today each of them is refused by its name, with the way on: save it as XLSX. Found by HK-18.
+
+### 181-hikiteos-the-converter-door-is-full · hikiteOS: six converter lines fill the door, and Word to PDF no longer says later (S)
+
+Since `converter/tables/`, the converter door of hikiteOS holds six tools, so no line that says later has room (`front()` in `kit/shown.ts`, room 6). The home of the converter still says it. Found by HK-18.
+
+### 182-tables-what-the-review-of-hk-18-left · tables: what the review of HK-18 left (S)
+
+- A link over A1:A2 reaches only A1.
+- A format code of 100 kB of `[` costs 4 s.
+- The checksums of the ZIP are not checked.
+- A file that Excel itself saved is not tried: the samples of HK-18 were saved by LibreOffice.
+
+### 230-pdf-to-svg-with-hayro-after-a-word-on-its-licenc · PDF to SVG with hayro, after a word on its licences (M · needs Pedro)
+
+`docs/decisions/0005`. hayro-svg 0.10.0 compiles to wasm in about a minute. It needs a crate of a few lines (`wasm-bindgen`), the `wasm-bindgen` tool of the same version, and the built files kept in the folder of the tool with all licences. The SVG that comes out must be checked: no script, no address outside it.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, this repo, `docs/decisions/0005`.
+Button: none, read the two lists under "Decision".
+Paste: "Yes to the licences of hayro", or "No", in the conversation of the planner.
+You see: this item moves to ready, or is closed.
+Minutes: 5
+
+### 231-a-pdf-of-an-svg-that-keeps-lines-and-words · A PDF of an SVG that keeps lines and words (M)
+
+`docs/decisions/0005`. Ways: jsPDF with those three parts cut out by a script that can be run again; or an own writer of the shapes on pdf-lib; or Pedro takes jsPDF as it is. What the PDF cannot hold (masks, filters) is then said before the work.
+
 ## Done
+
+### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · closed 2026-12-30)
+
+Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. The drawings themselves stand in design/tries/scenes/ since HK-49.
+
+**Pedro said yes to all five** on 30 December 2026, 00:54 UTC: "All of the living pictures go into escape and eventually into video too, they're gorgeous." In escape they take the colours of the mood or of its palette. The three palettes of the page he did not name one by one: that question stands in 143. The pictures of the yes stand in design/tries/scenes/pictures/; the look moves to design/approved/ with the drawing of escape (110). What was taken from where and where they could stand: its README.
 
 ### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S · closed 2026-12-30)
 
@@ -521,6 +542,16 @@ Done in HK-23: `editor/fill-pdf/`. A form with fields, and one with lines only, 
 People look for the task and not for the suite. No page is written by hand.
 
 Built in HK-21: `pairs()` in `kit/shown.ts` says which pairs there are, `tools/pairs.mjs` writes `<tool>/<from>-to-<to>/index.html` from the built page of the tool, and `kit/pair.ts` gets the tool ready. How it works: `kit/README.md`, "A page for each pair".
+
+### 18-xlsx-and-csv · XLSX and CSV (S · blocked by 07-the-result-page · closed 2026-12-30)
+
+SheetJS (Apache-2.0). One CSV for each sheet. Dates and zeros at the start are the known traps.
+
+HK-18 (30 December 2026): `converter/tables/`. The reader and the writer are our own, not SheetJS: the copy on npm has two known faults, and the repaired one stands only on the site of its maker, which the build machine does not reach (`converter/tables/README.md`). What is left: 180 to 182.
+
+### 11-svg-to-pictures-and-pdf-pdf-to-svg · SVG to pictures and PDF, PDF to SVG (M · blocked by 07-the-result-page · closed 2026-12-30)
+
+svg2pdf.js (MIT). For PDF to SVG try hayro-svg (MIT or Apache) first; it is Rust and needs a build for the browser. If it fails, PDF to SVG goes to the program for EPS.
 
 ### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page · closed 2026-12-29)
 

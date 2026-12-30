@@ -1,0 +1,11 @@
+// The small pictures of the sounds, one for each lane
+import { clamp, hash, life, span } from '../scenes/hand.js';
+// much: how loud the background is (0 to 1), as more or fewer marks
+export const LANES = {
+  rain(g, f) { for (let i = 0; i < 70 * f.much; i++) { const v = 70 + 60 * hash(i, 1, 1), l = 8 + 10 * hash(i, 1, 2), x = f.w * hash(i, 1, 3), y = (f.t * v + 300 * hash(i, 1, 4)) % (f.h + 40) - 20; g.fillStyle = i % 5 ? f.T[2] : f.sun; g.fillRect(x, y, 1.5, l); } },
+  leaves(g, f) { g.lineWidth = 2.5; for (let i = 0; i < 40 * f.much; i++) { const x = (f.t * (12 + 14 * hash(i, 2, 1)) + 900 * hash(i, 2, 2)) % (f.w + 40) - 20, y = f.h * hash(i, 2, 3) + 5 * Math.sin(f.t * .8 + i), a = Math.sin(f.t * .7 + i * 2) * .9; g.strokeStyle = i % 5 ? f.T[2] : f.sun; g.beginPath(); g.moveTo(x - 5 * Math.cos(a), y - 5 * Math.sin(a)); g.lineTo(x + 5 * Math.cos(a), y + 5 * Math.sin(a)); g.stroke(); } },
+  birds(g, f) { for (let k = 0; k < 9 * f.much; k++) { const { g: q, u } = life(f.t, k, 4, 5, 91), x = f.w * hash(k, q, 92), y = f.h * (.18 + .55 * hash(k, q, 93)); for (let j = 0; j < 5; j++) { const [a, b] = span(clamp(u * 2.2 - j * .16), .4); g.fillStyle = k % 3 ? f.T[3] : f.sun; g.fillRect(x + j * 9 + 7 * a, y + (j % 2 ? -7 : 0) + 3 * (j % 3), 7 * (b - a), 2.5); } } },
+  river(g, f) { for (let i = 0; i < 46 * f.much; i++) { const l = 16 + 40 * hash(i, 3, 1), x = (f.t * (34 + 30 * hash(i, 3, 2)) + 900 * hash(i, 3, 3)) % (f.w + 80) - 70, y = f.h * hash(i, 3, 4) + 3 * Math.sin(x / 26 + i); g.fillStyle = i % 5 ? f.T[1 + i % 3] : f.sun; g.fillRect(x, y, l, 2); } },
+  waves(g, f) { const n = Math.max(1, Math.round(6 * f.much)); for (let i = 0; i < n; i++) { g.beginPath(); for (let x = 0; x <= f.w + 6; x += 6) g[x ? 'lineTo' : 'moveTo'](x, f.h * (i + .7) / n + 4 * Math.sin(x / 22 + (i % 2 ? 1 : -1) * f.t * .5 + i * 1.7)); g.lineWidth = 1.75; g.strokeStyle = i === 2 ? f.sun : f.T[2]; g.stroke(); } },
+  brown(g, f) { for (let x = 3, i = 0; x < f.w; x += 5, i++) { const H = f.h * .8 * f.much * (.35 + .65 * Math.abs(Math.sin(i * .37 + f.t * .35) * Math.sin(i * .11 - f.t * .21) + .3 * Math.sin(i * 1.9 + f.t * .5))); g.fillStyle = i % 9 ? f.T[2] : f.sun; g.fillRect(x, (f.h - H) / 2, 2, H); } },
+};

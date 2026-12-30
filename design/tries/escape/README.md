@@ -1,6 +1,6 @@
 # escape in hikite: a drawing to press
 
-29 December 2026, on Pedro's order: "Can you send an agent design how esc is going to look like in hikite? Remember, the standalone apps live on, but they will have the hikite version in the OS ui kit". And at 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So it is **one app with two themes**: one repo, one engine, one markup on the base of armory. esc keeps its address and its look; this is what it looks like with the theme of hikite. **Pedro saw the scenes on 30 December 2026:** "the visualizers are perfect!", and the colours: "look absolutely gorgeous. Leave it at 10". So the drawing and the movement of the six scenes, their colours and the 10 percent are settled. **He saw the first form on 29 December 2026:** the circles and their animation are "so cool and japanese and calming". Two changes, both drawn since: the pan stands in the middle, clear of the pull, and the tall slot became a small square with a line chevron. It is a drawing: nothing sounds, nothing is saved, and the notes that light by themselves are made up. In create only groove and escape lead somewhere. Looked at beside it: esc 0.29, live, and its `docs/SPEC.md`.
+29 December 2026, on Pedro's order: "Can you send an agent design how esc is going to look like in hikite? Remember, the standalone apps live on, but they will have the hikite version in the OS ui kit". And at 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So it is **one app with two themes**: one repo, one engine, one markup on the base of armory. esc keeps its address and its look; this is what it looks like with the theme of hikite. **Pedro saw the scenes on 30 December 2026:** "the visualizers are perfect!", and the colours: "look absolutely gorgeous. Leave it at 10". So the drawing and the movement of the six scenes, their colours and the 10 percent are settled. **The five living pictures are scenes too,** since 30 December 2026: "All of the living pictures go into escape and eventually into video too, they're gorgeous." Wave, Aurora, Sun, River and Whirl stand beside the six in the settings, in the colours of the mood or of the palette. All eleven are in `../scenes/`, with one drawer; here is no drawing. **He saw the first form on 29 December 2026:** the circles and their animation are "so cool and japanese and calming". Two changes, both drawn since: the pan stands in the middle, clear of the pull, and the tall slot became a small square with a line chevron. It is a drawing: nothing sounds, nothing is saved, and the notes that light by themselves are made up. In create only groove and escape lead somewhere. Looked at beside it: esc 0.29, live, and its `docs/SPEC.md`.
 
 **Open `escape-one-file.html`:** the whole drawing in one file, to press on any device. It is made from the others by `node design/tries/escape/one-file.mjs`; run that after a change. Or open `index.html` through a server (`npx vite design/tries/escape`, or any file server at the root of the repo). `?theme=light` or `?theme=dark` holds one of the two.
 
@@ -50,7 +50,7 @@ On a phone it has the whole width; it was 234 to 292 px beside the strip of the 
 | Six sounds in any mix | Six small doors: open is on, and one sees rain, leaves, birds, river, waves, brown |
 | Background; pace of change; next | Two lines with a word and no number; "next" below. On a desktop always in sight |
 | Colour, ten | Settings, colour, in the order of esc. They colour the scene only: its ground, a deep tone, its lines and its strong colour. The app keeps the look of hikite. First "Mood": each mood has its own. New, at the end: "hikite", stone or graphite with yellow-orange. Panic is aqua and blue, whatever is chosen, with the ring and its card (a proposal of the planner) |
-| Scene: Mood or one of six | Settings, scene |
+| Scene: Mood or one of six | Settings, scene: Mood or one of eleven. No mood picks one of the five new ones by itself |
 | Haptics, stop after, play starts, motion, auto-hide in See | Settings, one row each with what is chosen |
 | Sleep | Three places, as in esc: the mood, the card (the sound fades), "stop after". The mood and the card are dark always |
 | The line on medical devices, the privacy policy | The foot of the settings |
@@ -99,17 +99,7 @@ Pedro, 29 December 2026: "I want all as line art like the circles i saw which re
 - **Nothing fades.** A line goes under what lies before it. No loop is seen: each layer has its own pace.
 - With the door on its place one sees a strip of the whole picture on a desktop, and on a phone the whole picture faintly behind the handpan. The title over it keeps a contrast of 12.5 and more, the small line under it 5.6 and more (`check/phone.mjs`). esc shows no scene beside its controls; this is new. A change of scene is an edge that goes up over the old one.
 - **Less motion** (the device, or "motion: Low"): the scene and the small pictures of the sounds stand still. Only the breath goes on, for it is the guide.
-- **To take a scene:** `import { SCENES } from './scenes.js'`, then `SCENES.tide(g, { w, h, t, size, big, T, sun, notes: [], part })`. `g` may be scaled, not turned. The scene paints its ground itself. It writes its pixels straight on the canvas, so a clip does not hold it: `part`, a rectangle, does, and what is outside of it costs nothing. `layers()` makes a new scene of flat shapes full of lines from a list of edges.
-
-**The time of a picture,** in ms, at two times the pixels, the processor slowed four times, no graphics card (`check/cost.mjs 4`, each picture read back; 33 ms are 30 a second):
-
-| | Tide | Rings | Light | Wind | Ink | Drift |
-|---|---|---|---|---|---|---|
-| 390 px, before | 110 | 208 | 29 | 42 | 174 | 6 |
-| 390 px, now | 30 to 37 | 41 to 47 | 32 to 35 | 36 to 38 | 33 | 32 to 35 |
-| 1440 px, now | 139 | 146 | 120 | 140 | 125 | 129 |
-
-The numbers of now are the middle of five series, and at 390 px of two runs; "before" is one run. **So Ink is at the limit of 33 ms, Tide, Light and Drift are around it, and Rings and Wind miss it.** A reviewer on the same computer while other work ran saw 33 to 47. Light, Wind and Drift were cheap before because most of the frame was empty. On a phone the whole scene is drawn while it plays, for it stands behind the pan; a picture that stands still is drawn one time. A wide screen is far over the time with a slowed processor (item 112). No real phone was measured.
+- **To take a scene, and what a picture costs:** `../scenes/README.md`. `layers()` in `../scenes/six.js` makes a new scene of flat shapes full of lines from a list of edges. On a phone the whole scene is drawn while it plays, for it stands behind the pan; a picture that stands still is drawn one time. A wide screen is item 112. No real phone was measured.
 
 ## What follows from his verdicts, and could be other
 - **"Start", not "Play",** at the foot: "Play" is already the mode beside it.
@@ -123,6 +113,6 @@ The numbers of now are the middle of five series, and at 390 px of two runs; "be
 ## Checked
 In Chromium, ten sizes from 320 by 640 to 1920 by 1080, also 360 by 560, 1024 by 540 and a phone on its side; light and dark; words 40 percent longer: nothing cut, nothing over another word. Targets are 44 px and more, but the nine bands of Slide are 31 to 40 px high on a low screen; a finger slides over them. Less motion: blocks jump, the scene stands still (`check/still.mjs`).
 With a phone on its side the stage is the left half, but the scene is drawn for the whole frame: while the controls stand they cover half of the sun and the moon. When they leave, it is right.
-Not seen: a real phone, Safari, Firefox, a screen reader. What a scene costs on a real phone is not measured (item 111).
+Not seen: a real phone, Safari, Firefox, a screen reader. What a scene costs on a real phone is not measured (items 111 and 142). The five new scenes: each pressed in the one-file page at 390 and 1440 px, light and dark, with and without motion (`check/scenes.mjs`); the title over them keeps a contrast of 12.8, the small line under it 5.7.
 
-The scripts that looked at it: `check/`. `escape.js` the presses, `pull.css` the pull, `scenes.js` the pictures, `escape.css` the look and the movement; colours and letters come from `../os-colour/colour.css`, the curve and the plates from `../motion/slide.js`.
+The scripts that looked at it: `check/`. `escape.js` the presses, `pull.css` the pull, `lanes.js` the small pictures of the sounds, `../scenes/` the eleven scenes, `escape.css` the look and the movement; colours and letters come from `../os-colour/colour.css`, the curve and the plates from `../motion/slide.js`.

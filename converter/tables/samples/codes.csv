@@ -1,0 +1,3 @@
+﻿code,name,amount,long
+00123,"<script>alert(1)</script>",1.50,12345678901234567890
+007,"=HYPERLINK(""http://example.org"")",-3,+5
