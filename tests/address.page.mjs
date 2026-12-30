@@ -2,11 +2,13 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pairs } from '../kit/shown.ts';
+import { find } from '../kit/tools.mjs';
 
 const pagesIn = dir => readdirSync(dir, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html')).sort();
 const NOINDEX = '<meta name="robots" content="noindex">';
-/** The page of one pair (item 21): a folder in the folder of its tool, with the code and the offline shell of the tool. */
-const PAIR = /-to-[^/]+\/index\.html$/;
+/** The pages of the pairs (item 21): each a folder in the folder of its tool, with the code and the offline shell of the tool. */
+const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`);
 const APPS = ['esc', 'fnt', 'groovebox', 'rdr', 'rstr', 'vdo'];
 
 export default ({ test, expect, serve, planted }) => test.describe('the address /hikite/', () => {
@@ -33,8 +35,9 @@ export default ({ test, expect, serve, planted }) => test.describe('the address 
   const onlyHere = asked => { for (const [method, url, sent] of asked) { expect(url).toMatch(new RegExp(`^(blob:${site.origin}/|data:|${home})`)); expect([method, sent], url).toEqual(['GET', 0]); } };
 
   test('all pages open, all that they ask for is in the folder, and after the first visit they open with no network', async ({ browser }) => {
-    const t = await person(browser), pages = pagesIn('dist').filter(p => !PAIR.test(p)), words = {}, tools = pages.filter(p => p.includes('/'));
+    const t = await person(browser), pages = pagesIn('dist').filter(p => !PAIRS.includes(p)), words = {}, tools = pages.filter(p => p.includes('/'));
     expect(tools.length, 'a tool is in the site').toBeGreaterThan(0);
+    expect(pagesIn('dist').length - pages.length, 'only the pages of the pairs are left out').toBe(PAIRS.length);
     const at = async p => { await t.page.goto(home + p.replace(/(^|\/)index\.html$/, '$1'), { waitUntil: 'networkidle' }); return t.page.locator('body').innerText(); };
     for (const p of pages) { words[p] = await at(p); expect(words[p].trim().length, p).toBeGreaterThan(20); }
     onlyHere(t.asked);

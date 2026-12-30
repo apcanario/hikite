@@ -346,6 +346,10 @@ A proposal of HK-47, on Pedro's word only: more scenes behind the door of escape
 
 Found in HK-21. The pages of the pairs are reached by the search of hikite and by one line of hikiteOS. No page links to most of them, and there is no sitemap. A search engine finds them only when something leads there. It has no effect while noindex stands (item 26).
 
+### 161-the-words-of-a-pair-page-are-those-of-its-pair · The words of a pair page are those of its pair (S)
+
+Found by the review of HK-21. 1. Words of the whole tool stay: "any file from this list" over a list of one; jpg-to-pdf/ says "Choose pictures" and takes JPEG only, also in "Add pictures" and "Choose another" (kit/pages.ts). 2. Before the script runs, the page shows all the formats of the tool (kit/pair.ts). 3. A JPG that is given to heic-to-jpg/ is offered PNG with no word about why.
+
 ## Done
 
 ### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · closed 2026-12-29)

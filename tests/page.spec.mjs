@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { checkTheme, resolveConfig, serve, verifySite } from 'toolkit/verify';
 import { build } from 'vite';
+import { pairs } from '../kit/shown.ts';
 import { find } from '../kit/tools.mjs';
 import { buildTools } from '../tools/site.mjs';
 
@@ -12,8 +13,15 @@ import { buildTools } from '../tools/site.mjs';
 // when the page has no such thing, take it out when it has. verify-report.json says which rule was red, and where.
 // `rhythm`: the pack opens each home on a fresh device, where the pop-up lies over the page. With the body as one box the rule reads the words of the pop-up
 // as words that touch those under it. So the page and what lies over it are boxes of their own, and all words of each are measured.
-// The pages of the pairs (item 21) are their tool with other words. The pack reads one of them; tests/pairs.test.mjs reads what all of them say.
-const PACK = existsSync('dist') ? readdirSync('dist', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html') && (!/-to-[^/]+\/index\.html$/.test(f) || f === 'pictures/heic-to-jpg/index.html')).map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1')).sort() : undefined;
+// The pages of the pairs (item 21) are their tool with other words. The pack reads one of each kind of page, that of pictures and that of kit/pages.ts;
+// tests/pairs.test.mjs reads what all of them say. The list of pairs says which pages those are, and no pattern of a name: two tools have "-to-" in theirs.
+const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`), KEPT = ['pictures/heic-to-jpg/index.html', 'pdf-to-pictures/pdf-to-jpg/index.html'];
+const BUILT = existsSync('dist') ? readdirSync('dist', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html')).sort() : [];
+const PACK = BUILT.length ? BUILT.filter(f => !PAIRS.includes(f) || KEPT.includes(f)).map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1')) : undefined;
+test('the pack leaves out the pages of the pairs and no other page, but for one of each kind', () => {
+  expect(BUILT.filter(f => PAIRS.includes(f)).length, 'each pair is built').toBe(PAIRS.length);
+  expect(BUILT.length - PACK.length).toBe(PAIRS.length - KEPT.length);
+});
 verifySite({ base: 'dist', pages: PACK, rhythm: ['body:not(.house)', '.house > header', '.house > main', '#hello', '#menu'], allowEmpty: ['images', 'diagram', 'shots', 'cover', 'measure'] });
 // Behind an open pop-up some rules, contrast first, read nothing of the page. So the four homes go through the whole pack once more, as a person sees them after the first time.
 for (const path of ['/', '/converter.html', '/editor.html', '/create.html']) for (const theme of ['light', 'dark']) test(`the rule pack with the pop-up closed before: ${path} ${theme}`, async ({ browser }) => {
