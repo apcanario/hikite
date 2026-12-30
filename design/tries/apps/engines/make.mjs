@@ -1,7 +1,7 @@
 // Makes vdo.js, fnt.js and rdr.js in this folder: the drawing code of the three apps as they stand, bundled and not changed.
 // node design/tries/apps/engines/make.mjs <folder with the clones of vdo, fnt and rdr> <folder with node_modules/paper, the version of fnt>
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { build } from 'vite';
 const [, , from, pack] = process.argv; if (!from) throw new Error('give the folder with the clones');
@@ -29,5 +29,5 @@ const RDR = `export * as melody from '${from}/rdr/engine.js'; export * as harmon
 for (const [id, code] of Object.entries({ vdo: VDO, fnt: FNT, rdr: RDR })) {
   const out = await build({ configFile: false, resolve: { alias: pack ? { paper: join(pack, 'node_modules/paper') } : {} }, logLevel: 'error', root: join(from, id), publicDir: false, plugins: [{ name: 'entry', resolveId: i => i === 'the-entry' ? '\0entry' : null, load: i => i === '\0entry' ? code : null }], build: { write: false, minify: true, modulePreload: false, rollupOptions: { input: 'the-entry', preserveEntrySignatures: 'strict', output: { format: 'es', inlineDynamicImports: true } } } });
   const js = (Array.isArray(out) ? out[0] : out).output.filter(o => o.type === 'chunk'), at = execFileSync('git', ['-C', join(from, id), 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
-  writeFileSync(join(import.meta.dirname, `${id}.js`), `// Made by make.mjs from apcanario/${id} at ${at}: the engine as it stands. Do not edit.\n${js[0].code}`); console.log(id, js.length, Math.round(js[0].code.length / 1024), 'kB');
+  writeFileSync(join(import.meta.dirname, `${id}.js`), `// Made by make.mjs from apcanario/${id} at ${at}: the engine as it stands. Do not edit.\n${id === 'fnt' ? `/*! In it: paper, MIT\n${readFileSync(join(import.meta.dirname, 'LICENSE-paper.txt'), 'utf8')}*/\n` : ''}${js[0].code}`); console.log(id, js.length, Math.round(js[0].code.length / 1024), 'kB');
 }

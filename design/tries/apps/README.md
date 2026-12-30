@@ -20,7 +20,8 @@ The same rows in all four, from the foot up: main action, groups, what the group
 | App | Today | Here |
 |---|---|---|
 | poster | Shuffle; Back, Keep, Kept; Export | The filled field; the bar; the black square. Export opens a door with format, size and file, and the filled field becomes "Save 1 file" |
-| | 1:1, 3:4, 9:16, A | In Export. Today they are always in sight |
+| | 1:1, 3:4, 9:16, A | In Export. Today they are always in sight, and one Save can hold several |
+| | Print size with bleed, several formats in one Save, Share | Not drawn yet: they belong to Export |
 | | Holds of layout, colour, graphic, type | The row under the sheet, with the name of each |
 | | Mood and energy; text; photo; colour; look | Five groups with the words of today |
 | | Advanced, seed, new layout, graphic, type, own fonts and palettes | The menu. The seven groups of Advanced are not drawn yet |
@@ -31,18 +32,18 @@ The same rows in all four, from the foot up: main action, groups, what the group
 | | Stop, Next, Hold; Undo, Keep | The row under the picture; the bar. A tap on the picture holds it, as today |
 | | Play | The bar. Its own screen is not drawn yet |
 | | Kept, next scenes, another film, start again, strip on a tablet | The menu |
-| | Inks, new colours, colour drift, React, Bass, Middle, High, Trigger, file format | Not drawn yet: they belong to Colour, Sound, Effects and Export |
+| | Inks, new colours, colour drift, React, Bass, Middle, High, Trigger, several effects at once, Afterglow, With sound, the shape of the picture | Not drawn yet: they belong to Colour, Sound, Effects and Export |
 | fonts | Test 1 to 6, rename, copy link, delete | The row under the letters; the bar; the menu |
 | | Ten sliders, Intensity, form of a and g; eleven more | Sliders, More |
 | | Ten families, mix; 35 letters with their forms | Decorative, Letter by letter |
-| | As a page | The black square |
+| | As a page | The black square. Its title and text can be written in fnt; here they stand fixed, not drawn yet |
 | | Which letters are wrong, copy your result | Wrong? |
 | | Settings of one's own beside the tests | Not drawn yet |
 | chords | Play, Dice, Reset | The filled field; the black square; the bar |
 | | Radar, Pad, Bloom: one button that goes round | Three fields |
 | | Melody, Harmony or Bloom, Sound, FX, Drum, with all their sliders and lists | Five groups, the same |
 | | Eight trigger points | On the rim, as today. A press turns one on |
-| | The strip of held voices; the drum's three own effects; editing a stage with a finger | Not drawn yet |
+| | The strip of held voices; the drum's three own effects; editing a stage with a finger or its six buttons (they stand there, off) | Not drawn yet |
 
 "Not drawn yet" is the work of the next step, not a cut.
 
@@ -93,6 +94,6 @@ Pixel, a fifth theme, lies in the source of vdo and is switched off there. It st
 | `pictures/` | `phone.jpg`, `desk.jpg`, `more.jpg` |
 
 ## What is played, and what was looked at
-Nothing sounds, nothing is saved, no file is made. The posters are ready sheets: a mood, a format, a colour and Shuffle choose among them, and a held part stays because only sheets that share it come. Words, photo, energy, look and marks do not change the sheet. The effects of video work on its own scenes, not on those of Escape.
+Nothing sounds, nothing is saved, no file is made. The posters are ready sheets: a mood, a format, a colour and Shuffle choose among them. With a held part only sheets that share it come; when there is no other one (each format but 3:4 has one sheet for a mood) the field gets quiet and says so. A new mood lets go of what did not stay, which is my rule and not looked up in rstr. Copy link, copy your result, Undo of a slider and Add photo do nothing. What stands off with quiet words is a function of the app that is not in this drawing. Words, photo, energy, look and marks do not change the sheet. Effects, density, size and evolve work on the scenes of video, not on those of Escape. On a desktop chords keeps its pull, as the approved escape does, though `DESIGN.md` says that a desktop has none.
 
-In Chromium at 360 x 560, 390 x 664, 390 x 844, 1024 x 700 and 1440 x 900, light and dark: no word cut but long names of a colour or a font in the holds, each field 44 px or more, no error; each of the 48 scenes draws a picture. Not seen: a real phone, Safari, Firefox, a screen reader.
+In Chromium at 360 x 560, 390 x 664, 390 x 844, 1024 x 700 and 1440 x 900, light and dark: no word cut but long names of a colour or a font, which rstr shortens itself; a long text of one's own scrolls, each field 44 px or more, no error; each of the 48 scenes draws a picture. Not seen: a real phone, Safari, Firefox, a screen reader.
