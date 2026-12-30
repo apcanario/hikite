@@ -10,7 +10,7 @@
     "test": "node tools/taken.mjs lib && python3 tools/look.py --check && vitest run",
     "build": "node tools/site.mjs",
     "look": "python3 tools/look.py",
-    "page": "npm run build && (playwright test --workers=2 --repeat-each=30 --reporter=list -g 'a typed name is a signature too|(converter|editor|create).html dark$' --max-failures=6 > out.txt 2>&1; code=$?; grep -E '\u2718|passed|failed' out.txt | head -20; grep -A40 '  1) ' out.txt; for f in $(ls -d test-results/*/error-context.md | head -3); do echo == $f; head -c 5000 $f; done; exit $code)",
+    "page": "npm run build && playwright test --workers=2 --grep-invert @alone && playwright test --workers=1 --grep @alone && node scripts/release/pwa.mjs dist",
     "page-rules": "npm run build && playwright test --workers=2 --grep ' (light|dark)$'",
     "page-site": "npm run build && playwright test --workers=2 --grep-invert ' (light|dark)$|(converter|editor)/[a-z0-9-]+ |@alone' && playwright test --workers=1 --grep @alone && node scripts/release/pwa.mjs dist",
     "page-converter": "npm run build && playwright test --workers=2 --grep 'converter/[a-z0-9-]+ ' --grep-invert @alone",
