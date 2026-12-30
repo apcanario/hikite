@@ -11,7 +11,7 @@ import { boxOf, put } from '../../lib/handles.js';
 import { picture as inkOf, put as sign, signatureOf } from '../../lib/signature.js';
 import { over, place as look, placeOf, show } from '../../lib/stage.js';
 import { clear as clearSteps, did } from '../../lib/undo.js';
-import { arrived, failed, went } from '../../lib/upload.js';
+import { arrived, failed, went, type UploadItem } from '../../lib/upload.js';
 import { remember } from '../../kit/last.ts';
 import { bar, toolsOf } from '../../kit/bar.ts';
 import { keep, offline } from '../../kit/offline.ts';
@@ -28,7 +28,7 @@ import type { Answer, Ask } from './work.ts';
 import type { Change, Mark, Plan } from './write.ts';
 
 type Now = 'start' | 'reading' | 'ready' | 'unread' | 'working' | 'result';
-interface Item { file: File; row: HTMLElement }
+interface Item extends UploadItem { file: File; row: HTMLElement }
 /** The picture of a signature: its bytes go into the file, and the page shows it from its address. */
 interface Ink { bytes: Uint8Array<ArrayBuffer>; at: string; wide: number; high: number }
 /** A text, a mark or a signature that a person put on a page. Its place stands on its box, in points of the page. `date`: a text that began as the date of today. */
@@ -254,7 +254,9 @@ function drawFields(): void {
 // the fields lie over the page and go with it, as a box with handles does
 over(sheet, layer, {
   edge: () => 0,
-  lays(work: HTMLElement, box: HTMLElement) {
+  // the types of the toolkit say DOMRect, but the library gives the two elements (backlog/275)
+  lays(laid: object, place: object) {
+    const work = laid as HTMLElement, box = place as HTMLElement;
     const r = work.firstElementChild!.getBoundingClientRect(), v = box.getBoundingClientRect();
     Object.assign(layer.style, { left: `${r.x - v.x}px`, top: `${r.y - v.y}px`, width: `${r.width}px`, height: `${r.height}px` });
   },
@@ -630,7 +632,7 @@ function walk(goal: number): Promise<void> {
     const tick = (t: number) => {
       const part = time ? Math.min(1, Math.max(0, (t - start) / time)) : 1;
       share = from + (goal - from) * (1 - (1 - part) ** 3);
-      if (!went(mine, share)) return;
+      if (!went(mine!, share)) return;
       tool.toggleAttribute('data-late', share > .6);
       if (part < 1) frame = requestAnimationFrame(tick); else ok();
     };
@@ -685,7 +687,7 @@ async function picture(from: Open, of: number): Promise<Blob> {
   if (!blob) throw new Error('no picture');
   return blob;
 }
-function back(why: string): void { stopWalk(); rest(); failed(item, why); go('ready'); if (field || held) close(false); note(why); }
+function back(why: string): void { stopWalk(); rest(); failed(item!, why); go('ready'); if (field || held) close(false); note(why); }
 async function start(): Promise<void> {
   settle();
   if (!item || !pdf || !form || !about || !changed()) return;
@@ -697,7 +699,7 @@ async function start(): Promise<void> {
   const from = form, mine = ++run, late = () => mine !== run, made = plan(), end = cuts(), open = pdf, was = from.slice(0, from.size, 'application/pdf');
   share = 0; stopWalk(); note('');
   way.removeAttribute('data-is');
-  went(item, 0);
+  went(item!, 0);
   go('working');
   try {
     for (const at of new Set(made.marks.map(m => m.page))) made.views[at] = (await open.sheet(at)).view;
@@ -716,7 +718,7 @@ async function start(): Promise<void> {
     await walk(1);
     if (late()) return;
     const loses = [...lost(about), ...end ? [end === 1 ? 'The end of a text that is longer than its place: one sees only the start' : `The end of ${end} texts that are longer than their place: one sees only the start`] : []];
-    if (await result.show({ file, was, size: pagesOf(open.pages), lost: loses, seen: false, ...pictures && { pages: { pictures, names: ['filled in', 'original'] } } }) && !late()) { arrived(item); go('result'); }
+    if (await result.show({ file, was, size: pagesOf(open.pages), lost: loses, seen: false, ...pictures && { pages: { pictures, names: ['filled in', 'original'] } } }) && !late()) { arrived(item!); go('result'); }
   } catch (e) { if (!late()) back(e instanceof Covered ? 'The signature is not seen whole in the new PDF, so it is not kept. Move the signature to a free place. The original is not changed.' : e instanceof Wrong ? 'The new PDF was not right when it was opened again, so it is not kept. The original is not changed.' : 'The new PDF could not be made. The original is not changed.'); }
 }
 

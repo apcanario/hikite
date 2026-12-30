@@ -5,7 +5,7 @@ import '../../lib/field.js';
 import '../../lib/progress.js';
 import { mount, sync } from '../../lib/core.js';
 import { sizeOf } from '../../lib/file-preview.js';
-import { arrived, failed, went } from '../../lib/upload.js';
+import { arrived, failed, went, type UploadItem } from '../../lib/upload.js';
 import { remember } from '../../kit/last.ts';
 import { bar, toolsOf } from '../../kit/bar.ts';
 import { keep, offline } from '../../kit/offline.ts';
@@ -21,7 +21,7 @@ import type { Answer, Ask } from './work.ts';
 
 const TYPE = 'image/vnd.adobe.photoshop', ACCEPT = `${TYPE},.psd,.psb`;
 type Now = 'start' | 'reading' | 'ready' | 'unread' | 'working' | 'result';
-interface Item { file: File; row: HTMLElement }
+interface Item extends UploadItem { file: File; row: HTMLElement }
 const at = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const content = at('content'), tool = at('tool'), stage = at('stage'), file = at<HTMLInputElement>('file'), picker = at<HTMLInputElement>('pick'), live = at('live'), leaf = at('leaf'), become = at('become'), main = at<HTMLButtonElement>('main'), more = at('more'), stop = at('stop'), way = at('way'), said = way.querySelector<HTMLElement>('[data-el="said"]')!;
 const rows = tool.querySelector<HTMLElement>('[data-el="rows"]')!, size = tool.querySelector<HTMLElement>('[data-el="size"]')!;
@@ -208,20 +208,20 @@ function walk(goal: number, end?: () => void): void {
   const tick = (t: number) => {
     const part = time ? Math.min(1, Math.max(0, (t - start) / time)) : 1;
     shown = from + (goal - from) * (1 - (1 - part) ** 3);
-    if (!went(mine, shown)) return;
+    if (!went(mine!, shown)) return;
     tool.toggleAttribute('data-late', shown > .6);
     if (part < 1) frame = requestAnimationFrame(tick); else end?.();
   };
   tick(start);
 }
-function back(why: string): void { stopWalk(); rest(); failed(item, why); go('ready'); way.removeAttribute('data-off'); }
+function back(why: string): void { stopWalk(); rest(); failed(item!, why); go('ready'); way.removeAttribute('data-off'); }
 function start(): void {
   if (!item || !facts) return;
   const { file: from } = item, goal = to;
   stopWalk(); shown = 0; free = performance.now() + (still.matches ? 0 : TIME / 2);
   way.removeAttribute('data-is');
   at('making').textContent = `Making ${goal === 'picture' ? 'a PNG' : 'the layers'}. Each picture is opened once, to check it. The PSD stays as it is.`;
-  went(item, 0);
+  went(item!, 0);
   go('working');
   const was = from.slice(0, from.size, TYPE);
   ask({ do: 'turn', file: was, goal }, answer => {
@@ -235,7 +235,7 @@ function start(): void {
       const { missed } = answer, lost = [...missed.length ? [`${missed.length === 1 ? 'A layer' : `${missed.length} layers`} that could not be read: ${missed.slice(0, 5).join(', ')}`] : [], ...about(facts, goal).lost];
       const file = new File([answer.done], newName(from.name, goal), { type: answer.done.type });
       // no browser draws a PSD: the flat picture that came out of it stands for the original
-      void result.show({ file, was, size: answer.size, lost, seen: goal === 'picture', look: { file: answer.view, was: look } }).then(is => { if (is) { arrived(item); go('result'); photo.remove(); } });
+      void result.show({ file, was, size: answer.size, lost, seen: goal === 'picture', look: { file: answer.view, was: look } }).then(is => { if (is) { arrived(item!); go('result'); photo.remove(); } });
     });
   });
 }
