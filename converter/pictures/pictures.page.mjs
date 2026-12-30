@@ -43,7 +43,8 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     page.on('filechooser', () => {}); // the browser tells of a window from now on: a listener that comes with the press can come too late
     page.on('request', r => asked.push(r.url())); page.on('pageerror', e => errors.push(e.message));
     if (worker) await context.route('**/work-*.js', async route => { const r = await route.fetch(); await route.fulfill({ response: r, body: worker + await r.text() }); });
-    await page.goto(`${site.origin}/pictures/`, { waitUntil: 'networkidle' });
+    await page.goto(`${site.origin}/pictures/`);
+    await expect(page.locator('#main')).toBeVisible();
     const at = now => expect(page.locator('main')).toHaveAttribute('data-now', now, { timeout: 25_000 });
     return {
       page, asked, errors, at, main: page.locator('#main'), leaf: page.locator('#leaf'),
@@ -536,8 +537,10 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
 
   for (const colorScheme of ['light', 'dark']) test(`${colorScheme}: each screen fits the window, and nothing is cut with words 40 percent longer`, async ({ browser }) => {
     test.setTimeout(90_000);
+    // two pages, each with half of the sizes, at the same time: the gate has 10 minutes for all pages
+    await Promise.all([[[320, 640], [768, 1024], [1440, 900]], [[360, 560], [390, 844], [1024, 540]]].map(async sizes => {
     const t = await open(browser, { colorScheme });
-    for (const [width, height] of [[320, 640], [360, 560], [390, 844], [768, 1024], [1024, 540], [1440, 900]]) {
+    for (const [width, height] of sizes) {
       await t.page.setViewportSize({ width, height });
       const screens = {
         start: async () => {}, ready: async () => { await t.give('photo.jpg', sample('photo.jpg')); await t.at('ready'); await t.page.getByRole('radio', { name: 'WebP' }).click(); },
@@ -554,5 +557,6 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     }
     expect(t.errors).toEqual([]);
     await t.close();
+    }));
   });
 });

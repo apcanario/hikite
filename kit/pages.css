@@ -1,0 +1,83 @@
+/* Where things stand in a tool that works on pages (pages.ts). Colours, letters and lines are names of the look (look.css of the tool). The ids have more weight than the look. The shape is that of the first converter, converter/pictures/app.css. */
+@import './bar.css';
+* { box-sizing: border-box; }
+[hidden], [data-off] { display: none !important; }
+.unseen { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html, body { height: 100%; }
+body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; margin: 0; background: var(--a-page); color: var(--a-ink); font: var(--a-weight) var(--a-size)/1.4 var(--a-font); }
+:focus-visible { outline: 2px solid var(--a-focus); outline-offset: -4px; }
+main { min-height: 0; overflow: clip; }
+
+/* a stage, and the blocks under it that meet. On a desk they stand at the foot of a column beside it */
+#tool { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); gap: 0; height: 100%; padding-bottom: env(safe-area-inset-bottom); --side: 0px; }
+#tool > :not(#stage) { position: relative; z-index: 2; border: 0; border-top: 1px solid var(--a-line); background: var(--a-ground); }
+#tool > #way { position: static; display: block; padding: 0; border: 0; background: none; } #way > [data-el="said"] { position: relative; z-index: 2; padding: 14px 16px 16px; border-top: 1px solid var(--a-line); background: var(--a-ground); }
+#stage, #area { display: block; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; }
+#area { position: relative; overflow: clip; background: var(--a-over); }
+#nope { position: absolute; inset: 0 50% 0 0; display: grid; place-content: center; margin: 0; color: var(--a-quiet); font: 400 44px/1 var(--a-font-data); letter-spacing: -.07em; pointer-events: none; }
+#area[data-over]::after { content: ""; position: absolute; z-index: 5; inset: 0; border: 4px solid var(--a-ink); pointer-events: none; }
+.panel { position: absolute; z-index: 2; background: var(--a-over); }
+
+/* the start: what goes in, and what it can become */
+#have { inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.head { min-height: 0; padding: 18px 16px; overflow: clip; }
+.head svg { display: block; width: 40px; height: 40px; fill: none; stroke: var(--a-tone); stroke-width: 2; } .head .fill { fill: var(--a-tone); stroke: none; }
+.head h2 { margin: 20px 0 0; font: var(--a-weight-head) 38px/1.1 var(--a-font-head); letter-spacing: -.045em; } .head p { margin: 16px 0 0; color: var(--a-quiet); }
+.formats { display: grid; }
+#have .formats > button { display: grid; grid-template: auto auto / minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; width: 100%; min-height: 88px; padding: 10px 24px 10px 16px; border: 0; border-top: 1px solid var(--a-line); background: var(--a-control); text-align: start; white-space: normal; }
+.formats b { font: 400 28px/1.1 var(--a-font-data); letter-spacing: -.06em; } .formats span { grid-row: 2; font: 400 14px/1.3 var(--a-font-data); letter-spacing: -.02em; color: var(--a-quiet); } .formats button:active span { color: inherit; }
+@media (hover: hover) { #have .formats > button:hover { background: var(--a-over); } } #have .formats > button:active { background: var(--a-full); color: var(--a-on-full); }
+/* a thin plus: a file comes in */
+.formats i, #more::after, #tool > #main[data-plus]::after { content: ""; flex: none; grid-area: 1 / 2 / 3; width: 16px; height: 16px; background: currentColor; clip-path: polygon(0 47%, 47% 47%, 47% 0, 53% 0, 53% 47%, 100% 47%, 100% 53%, 53% 53%, 53% 100%, 47% 100%, 47% 53%, 0 53%); }
+#tool > #main[data-plus]::after { width: 22px; height: 22px; }
+
+/* why a file does not go */
+#leaf { inset: 0 0 0 50%; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 14px 16px 16px; border-inline-start: 1px solid var(--a-line); overflow-y: auto; }
+#leaf p { margin: 0; font-size: 15px; line-height: 1.35; overflow-wrap: break-word; } #leaf .small { color: var(--a-quiet); }
+
+/* the pages: the bar of the strip stays, and they scroll under it. 8 px and more between two things that one presses */
+#sheets { inset: 0; overflow-y: auto; overscroll-behavior: contain; }
+#sheets [data-part="page-strip"] { gap: 0; --strip-gap: 12px; --strip-tile: 104px; }
+/* the parts upload and progress have a bar and a view too: theirs are other ones */
+#sheets [data-el="bar"] { height: auto; min-height: 0; gap: 8px; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--a-line); }
+#sheets :is([data-el="tools"], [data-el="to"]) { gap: 8px; } #sheets [data-el="to"] > label { padding: 0; }
+#sheets [data-el="bar"] button { min-height: 44px; border: 0; background: var(--a-control); } #sheets [data-el="bar"] button[aria-disabled="true"] { background: none; color: var(--a-quiet); } #sheets [data-el="bar"] button:not([aria-disabled="true"]):active { background: var(--a-full); color: var(--a-on-full); }
+#sheets [data-el="list"] { padding: 16px; } #sheets [data-el="none"] { padding: 24px 16px; }
+#sheets :is([data-el="tile"], [data-el="view"]) { border-radius: 0; } #sheets [data-el="view"] { grid-area: auto; aspect-ratio: 1; min-height: 0; } #sheets [data-el="picture"] { background: #fff; }
+#sheets [data-blank] [data-el="view"]::after { content: "?"; grid-area: 1 / 1; color: var(--a-quiet); }
+#strip:not(.long) [data-el="to"] { display: none; }
+
+/* the work: the edge of the door is that of the look (front/theme.css); the number goes with it */
+main:not([data-now="working"]) #way > :is([data-el="value"], [data-el="bar"]) { display: none; } #way > [data-el="bar"] { position: absolute; }
+/* what is not done yet has no colour, as in design/approved/working-* */
+#way::before { backdrop-filter: grayscale(1); }
+#way > [data-el="value"] { --x: calc(var(--at, 0) * (100% - var(--side))); position: absolute; z-index: 1; top: 0; left: var(--x); padding: 8px 12px 10px; background: var(--a-over); color: var(--a-ink); font: var(--a-weight-head) 56px/1 var(--a-font-head); letter-spacing: -.06em; white-space: nowrap; }
+#tool[data-late] #way > [data-el="value"] { translate: -100% 0; }
+
+/* what one chooses, reads and presses */
+#become { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 1px; background: var(--a-line); }
+#become > button { min-width: 0; min-height: 50px; margin: 0; border: 0; border-radius: 0; background: var(--a-control); color: var(--a-ink); font: 400 16px/1.2 var(--a-font-data); letter-spacing: -.02em; cursor: pointer; }
+#become > [aria-checked="true"] { background: var(--a-over); box-shadow: inset 0 -3px var(--a-accent); } #become > button:active { background: var(--a-full); color: var(--a-on-full); }
+#tool > #note { max-height: 26dvh; padding: 12px 16px; overflow-y: auto; } #note > p { margin: 0; color: var(--a-quiet); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; } #note > :is(.lost, .bad, .name) { color: var(--a-ink); } #note > .name { font: 400 14px/1.4 var(--a-font-data); } #note > .bad { padding-bottom: 6px; }
+#tool > :is(#more, #stop) { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 8px 20px 8px 16px; background: var(--a-control); text-align: start; } #tool > :is(#more, #stop):active { background: var(--a-full); }
+#stop::after { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; clip-path: polygon(0 5%, 5% 0, 50% 45%, 95% 0, 100% 5%, 55% 50%, 100% 95%, 95% 100%, 50% 55%, 5% 100%, 0 95%, 45% 50%); }
+#tool > #main { border-top: 0; background: var(--a-accent); } #tool > #main:active { background: var(--a-full); color: var(--a-on-full); } #tool > #main:disabled { background: var(--a-control); color: var(--a-quiet); }
+
+/* a short window: first the letters, then the head in one line (DESIGN.md). The bar of the strip scrolls away with the pages */
+@media (max-width: 899px) and (max-height: 700px) {
+  .head { display: flex; align-items: center; gap: 12px; padding: 10px 16px; } .head svg { width: 28px; height: 28px; } .head h2 { margin: 0; font-size: 26px; } .head p { margin: 0 0 0 auto; }
+  #have .formats > button { min-height: 64px; padding-block: 6px; } .formats b { font-size: 22px; }
+  #sheets [data-el="bar"] { position: static; padding-block: 8px; } #sheets [data-el="list"] { padding-block: 12px; }
+  #note > p, #leaf p { font-size: 14px; } #tool > #note { padding-block: 8px; } #tool > #main { min-height: 64px; } #become > button { min-height: 44px; } #tool > :is(#more, #stop) { min-height: 46px; }
+}
+@media (min-width: 900px) {
+  #tool { --side: 340px; grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--side); align-content: end; }
+  #tool > #stage { grid-area: 1 / 1 / span 20; border-inline-end: 1px solid var(--a-line); } #tool > :not(#stage) { grid-column: 2; }
+  #tool::before { content: ""; grid-area: 1 / 2; }
+  .head { padding: 28px 24px; } .head svg { width: 64px; height: 64px; } .head h2 { font-size: 52px; }
+  .formats { container-type: inline-size; grid-template-columns: repeat(var(--forms, 3), minmax(0, 1fr)); gap: 1px; border-top: 1px solid var(--a-line); background: var(--a-line); } #have .formats > button { row-gap: 22px; min-height: 168px; align-content: end; padding: 24px; border: 0; } .formats b { font-size: clamp(28px, 5.2cqi, 56px); } .formats span { font-size: 15px; }
+  #leaf { padding: 24px; } #leaf p { max-width: 30em; font-size: 16px; } #nope { font-size: 104px; }
+  #sheets [data-part="page-strip"] { --strip-gap: 16px; --strip-tile: 168px; } #sheets [data-el="bar"] { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding: 12px 24px; } #sheets [data-el="list"] { padding: 24px; }
+  #way > [data-el="said"] { padding: 16px 24px 20px; } #way > [data-el="value"] { font-size: 96px; padding: 12px 20px 16px; } #become > button { min-height: 60px; } #tool > #note { max-height: 40dvh; padding: 16px 24px; } #tool > :is(#more, #stop) { min-height: 60px; padding-inline: 24px; } #tool > #main { min-height: 112px; padding-inline: 24px; }
+}
+@media (min-width: 900px) and (max-height: 700px) { .head { display: flex; align-items: center; gap: 16px; } .head h2 { margin: 0; } .head p { margin: 0 0 0 auto; } #tool > #main { min-height: 80px; } #have .formats > button { min-height: 120px; } }
