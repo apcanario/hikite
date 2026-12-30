@@ -538,9 +538,11 @@ Found in the review and the repairs of HK-15. kit/pdf-write.ts and pdfmake: the 
 
 HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB of memory for 1,000 letters. The other tools on kit/pdf-write.ts have no such limit, and their time limit was not looked at.
 
-### 301-the-switch-between-simple-and-advanced-is-easier · The switch between simple and advanced is easier to see
+### 301-the-switch-between-simple-and-advanced-is-easier · Research: how to make the switch between simple and advanced easier to see
 
 Pedro, 30 December 2026: "One thing to think about later is how to make the advanced/simple toggle more evident, but I can't think of something now and it isn't urgent without adding more complexity to the screens". In the drawing of poster it stands in the menu (`design/tries/apps/`). Not urgent, and it may not add to the screens.
+
+Research, on his word of the same day: "Make sure it's in the backlog as something to research". To look at: how other apps with two levels show the switch, and where it stands today in poster (rstr), video (vdo) and groove. Then one proposal, no build.
 
 ## Done
 
