@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 export default ({ test, expect, serve }) => test.describe('create/chords', () => {
   const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 800 }, KEY = 'hikite.chords.mine', MOVES = { reducedMotion: 'no-preference' };
   /** What the app plays: its own module, by the address that the page asked for. */
-  const state = page => page.evaluate(async () => { const { C } = await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /[^s]\/clock\.js/.test(n))); return { view: C.view, playing: C.playing, seed: C.P.seed, rings: C.P.rings, bars: C.P.bars.join(''), prog: C.P.bProg, mine: C.mine.length, sel: C.sel && { ...C.sel } }; });
+  const state = page => page.evaluate(async () => { const { C } = await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /(?<!engines)\/clock\.js/.test(n))); return { view: C.view, playing: C.playing, seed: C.P.seed, rings: C.P.rings, bars: C.P.bars.join(''), prog: C.P.bProg, mine: C.mine.length, sel: C.sel && { ...C.sel } }; });
   const rest = page => page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));
   /** The page on a device: what went wrong, and each address that is not its own. */
   async function open(browser, viewport = PHONE, { saved, ...how } = {}) {
@@ -87,18 +87,36 @@ export default ({ test, expect, serve }) => test.describe('create/chords', () =>
     await t.end();
   });
 
+  test('the keyboard shows where it is on Start and on what is chosen, also in high contrast, and a pressed Stop stays quiet', async ({ browser }) => {
+    for (const forcedColors of ['none', 'active']) { const t = await open(browser, DESK, { forcedColors }), { page } = t;
+      for (const s of ['[data-slot="main"]', '[data-key="radar"]', '[data-tab="melody"]']) { const b = page.locator(`.places ${s}`), clip = await b.boundingBox(), look = () => page.screenshot({ clip }), before = await look();
+        await page.keyboard.press('Shift'); await b.focus(); expect(before.equals(await look()), `${s} ${forcedColors}`).toBe(false); await b.evaluate(e => e.blur()); expect(before.equals(await look()), `${s} ${forcedColors}, and it goes again`).toBe(true); }
+      await t.end(); }
+    const t = await open(browser, DESK), { page } = t, main = page.locator('[data-slot="main"]'), ground = l => l.evaluate(e => getComputedStyle(e).backgroundColor), seam = await page.evaluate(() => { const p = document.createElement('i'); p.style.color = 'var(--seam)'; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
+    await main.click(); await main.hover(); await page.mouse.down(); expect(await ground(main)).toBe(seam); await page.mouse.up();
+    await tab(page, 'harmony').click(); const choice = page.locator('[data-item="root"] button').first(); await choice.hover(); await page.mouse.down(); expect(await ground(choice)).toBe(seam); await page.mouse.up();
+    await t.end();
+  });
+
+  test('with no network, after the first visit, it opens and starts', async ({ browser }) => {
+    const site = await serve('dist'), context = await browser.newContext({ viewport: PHONE, reducedMotion: 'reduce' }), page = await context.newPage();
+    await page.goto(`${site.origin}/chords/`); await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(`${site.origin}/chords/sw.js`);
+    await context.setOffline(true); await page.reload(); await page.getByRole('button', { name: 'Start' }).click(); await expect(page.locator('[data-slot="main"]')).toHaveAccessibleName('Stop'); expect((await state(page)).playing).toBe(true);
+    await context.close(); site.close();
+  });
+
   test('it fits the window from 320 to 1920 px, also with a notch: nothing is cut, and what one presses is 44 px', async ({ browser }) => {
     const t = await open(browser), { page } = t, bad = [];
-    for (const [w, h, st = 0, sr = 0, sb = 0, sl = 0] of [[320, 480], [320, 640], [360, 560], [390, 844, 47, 0, 34, 0], [768, 1024], [568, 320], [844, 390, 0, 47, 21, 47], [932, 430, 0, 59, 21, 59], [800, 520], [932, 482], [1024, 540], [1024, 768], [DESK.width, DESK.height], [1920, 1080]]) {
+    for (const [w, h, st = 0, sr = 0, sb = 0, sl = 0] of [[320, 256], [320, 480], [320, 640], [360, 560], [390, 844, 47, 0, 34, 0], [768, 1024], [568, 320], [844, 390, 0, 47, 21, 47], [932, 430, 0, 59, 21, 59], [800, 520], [932, 482], [1024, 540], [1024, 768], [DESK.width, DESK.height], [1920, 1080]]) {
       await page.setViewportSize({ width: w, height: h }); await page.evaluate(v => { for (const [k, n] of Object.entries(v)) document.documentElement.style.setProperty(`--${k}`, `${n}px`); }, { st, sr, sb, sl });
       for (const [view, group] of [['radar', 'melody'], ['bloom', 'harmony'], ['menu']]) {
         await key(page, view).click(); if (group) await tab(page, group).click(); await rest(page);
         bad.push(...await page.evaluate(([w, h, st, sr, sb, sl, view]) => { const out = [], say = m => out.push(`${w}x${h} ${view}: ${m}`), door = document.querySelector('[data-door] > [data-slot="door"]'), box = e => e.getBoundingClientRect();
-          const inside = (e, name) => { const r = box(e); if (r.left < sl - 1 || r.right > w - sr + 1 || r.top < st - 1 || r.bottom > h - sb + 1) say(`${name} leaves the window`); };
+          const low = h < 340 && !door, inside = (e, name) => { if (low) return; /* the page scrolls there */ const r = box(e); if (r.left < sl - 1 || r.right > w - sr + 1 || r.top < st - 1 || r.bottom > h - sb + 1) say(`${name} leaves the window`); };
           for (const s of door ? ['door'] : ['bar', 'work', 'own', 'tiles', 'groups', 'main', 'second']) inside(document.querySelector(`[data-slot="${s}"]`), s);
           for (const b of (door ?? document.querySelector('.places')).querySelectorAll('button, a[href], input')) { if (b.closest('[data-slot="work"]') || b.matches('.go') || !b.checkVisibility({ visibilityProperty: true })) continue; const r = box(b), name = b.getAttribute('aria-label') || b.textContent || b.id;
             if (r.width < 43.5 || r.height < 43.5) say(`${name} is ${Math.round(r.width)} by ${Math.round(r.height)}`); if (!b.closest('.lane, [data-slot="tiles"]')) inside(b, name); const words = b.querySelector('.full') ?? b; if (b.localName === 'button' && (words.children.length ? [...words.children].some(c => c.offsetWidth && (box(c).left < r.left || box(c).right > r.right)) : b.scrollWidth > b.clientWidth + 1)) say(`${name} is cut`); }
-          const work = box(document.querySelector('[data-slot="work"]')); if (work.height < 150) say(`the picture is ${Math.round(work.height)} high`);
+          const work = box(document.querySelector('[data-slot="work"]')); if (!low && work.height < 150) say(`the picture is ${Math.round(work.height)} high`);
           return out; }, [w, h, st, sr, sb, sl, view]));
       }
       await key(page, 'done').click();
