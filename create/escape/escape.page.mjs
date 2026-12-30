@@ -104,9 +104,13 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
   test('phone: a double tap on done or on the pull does not reach what lies under it', async ({ browser }) => {
     const t = await open(browser), { page, body } = t;
     await mode(page, 'breathe'); await page.locator('.need').nth(2).click(); await page.locator('.to-sounds').click();
-    const twice = async s => { const b = await page.locator(s).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height - 14; await page.touchscreen.tap(x, y); await page.waitForTimeout(150); await page.touchscreen.tap(x, y); };
+    const twice = async s => { const b = await page.locator(s).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height - 14; await page.touchscreen.tap(x, y); await page.touchscreen.tap(x, y); }; // at once: the guard of the app counts 350 ms of real time
     await twice('[data-slot=sounds] .done'); await page.waitForTimeout(100);
     await expect(body).not.toHaveAttribute('data-side', ''); await expect(body).toHaveAttribute('data-mode', 'breathe'); await expect(body).toHaveAttribute('data-need', 'run');
+    await mode(page, 'play'); await page.locator('#eye').click(); await expect(page.locator('.shut')).toBeVisible(); 
+    await page.evaluate(() => { globalThis.heard = 0; document.querySelector('#pan').addEventListener('pointerdown', () => { globalThis.heard++; }, true); });
+    const pull = await page.locator('.shut').boundingBox(); for (const _ of [1, 2]) await page.touchscreen.tap(pull.x + 40, pull.y + 16); // the area to press is 44 px, and the pan begins at 24
+    await expect(page.locator('#pan')).toBeVisible(); expect(await page.evaluate(() => globalThis.heard)).toBe(0);
     await t.end();
   });
 
@@ -160,7 +164,7 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
           // each word stands inside its box and its box inside the window
           for (const b of document.querySelectorAll('#title, #sub, .need, #mode button, #go, .to-sounds, .wm')) { if (getComputedStyle(b).visibility === 'hidden' || !b.offsetWidth || b.closest('[inert]')) continue;
             const box = b.getBoundingClientRect(), air = parseFloat(getComputedStyle(b).fontSize) * .25 /* the box of a letter is higher than the letter */, walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); for (let n; (n = walk.nextNode());) { const range = document.createRange(); range.selectNodeContents(n); for (const r of range.getClientRects()) if (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - air || r.bottom > box.bottom + air) { if (!n.parentElement.closest('.start')) bad.push(`${at}: "${n.data}" is cut`); break; } } }
-          const sub = document.querySelector('#sub'), pan = document.querySelector('#pan'); if (name === 'listen' && getComputedStyle(sub).display !== 'none' && sub.firstElementChild) { const range = document.createRange(); range.selectNodeContents(sub); const a = range.getBoundingClientRect(), p = pan.getBoundingClientRect(), dx = Math.max(0, p.left + p.width / 2 - a.right), dy = p.top + p.height / 2 - a.bottom; if (Math.hypot(dx, dy) < p.width / 2) bad.push(`${at}: the scale lies on the handpan`); }
+          const pan = document.querySelector('#pan'); for (const sub of document.querySelectorAll('#title, #sub')) if (name === 'listen' && getComputedStyle(sub).display !== 'none') { const range = document.createRange(); range.selectNodeContents(sub); const a = range.getBoundingClientRect(), p = pan.getBoundingClientRect(), dx = Math.max(0, p.left + p.width / 2 - a.right), dy = p.top + p.height / 2 - a.bottom; if (Math.hypot(dx, dy) < p.width / 2) bad.push(`${at}: ${sub.id} lies on the handpan`); }
           if (document.documentElement.scrollWidth > w) bad.push(`${at}: the page is wider than the window`);
           return bad; }, [width, height, name]));
       }

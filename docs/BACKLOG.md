@@ -538,6 +538,10 @@ Pedro, 29 December 2026: "I update the app and both the standalone and hikite ge
 
 From item 111. On a phone the scene is drawn for the whole window behind the handpan while it plays. With the processor slowed four times nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it (design/tries/scenes/README.md). Also not seen: Safari, Firefox and a screen reader.
 
+### 293-take-the-armory-of-toolkit-237-into-hikite · Take the armory of toolkit 237 into hikite (S)
+
+Tried in HK-42.5 on 30 December 2026, at 7b402bd: lib/ comes in, the types hold, and the sheet of each of the 14 tools is written again (about 6,200 lines, each sheet larger; that of the home 114 kB). escape takes nothing from lib/ of hikite, so it is not in that row. The page tests were not run with it.
+
 ## Done
 
 ### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
