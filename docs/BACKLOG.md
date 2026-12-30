@@ -343,10 +343,6 @@ Pedro, 30 December 2026: "All of the living pictures go into escape and eventual
 
 Left, a proposal of HK-47 and on his word only: one still in the empty state of a tool, in the colour of its section; a ground in poster. Not in the homes. And a question for him, when video or poster offers them: the palettes stone, indigo and dusk (design/tries/living-pictures/colour.css), which he has not named.
 
-### 150-toolkit-the-rule-rhythm-is-slow-on-a-long-page · Toolkit: the rule rhythm is slow on a long page (S)
-
-Found in HK-48. `rhythm` compares each line of text with each other line. On `info.html`, with all licences open, that is 3.8 s of work for one width, and it looks at five widths in two themes: the two tests of that page are the longest of the whole suite, 20 s each on GitHub, near their limit of 30 s. With three workers they went over it. Lines that are sorted from top to bottom need to be compared with their neighbours only. It saves about 18 s of each check of hikite.
-
 ### 151-toolkit-the-template-runs-page-tests-with-one-worker · Toolkit: the template runs page tests with one worker (S)
 
 Found in HK-48. Playwright takes half of the cores, so one worker on a machine of GitHub with 2 cores, and each app from the template has that. The script `page` of hikite shows the way: `--workers=2 --grep-invert @alone`, then `--workers=1 --grep @alone` for tests that read a movement or a very large picture. An app with no such test needs `--pass-with-no-tests` there. The config file stays as it is.
@@ -480,6 +476,10 @@ Points 8, 11 and 12 of the review.
 - "Slide 7 of ten" keeps its number when the field of the slide number stands among other words, while the list of what is lost says that slide numbers are lost.
 - In Markdown two lists side by side have only an empty line between them, so by the rules of Markdown they join into one list. Seen in the source, not rendered (`kit/doc-write.ts`).
 
+### 275-toolkit-the-types-of-the-part-stage-are-wrong · Toolkit: the types of the part stage are wrong (S)
+
+Found in HK-52. The newer armory ships types made from its contracts. For `stage`, `stage.js` exports `show(el, one)` and the types do not name it; `lays(work, view)` is typed with two `DOMRect`, and the library gives the two elements. hikite has its own declaration in `editor/fill-pdf/stage.d.ts` and two casts in `editor/fill-pdf/main.ts`.
+
 ### 280-the-test-of-the-converter-door-grows-with-each-tool · The test of the converter door searches for each tool, so it grows with each one (S)
 
 Seen in HK-53: `tests/page.spec.mjs`, "the door of the converter in hikiteOS", types each tool of the converter into the search, and picks each format, in one test: 9.7 s of 30 on a machine of four cores with 11 converters. The tests of all tools run in groups of four since HK-53 (`inGroups`); this one does not yet.
@@ -491,6 +491,13 @@ Seen in HK-53: `tests/page.spec.mjs`, "the door of the converter in hikiteOS", t
 With seven tools of the converter, the door has nine lines and "All formats". A long door has lower rows (`src/home.css`), and on a phone 700 high it scrolls a little. "Word to PDF" and "Word to PDF and more" both stand in it. No line that says later has room (`front()` in `kit/shown.ts`, room 6). Found by HK-18; counted again when HK-10 and HK-13 came together.
 
 Done by HK-51, after the approved picture (`design/approved/home-*.png`): HEIC to JPEG, Word to PDF, PDF to pictures, All formats. One list says it, `LINES.converter` in `kit/planned.ts`. All other tools are found in the home of the converter and by the search.
+
+### 150-toolkit-the-rule-rhythm-is-slow-on-a-long-page · Toolkit: the rule rhythm is slow on a long page (S · closed 2026-12-30)
+
+Found in HK-48. `rhythm` compares each line of text with each other line. On `info.html`, with all licences open, that is 3.8 s of work for one width, and it looks at five widths in two themes: the two tests of that page are the longest of the whole suite, 20 s each on GitHub, near their limit of 30 s. With three workers they went over it. Lines that are sorted from top to bottom need to be compared with their neighbours only. It saves about 18 s of each check of hikite.
+
+#### Done in HK-52
+The pin of toolkit is cfc5a88. On `info.html` with all licences open the rule takes 0.04 to 0.06 s for one width (before 0.9 to 6.1 s), and finds the same: none there, and the same on the 27 fixture pages of toolkit.
 
 ### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · closed 2026-12-30)
 
