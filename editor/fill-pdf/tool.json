@@ -1,8 +1,8 @@
 {
   "id": "fill-pdf",
   "name": "Fill in a PDF",
-  "does": "Write and tick in a form",
-  "words": ["pdf", "form", "fill", "fill in", "tick", "cross", "field", "write on a pdf", "application", "formulário", "formularz", "formular"],
+  "does": "Write, tick, date and sign",
+  "words": ["pdf", "form", "fill", "fill in", "tick", "cross", "field", "write on a pdf", "application", "sign", "signature", "date", "assinar", "assinatura", "podpis", "unterschreiben", "formulário", "formularz", "formular"],
   "takes": ["application/pdf"],
   "gives": ["application/pdf"],
   "next": "Fill it in",

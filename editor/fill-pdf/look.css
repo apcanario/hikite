@@ -7,6 +7,7 @@
 @import "../../lib/hang.css";
 @import "../../lib/number-field.css";
 @import "../../lib/progress.css";
+@import "../../lib/signature.css";
 @import "../../lib/stage.css";
 @import "../../lib/undo.css";
 @import "../../lib/upload.css";
@@ -358,6 +359,39 @@
 :root:root :where([data-part="select"]:has(> [data-el="input"]:disabled)):where(:not([data-cell] *), [data-place] *, [data-place])::after { opacity: var(--a-off-field); }
 @media (forced-colors: active) {
 :root:root :where([data-part="select"]):where(:not([data-cell] *), [data-place] *, [data-place])::after { forced-color-adjust: none; background: ButtonText; }
+}
+:root:root :where([data-part="signature"]):where(:not([data-cell] *), [data-place] *, [data-place]) { border: 0 solid var(--a-line); gap: calc((10 - 3 * var(--a-dense)) * var(--a-unit)); color: var(--a-ink); font: var(--a-weight) var(--a-size)/1.35 var(--a-font); }
+:root:root :where([data-part="signature"] > [data-el="label"]):where(:not([data-cell] *), [data-place] *, [data-place]) { margin: 0; padding: 0 0 calc((8 - 2 * var(--a-dense)) * var(--a-unit)); color: inherit; font: var(--a-weight-name) var(--a-size-name)/1.35 var(--a-font); }
+:root:root :where([data-part="signature"] > [data-el="ways"]):where(:not([data-cell] *), [data-place] *, [data-place]) { border: var(--a-control-line) solid var(--a-field-edge); border-radius: var(--a-corner-group); background: var(--a-over); }
+:root:root :where([data-part="signature"] > [data-el="ways"] > label):where(:not([data-cell] *), [data-place] *, [data-place]) { min-height: var(--a-hit); padding: 0 calc(10 * var(--a-unit)); border-radius: inherit; font: var(--a-weight-control) var(--a-size-control)/var(--a-leading-control) var(--a-font-control); letter-spacing: var(--a-track-control); text-transform: var(--a-case-control); -webkit-tap-highlight-color: transparent; }
+:root:root :where([data-part="signature"] [data-el="ways"] > label:has(> :checked)):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-picked); color: var(--a-on-picked); }
+:root:root :where([data-part="signature"] [data-el="way"]):where(:not([data-cell] *), [data-place] *, [data-place]) { padding: 0; border: 0; border-radius: inherit; background: none; box-shadow: none; color: inherit; font: inherit; letter-spacing: normal; text-transform: none; }
+@media (hover: hover) {
+:root:root :where([data-part="signature"] [data-el="way"]:hover:not(:disabled)):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset 0 -4px currentColor; }
+}
+:root:root :where([data-part="signature"] [data-el="ways"] > label:has(> :active:not(:disabled))):where(:not([data-cell] *), [data-place] *, [data-place]) { background: var(--a-full); color: var(--a-on-full); }
+:root:root :where([data-part="signature"] [data-el="way"]:focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { outline: 2px solid var(--a-focus); outline-offset: 3px; }
+:root:root :where([data-part="signature"] > [data-el="paper"]):where(:not([data-cell] *), [data-place] *, [data-place]) { border: var(--a-hair) solid var(--a-field-edge); border-radius: min(var(--a-corner), 14px); background: linear-gradient(var(--a-quiet) 0 0) 50% 70% / 88% var(--a-hair) no-repeat, linear-gradient(45deg, transparent calc(50% - 1px), var(--a-quiet) 0 calc(50% + 1px), transparent 0) 6.5% 63% / 14px 14px no-repeat, linear-gradient(-45deg, transparent calc(50% - 1px), var(--a-quiet) 0 calc(50% + 1px), transparent 0) 6.5% 63% / 14px 14px no-repeat, var(--a-field); }
+:root:root :where([data-part="signature"] [data-el="line"]):where(:not([data-cell] *), [data-place] *, [data-place]) { stroke-width: var(--signature-line, 4); }
+:root:root :where([data-part="signature"] [data-el="words"]):where(:not([data-cell] *), [data-place] *, [data-place]) { font: var(--signature-face, var(--a-hand)); }
+@media (hover: hover) {
+:root:root :where([data-part="signature"]:not([data-way="type"], :disabled) > [data-el="paper"]:hover):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset 0 0 0 1px var(--a-field-edge); }
+}
+:root:root :where([data-part="signature"][data-held] > [data-el="paper"]):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset 0 0 0 2px var(--a-ink); }
+:root:root :where([data-part="signature"] > [data-el="foot"]):where(:not([data-cell] *), [data-place] *, [data-place]) { gap: calc(12 * var(--a-unit)); }
+:root:root :where([data-part="signature"] [data-el="hint"]):where(:not([data-cell] *), [data-place] *, [data-place]) { color: var(--a-quiet); font: 400 var(--a-size-small)/1.35 var(--a-font-hint); }
+:root:root :where([data-part="signature"] [data-el="name"]):where(:not([data-cell] *), [data-place] *, [data-place]) { gap: calc((4 - 1 * var(--a-dense)) * var(--a-unit)); font: var(--a-weight-label) var(--a-size-small)/1.35 var(--a-font-label); }
+:root:root :where([data-part="signature"] [data-el="foot"] > [data-el="clear"]):where(:not([data-cell] *), [data-place] *, [data-place]) { align-self: end; }
+:root:root :where([data-part="signature"] [data-el="input"]):where(:not([data-cell] *), [data-place] *, [data-place]) { min-width: 0; height: var(--a-hit); margin: 0; padding: 0 var(--a-field-pad); border: 0 solid var(--a-field-edge); border-width: var(--a-field-line); border-radius: var(--a-corner-field); background: var(--a-field); box-shadow: none; color: var(--a-ink); font: var(--a-weight-field) var(--a-size-field)/1.2 var(--a-font); letter-spacing: normal; text-transform: none; -webkit-appearance: none; appearance: none; }
+@media (hover: hover) {
+:root:root :where([data-part="signature"] [data-el="input"]:hover:not(:focus-visible, :disabled)):where(:not([data-cell] *), [data-place] *, [data-place]) { box-shadow: inset 0 0 0 1px var(--a-field-edge); }
+}
+:root:root :where([data-part="signature"] [data-el="input"]:focus-visible):where(:not([data-cell] *), [data-place] *, [data-place]) { outline: 2px solid var(--a-focus); outline-offset: 1px; }
+:root:root :where([data-part="signature"] [data-el="clear"][aria-disabled="true"]):where(:not([data-cell] *), [data-place] *, [data-place]) { opacity: 1; border-color: var(--a-line); box-shadow: none; --on-fill: var(--a-faint); }
+:root:root :where([data-part="signature"]:disabled):where(:not([data-cell] *), [data-place] *, [data-place]) { opacity: var(--a-off); }
+:root:root :where([data-part="signature"]:disabled [data-el="ways"] > label):where(:not([data-cell] *), [data-place] *, [data-place]) { cursor: default; }
+@media (forced-colors: active) {
+:root:root :where([data-part="signature"] [data-el="ways"] > label:has(> :checked)):where(:not([data-cell] *), [data-place] *, [data-place]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 :root:root :where([data-part="stage"]):where(:not([data-cell] *), [data-place] *, [data-place]) { gap: calc((8 - 2 * var(--a-dense)) * var(--a-unit)) 0; color: var(--a-ink); font: var(--a-weight) var(--a-size)/1.35 var(--a-font); --round: min(var(--a-corner), 14px); }
 :root:root :where([data-part="stage"] > [data-el="seen"]):where(:not([data-cell] *), [data-place] *, [data-place]) { border: var(--a-hair) solid var(--a-line); border-radius: var(--round); background: var(--a-over); }

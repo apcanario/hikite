@@ -30,3 +30,9 @@ test('nothing in src/privacy.html is left to fill in', () => {
   // No contact for now: Pedro, 29 December 2026. Item 26 (go public) asks for one again.
   assert.doesNotMatch(page, /mailto:|[\w.]+@[\w.]+/, 'no address of a person');
 });
+
+test('the browser keeps a signature only when src/privacy.html says so', () => {
+  const on = readFileSync(new URL('../editor/fill-pdf/kept.ts', import.meta.url), 'utf8').match(/export const KEEPS: boolean = (true|false);/)?.[1];
+  assert.ok(on, 'the switch is there');
+  assert.ok(on === 'false' || /signature/.test(part('What stays on your device').text), 'the switch in editor/fill-pdf/kept.ts is on, and the page does not say it');
+});
