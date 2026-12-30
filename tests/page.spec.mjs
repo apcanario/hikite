@@ -205,10 +205,9 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   await expect(page.getByRole('link', { name: 'Word to PDF later' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'PDF', exact: true }), 'on since the first editor').toHaveAttribute('href', /.+/);
   await expect(page.getByRole('button', { name: 'Open a file', exact: true }), 'on since the first converter').toBeEnabled();
-  // Word is on: the home of the converter says "later" for it no more
+  // the converter of DOCX is on, so its line in the home of the converter takes a file and says no "later"
   await page.goto(`${site.origin}/converter.html`);
-  await expect(page.locator('main .row').first()).toBeVisible();
-  await expect(page.locator('main button.format:enabled').filter({ hasText: /^DOCX/ })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'DOCX: choose a file. It can become PDF, HTML, MD, TXT, EPUB', exact: true })).toBeEnabled();
   await expect(page.locator('main :disabled, main [aria-disabled="true"]').filter({ hasText: /^DOCX later/ })).toHaveCount(0);
   await page.goto(`${site.origin}/create.html`);
   await expect(page.locator('.apps a[href]')).toHaveCount(6);
