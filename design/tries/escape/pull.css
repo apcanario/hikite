@@ -1,0 +1,11 @@
+/* The pull of a door: a small square with a line chevron, the line of the way back. It takes the place of the tall slot.
+   It lies fully beside the line of the door, on the side of the opening, and its edge is that line. The chevron points the way the door slides next, and turns when the door is open.
+   <button class="pull" data-way="left" aria-label="Open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+   data-way: left, right, up, down. As a <span> it is the sign on a larger thing that one presses, and takes no touch itself.
+   The square is 32 px, 24 px with data-small; the area to press is 44 px. Names: --ground, --rule, --ink (../os-colour/colour.css; in front/ --a-page, --a-line, --a-ink). */
+.pull { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--rule); background: var(--ground); -webkit-tap-highlight-color: transparent; }
+.pull svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 1.75; rotate: 0deg; transition: rotate .68s linear(0, .002, .011, .031, .066, .118, .189, .283, .4, .538, .653, .747, .822, .881, .925, .957, .978, .991, .997, 1, 1); }
+.pull[data-way="up"] svg { rotate: 90deg; } .pull[data-way="right"] svg { rotate: 180deg; } .pull[data-way="down"] svg { rotate: -90deg; }
+.pull[data-small] { width: 24px; height: 24px; } .pull[data-small] svg { width: 16px; height: 16px; stroke-width: 2; }
+button.pull { cursor: pointer; } button.pull::before { content: ""; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; translate: -50% -50%; } button.pull:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } span.pull { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .pull svg { transition: none; } }
