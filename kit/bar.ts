@@ -1,6 +1,7 @@
 // The one bar with its menu, for the homes and each tool. Its markup is bar.html, which the build puts into the page (bar.mjs); its places are bar.css.
 import '../lib/combobox.js';
 import '../lib/sheet.js';
+import './title.ts';
 import { forget, last } from './last.ts';
 import { drawing, make, row } from './lines.ts';
 import { PARTS } from './planned.ts';

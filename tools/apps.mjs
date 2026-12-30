@@ -1,7 +1,7 @@
 // The apps of create that hikite shows in its own look: one app, two themes. The app comes from its own repo, at the commit in package.json; here stands only the theme, in create/<id>/theme.ts and style.css.
 //   node tools/apps.mjs                 builds each app with a theme into .apps/<id>/, to look at it and to test it
 //   node tools/apps.mjs --take <repo> [commit]    a new commit of an app: package.json and the lock; without a commit, the newest of its main
-// The site has an app only when its tool.json says "open": true (tools/site.mjs). Before that nobody sees it: Pedro says yes to the pictures of the built app first.
+// The site has an app only when its tool.json says "open": true (tools/site.mjs). Before that nobody sees it: Pedro says yes to the pictures of the built app first, as he did for escape on 30 December 2026.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -34,7 +34,9 @@ export async function buildApp({ id, repo, name }, out, root = here) {
     cpSync(join(here, 'front/fonts'), join(theme, 'fonts'), { recursive: true });
     execFileSync(process.execPath, [join(app, 'tools/build.mjs'), '--theme', theme, '--out', out, '--name', name], { stdio: ['ignore', 'ignore', 'inherit'] });
     // not to be listed before item 26, as each page of the site (tools/noindex.mjs)
-    const page = join(out, 'index.html'); writeFileSync(page, readFileSync(page, 'utf8').replace('</head>', '<meta name="robots" content="noindex">\n</head>'));
+    const page = join(out, 'index.html'), text = readFileSync(page, 'utf8'), own = `https://apcanario.github.io/${repo}/privacy.html`;
+    if (!text.includes(`href="${own}"`)) throw new Error(`${id}: no link to ${own}. The page about privacy is that of hikite here, for the app stands on its site`);
+    writeFileSync(page, text.replace('</head>', '<meta name="robots" content="noindex">\n</head>').replace(`href="${own}"`, 'href="../privacy.html"'));
   } finally { rmSync(theme, { recursive: true, force: true }); }
 }
 

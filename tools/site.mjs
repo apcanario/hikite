@@ -33,6 +33,13 @@ function shell(dir, engines = {}, more = []) {
     .replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(list)).replace('__ENGINES__', JSON.stringify(Object.fromEntries(Object.entries(engines).map(([name, all]) => [name, all.map(at)])))).replace('__FIRST__', 'network'));
 }
 
+/** An app of create/ in the look of hikite, with its offline shell. Its recordings are large, so they are kept from their first use on, as an engine is: `first` when it plays, `more` when the sounds open (create/escape/theme.ts). */
+async function openApp(app, dir, root) {
+  await buildApp(app, dir, root);
+  const sounds = existsSync(join(dir, 'audio')) ? walk(join(dir, 'audio')).filter(f => f.endsWith('.mp3')) : [], first = sounds.filter(f => /(rain|waves)\.mp3$/.test(f));
+  shell(dir, sounds.length ? { first, more: sounds.filter(f => !first.includes(f)) } : {});
+}
+
 /** The list of tools: tools.json for the tools, and tools.js for the homes. A script holds back the load of a page, so a home is never empty when it says that it is loaded. */
 function listOf(dir, tools) {
   writeFileSync(join(dir, 'tools.json'), JSON.stringify(tools, null, 1) + '\n');
@@ -57,7 +64,7 @@ export async function buildTools(root, out) {
     shell(join(out, id), enginesOf(join(out, id), join(root, part, id), join(root, 'kit'), load), ['../tools.json']);
   }
   // the apps of create/ that hikite shows in its own look, once Pedro has opened them
-  for (const app of existsSync(join(root, 'create')) ? themed(root).filter(a => a.open) : []) await buildApp(app, join(out, app.id), root);
+  for (const app of existsSync(join(root, 'create')) ? themed(root).filter(a => a.open) : []) await openApp(app, join(out, app.id), root);
   listOf(out, tools);
   return tools;
 }

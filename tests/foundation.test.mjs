@@ -86,7 +86,7 @@ test('a tool imports from itself, kit/ and lib/ only', () => {
 });
 
 test('each folder of a part is a tool, and create/ holds addresses, and code only as the theme of an app', () => {
-  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['esc', 'fnt', 'groovebox', 'rdr', 'rstr', 'vdo'].map(repo => `https://apcanario.github.io/${repo}/`));
+  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['escape/', ...['fnt', 'groovebox', 'rdr', 'rstr', 'vdo'].map(repo => `https://apcanario.github.io/${repo}/`)].sort());
   // from the root of an address of its own, https://hikite.org/, a way beside the site leads nowhere
   for (const [address, wrong] of [['../esc/', 1], ['esc/', 1], ['https://hikite.org/esc/', 1], ['https://apcanario.github.io/esc', 1], ['https://apcanario.github.io/esc/', 0]]) expect(faults({ id: 'x', name: 'x', does: 'x', words: ['x'], address }, 'create', 'x'), address).toHaveLength(wrong);
   // an app with a theme (tools/apps.mjs) has the theme beside its address and nothing of the app itself; it takes only from its folder, kit/ and lib/
@@ -115,10 +115,9 @@ test('the look of hikite as names for an app with no armory: each colour once, l
   expect(css).not.toMatch(/:host|\/\*/);
 });
 
-test('once it is open, the real build puts escape on the site, not to be listed, with the way back', async () => {
+test('the real build puts escape on the site, not to be listed, with the way back', async () => {
   const one = join(box, 'opened'), dir = join(one, 'create', 'escape');
-  for (const d of ['create/escape', 'kit/scenes']) cpSync(join(root, d), join(one, d), { recursive: true });
-  writeFileSync(join(dir, 'tool.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, 'tool.json'), 'utf8')), open: true }));
+  for (const d of ['create/escape', 'kit/scenes', 'kit/offline.ts']) cpSync(join(root, d), join(one, d), { recursive: true });
   await buildTools(one, join(one, 'out'));
   const page = readFileSync(join(one, 'out/escape/index.html'), 'utf8');
   expect(page).toMatch(/<title>escape<\/title>/); expect(page).toMatch(/name="robots" content="noindex"/); expect(page).toMatch(/name="tdm-reservation"/); expect(page).not.toMatch(/ks esc/);

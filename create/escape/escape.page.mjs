@@ -1,5 +1,5 @@
 // The built page of escape (.apps/escape/, npm run apps): the app of esc with the theme of hikite. What the app itself does is tested in esc; here is what the theme changes, and that nothing of esc is lost on the way.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 export default ({ test, expect, serve }) => test.describe('create/escape', () => {
   const PHONE = { width: 390, height: 844 }, DESK = { width: 1440, height: 900 };
@@ -16,11 +16,27 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
   const mode = (page, name) => page.locator(`#mode [data-mode="${name}"]`).click();
   const setting = async (page, name, value) => { await page.locator(`.set:has(${name}) > button`).click(); await page.locator(name).getByRole('radio', { name: value, exact: true }).click(); };
 
-  test('it is not on the site before Pedro says yes, and create still leads to the app in its own repo', () => {
-    expect(JSON.parse(readFileSync('create/escape/tool.json', 'utf8')).open).toBe(false);
-    if (!existsSync('dist/tools.json')) return;
-    expect(existsSync('dist/escape')).toBe(false);
-    expect(JSON.parse(readFileSync('dist/tools.json', 'utf8')).find(t => t.id === 'escape').address).toBe('https://apcanario.github.io/esc/');
+  test('it is on the site, not to be listed, and the homes lead to it (Pedro, 30 December 2026: "Escape looks great, continue")', () => {
+    expect(JSON.parse(readFileSync('dist/tools.json', 'utf8')).find(t => t.id === 'escape').address).toBe('escape/');
+    const page = readFileSync('dist/escape/index.html', 'utf8');
+    expect(page).toContain('<meta name="robots" content="noindex">'); expect(page).toContain('href="../privacy.html"');
+    for (const f of ['index.html', 'style.css', 'front/theme.js']) expect(readFileSync(`dist/escape/${f}`, 'utf8').replace(/\?v=\w+/g, ''), f).toBe(readFileSync(`.apps/escape/${f}`, 'utf8').replace(/\?v=\w+/g, ''));
+  });
+
+  test('with no network it opens and plays, with the recordings that were used', async ({ browser }) => {
+    const site = await serve('dist'), context = await browser.newContext({ viewport: PHONE, hasTouch: true, reducedMotion: 'reduce' }), page = await context.newPage(), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const kept = () => page.evaluate(async () => { const all = []; for (const key of await caches.keys()) for (const r of await (await caches.open(key)).keys()) if (r.url.endsWith('.mp3')) all.push(r.url.split('/').at(-1)); return all.sort(); });
+    await page.goto(`${site.origin}/escape/`); await page.evaluate(() => navigator.serviceWorker.ready);
+    expect(await kept(), 'a first visit keeps no recording: they weigh 8 MB').toEqual([]);
+    await page.locator('#go').click(); await expect.poll(kept).toEqual(['rain.mp3', 'waves.mp3']);
+    await page.locator('.to-sounds').click(); await expect.poll(kept).toEqual(['birds.mp3', 'c-sharp-3.mp3', 'leaves.mp3', 'rain.mp3', 'river.mp3', 'waves.mp3']);
+    await context.setOffline(true); await page.reload(); await page.waitForSelector('body:not(.boot)');
+    await page.locator('#go').click(); await expect(page.locator('body')).toHaveClass(/playing/); await page.locator('.to-sounds').click();
+    await expect.poll(() => page.evaluate(() => document.body.dataset.files ?? '')).toMatch(/rain.*waves|waves.*rain/);
+    expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('300 36px "hikite/DM Sans"')))).toBe(true);
+    expect(errors).toEqual([]);
+    await context.close(); site.close();
   });
 
   test('the settings are kept under a name of their own, and those of esc are not touched', async ({ browser }) => {

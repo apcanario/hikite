@@ -4,7 +4,7 @@ One app, two themes. The app is `apcanario/esc`: its sound, its breath, its sett
 
 | File | What |
 |---|---|
-| `tool.json` | the address, and `open`: `false` until Pedro has said yes to pictures of the built app |
+| `tool.json` | the address of the app, and `open`: `true` since Pedro's yes to the pictures of the built app (30 December 2026: "Escape looks great, continue") |
 | `style.css` | where things stand and how they move. Colours and letters are the names of `front/design/tokens.json` |
 | `theme.ts` | what a sheet cannot say: the named places, new words as plates, a note as a plate, the doors of the sounds |
 | `scene.ts` | the colours of the scenes and the edge of a new one. The eleven drawings: `kit/scenes/` |
@@ -44,5 +44,7 @@ The same way for each: the app gets its named places and a file that says what a
 
 ## What is of hikite and what of armory
 esc has the parts of armory from before its base (its row 31). So `style.css` draws the handpan, the ring, the choices and the sliders here. When esc stands on the base, the theme of `front/` draws them and most of that goes out.
+
+With no network it opens after the first visit. Rain and waves are kept when it plays the first time, the other recordings when the sounds open. The link to privacy leads to the page of hikite.
 
 The settings stand under `hikite.escape` in the storage of https://hikite.org/. What people saved in esc stays at the address of esc: a browser keeps the two apart, so escape begins with the settings of a new person.

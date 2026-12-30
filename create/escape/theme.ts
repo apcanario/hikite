@@ -1,4 +1,5 @@
 // escape: the app esc with the theme of hikite. What a theme can say stands in engine/look.js of esc; the look is style.css beside this file. No sound, no breath and no setting is made here: those are of the app, and stand once.
+import { keep, offline } from '../../kit/offline.ts';
 import { LANES } from './lanes.js';
 import { MORE, drawings, lookOf, plain, strip, type Look, type Palette } from './scene.ts';
 
@@ -85,7 +86,9 @@ function open(on: boolean, focus = true) {
 }
 const colour = () => { const { S, C, MOODS, PALETTES } = app; look = lookOf(C.colour === 'mood' ? MOODS[S.mood]!.palette : C.colour, S.mode === 'breathe' && S.need === 'panic', PALETTES); small = plain(); };
 
+let kept = false;
 function drawn(S: State) {
+  if (S.playing && !kept) { kept = true; keep('first'); } // rain and waves, for a time with no network
   if (wide.matches) side = false;
   if (away !== (S.see && S.hush)) { away = !away; moved = performance.now(); }
   const b = document.body, ask = S.mode === 'breathe', run = ask && !!S.need, bands = S.layout === 'slide' && !ask, under = side, phone = !wide.matches;
@@ -108,7 +111,8 @@ function drawn(S: State) {
 }
 
 function start(given: App) {
-  app = given;
+  app = { ...given, sounds() { given.sounds(); keep('more'); } };
+  offline();
   const { MOODS } = app;
   for (const b of $$('#moods button')) b.append(make('small', '', MOODS[b.dataset.mood!]!.title.join(' ')));
   for (const f of $$('#pan [data-el=field], #slide [data-el=field]')) { const low = (f as HTMLButtonElement).value === '-1'; if (low && f.id !== 'ding') f.append(make('span', 'd')); f.append(make('i', 'hit', low ? '<span class="d" aria-hidden="true"></span>' : '')); }
