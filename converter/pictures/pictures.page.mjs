@@ -480,8 +480,8 @@ export default ({ test, expect, serve, room, longer, shorter, visit }) => test.d
     await t.give('letter.pdf', Buffer.from('%PDF-1.7'));
     await t.at('unread');
     expect(await last(), 'a file that did not open is not in it').toHaveLength(2);
-    await page.getByRole('link', { name: 'Back to converter' }).click();
-    await expect(page).toHaveURL(/converter\.html$/);
+    await page.getByRole('link', { name: 'Back to hikiteOS' }).click();
+    await expect(page).toHaveURL(/#converter$/);
     await page.getByRole('button', { name: 'Menu' }).click();
     await expect(page.getByRole('link', { name: /photo\.jpg/ })).toBeVisible();
     expect(t.errors).toEqual([]);

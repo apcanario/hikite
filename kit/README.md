@@ -37,9 +37,10 @@ The homes show all that is planned, and what is not built is off: it says "later
 One for the homes and for each tool: the way back, the name, the search, and one button that opens the menu from the side with the recent files, Privacy and Info. Its markup stands one time, in `bar.html`; the build puts it where a page says (`bar.mjs`).
 
 ```html
-<!-- bar name="converter" as="p" root="../" back="../converter.html" to="converter" -->
+<!-- bar name="converter" as="p" root="../" -->
 ```
-- `name`: what stands in the bar. `as`: its element, `h1` when the page has no other. `root`: the way to the homes. `back` and `to`: where the arrow goes, and the name of that page.
+- `name`: what stands in the bar. `as`: its element, `h1` when the page has no other. `root`: the way to the homes.
+- **The arrow** of each tool, but groove at its own address, leads always to hikiteOS with the door of the area open (`/#converter`, `/#editor`, `/#create`), from wherever a person came, and is called "Back to hikiteOS". `bar.mjs` makes it from `name`, and `app/signs.ts` for the apps of create: no page writes it. On a desktop that door has the most room.
 - The page takes in `bar.css` after `look.css`, and calls `bar(tools, '../')` with the list of `toolsOf('../')` (`bar.ts`). The homes have that list as a script, `tools.js`, for they draw themselves from it. It calls `mount(document)` of `lib/core.js` itself. The search and the menu then work, also for a tool that comes later.
 - These ids are of the bar: `need`, `found`, `menu-open`, `menu`, `last`. A tool uses none of them; a test looks at that.
 - `lines.ts` draws a line with its icon and its sign, for the menu and the homes.

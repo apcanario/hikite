@@ -55,6 +55,7 @@ Approved on 29 December 2026: the Japanese sliding door, "slide over and under e
 - **On a desktop** all columns of the converter and the editor stay open: the pressed one takes room from its neighbours, a neighbour keeps the room of its own name, a second press gives it back.
 - **In groove** the pressed instrument grows and the others get low; what stands beside a lane keeps in line with it. New notes slide over the old ones, lane by lane.
 - **The menu** is a door that comes from the right, **a sheet that asks** one that comes from the foot; each goes back the way it came. The note of the first visit is there from the start and goes out at the foot.
+- **The arrow in the bar** of a tool leads always to hikiteOS with the door of its area open, from wherever a person came. Pedro, 30 December 2026: "i should always go back to the homepage with the vertical sliders open to the area I'm in".
 - **A line belongs to its block** and moves with it, at the edge that one sees.
 - All screens, phone and desktop: `design/tries/motion/all.html`. Not looked at yet: a real phone, Safari.
 

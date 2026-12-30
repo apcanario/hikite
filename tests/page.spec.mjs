@@ -257,7 +257,7 @@ for (const group of inGroups(TOOLS)) for (const [screen, viewport] of Object.ent
     await start(); await button.click(); await box.getByRole('button', { name: 'Take flat off the list' }).click();
     expect(await page.evaluate(() => localStorage.getItem('hikite.last'))).not.toContain('flat');
     await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
-    await start(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/${part}\\.html$`));
+    await start(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/#${part}$`));
     const ask = page.getByRole('combobox', { name: 'What do you need?' });
     await start(); await ask.fill('typeface'); await page.getByRole('option').first().click(); await expect(page).toHaveURL(/\/fonts\/$/);
     await start(); await ask.fill('heic to jpeg'); await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG'); await ask.press('Enter'); await expect(page).toHaveURL(/\/pictures\/heic-to-jpg\/$/);
@@ -837,7 +837,7 @@ test('a home is drawn when it says that it is loaded, also when the list of tool
   await context.route('**/tools.js', async r => { await new Promise(ok => setTimeout(ok, 500)); await r.continue(); });
   for (const home of HOMES) { await page.goto(`${site.origin}/${home}.html`, { waitUntil: 'load' }); expect(await page.evaluate(() => window.rows), home).toBeGreaterThan(3); }
   await context.unroute('**/tools.js'); await context.route('**/tools.js', r => r.abort());
-  await page.goto(site.origin); await expect(page.locator('main .row').first()).toBeVisible();
+  await page.goto(site.origin); await openDoors(page, 'converter'); await expect(page.locator('main .row').first()).toBeVisible();
   await context.close(); site.close();
 });
 
@@ -971,6 +971,9 @@ test.describe('front/example/: the parts of the first converter', () => {
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer, visit });
 // The site at the root of an address and in the folder /hikite/
 (await import('./address.page.mjs')).default({ test, expect, serve, planted, inGroups });
+// The way back of each tool, and the line under the bar of the apps of create.
+(await import('./back.page.mjs')).default({ test, expect, serve, known, visit, inGroups });
+
 // The parts of these tests: the gate runs them one by one
 (await import('./parts.page.mjs')).default({ test, expect });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.

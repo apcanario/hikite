@@ -141,7 +141,7 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
     await page.getByRole('button', { name: 'Delete', exact: true }).click(); await page.locator('[data-kept="0"]').click(); await expect(page.locator('dialog')).toHaveCount(0); await settled(page);
     await menu(); await page.locator('.sheet').getByTestId('full').click(); await expect(id(page, 'preview')).toBeVisible(); await id(page, 'preview-close').click(); await expect(id(page, 'preview')).toHaveCount(0);
     await page.waitForTimeout(600); await menu(); await id(page, 'to-fonts').click(); await expect(id(page, 'font-add')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Back to create' })).toHaveAttribute('href', '../create.html');
+    await expect(page.getByRole('link', { name: 'Back to hikiteOS' })).toHaveAttribute('href', '../#create');
     await t.end();
   });
 
