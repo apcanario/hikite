@@ -168,9 +168,21 @@ Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page 
 
 Found by HK-19. Three readers stand: kit/zip-read.ts (for documents: the whole file in memory, 20,000 files, no ZIP64, no sum), converter/tables/zip-read.ts, and converter/zip/read.ts (ZIP64, a Blob in pieces, sums, names in the old code of DOS). kit/ takes the pieces and the sums of the third one, and the two others go.
 
-### 312-a-test-says-when-the-parts-of-page-are-not-the-l · A test says when the parts of page are not the list of page (S)
+### 313-a-change-of-only-gate-toml-runs-no-test · A change of only gate.toml runs no test (S · needs Pedro)
 
-Found in HK-64 by the review. The gate will run the parts `page-*` in the place of `page` (103). A test that is in no part then goes out of the gate with no sign: the lines of 103 had lost the 17 tests of escape in this way. `playwright test --list` with the filters of each script gives the lists in about 10 s, but it needs `dist/`, which the unit tests do not have.
+Found in HK-64 by the review. In `.agent/gate.toml`, `docs` has `.agent/**`, so a pull request that changes only that file plans no test. If somebody takes `page-create` out of `parts` there, `tests/parts.test.mjs` would be red but does not run, and 17 tests are out of the gate until the next change of code. What holds today: the file needs the label guard-change, so Pedro sees each change of it. The repair: name the files of `.agent/` that are docs, and put `.agent/gate.toml` in `force`; `force` alone does not help, for `docs` wins.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request with this change.
+Button: the label guard-change.
+Paste: nothing.
+You see: the check guard turns green.
+Minutes: 2
+
+### 314-toolkit-a-part-that-the-clock-stops-leaves-its-p · Toolkit: a part that the clock stops leaves its processes (S)
+
+Found in HK-64 by the review, from reading `.agent/gate.py` (about line 398), not tried. When the clock stops a part, only `release.py` is stopped, not npm, Playwright and Chromium under it. They can still work while the next part builds `dist/` again, so later parts can be red with no fault of their own. The gate is red already then, so nothing false gets in. The file comes from apcanario/toolkit: the repair is there.
 
 ## Inbox
 
@@ -557,6 +569,10 @@ Found by WP-3. The web has the logo Half in all sizes. An app for Play needs mor
 Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.spec.mjs`, "each file is in the build, and a reload with no network": red one time with "/icon.svg: does not load". The likely cause: the test goes to the next home while the browser still loads the icon of the last one, and the browser stops that request (`net::ERR_ABORTED`). The build from before WP-3 does it as often: 30 of 69 requests, against 29 of 53, when the next page comes within 60 ms. The test itself was then green 24 of 24 times on each build. A request that the next page stopped is no lost file. (2) `converter/books/books.test.ts`, "a broken file, an empty one, ...": over its limit of 5 s two times in the full `npm test`; alone it is green, and needs 4 s. It reads books with 600,000 tags, one after the other: split into tests of their own, each has room.
 
 ## Done
+
+### 312-a-test-says-when-the-parts-of-page-are-not-the-l · A test says when the parts of page are not the list of page (S · closed 2026-12-30)
+
+Found in HK-64 by the review. The gate will run the parts `page-*` in the place of `page` (103). A test that is in no part then goes out of the gate with no sign: the lines of 103 had lost the 17 tests of escape in this way. `playwright test --list` with the filters of each script gives the lists in about 10 s, but it needs `dist/`, which the unit tests do not have.
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
 

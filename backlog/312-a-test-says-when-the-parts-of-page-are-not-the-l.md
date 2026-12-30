@@ -2,7 +2,7 @@
 id: 312-a-test-says-when-the-parts-of-page-are-not-the-l
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: npm test or the gate is red when a page test is in no part of package.json, in two parts, or when a part is not in gate.toml
 claim:
+closed: 2026-12-30
 ---
 
 # A test says when the parts of page are not the list of page
