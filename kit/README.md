@@ -14,6 +14,7 @@ Each tool says what it is. The home, the search and the next step after a result
 | `next` | Optional: what a person reads when this tool is a next step after a result, as "Put it on a poster" |
 | `load` | The engines that come with the first use, never with the page. Each is the name of a folder, of the tool or of `kit/` when two tools use it, with the files as they came and their licences |
 | `address` | Only in `create/`: the app in its own repo, in full, as `https://apcanario.github.io/vdo/`. hikite stands at the root of https://hikite.org/, so a way beside it leads nowhere |
+| `open` | Only for an app of `create/` with a theme (`theme.ts`). `true`: the site has the app in the look of hikite at `/<id>/`, and the homes lead there. `false`: they lead to `address` |
 
 `tools.mjs` checks all of this. A fault stops the build.
 
@@ -114,3 +115,6 @@ All pages of one address share one storage: on https://hikite.org/ those of hiki
 4. Save is always offered. If the storage is full or not there, Save is the only way.
 
 The storage belongs to one address. So a file goes from the homes to a tool and from tool to tool, but not to an app of create, which stands at another address: `steps.ts` shows no such app as a next step, also when it says `takes`. Item 20 needs another way for it.
+
+## scenes/
+The eleven scenes in lines, with one drawer. escape uses them, video takes them next (item 143). How, and what a picture costs: `design/tries/scenes/README.md`.

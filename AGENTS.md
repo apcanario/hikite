@@ -20,7 +20,7 @@ The text above this heading belongs to the shared process (toolkit `template/`).
 | Folder | What |
 |---|---|
 | `converter/<id>/`, `editor/<id>/` | one tool, whole: page, code, tests, samples. The first one, to look at: `converter/pictures/` |
-| `create/<id>/` | the address of an app in another repo. No code |
+| `create/<id>/` | the address of an app in another repo. No code of the app: at most the theme of hikite for it, as `create/escape/` |
 | `kit/` | what all tools share: `tool.json` and its check, the bar with its menu, the result page, the fonts, and the list of what is planned (`kit/README.md`) |
 | `front/` | the look as a theme of armory, its few own rules, and a page of its parts to press (`front/README.md`) |
 | `index.html`, `converter.html`, `editor.html`, `create.html`, `src/` | hikiteOS and the three homes. They know no tool by name; what is planned stands in one list, `kit/planned.ts` (`src/README.md`) |
@@ -49,6 +49,7 @@ TypeScript, Vite, no framework. Types only (`erasableSyntaxOnly`): no `enum`, no
 - `npx vite converter/<id> --config vite.config.ts`: one tool while you work. The config puts the bar in; the search and the recent files are empty there, for they read the list of the build.
 - `npm run look`: the look of each page, made again after a change of `front/`, of `lib/` or of the parts in a page. `npm test` says when one is old.
 - `npm run check`: types, tests, build, and the rule pack on the built home.
+- `npm run apps`: the apps of create in the look of hikite, into `.apps/`; `npm run page-create` tests them (`create/escape/README.md`).
 - `sh scripts/guard/verify.sh`: what the check `gate` runs on a pull request.
 
 ## Keep it tidy (Pedro, 28 December 2026: "clean, tidy, and up to date with everything on the changelog, backlog, ideas, etc.")

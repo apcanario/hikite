@@ -1,6 +1,6 @@
 # Eleven scenes in lines
 
-The six scenes of escape (tide, rings, light, wind, ink, drift) and the five living pictures (wave, aurora, sun, river, whirl), in one folder with one way of drawing. Pedro, 30 December 2026, 00:54 UTC: "All of the living pictures go into escape and eventually into video too, they're gorgeous." Two tries use the folder, `../escape/` and `../living-pictures/`; neither has a copy. **The folder can be taken into another app as it is:** plain JavaScript, no build, no page, no colour of its own.
+The six scenes of escape (tide, rings, light, wind, ink, drift) and the five living pictures (wave, aurora, sun, river, whirl), in one folder with one way of drawing. Pedro, 30 December 2026, 00:54 UTC: "All of the living pictures go into escape and eventually into video too, they're gorgeous." **The code stands in `kit/scenes/`** since escape is built (HK-42.5); here are the numbers and the pictures. escape uses it, and two tries, `../escape/` and `../living-pictures/`; none has a copy. **The folder can be taken into another app as it is:** plain JavaScript, no build, no page, no colour of its own.
 
 ## To take it
 ```js
@@ -14,6 +14,8 @@ SCENES.wave(g, { w: 390, h: 844, t: STILL + seconds, big: '#0b3558', T: ['#14476
 - `NAMES`: the word for people, "Sun" for `mountain`.
 
 ## Files
+In `kit/scenes/`, but for the last two:
+
 | File | What |
 |---|---|
 | `index.js` | the whole interface |

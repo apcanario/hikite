@@ -9,7 +9,8 @@ const pagesIn = dir => readdirSync(dir, { recursive: true }).map(f => f.replaceA
 const NOINDEX = '<meta name="robots" content="noindex">';
 /** The pages of the pairs (item 21): each a folder in the folder of its tool, with the code and the offline shell of the tool. */
 const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`);
-const APPS = ['esc', 'fnt', 'groovebox', 'rdr', 'rstr', 'vdo'], APPS_AT = 'https://apcanario.github.io/';
+// escape stands in hikite itself since Pedro's yes of 30 December 2026
+const APPS = ['fnt', 'groovebox', 'rdr', 'rstr', 'vdo'], APPS_AT = 'https://apcanario.github.io/';
 
 export default ({ test, expect, serve, planted, inGroups }) => { for (const folder of ['/', '/hikite/']) test.describe(`the address ${folder}`, () => {
   let box, site, home;
@@ -174,8 +175,22 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     await t.context.close();
   });
 
-  test('the six apps of create open at their own address, from the homes, the search and the menu', async ({ browser }) => {
-    const t = await person(browser), { page } = t, tools = find('.').filter(x => x.part === 'create'), body = page.locator('p');
+  test('escape opens in hikite, from the homes, the search and the menu, and leads back to create', async ({ browser }) => {
+    const t = await person(browser), { page } = t, there = async from => { await page.waitForURL(`${home}escape/`); await expect(page.getByRole('button', { name: 'Start' }), from).toBeVisible(); await expect(page).toHaveTitle('escape'); };
+    for (const p of ['', 'create.html']) { await page.goto(home + p, { waitUntil: 'networkidle' }); if (!p) await page.getByRole('button', { name: 'create' }).click(); await page.locator('main a.row').filter({ hasText: /^\s*escape/ }).click(); await there(p); }
+    await page.getByRole('link', { name: 'Back to create' }).click(); await page.waitForURL(`${home}create.html`);
+    for (const p of ['', 'pictures/']) {
+      await page.goto(home + p, { waitUntil: 'networkidle' }); await page.getByRole('combobox', { name: 'What do you need?' }).fill('handpan'); await page.getByRole('option').first().click(); await there(`the search of ${p}`);
+      await page.goto(home + p, { waitUntil: 'networkidle' }); await page.evaluate(() => localStorage.setItem('hikite.last', JSON.stringify([{ tool: 'escape', name: 'a pause', at: 1 }])));
+      await page.locator('#menu-open').click(); await page.locator('#last a').click(); await there(`the menu of ${p}`);
+    }
+    await page.locator('#menu').click(); expect(await page.locator('#privacy').evaluate(a => a.href)).toBe(`${home}privacy.html`);
+    expect([t.bad, t.asked.filter(([, url]) => !url.startsWith(site.origin))]).toEqual([[], []]);
+    await t.context.close();
+  });
+
+  test('the five apps of create that stand elsewhere open at their own address, from the homes, the search and the menu', async ({ browser }) => {
+    const t = await person(browser), { page } = t, tools = find('.').filter(x => x.part === 'create' && x.address.includes('://')), body = page.locator('p');
     // no test asks the real network: the apps are played here, and no other page of that address is there
     await t.context.route(`${APPS_AT}**`, r => { const app = APPS.find(a => r.request().url() === `${APPS_AT}${a}/`); return r.fulfill(app ? { contentType: 'text/html', body: `<!doctype html><title>${app}</title><link rel="icon" href="data:,"><p>the app ${app}</p>` } : { status: 404 }); });
     for (const p of ['', 'create.html']) {
