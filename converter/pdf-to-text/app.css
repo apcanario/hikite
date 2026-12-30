@@ -1,0 +1,4 @@
+/* A turn of a page changes nothing in its text, so there is no button for it. */
+#sheets [data-el="bar"] :is([data-el="left"], [data-el="right"]) { display: none; }
+/* "Markdown" is the longest name in a row of three */
+#tool > #become > button { padding-inline: 2px; font-size: 14px; }
