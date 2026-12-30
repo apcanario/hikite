@@ -113,26 +113,34 @@ Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF
 
 **Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 50 s to 6 min 52 s with 239, by the machine, and nothing is stopped at 10 minutes any more.
 
-**What is left:** the whole check takes 5 min 51 s, 7 min 50 s and 8 min 33 s in three runs of one commit. The first had a machine that is twice as fast. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The step needs 290 to 412 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
+**Done in HK-64 (30 December 2026):** three workers and not two. With 362 tests the two cores wait for 13 to 34 percent of the time with two workers, and for 4 to 9 percent with three; four are slower than three. It takes about 15 percent off, and no test ran into its limit. In HK-48 three workers were too many: the rule `rhythm` was slow then (150), and it is quick now.
+
+**What is left:** one machine cannot do it. The step took 548 s on 30 December with two workers. With three workers the parts took 662 s, one after the other, on a machine that is a third slower. So the step must go over more machines, and each new tool makes that more true. The parts are ready in `package.json`; together they are the list of `page`, 362 tests, each one time. A new tool falls into its part by its folder. The lines that stood here before had no `page-create`: the 17 tests of escape would have gone out of the gate.
 
 In `.agent/gate.toml`, `parts` of `[smoke]` becomes the first line, and the rest goes to the end of the file:
 
 ```toml
-parts = ["page-rules", "page-site", "page-converter", "page-editor", "release"]
+parts = ["page-rules", "page-site", "page-address", "page-converter", "page-editor", "page-create", "release"]
 
 [split]
 on = true
 
 [split.seconds]
-page-rules = 100
-page-site = 130
-page-converter = 130
-page-editor = 75
-unit = 8
+page-rules = 113
+page-site = 150
+page-address = 115
+page-converter = 171
+page-editor = 82
+page-create = 39
+unit = 38
 typecheck = 1
 ```
 
-Then `python3 <toolkit>/guard/install.py .` of toolkit 0.31.0 writes `.github/workflows/gate.yml` with its three jobs, and `.agent/guard.lock`. Tried in a copy: `gate.py split` gives five machines, and `install.py . --check` is OK. It saves about 4 minutes for each check on a slow machine (8 and a half to a little over 4, reckoned and not measured), and costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
+Measured on GitHub, run 52783948274; `page-site` and `page-address` were one part of 257 s there and are shared out by the times of their tests.
+
+Then, after `npm ci`, `python3 node_modules/toolkit/guard/install.py .` writes `.github/workflows/gate.yml` with its three jobs, and `.agent/guard.lock`. Tried in a copy: `gate.py split` gives five machines, the longest with 171 s of tests, and `install.py . --check` is OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
+
+If only the line `parts` is changed, all runs on one machine as today and takes as long, but each part has 10 minutes of its own: no pull request is red by time alone.
 
 #### For Pedro
 Device: phone or computer.
