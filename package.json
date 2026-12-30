@@ -26,6 +26,7 @@
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "esc": "github:apcanario/esc#993b20d5743cc73a654f5d67d81df6d954b23a0e",
+    "rstr": "github:apcanario/rstr#158b08564c43beeeeb72619b4ac791cd3cd638b2",
     "toolkit": "github:apcanario/toolkit#cfc5a8848627a9a5b944017993f153cc2113b386",
     "typescript": "7.1.2",
     "vite": "8.4.5",

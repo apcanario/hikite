@@ -6,7 +6,7 @@ Free tools for files, in the browser. No account, and your files never leave you
 |---|---|---|
 | hikite converter | one file format into another | `converter/` |
 | hikite editor | fill in and sign a PDF first, then documents | `editor/` |
-| hikite create | video, groove, escape, poster, chords, fonts | six repos of their own; addresses in `create/` |
+| hikite create | video, groove, escape, poster, chords, fonts | six repos of their own; addresses in `create/`, and the look of hikite for escape and poster |
 | hikiteOS | all of it in one place | `index.html`, `src/` |
 
 Today: hikiteOS and the homes of converter, editor and create, with all that is planned. The six apps of create are on. Four converters are in: pictures into each other and into a PDF, many pictures to PDF, PDF to pictures, and join and split a PDF. The first editor is in: fill in a PDF. The rest says "later" until its tool is in. Below that, the look as a theme of armory (`front/`), and the checks that keep one tool from changing another.

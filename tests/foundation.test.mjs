@@ -5,7 +5,8 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, expect, test } from 'vitest';
 import { faults, find } from '../kit/tools.mjs';
-import { names, themed } from '../tools/apps.mjs';
+import { names, sheet, themed } from '../tools/apps.mjs';
+import { faces } from '../create/poster/build.js';
 import { buildTools } from '../tools/site.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
@@ -91,12 +92,12 @@ test('a tool imports from itself, kit/ and lib/ only', () => {
 });
 
 test('each folder of a part is a tool, and create/ holds addresses, and code only as the theme of an app', () => {
-  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['escape/', ...['fnt', 'groovebox', 'rdr', 'rstr', 'vdo'].map(repo => `https://apcanario.github.io/${repo}/`)].sort());
+  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['escape/', 'poster/', ...['fnt', 'groovebox', 'rdr', 'vdo'].map(repo => `https://apcanario.github.io/${repo}/`)].sort());
   // from the root of an address of its own, https://hikite.org/, a way beside the site leads nowhere
   for (const [address, wrong] of [['../esc/', 1], ['esc/', 1], ['https://hikite.org/esc/', 1], ['https://apcanario.github.io/esc', 1], ['https://apcanario.github.io/esc/', 0]]) expect(faults({ id: 'x', name: 'x', does: 'x', words: ['x'], address }, 'create', 'x'), address).toHaveLength(wrong);
   // an app with a theme (tools/apps.mjs) has the theme beside its address and nothing of the app itself; it takes only from its folder, kit/ and lib/
   const all = themed(root).map(a => join(root, 'create', a.id));
-  expect(all.map(d => relative(join(root, 'create'), d))).toEqual(['escape']);
+  expect(all.map(d => relative(join(root, 'create'), d))).toEqual(['escape', 'poster']);
   for (const f of files(join(root, 'create'))) expect(f).toMatch(all.some(d => f.startsWith(d + '/')) ? /(\.ts|\.js|\.page\.mjs|style\.css|tool\.json|README\.md)$/ : /(tool\.json|README\.md)$/);
   for (const d of all) expect(leaks(root, d)).toEqual([]);
 });
@@ -118,6 +119,22 @@ test('the look of hikite as names for an app with no armory: each colour once, l
   expect(css).toMatch(/--big: light-dark\(#efeeeb, #000000\);/);
   expect(css).toMatch(/--letter: #161614;/);
   expect(css).not.toMatch(/:host|\/\*/);
+});
+
+test('the frame of the apps gets the places of an app, and a place that is missing or not known stops the build', async () => {
+  const dir = join(root, 'create/poster'), { default: places } = await import('../create/poster/places.js');
+  const css = sheet({ dir, places });
+  expect(css).not.toMatch(/%[a-z]/); expect(css).toContain('.app {'); expect(css.indexOf('.keptgrid')).toBeGreaterThan(css.indexOf('.actions'));
+  const { foot, ...less } = places; expect(foot).toBe('.actions'); expect(() => sheet({ dir, places: less })).toThrow(/no place "foot"/);
+  expect(() => sheet({ dir, places: { ...places, roof: '.x' } })).toThrow(/the frame has no place "roof"/);
+  expect(sheet({ dir: join(root, 'create/escape') })).toBe(readFileSync(join(root, 'create/escape/style.css'), 'utf8'));
+});
+
+test('the fonts of poster: each face that the app can ask for is looked for', () => {
+  const f = (family, weight, italic) => ({ family, weight, ...(italic ? { italic } : {}) });
+  const all = faces({ weights: { One: [400, 900] }, japanese: { voices: { heavy: { family: 'Ja', weights: [700] } } }, pairings: { swiss: [{ id: 'a', display: f('One', 700), serif: f('Two', 400, true) }], punk: [{ id: 'b', display: f('Three', 400), cut: [f('Four', 800)] }] } });
+  expect([...all.keys()].sort()).toEqual(['Four|800|false', 'Ja|700|false', 'One|400|false', 'One|700|false', 'One|900|false', 'Three|400|false', 'Two|400|true']);
+  expect(faces(JSON.parse(readFileSync(join(root, 'node_modules/rstr/src/data/pairings.json'), 'utf8'))).size).toBeGreaterThan(300);
 });
 
 test('the real build puts escape on the site, open to search machines, with the way back', async () => {

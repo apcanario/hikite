@@ -1,0 +1,62 @@
+/* poster in hikite: what is only of poster. The frame stands before it: kit/app/frame.css. The markup is that of rstr. */
+/* the sheet, whole; a new one slides over the old one (.was) */
+.stage { padding: 12px; display: flex; align-items: center; justify-content: center; } .stage canvas { position: relative; z-index: 1; cursor: zoom-in; } .stage > canvas.was { position: absolute; z-index: 0; max-width: none; max-height: none; } .expand { display: none !important; }
+.note { position: absolute; z-index: 2; inset: 0 0 auto; padding: 6px 12px; background: var(--big); border-bottom: 1px solid var(--seam); font-size: 14px; line-height: 1.3; }
+/* a word beside a sign is enough, but for the four parts, Shuffle, Save and "+ Add" */
+body button > :is(svg:not(.dot), .sign):has(+ .fit) { display: none; } body :is(.shuffle, .primary, .kept, [data-add]) > .sign.sign { display: grid; } .dot { width: 18px; height: 18px; flex: none; } .dot circle { stroke: var(--seam); }
+.kept { gap: 5px; } .names .add { gap: 4px; padding: 0 var(--room, 16px); min-width: 48px; height: 100%; } .act.done::after { translate: 0 0; } .act.done:not([data-testid="keep"])::after { translate: -101% 0; }
+
+/* the app cuts a word at its box, so the box has the height of the letters */
+.fit { line-height: 1.31; }
+
+/* the four parts: a sign and its word, and what it is now */
+.lock .top { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; } .lock .sign svg { width: 17px; height: 17px; stroke-width: 2; } .lock { gap: 0 !important; } .lock .val { font-size: 13px !important; line-height: 1.31; color: var(--soft); } @media (max-width: 379px) { .lock .top { font-size: 15px; } }
+@media (max-height: 640px) { .lock .val { display: none; } } @media (max-width: 700px) and (orientation: landscape) { body .lock .sign { display: none; } }
+
+/* the controls of a group: the chosen one over the names. What stands between is no box */
+.panel, .page, .controls { display: contents; } .chips { display: none; }
+.line :is(.control, .captioned, .slot, .seg, .slots), .head :is(.seg, .slots, .tiles, .offers), .tabs { flex: 1 0 auto; display: flex; height: 100%; min-width: 0; align-items: stretch; } .tabs button:last-child, .head :is(.tiles, .offers) > :last-child, .names > .slots:last-child > :last-child { border-right: 0; }
+.line .cap { display: none; } .line .ranged .cap { display: block; } .line .ranged { display: grid; align-items: center; } .ranged .value { text-align: right; } .line .treats .seg > button { height: 100%; }
+.line .hint, .said { align-self: center; padding: 0 16px; color: var(--soft); font-size: 16px; } .hint.warn { color: var(--word); font-weight: 500; }
+.line .stepper .step { flex: none; width: 56px; background: var(--around); } .line .stepper .value { align-self: center; flex: 1 0 auto; padding: 0 16px; text-align: center; } [aria-label$="previous"] .sign, [aria-label^="Previous"] .sign, [aria-label*="previous graphic"] .sign { rotate: 180deg; }
+.value.unset { color: var(--soft); } button.drawn::after { translate: 0 0; height: 1px; background: var(--word); }
+.field { flex: 1; width: 100%; min-width: 200px; height: 100%; line-height: 100cqh; resize: none; overflow: hidden; } .layer { container-type: size; } .line .layer { min-width: 290px; } textarea.field { white-space: pre; } body .field { padding: 0 16px; background: var(--big); outline-offset: -4px; } .field::placeholder { color: var(--soft); opacity: 1; } .layer.off .field { color: var(--soft); } .layer.flagged .field { text-decoration: underline dotted; text-underline-offset: 5px; }
+.line .icon { flex: none; width: 86px; } .line .icon.wide { width: auto; flex: 1 0 auto; padding: 0 16px; } body .layer > .field + .icon { border-left: 1px solid var(--seam); border-right: 0; }
+.newpal { flex: 1 0 auto; padding: 0 var(--room, 16px); } body .line .newpal { background: var(--around); }
+.tile .thumb, .tile .blurb { display: none; } .offer .bands { display: flex; flex: none; width: 26px; height: 18px; } .bands i { flex: 1; }
+.switch { min-width: 72px; } .switch i { font-style: normal; } .switch i::before { content: "Off"; } .switch[aria-checked="true"] i::before { content: "On"; } .switches { display: flex; }
+.swatches { flex: 1 0 auto; display: flex; height: 100%; } .swatch { flex: 1 0 80px; height: 100%; display: flex; align-items: end; border-right: 1px solid var(--seam); } .swatch .name { padding: 2px 6px; background: var(--big); font-size: 13px; } .swatch.on .name { box-shadow: inset 0 -2px var(--sun); } .swatch:has(:focus-visible) { outline: 2px solid var(--word); outline-offset: -4px; } .reset { padding: 0 16px; }
+.weights { font-size: 13px; color: var(--soft); } .logothumb canvas { height: 40px; max-width: 96px; } .logofrom { padding: 0 14px; }
+.focuspad { width: 170px; height: 100%; touch-action: none; } .focuspad > [data-el="surface"] { height: 100%; } .app:has(.line .focuspad) { --line-row: min(150px, 26dvh); } .focuspad[data-focus] { outline: 2px solid var(--word); outline-offset: -4px; }
+
+/* Advanced, Text: the words, and under them their place */
+@media not ((min-width: 900px) and (min-height: 600px)) { .app:has(.line .layer + .captioned) { --ll: 47px; --line-row: 95px; } .line .control:has(> .layer + .captioned) { flex-direction: column; width: 100%; } .line .layer:has(+ .captioned), .line .layer + .captioned { flex: 1 1 0; height: auto; } .line .layer + .captioned { border-top: 1px solid var(--seam); } }
+
+/* the doors */
+.sheet .way > button, .sheet .way > a[href] { position: absolute; inset: 0; z-index: 1; justify-content: end; padding: 0 16px; background: none; border: 0; color: var(--soft); } .sheet .way > :is(button, a) > .sign, .sheet .way > a > .fit, .sheet .way .kept { font-size: 0; } .sheet .way > button > :is(.sign, svg), .sheet .way .kept > .fit { display: none !important; }
+.sheet > .way { background: var(--field); } .sheet > .way > .cap { padding: 15px 16px 16px; } .sheet > .way[data-says]::after { padding: 15px 16px 16px 0; } .sheet > .way > button:active { background: color-mix(in srgb, var(--seam) 40%, transparent); } .sheet > :is(.way, [data-row="layer-remove"]):last-child { border-bottom: 1px solid var(--seam); }
+.sheet > .way[data-row="menu-mode"] { background: none; } .sheet > .way[data-row="menu-mode"] > .cap { padding: 10px 16px 11px; }
+.sheet [data-row="layer-remove"] .seg { border: 0; height: 50px; } .sheet [data-row="layer-remove"] button { justify-content: start; padding: 0 16px; }
+.sheet :is([data-fmt], [data-size]:not([data-size="print"]), [data-kind], [data-bleed="3mm"]) .fit { font-family: var(--mono); font-size: 15px; letter-spacing: -.03em; }
+.sheet > [data-row="file"] { border-bottom: 1px solid var(--seam); } .expinfo [data-said] { display: none; } .expinfo .fit { white-space: normal; font-size: 15px !important; }
+.sheet > .go { display: contents; } .go .act { flex: none; order: 2; margin-left: var(--strip); min-height: 50px; justify-content: start; padding: 0 16px; border: 0; border-bottom: 1px solid var(--seam); } .go .act .sign, .go .act > svg { display: none; } .go .act::before { content: "Share"; } .sheet .expinfo { order: 1; } .primary .fit { min-width: 0; }
+.sheethead .link { display: none; } .sheethead [data-testid="kept-bin"] { flex: none; order: 3; margin-left: var(--strip); min-height: 48px; border: 0; border-bottom: 1px solid var(--seam); } [data-testid="kept-bin"] > .sign { display: none; } [data-testid="kept-bin"]::before { content: "Delete"; } [data-testid="kept-bin"][aria-pressed="true"]::before { content: "Press the ones to delete"; }
+.keptgrid { order: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--seam); } .cell { aspect-ratio: 3 / 4; padding: 8px; border-bottom: 1px solid var(--seam); } button.cell:nth-child(3n) { border-right: 0; } span.cell { display: none; } .cell canvas { max-width: 100%; max-height: 100%; }
+.pager { order: 4; display: flex; align-items: center; } .pager .act { flex: none; width: 48px; height: 48px; } .pager .hint { flex: 1; text-align: center; } .keptgrid ~ .pager[data-count="1"] { display: none; } .sheet .empty { order: 1; padding: 14px 16px; border-block: 1px solid var(--seam); color: var(--soft); } .empty ~ .pager .act, .sheethead:has(~ .empty) [data-testid="kept-bin"] { display: none; }
+/* the sheet alone, in the whole window */
+.preview { background: var(--big); color: var(--word); } .pvzoom, .pvhint { position: absolute; padding: 10px 14px; color: var(--soft); font-size: 15px; pointer-events: none; } .pvzoom { left: var(--sl); top: var(--st); font-family: var(--mono); } .pvhint { inset: auto 0 var(--sb); text-align: center; } .pvclose { position: absolute; right: var(--sr); top: var(--st); width: 72px; height: 48px; border: 0; background: none; }
+
+@media (min-width: 900px) and (min-height: 600px) {
+  .stage { padding: 24px; } .panel { display: block; } .page, .controls { display: block; }
+  .lock .sign svg { width: 22px; height: 22px; } .lock .top { gap: 9px; }
+  .controls > .head { border: 0; background: none; } .controls > .head + .control { border-top: 1px solid var(--seam); } .controls .cap, .controls:has(> .head) > .control:only-of-type > .named { display: none; } .named { padding: 14px 20px 8px; color: var(--soft); font-size: 15px; border-bottom: 1px solid var(--seam); } .control:has(> .ranged) > .named { display: none; }
+  .controls :is(.seg, .slots, .tiles, .offers) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; } .controls :is(.seg, .slots):has(> :nth-child(3):last-child), .controls :is(.seg, .slots):has(> :nth-child(9)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .controls .seg:has(> .slots) { display: block; } .controls .seg:has(> :only-child) { grid-template-columns: 1fr; }
+  body .controls :is(.seg, .slots, .tiles, .offers) > button, body .controls > .add, body .newpal { min-height: 52px; height: auto; padding: 4px 8px; border-bottom: 1px solid var(--seam); background: var(--field); } body .controls button:is(:disabled, [aria-disabled="true"]) { background: none; } .controls > .add { width: 100%; } .controls button .fit { white-space: normal; text-align: center; }
+  body .controls .tiles > button { flex-direction: column; gap: 7px; padding: 10px 8px 9px; } .tile .thumb { display: block; } .tile .thumb canvas { display: block; width: auto; height: clamp(90px, calc((100dvh - 420px) / 3), 178px); }
+  .controls .slot[data-row="colour-actions"] { display: grid; grid-template-columns: 2fr 1fr; }
+  .controls .captioned, .controls .slot { display: flex; align-items: stretch; } .controls :is(.captioned, .slot) > .seg:not(.rerolls.one) { flex: 1; } .controls .hint { white-space: normal; flex: 1; align-self: center; margin: 12px 20px; padding: 0; color: var(--soft); font-size: 15px; } /* a margin: the app counts the lines of a word by its box */ .controls .captioned:has(> .hint), .controls .slot.edge, .controls .stepper, .controls .layer { border-bottom: 1px solid var(--seam); min-height: 52px; } .controls .rerolls.one { flex: none; width: 130px; } .controls .stepper .step { width: 52px; } .controls .stepper .value { flex: 1; align-self: center; text-align: center; }
+  .controls .ranged { display: grid; grid-template-columns: 100px minmax(0, 1fr) 60px 56px; gap: 12px; align-items: center; height: 58px; padding-left: 20px; border-bottom: 1px solid var(--seam); } .controls .ranged .cap { display: block; font-size: 16px; white-space: normal; } .controls .ranged > button { align-self: stretch; } .controls .value { font-size: 16px; }
+  .controls .layer { height: 57px; } .field { min-width: 0; } .controls .icon { width: 86px; }
+  .controls .swatches { flex-wrap: wrap; } .controls .swatch { flex: 1 0 33%; height: 64px; border-bottom: 1px solid var(--seam); } .controls .focuspad { width: 100%; height: 240px; }
+  [data-testid="export"]::before { content: "Export"; order: 1; }
+}
