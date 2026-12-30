@@ -17,7 +17,8 @@ function rows(): void {
     let box = over.get(run);
     if (!box) { box = document.createElement('div'); box.className = 'edge'; over.set(run, box); }
     if (box.parentElement !== run.parentElement) run.parentElement!.append(box);
-    Object.assign(box.style, { left: `${run.offsetLeft}px`, top: `${run.offsetTop + run.clientTop}px`, width: `${run.offsetWidth}px`, height: `${run.clientHeight}px` });
+    const strip = parseFloat(getComputedStyle(run).marginRight) || 0; // a desktop keeps a strip free for the arrows of the sounds
+    Object.assign(box.style, { left: `${run.offsetLeft + (strip ? run.offsetWidth : 0)}px`, top: `${run.offsetTop + run.clientTop}px`, width: `${strip || run.offsetWidth}px`, height: `${run.clientHeight}px` });
     arrows(box, run);
   }
 }

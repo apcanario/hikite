@@ -84,6 +84,12 @@ export default ({ test, expect, serve }) => test.describe('create/groove', () =>
           if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth && !e.closest('.vmain')) out.push(`${name} is cut`); if (e.tagName === 'BUTTON' && r.height < 43.5) out.push(`${name} is ${r.height.toFixed()} high`);
         }
         for (const run of document.querySelectorAll('.shell > .tabs, .body .chips, .body .seg')) if (run.clientWidth && run.scrollWidth > run.clientWidth + 2 && ![...document.querySelectorAll('.edge[data-right], .edge[data-left]')].some(b => Math.abs(b.getBoundingClientRect().y - run.getBoundingClientRect().y) < 3)) out.push(`${run.className} scrolls with no arrow`);
+        // a word lies over another word, a row has no name, a mark leaves its field or is squeezed
+        const parts = [...document.querySelectorAll('.body .note, .body .dialline, .body .send, .body .seg, .body .chips, .body .xy, .body .fxrow, .body .morphthings')].filter(e => e.checkVisibility()).map(e => [e, e.getBoundingClientRect()]);
+        for (const [i, [a, p]] of parts.entries()) for (const [b, q] of parts.slice(i + 1)) if (!a.contains(b) && !b.contains(a) && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) out.push(`${a.className} lies over ${b.className}`);
+        for (const e of document.querySelectorAll('.rowhead, .now-tile')) if (e.checkVisibility() && !e.innerText.trim()) out.push(`${e.dataset.row ?? e.dataset.now} has no name`);
+        for (const e of document.querySelectorAll('.xy .dot')) { const r = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); if (r.width && (r.right > b.right + 1 || r.left < b.left - 1 || r.bottom > b.bottom + 1 || r.top < b.top - 1)) out.push('the mark leaves the pad'); }
+        const ring = document.querySelector('.rec i').getBoundingClientRect(); if (Math.abs(ring.width - 14) > 1) out.push(`the ring of record is ${ring.width} wide`);
         return [...new Set(out)];
       })) bad.push(`${mode} ${name}: ${f}`); };
       for (const v of VIEWS) { await view(page, v); await look(v); const pages = page.locator('.body .seg button'); for (let i = 1; i < await pages.count(); i++) { await pages.nth(i).evaluate(b => b.click()); await look(`${v} ${i}`); } }
@@ -108,6 +114,16 @@ export default ({ test, expect, serve }) => test.describe('create/groove', () =>
     const d = await box(page, '.sheet'); expect([d.x, d.y, d.right, d.end]).toEqual([49, 56, 390, 844]);
     await twice(20, 300); await expect(page.locator('.shade:not(.gone)')).toHaveCount(0); expect(await engine(page, 'e.getSong().style'), 'the second tap changed no lane and no vibe').toBe(before); await expect(page.locator('.shade'), 'and the copy that slid away is gone').toHaveCount(0);
     expect(await page.evaluate(() => [...document.querySelectorAll('.now-tile')].every(b => b.ariaPressed === 'true'))).toBe(true); await t.end();
+  });
+
+  test('a drop on its way: each word on the field can be read in each bar, light and dark', async ({ browser }) => {
+    for (const colorScheme of ['light', 'dark']) { const t = await open(browser, { width: 320, height: 568 }, { colorScheme }), { page } = t;
+      await expect(page.locator('#drop')).toBeVisible();
+      const bad = await page.evaluate(() => { const d = document.querySelector('#drop'), out = [], sun = getComputedStyle(d).backgroundColor, b = d.querySelector('b'), n = document.createElement('em'); n.className = 'dleft'; n.textContent = '4'; b.after(n); d.className = 'drop build';
+        for (const [i, of] of [[0, 4], [1, 4], [2, 4], [3, 4], [0, 1]]) { d.style.setProperty('--di', i); d.style.setProperty('--dl', of); const s = getComputedStyle(d), box = d.getBoundingClientRect(), e = document.createElement('i'); e.style.cssText = `position:absolute;height:0;width:${s.backgroundSize.split(', ')[0].replace(/ \S+$/, '')}`; d.append(e); const fill = box.left + e.getBoundingClientRect().width; e.remove();
+          for (const x of [b, n]) { const r = x.getBoundingClientRect(), dark = getComputedStyle(x).color === 'rgb(22, 22, 20)'; if (dark && r.right > fill) out.push(`${x.textContent} in bar ${i + 1} of ${of}: dark, and the field ends at ${fill}`); } if (getComputedStyle(d.querySelector('.ic')).visibility !== 'hidden') out.push('the arrow'); }
+        return [sun !== 'rgba(0, 0, 0, 0)', out]; });
+      expect(bad).toEqual([true, []]); await t.end(); }
   });
 
   test('high contrast: what is on, the values and the main action can be seen', async ({ browser }) => {
