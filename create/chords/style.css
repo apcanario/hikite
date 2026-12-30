@@ -2,7 +2,7 @@
 :root { --voice-1: light-dark(#b5402a, #f0806a); --voice-2: light-dark(#7a5f00, #e9c46a); --voice-3: light-dark(#0f7463, #4fc9ac); --voice-4: light-dark(#1f5cba, #7fb0f5); --voice-5: light-dark(#6b3fc0, #b094ee); --voice-6: light-dark(#a65f00, #ffc04d); }
 /* the frame keeps the places out of the notch */
 .places { height: auto; padding: 0; } /* a very low window, as at a large zoom: the page scrolls, the menu has all of it, and a narrow one shows the words without their signs */
-@media (max-height: 340px) { .places { overflow: hidden auto; } .places > [data-slot="door"] { bottom: 0; } .places .fact { flex-wrap: wrap; } } @media (max-height: 340px) and (max-width: 479px) { .places :is([data-slot="own"], [data-slot="main"]) .sign { display: none; } body [data-slot="own"] > button { padding: 0 2px; font-size: 15px; } }
+@media (max-height: 340px) { .places { overflow: hidden auto; } .places > [data-slot="door"] { --high: calc(100dvh - var(--st) - var(--lh)); bottom: 0; } .places .fact { flex-wrap: wrap; } } @media (max-height: 340px) and (max-width: 479px) { .places :is([data-slot="own"], [data-slot="main"]) .sign { display: none; } body [data-slot="own"] > button { padding: 0 2px; font-size: 15px; } }
 .facts > a::after, .places [data-el="mark"]::after { display: none; }
 
 /* the bar: a free field before reset, as wide as its word */
