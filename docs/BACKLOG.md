@@ -69,6 +69,30 @@ Paste: nothing.
 You see: a new poster slides over the old one, and the file is on the phone.
 Minutes: 3
 
+### 360-the-page-about-privacy-what-fonts-keeps · The page about privacy: what fonts keeps (S · needs Pedro)
+
+fonts stands in hikite since HK-42.3, and its page leads to the page about privacy of hikite. That page lists what the browser keeps. fonts keeps more on the device, and nothing of it is sent: the fonts that a person made, with their names and the letters marked wrong, and the text in the page. The promise is true as it is; the list is not whole. It goes well with items 301 and 340, the same for escape and poster.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps the fonts that you make.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
+
+### 361-fonts-on-a-real-phone · fonts on a real phone (S · needs Pedro)
+
+Tested in Chromium alone, with the sizes of phones. Not seen: Safari, Firefox, a real phone, a screen reader. To look at: a finger on a slider while the letters change, the keyboard of the phone over the words, the word "done" on its side, the file that Save gives.
+
+#### For Pedro
+Device: your phone.
+App: the browser, https://hikite.org/fonts/
+Button: move Weight, then the eye, then Save TTF.
+Paste: nothing.
+You see: the letters change under your finger, "Mine 1" comes into the row, and the file is on the phone.
+Minutes: 3
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -183,6 +207,10 @@ Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page 
 ### 212-one-zip-reader-in-kit-for-zip-and-tables · One ZIP reader in kit for zip and tables (S)
 
 Found by HK-19. Three readers stand: kit/zip-read.ts (for documents: the whole file in memory, 20,000 files, no ZIP64, no sum), converter/tables/zip-read.ts, and converter/zip/read.ts (ZIP64, a Blob in pieces, sums, names in the old code of DOS). kit/ takes the pieces and the sums of the third one, and the two others go.
+
+### 362-fnt-a-theme-says-where-privacy-stands · fnt: a theme says where privacy stands (S)
+
+The build of fonts changes the address of the page about privacy in the built app (create/fonts/build.js, words), as that of poster does (341). Better is a place for it in src/look.ts of fnt; then the lines go out here.
 
 ## Inbox
 
@@ -544,7 +572,7 @@ HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB
 
 Pedro, 29 December 2026: "I update the app and both the standalone and hikite get the ui updated". The step is one line today, node tools/apps.mjs --take esc, and somebody must run it. A workflow of this repo runs it each hour or on a word from esc. HK-42.5 may not change .github.
 
-The same for rstr since HK-42.1: node tools/apps.mjs --take rstr. The build takes the fonts of poster from the site of rstr, so the pull request waits until that site is deployed.
+The same for rstr since HK-42.1: node tools/apps.mjs --take rstr, and for fnt since HK-42.3: --take fnt. The build takes the fonts of poster from the site of rstr, so the pull request waits until that site is deployed.
 
 ### 292-what-escape-costs-on-a-real-phone · What escape costs on a real phone (S)
 

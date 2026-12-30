@@ -21,7 +21,7 @@
 [data-slot="notes"] > * { padding: 8px 16px; background: var(--big); color: var(--word); border-top: 1px solid var(--seam); font-size: 15px; line-height: 1.3; }
 
 /* a slider: its name, its line, its word. The room of the word is the same for each word, so the line never moves under the finger */
-.places .s { grid-template-columns: fit-content(min(142px, 38vw)) minmax(60px, 1fr) 86px; column-gap: 14px; min-height: 0; padding: 0 16px; } .places .s:focus-visible { outline: 2px solid var(--word); outline-offset: -4px; } .s :is(.v, .w) { font-size: 16px; line-height: 1.1; }
+.places .s { grid-template-columns: fit-content(min(142px, 38vw)) minmax(60px, 1fr) 86px; column-gap: 14px; min-height: 0; padding: 0 16px; } .places .s:focus-visible { outline: 2px solid var(--word); outline-offset: -4px; } .places .s :is(.n, .v, .w) { padding-block: 2px; max-height: calc(2.3em + 4px); line-height: 1.1; } .places .s :is(.v, .w) { font-size: 16px; } .places .pick .s :is(.v, .w) { max-height: calc(3.45em + 4px); }
 .places .s .bar { margin: 0 8.5px; } .s .bar::before { content: ""; position: absolute; inset: 50% -8.5px auto; height: 1px; background: var(--seam); } .s .fill { margin-left: -8.5px; height: 3px; translate: 0 -1px; box-sizing: content-box !important; padding-right: 8.5px; background: var(--sun); } .s .k { width: 17px; height: 17px; background: var(--sun); }
 .glide :is(.fill, .k) { transition: left .34s var(--door-way), width .34s var(--door-way); } .places .pick :is(.less, .plus) { display: none; } .ag .why { display: none; } .sl:not(:has(> :not([hidden]))) { display: none; }
 
@@ -35,7 +35,7 @@
 /* the open page shows itself: on a phone the square needs no line for it */
 body [data-slot="second"][data-slot]::after { background: var(--word); }
 /* the font is on its way: the fill comes in as a door */
-body [data-making] [data-slot="main"] { background: var(--field); color: var(--letter); } [data-slot="main"] > * { position: relative; z-index: 1; } [data-making] > [data-slot="foot"] [data-slot="main"]::before { content: ""; position: absolute; inset: 0; background: var(--sun); animation: made 2.6s linear; } @keyframes made { from { transform: translateX(-100%); } }
+body [data-making] [data-slot="main"] { background: light-dark(var(--field), color-mix(in srgb, var(--sun) 50%, var(--field))); color: var(--letter); } [data-slot="main"] > * { position: relative; z-index: 1; } [data-making] > [data-slot="foot"] [data-slot="main"]::before { content: ""; position: absolute; inset: 0; background: var(--sun); animation: made 2.6s linear; } @keyframes made { from { transform: translateX(-100%); } }
 @media not ((min-width: 900px) and (min-height: 600px)) { body [data-slot="second"][data-slot]::after { display: none; } [data-slot="second"] > :not(.sign) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
 /* the menu: it stands in the page and moves in, and hears nothing while it is shut */
@@ -46,8 +46,8 @@ body [data-making] [data-slot="main"] { background: var(--field); color: var(--l
 
 /* a large screen: all that a group holds, open */
 .places[data-wide] > [data-slot="tiles"] { background: var(--big); } [data-wide] [data-pane] { height: auto; } [data-wide] [data-slot="tiles"] :is(.lane, .names, .sl, .pick, .ag) { height: auto; overflow: visible; } [data-wide] [data-slot="tiles"] .go.go[data-key] { display: none; }
-[data-wide] .s { grid-template-columns: 112px minmax(0, 1fr) 88px; column-gap: 12px; height: 58px; padding: 0 20px; border-bottom: 1px solid var(--seam); font-size: 16px; } [data-wide] .s .v:not(:empty) { max-height: 2.3em; }
-[data-wide] [data-slot="tiles"] .names { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); } [data-wide] .strip { --cols: 6; } [data-wide] #ten { --cols: 5; } [data-wide] [data-slot="tiles"] :is(.names > button, .wide, .plain, #copy) { height: auto; min-width: 0; min-height: 52px; padding: 4px 8px; white-space: normal; text-align: center; border: 0; border-right: 1px solid var(--seam); border-bottom: 1px solid var(--seam); background: var(--field); } .places[data-wide] [data-slot="tiles"] .names > .box, .places[data-wide] [data-slot="tiles"] #ten > button { min-height: 74px; }
+[data-wide] .s { grid-template-columns: 112px minmax(0, 1fr) 88px; column-gap: 12px; height: 58px; padding: 0 20px; border-bottom: 1px solid var(--seam); font-size: 16px; }
+[data-wide] [data-slot="tiles"] .names { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); } [data-wide] .strip { --cols: 6; } [data-wide] #ten { --cols: 5; } [data-wide] [data-slot="tiles"] :is(.names > button, .wide, .plain, #copy) { height: auto; min-width: 0; min-height: var(--tall, 52px); padding: 4px 8px; white-space: normal; text-align: center; border: 0; border-right: 1px solid var(--seam); border-bottom: 1px solid var(--seam); background: var(--field); } [data-wide] :is(.box, #ten > button) { --tall: 74px; }
 [data-wide] [data-slot="tiles"] :is(.wide, .plain, #copy) { border-right: 0; } [data-wide] .wide small { margin-top: 3px; } [data-wide] [data-slot="tiles"] .names > button:disabled { background: none; } [data-wide] .top { height: auto; min-height: 56px; border-bottom: 1px solid var(--seam); } [data-wide] .top > button { align-self: stretch; height: auto; } [data-wide] .places .box > small { white-space: normal; }
 [data-wide] .ag .why:not(:empty) { display: block; padding: 10px 20px; }
 @media (min-width: 900px) and (min-height: 600px) {

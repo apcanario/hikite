@@ -55,6 +55,10 @@ const MEANT_POSTER = [
 ];
 // The same for fonts.
 const MEANT_FONTS = [
+  ['overflow', /^main\.places > .*div\.lane > div\.names\.run scrolls sideways/, 'the tests, the sliders and on a small phone the groups stand in one row that scrolls, with an arrow at its end'],
+  ['clipped', /^(main\.places > .*div\.names\.run > button|div#tests > button > span\.face): "[A-Za-z][\w ,?]*" runs out of main\.places > .*div\.lane, which clips it/, 'the same rows: what is not in sight, or only in part'],
+  ['rhythm', /^main\.places > .*(h1|button) "[\w ,]+" and main\.places > .*div\.names\.run > button "[\w ,]+": (a rule 0\.0 px from a line of text|0\.0 px apart)/, 'fields that meet, with a line between them (DESIGN.md)'],
+  ['rhythm', /^main\.places > .*div\.ag > .*button "g, two storeys" and button#save > span "Save TTF"/, 'in a low window the column of the sliders goes on behind the foot, and scrolls'],
 ];
 /** The pack looks at poster when the poster and the small ones in the moods are drawn, after the start, and for the rule that compares two pictures after each other width of the window too: that is work, and no movement. */
 const drawn = browser => {
