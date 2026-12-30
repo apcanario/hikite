@@ -3,17 +3,13 @@
 
 ## Waiting
 
-### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M · needs Pedro)
+### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M · waits for vdo: the theme of hikite, live; the same in rstr, fnt and rdr)
 
 Later, and only on Pedro's word. First groove, by its approved pictures (design/approved/groove-*). Then drawings of the other five, poster, video, fonts, chords and escape, for his yes. The planner holds it as its rows HK-40 to HK-42.5. The apps stand in their own repos (docs/plans/move-the-apps.md).
 
-#### For Pedro
-Device: phone or computer.
-App: Claude, the conversation of the planner.
-Button: none, it is a message.
-Paste: "Begin the look of the six create apps, with groove."
-You see: later, pictures of groove in the new look, and then drawings of the other five for your yes.
-Minutes: 2
+30 December 2026: groove and escape are approved. All screens of poster, video, fonts and chords stand in `design/tries/apps/` (HK-41), one design for each. Its README has the place of each function.
+
+30 December 2026, 14:17 UTC, his yes to all four: "Build and deploy them all, they look great and you can learn from your mistakes". The build is work in the four app repos, one row each; the planner has the order.
 
 ### 101-a-change-of-only-icons-does-not-publish-the-site · A change of only icons does not publish the site (S · needs Pedro)
 
@@ -29,23 +25,21 @@ Paste: "Change pages.yml as item 101 says. I put the label guard-change on it."
 You see: a pull request that changes that one line.
 Minutes: 3
 
-### 110-escape-in-hikite-yes-or-no-to-the-drawing · escape in hikite: yes or no to the drawing (S · needs Pedro)
-
-He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. On a phone the moods stand in one row, the handpan has the whole width with the scene faintly behind it, and See is a black square beside Start; each mood has its own colours. He said of the scenes "the visualizers are perfect!" and of the colours "look absolutely gorgeous". The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
-
-On 30 December 2026 he said of the five living pictures: "All of the living pictures go into escape and eventually into video too, they're gorgeous." They stand in the drawing since HK-49, in "scene" of the settings, beside the six. What waits for his yes is the rest: the door, the handpan, the places of the functions.
-
-#### For Pedro
-Device: phone or computer.
-App: GitHub, the pull request of HK-45.
-Button: none, look at the pictures and the five short films (film-tide.mp4 and the others, in design/tries/escape/pictures/). The page can be pressed: design/tries/escape/escape-one-file.html.
-Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the planner.
-You see: the look moves to design/approved/, and item 111 can begin.
-Minutes: 5
-
 ### 210-7z-and-rar-open-them · 7z and RAR: open them (M · waits for Pedro: the licence (LGPL and the unRAR rule))
 
 Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR rule, and only MIT, BSD or Apache may come in now. RAR to ZIP was right in 40 of 40 samples. The converter shows both as later. Never make a RAR.
+
+### 301-the-page-about-privacy-the-settings-of-escape · The page about privacy: the settings of escape (S · needs Pedro)
+
+escape stands in hikite since HK-42.5, and its page leads to the page about privacy of hikite. That page lists what the browser keeps: the copy of a file, the names of the last twelve files, the pages. escape keeps its settings too (colour, scene, haptics and the like), on the device alone. The promise is true as it is; the list is not whole.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps your settings of escape.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
 
 ## Ready
 
@@ -86,7 +80,7 @@ Two things from 29 December 2026, when Pedro took his address off the page about
 - [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
 
 From HK-44, when the site got its address before this item:
-- [ ] Take `noindex` out: `tools/noindex.mjs`, its two uses in `vite.config.ts` and `tools/site.mjs`, step 6 of "Add a tool" in `AGENTS.md`, the test in `tests/address.page.mjs`, and the words about it in `README.md` and `docs/NEXT.md`.
+- [x] The site is open to search machines since WP-6, on Pedro's word of 30 December 2026: no `noindex`, and `robots.txt` and `sitemap.xml` are on. What is left here is the repo.
 - [ ] Pages is on already then: only the visibility and the ruleset are left of the action below.
 
 #### For Pedro
@@ -144,17 +138,9 @@ Paste: "Put the gate of hikite on more machines, as item 103 says. I put the lab
 You see: a pull request with these lines, and its check in under 5 minutes.
 Minutes: 3
 
-### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
-
-After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine. The eleven scenes stand in one folder with one small interface, design/tries/scenes/, and go over as they are.
-
-- The cost of the scenes is not measured on a real phone. The table with the processor slowed four times is in design/tries/scenes/README.md: nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it. esc allows 12 ms at half the pixels: measure on a phone first. A wide screen is item 112.
-- Seen on a real phone, Safari and a screen reader.
-- First the lines MISSING of that table, in armory; then the lines SLOT, in esc; then the theme.
-
 ### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
 
-HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced. The drawing is `wave` in design/tries/scenes/five.js; escape shows it too.
+HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced. The drawing is `wave` in kit/scenes/five.js; escape shows it too.
 
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
@@ -211,10 +197,6 @@ Found on 29 December 2026, when the look became a theme (item 31). Each has a ru
 - **--a-unit:** form-steps, history, list-to-select, own-columns, person, small-question and two-lists count heights or widths in px beside it. With 1.125 px they leave their place. The smaller letters of some of them in front/theme.css go with it: their tile has no more room. The days of a calendar as fields are a choice of the look and stay.
 - **take.py:** a look from outside armory cannot be taken, and a token with the name of an inner value (--on, --ground, --ink, --rule) changes that value too.
 - **AR-22:** twelve parts are still drawn by hand (front/components.css). When armory draws them from names, they go out.
-
-### 39-the-icon-of-the-app-in-the-look-of-hikite · The icon of the app in the look of hikite (S)
-
-public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
 
 ### 51-each-tool-takes-the-file-of-the-home-and-writes · Each tool takes the file of the home and writes to the last list (S)
 
@@ -331,9 +313,11 @@ Found in HK-46, and it is on main before that row too: the option "Rua do Almada
 
 ### 143-living-pictures-in-the-apps · Living pictures in the apps
 
-Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder design/tries/scenes/ as it is.
+Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder kit/scenes/ as it is.
 
 Left, a proposal of HK-47 and on his word only: one still in the empty state of a tool, in the colour of its section; a ground in poster. Not in the homes. And a question for him, when video or poster offers them: the palettes stone, indigo and dusk (design/tries/living-pictures/colour.css), which he has not named.
+
+What HK-50 needs to build them into vdo stands in `design/tries/apps/README.md`, under "What HK-50 needs" (HK-41).
 
 ### 151-toolkit-the-template-runs-page-tests-with-one-worker · Toolkit: the template runs page tests with one worker (S)
 
@@ -346,10 +330,6 @@ Found in HK-48, and red by chance before it too (103 says so). `motion` sets the
 ### 153-the-test-of-a-typed-signature-was-red-one-time · The test of a typed signature was red one time (S)
 
 Found in HK-48. "a typed name is a signature too, all by key" (editor/fill-pdf/fill-pdf.page.mjs) was red one time on GitHub, run 52653483988: after Sign and Enter on "Put it on the page" no box came in 5 s. Then green 30 of 30 on GitHub and 130 of 130 in a session, also with ten workers on two cores. The cause is not known. Look first if the press is lost, or if `putInk` ends with no word because the picture was not made: a person would see a press that does nothing.
-
-### 160-let-search-engines-find-the-page-of-each-pair · Let search engines find the page of each pair (S)
-
-Found in HK-21. The pages of the pairs are reached by the search of hikite and by one line of hikiteOS. No page links to most of them, and there is no sitemap. A search engine finds them only when something leads there. It has no effect while noindex stands (item 26).
 
 ### 161-the-words-of-a-pair-page-are-those-of-its-pair · The words of a pair page are those of its pair (S)
 
@@ -456,14 +436,6 @@ Found in HK-15. `converter/markdown/docx.ts` writes headings, lists, tables, pic
 
 Found in HK-15. Only LibreOffice and our own reader opened them.
 
-### 250-converter-the-name-documents-breaks-over-two-lin · converter: the name documents breaks over two lines on a phone when its door is open (S)
-
-Found by HK-51, and it was so before it: at 390 px the open door "documents" in converter.html shows "document" and "s" under it. The test "the homes fit the window" looks only at the door that is open first, "pictures". With one line for the name, the lines under it get 37 px back: at 390 by 700 px that door scrolls a little since its tools have lines there.
-
-### 251-hikiteos-letters-alone-at-200-percent-cut-the-na · hikiteOS: letters alone at 200 percent cut the name converter on a desk (S)
-
-Found by HK-51 by hand, and it was so before it: when only the letters are made two times as large, not the whole page, the name "converter" runs under the next door at 1440 px. The zoom of the browser to 200 percent is right: there the page of the phone comes. On a phone the name breaks and nothing is cut.
-
 ### 255-a-real-deck-of-an-office-through-the-converter · A real deck of an office through the converter of PPTX (S)
 
 Found in HK-14. The three files of the test of 28 December are not in this repo; public files of Apache POI stand for them. No phone, no Safari. A real deck does not come into this repo.
@@ -540,6 +512,32 @@ Found in the review and the repairs of HK-15. kit/pdf-write.ts and pdfmake: the 
 
 HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB of memory for 1,000 letters. The other tools on kit/pdf-write.ts have no such limit, and their time limit was not looked at.
 
+### 291-a-merge-in-esc-comes-to-hikite-by-itself · A merge in esc comes to hikite by itself (S)
+
+Pedro, 29 December 2026: "I update the app and both the standalone and hikite get the ui updated". The step is one line today, node tools/apps.mjs --take esc, and somebody must run it. A workflow of this repo runs it each hour or on a word from esc. HK-42.5 may not change .github.
+
+### 292-what-escape-costs-on-a-real-phone · What escape costs on a real phone (S)
+
+From item 111. On a phone the scene is drawn for the whole window behind the handpan while it plays. With the processor slowed four times nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it (design/tries/scenes/README.md). Also not seen: Safari, Firefox and a screen reader.
+
+### 293-take-the-armory-of-toolkit-237-into-hikite · Take the armory of toolkit 237 into hikite (S)
+
+Tried in HK-42.5 on 30 December 2026, at 7b402bd: lib/ comes in, the types hold, and the sheet of each of the 14 tools is written again (about 6,200 lines, each sheet larger; that of the home 114 kB). escape takes nothing from lib/ of hikite, so it is not in that row. The page tests were not run with it.
+
+### 302-the-switch-between-simple-and-advanced-is-easier · Research: how to make the switch between simple and advanced easier to see
+
+Pedro, 30 December 2026: "One thing to think about later is how to make the advanced/simple toggle more evident, but I can't think of something now and it isn't urgent without adding more complexity to the screens". In the drawing of poster it stands in the menu (`design/tries/apps/`). Not urgent, and it may not add to the screens.
+
+Research, on his word of the same day: "Make sure it's in the backlog as something to research". To look at: how other apps with two levels show the switch, and where it stands today in poster (rstr), video (vdo) and groove. Then one proposal, no build.
+
+### 310-the-android-icon-in-the-logo-of-hikite · The Android icon in the logo of hikite (S)
+
+Found by WP-3. The web has the logo Half in all sizes. An app for Play needs more: the front and the ground as two pictures, one in a single colour, and 512 px for the store. hikite has no Android project today, and `npm run icons` (from the template) makes only 192, 512 and 1024 px from `public/icon.svg`, with no room for a round mask. The web picture with room is `public/icon-maskable-512.png`.
+
+### 311-two-tests-that-are-red-by-chance-on-a-busy-machi · Two tests that are red by chance on a busy machine (S)
+
+Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.spec.mjs`, "each file is in the build, and a reload with no network": red one time with "/icon.svg: does not load". The likely cause: the test goes to the next home while the browser still loads the icon of the last one, and the browser stops that request (`net::ERR_ABORTED`). The build from before WP-3 does it as often: 30 of 69 requests, against 29 of 53, when the next page comes within 60 ms. The test itself was then green 24 of 24 times on each build. A request that the next page stopped is no lost file. (2) `converter/books/books.test.ts`, "a broken file, an empty one, ...": over its limit of 5 s two times in the full `npm test`; alone it is green, and needs 4 s. It reads books with 600,000 tags, one after the other: split into tests of their own, each has room.
+
 ## Done
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
@@ -552,11 +550,41 @@ The words stand in `src/privacy.html` and in `tests/privacy.test.mjs`. The page 
 
 DM-3 (30 December 2026): the sentence is out of the page and of its test, no other word changed, and the page has the date 30 December 2026. Pedro's answer came to this row by the conductor, from the chat of the planner (12:13 UTC): "Take the sentence out".
 
+### 290-escape-in-hikite-yes-or-no-to-the-built-app · escape in hikite: yes or no to the built app (S · closed 2026-12-30)
+
+HK-42.5 built it; nobody sees it on the site. After his yes: open true in create/escape/tool.json, the pin of esc at its main, and the offline shell for the page (it has none yet).
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of HK-42.5.
+Button: none, look at the pictures: left the drawing, right the built app.
+Paste: "Yes to the built escape", or what is wrong, in the conversation of the planner.
+You see: escape opens inside hikite, and esc stays at its own address.
+Minutes: 5
+
+### 251-hikiteos-letters-alone-at-200-percent-cut-the-na · hikiteOS: letters alone at 200 percent cut the name converter on a desk (S · closed 2026-12-30)
+
+Found by HK-51 by hand, and it was so before it: when only the letters are made two times as large, not the whole page, the name "converter" runs under the next door at 1440 px. The zoom of the browser to 200 percent is right: there the page of the phone comes. On a phone the name breaks and nothing is cut.
+
+Closed by HK-55: the name takes the size that fits its door (`kit/title.ts`).
+
+### 250-converter-the-name-documents-breaks-over-two-lin · converter: the name documents breaks over two lines on a phone when its door is open (S · closed 2026-12-30)
+
+Found by HK-51, and it was so before it: at 390 px the open door "documents" in converter.html shows "document" and "s" under it. The test "the homes fit the window" looks only at the door that is open first, "pictures". With one line for the name, the lines under it get 37 px back: at 390 by 700 px that door scrolls a little since its tools have lines there.
+
+Closed by HK-55: a title takes the size at which its longest word fits (`kit/title.ts`).
+
 ### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
 
 With seven tools of the converter, the door has nine lines and "All formats". A long door has lower rows (`src/home.css`), and on a phone 700 high it scrolls a little. "Word to PDF" and "Word to PDF and more" both stand in it. No line that says later has room (`front()` in `kit/shown.ts`, room 6). Found by HK-18; counted again when HK-10 and HK-13 came together.
 
 Done by HK-51, after the approved picture (`design/approved/home-*.png`): HEIC to JPEG, Word to PDF, PDF to pictures, All formats. One list says it, `LINES.converter` in `kit/planned.ts`. All other tools are found in the home of the converter and by the search.
+
+### 160-let-search-engines-find-the-page-of-each-pair · Let search engines find the page of each pair (S · closed 2026-12-30)
+
+Found in HK-21. The pages of the pairs are reached by the search of hikite and by one line of hikiteOS. No page links to most of them, and there is no sitemap. A search engine finds them only when something leads there. It has no effect while noindex stands (item 26).
+
+WP-3 made the sitemap with each pair (`tools/share.mjs`), and WP-6 switched it on.
 
 ### 150-toolkit-the-rule-rhythm-is-slow-on-a-long-page · Toolkit: the rule rhythm is slow on a long page (S · closed 2026-12-30)
 
@@ -570,6 +598,28 @@ The pin of toolkit is cfc5a88. On `info.html` with all licences open the rule ta
 Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. The drawings themselves stand in design/tries/scenes/ since HK-49.
 
 **Pedro said yes to all five** on 30 December 2026, 00:54 UTC: "All of the living pictures go into escape and eventually into video too, they're gorgeous." In escape they take the colours of the mood or of its palette. The three palettes of the page he did not name one by one: that question stands in 143. The pictures of the yes stand in design/tries/scenes/pictures/; the look moves to design/approved/ with the drawing of escape (110). What was taken from where and where they could stand: its README.
+
+### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing · closed 2026-12-30)
+
+After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine. The eleven scenes stand in one folder with one small interface, design/tries/scenes/, and go over as they are.
+
+- The cost of the scenes is not measured on a real phone. The table with the processor slowed four times is in design/tries/scenes/README.md: nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it. esc allows 12 ms at half the pixels: measure on a phone first. A wide screen is item 112.
+- Seen on a real phone, Safari and a screen reader.
+- First the lines MISSING of that table, in armory; then the lines SLOT, in esc; then the theme.
+
+### 110-escape-in-hikite-yes-or-no-to-the-drawing · escape in hikite: yes or no to the drawing (S · closed 2026-12-30)
+
+He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. On a phone the moods stand in one row, the handpan has the whole width with the scene faintly behind it, and See is a black square beside Start; each mood has its own colours. He said of the scenes "the visualizers are perfect!" and of the colours "look absolutely gorgeous". The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
+
+On 30 December 2026 he said of the five living pictures: "All of the living pictures go into escape and eventually into video too, they're gorgeous." They stand in the drawing since HK-49, in "scene" of the settings, beside the six. What waits for his yes is the rest: the door, the handpan, the places of the functions.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of HK-45.
+Button: none, look at the pictures and the five short films (film-tide.mp4 and the others, in design/tries/escape/pictures/). The page can be pressed: design/tries/escape/escape-one-file.html.
+Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the planner.
+You see: the look moves to design/approved/, and item 111 can begin.
+Minutes: 5
 
 ### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S · closed 2026-12-30)
 
@@ -621,6 +671,10 @@ Minutes: 2
 ### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S · closed 2026-12-29)
 
 Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
+
+### 39-the-icon-of-the-app-in-the-look-of-hikite · The icon of the app in the look of hikite (S · closed 2026-12-30)
+
+public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
 
 ### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S · closed 2026-12-29)
 

@@ -1,8 +1,8 @@
 // escape in hikite, a drawing to press. Nothing sounds, nothing is saved. The texts, the moods, the breath patterns and the choices are those of esc (apcanario/esc, version 0.29).
 // The state stands on .esc as attributes; the CSS moves the blocks. The words that change are plates (../motion/slide.js).
 import { move, plate, still } from '../motion/slide.js';
-import { NAMES, SCENES, STILL } from '../scenes/index.js';
-import { LANES } from './lanes.js';
+import { NAMES, SCENES, STILL } from '../../../kit/scenes/index.js';
+import { LANES } from '../../../create/escape/lanes.js';
 
 const $ = s => document.querySelector(s), app = $('.esc'), root = document.documentElement, wide = matchMedia('(min-width: 900px)');
 const el = (tag, cls, html = '', more = {}) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; if (tag === 'button') e.type = 'button'; for (const [k, v] of Object.entries(more)) e.setAttribute(k, v); return e; };

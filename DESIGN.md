@@ -19,6 +19,8 @@ The same look carries hikiteOS, the homes and the tools ("this is the way to go"
   - The chevron points the way the door slides next, and turns when that way turns. The open door has none, for one door is always open. On a desktop all doors are open and there is no pull.
   - Compare slides both ways: the same square with a chevron to each side.
   - The chevron is only for what slides as a door. The knob of a slider of a value, and the grip that makes a box wider, is a small plain square: on the line of the slider, beside the line of the box.
+- **A title never breaks inside a word** (Pedro, 30 December 2026: "Dinamycally adjust font sizes when needed"). Its letters get smaller until the longest word fits, down to 16 px: `kit/title.ts`.
+- **The last line of a door of hikiteOS,** which leads to all of the part, is bold: the lines above it are only a few of them.
 - Large words are light; the picture is large and the actions are under the thumb.
 - **Colour is the section:** coral converts, aqua blue edits, yellow-orange makes. It is on the icon and on the filled action, never on words. The values: `design/tries/os-colour/colour.css`.
 - **What is not built yet** is there and plainly off: no ground, no sign, quiet words that one can still read, and the word "later". The filled field is empty until it can do something (Pedro, 29 December 2026: "just with things disabled until they are built and added").
@@ -55,6 +57,11 @@ Approved on 29 December 2026: the Japanese sliding door, "slide over and under e
 - **Approved too:** light and dark, **stone and graphite**. Never pure white: "the white doesn't blind the eyes". Three levels: the one big area (lightest in the light, black in the dark), the ground around it, and the fields one presses. The page one writes on is dark in the dark. Values: `design/tries/os-colour/colour.css`. They take the place of the first colours in `design/directions/` and in the older pictures.
 - **Approved too:** how the converter starts ("Yeah, this is the right start"). It says what goes in and what comes out before one gives a file: the sections stay, each format is a button with all that it can become. A press picks only that kind, the large button only the kinds in the list. Then the file with every choice and what is lost in each. An error is the last way out, and it names a way on. `design/tries/file-first/`.
 - **Approved too:** the letters. **DM Sans** for words, light (300) in the large ones. **Space Mono** for what a machine says: formats, numbers, small facts. Names and actions stay in DM Sans, also beside numbers: "morph", "record".
+
+- **Approved too, 30 December 2026:** poster, video, fonts and chords, with all their screens ("Build and deploy them all, they look great"). `design/tries/apps/`. From his words there, for every app:
+  - A row that scrolls to the side has a square with an arrow at its right end, and a second one at the left when it has moved. It is an arrow and no chevron, for the chevron is the pull of a door.
+  - Large tiles that act have an icon beside the word. Small rows of choices are words.
+  - What plays has Play as its main action, not Export.
 
 ## Never
 - A red point or a red circle, except to record: "looks like record and not start or convert".

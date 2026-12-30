@@ -1,5 +1,5 @@
 // The small pictures of the sounds, one for each lane
-import { clamp, hash, life, span } from '../scenes/hand.js';
+import { clamp, hash, life, span } from '../../kit/scenes/hand.js';
 // much: how loud the background is (0 to 1), as more or fewer marks
 export const LANES = {
   rain(g, f) { for (let i = 0; i < 70 * f.much; i++) { const v = 70 + 60 * hash(i, 1, 1), l = 8 + 10 * hash(i, 1, 2), x = f.w * hash(i, 1, 3), y = (f.t * v + 300 * hash(i, 1, 4)) % (f.h + 40) - 20; g.fillStyle = i % 5 ? f.T[2] : f.sun; g.fillRect(x, y, 1.5, l); } },

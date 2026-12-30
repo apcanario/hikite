@@ -14,6 +14,7 @@ Each tool says what it is. The home, the search and the next step after a result
 | `next` | Optional: what a person reads when this tool is a next step after a result, as "Put it on a poster" |
 | `load` | The engines that come with the first use, never with the page. Each is the name of a folder, of the tool or of `kit/` when two tools use it, with the files as they came and their licences |
 | `address` | Only in `create/`: the app in its own repo, in full, as `https://apcanario.github.io/vdo/`. hikite stands at the root of https://hikite.org/, so a way beside it leads nowhere |
+| `open` | Only for an app of `create/` with a theme (`theme.ts`). `true`: the site has the app in the look of hikite at `/<id>/`, and the homes lead there. `false`: they lead to `address` |
 
 `tools.mjs` checks all of this. A fault stops the build.
 
@@ -40,6 +41,9 @@ One for the homes and for each tool: the way back, the name, the search, and one
 - The page takes in `bar.css` after `look.css`, and calls `bar(tools, '../')` with the list of `toolsOf('../')` (`bar.ts`). The homes have that list as a script, `tools.js`, for they draw themselves from it. It calls `mount(document)` of `lib/core.js` itself. The search and the menu then work, also for a tool that comes later.
 - These ids are of the bar: `need`, `found`, `menu-open`, `menu`, `last`. A tool uses none of them; a test looks at that.
 - `lines.ts` draws a line with its icon and its sign, for the menu and the homes.
+
+## Titles
+`title.ts`. A title (`h1` to `h3`, the name in the bar, the name of a door, a field of create) has the size of its look, or a smaller one at which its longest word fits, down to 16 px. It works by itself in each page with the bar, also for a title that comes later. The box of a title may not grow with its word: where it lies in a grid or a row, give what holds it `min-width: 0`. `tests/titles.page.mjs` measures all of them.
 
 ## Last on this device
 `last.ts`. The recent files, in the menu: seen only when there is one. The homes write the file that they give to a tool. A tool calls `remember('<its id>', '<name of the file or the work>')` for a file that a person opens in the tool itself, or a work that is saved. The newest stands first, twelve at the most, and a press opens the tool. The X of a line calls `forget(tool, name)`: the name goes from the device, until it is opened again. The key is `hikite.last`, a list of `{ tool, name, at }`: names only, no content. The name stays on the device, and the page about privacy says so. `hikite.closed` holds `{ free: true }` when the pop-up of the first opening was closed.
@@ -111,3 +115,6 @@ All pages of one address share one storage: on https://hikite.org/ those of hiki
 4. Save is always offered. If the storage is full or not there, Save is the only way.
 
 The storage belongs to one address. So a file goes from the homes to a tool and from tool to tool, but not to an app of create, which stands at another address: `steps.ts` shows no such app as a next step, also when it says `takes`. Item 20 needs another way for it.
+
+## scenes/
+The eleven scenes in lines, with one drawer. escape uses them, video takes them next (item 143). How, and what a picture costs: `design/tries/scenes/README.md`.
