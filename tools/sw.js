@@ -18,7 +18,7 @@ async function keep(files) {
   const store = await caches.open(CACHE), there = await Promise.all(files.map(f => store.match(f)));
   await store.addAll(files.filter((f, i) => !there[i])).catch(() => {});
 }
-/** A new build takes over each engine file that an older store of this app has: its name holds its hash, so the same name is the same file. */
+/** A new build takes over each engine file that an older store of this app has: its name, or the ?h= behind it, holds its hash, so the same name is the same file. */
 async function take() {
   const store = await caches.open(CACHE);
   for (const key of await caches.keys()) if (key.startsWith(APP) && key !== CACHE) {
@@ -37,7 +37,7 @@ async function clean() {
 
 async function answer(request) {
   const store = await caches.open(CACHE), url = request.url.split(/[?#]/)[0];
-  const kept = at => store.match(at.endsWith('/') && at !== SCOPE ? at + 'index.html' : at);
+  const kept = at => store.match(at.endsWith('/') && at !== SCOPE ? at + 'index.html' : at, { ignoreSearch: true }); // a file with no hash in its name stands there with ?h=
   if (CACHE_FIRST) { const hit = await kept(url); if (hit) return hit; }
   try {
     const fresh = await fetch(request);

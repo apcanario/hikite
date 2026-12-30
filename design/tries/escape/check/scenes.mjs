@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
-import { SCENES } from '../../scenes/index.js';
+import { SCENES } from '../../../../kit/scenes/index.js';
 
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), U = pathToFileURL(join(import.meta.dirname, '../escape-one-file.html')).href; let bad = 0; const say = (ok, s) => { console.log(ok ? 'ok ' : 'NO ', s); if (!ok) { bad++; process.exitCode = 1; } };
 const dots = p => p.evaluate(() => { const c = document.querySelector('.scene'), d = new Int32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer); let h = 0; for (let i = 0; i < d.length; i += 3) h = Math.imul(h, 31) + d[i] | 0; return h; });
