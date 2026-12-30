@@ -93,10 +93,12 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     await t.end();
   });
 
-  test('Save begins to make the film and says so, and Cancel ends it', async ({ browser }) => {
-    const t = await open(browser), { page } = t; await key(page, 'out').click(); await expect(main(page)).toHaveAccessibleName('Save the film');
+  for (const [name, size] of [['phone', PHONE], ['desk', DESK]]) test(`${name}: Save begins to make the film and says so, and Cancel ends it`, async ({ browser }) => {
+    const t = await open(browser, size), { page } = t; await choice(page, 'theme', 2).click(); /* with no graphics card each picture of the first scene takes 5 times as long as one of Brutalist, and the page waits for it */ await key(page, 'out').click(); await expect(main(page)).toHaveAccessibleName('Save the film');
     // that the file is a film is tested in vdo: here it is only asked for, and ended again
     await main(page).click(); await expect(main(page)).toBeDisabled(); await expect(main(page)).toHaveAccessibleName('Making the film'); await expect(page.locator('#app')).toHaveAttribute('data-making', ''); await page.locator('.sheet .stop').click(); await expect(main(page)).toHaveAccessibleName('Save the film');
+    await expect(page.locator('.toast'), 'it was ended, and not finished').toHaveText('Stopped: no file was made');
+    await page.getByRole('button', { name: 'done' }).click(); await expect(page.locator('.sheet')).toHaveCount(0); await expect(main(page)).toHaveAccessibleName('Play');
     await t.end();
   });
 

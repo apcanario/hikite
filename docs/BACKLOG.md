@@ -688,6 +688,10 @@ The build of poster changes two texts in the built app (create/poster/build.js, 
 
 What a theme of vdo cannot say today, create/video/theme.ts does after vdo has drawn: the name of the key of the pads (vdo calls it Play, as the main action), "Second window", "tap in time", None for the sound of the pads; the control Mix, made of the seven effects; the names Shape and Source; a switch as a choice of two; the words of a slider. create/video/build.js changes the address of the page about privacy. The name of the file begins with "vdo", and the size in Export is not written again when the window changes. Each is a word or a control in src/look.ts of vdo; then the lines go out here. Three more: when the pads open and the film has not played yet, their picture is black until the first one is drawn, where the resting picture could stay; the pads begin to play when they open, also when the film stood still; and with the film at rest a new size of the picture (See) shows the old one stretched until the next one is drawn.
 
+### 353-vdo-the-page-waits-for-each-picture-of-a-film · vdo: with no graphics chip the page waits for each picture of a film (S)
+
+Found by HK-42.2. While a film is made, vdo draws each picture at full size (888 x 1920 on a phone, 1728 x 1080 on a desktop), and by measurement `new VideoFrame` in src/mirrors/vdo/out.ts waits until it is drawn. vdo pauses between two pictures already; what is left is the time inside one, and a press needs several of them. On a machine that draws without a graphics chip the page does nothing else in that time: 5 times as long for the first scene of Swiss as for Brutalist, and under a heavy load Cancel took 11 to 14 s. With a CPU 6 times slower and nothing else beside it, a press of 90 ms ended the film after 0.9 s. What a person feels on a slow phone is not measured. The work for it is in vdo.
+
 ## Done
 
 ### 340-the-page-about-privacy-what-poster-keeps · The page about privacy: what poster keeps (S · closed 2026-12-30)
