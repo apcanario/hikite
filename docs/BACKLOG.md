@@ -135,11 +135,40 @@ HK-09 (29 December 2026): HEIC, TIFF, BMP and PDF of one page went into `convert
 
 HK-08 (29 December 2026): JPEG, PNG and WebP go to a second tool now, `pictures-to-pdf`, for many pictures in one PDF; the home opens `pictures`, which makes a PDF of one. A PDF goes to `pdf-to-pictures` in the converter; `join-pdf` takes it too. The others are found by the search, by the list in hikiteOS, in the editor ("Join and split") and as the next step after a result.
 
-### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S)
+### 103-speed-up-the-gate-page · Speed up the gate: page (S · needs Pedro)
 
-Found by HK-44: "a door slides as DESIGN.md says" (tests/page.spec.mjs) was red one time in the whole suite, with 676.67 ms and not 680, and green in 8 runs alone and in 40 on the commit before.
+Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
 
-The cause, shown on 4d9c011: in some loads (2 of 60) `front/example/` slides its doors by itself, when the style is drawn before the code has set the open door. A press just before that slide ends turns it round, and Chromium then makes the new slide a little shorter (679.4 ms was measured). A person sees nothing of the difference, but may see the slide at the load. Look also if the homes do it.
+**Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 48 s with 228, and nothing is stopped at 10 minutes any more.
+
+**What is left:** the whole check takes about 6 minutes. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The tests need about 285 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
+
+In `.agent/gate.toml`, `parts` of `[smoke]` becomes the first line, and the rest goes to the end of the file:
+
+```toml
+parts = ["page-rules", "page-site", "page-converter", "page-editor", "release"]
+
+[split]
+on = true
+
+[split.seconds]
+page-rules = 75
+page-site = 100
+page-converter = 83
+page-editor = 43
+unit = 8
+typecheck = 1
+```
+
+Then `python3 <toolkit>/guard/install.py .` of toolkit 0.31.0 writes `.github/workflows/gate.yml` with its three jobs, and `.agent/guard.lock`. Tried in a copy: `gate.py split` gives five machines, and `install.py . --check` is OK. It saves about 2 minutes for each check (6 to under 4, reckoned and not measured), and costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "Put the gate of hikite on more machines, as item 103 says. I put the label guard-change on it."
+You see: a pull request with these lines, and its check in under 5 minutes.
+Minutes: 3
 
 ## Inbox
 
@@ -254,10 +283,6 @@ Found in HK-23. pdf-lib cannot write in a file that is encrypted, also when it o
 
 Found in HK-23. The page of a PDF is a picture (canvas): its fields are read aloud by their names under it, but the words of the page are not. pdf.js gives the words with their places.
 
-### 103-speed-up-the-gate-page · Speed up the gate: page (S)
-
-Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
-
 ### 104-the-page-about-privacy-a-tool-opens-with-no-netw · The page about privacy: a tool opens with no network, but its work needs one first use (S · needs Pedro)
 
 Found in HK-09. The page says: "It keeps the pages too, so that they open with no network." That is true for the pages. The part that opens a HEIC or a PDF is kept only after its first use, so with no network a page can open and its work not go; the tool then says so in plain words. The sentence is not changed.
@@ -278,7 +303,21 @@ Found in HK-09. The bar gives more ways out of the page: the search and the rece
 
 Found in HK-46, and it is on main before that row too: the option "Rua do Almada" (on) has the contrast 1.0:1, in the light, the dark or both. One run of all parts gave no fault, so it hangs on the moment when the check looks. Not known yet: is the line unreadable for a person for a moment, or does the check look too early? No page of hikite uses the part.
 
+### 150-toolkit-the-rule-rhythm-is-slow-on-a-long-page · Toolkit: the rule rhythm is slow on a long page (S)
+
+Found in HK-48. `rhythm` compares each line of text with each other line. On `info.html`, with all licences open, that is 3.8 s of work for one width, and it looks at five widths in two themes: the two tests of that page are the longest of the whole suite, 20 s each on GitHub, near their limit of 30 s. With three workers they went over it. Lines that are sorted from top to bottom need to be compared with their neighbours only. It saves about 18 s of each check of hikite.
+
+### 151-toolkit-the-template-runs-page-tests-with-one-worker · Toolkit: the template runs page tests with one worker (S)
+
+Found in HK-48. Playwright takes half of the cores, so one worker on a machine of GitHub with 2 cores, and each app from the template has that. The script `page` of hikite shows the way: `--workers=2 --grep-invert @alone`, then `--workers=1 --grep @alone` for tests that read a movement or a very large picture. An app with no such test needs `--pass-with-no-tests` there. The config file stays as it is.
+
 ## Done
+
+### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S · closed 2026-12-30)
+
+Found by HK-44: "a door slides as DESIGN.md says" (tests/page.spec.mjs) was red one time in the whole suite, with 676.67 ms and not 680, and green in 8 runs alone and in 40 on the commit before.
+
+The cause, shown on 4d9c011: in some loads (2 of 60) `front/example/` slides its doors by itself, when the style is drawn before the code has set the open door. A press just before that slide ends turns it round, and Chromium then makes the new slide a little shorter (679.4 ms was measured). A person sees nothing of the difference, but may see the slide at the load. Look also if the homes do it.
 
 ### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · closed 2026-12-29)
 
