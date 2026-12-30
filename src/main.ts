@@ -8,7 +8,7 @@ import { pass } from '../kit/pass.ts';
 import { mount } from '../lib/core.js';
 import { toast } from '../lib/toast.js';
 import { DOORS, PARTS, type Door } from '../kit/planned.ts';
-import { accept, front, shown, toolFor, ways, type Shown, type Tool, type Way } from '../kit/shown.ts';
+import { accept, front, others, shown, toolFor, ways, type Shown, type Tool, type Way } from '../kit/shown.ts';
 
 const home = document.documentElement.dataset.home!, at = (id: string) => document.getElementById(id)!;
 
@@ -123,7 +123,7 @@ const tools: Tool[] = await toolsOf('').catch(() => { say('The list of tools did
 const choose = files(tools);
 const inDoor = (list: Shown[], id: string) => list.filter(l => l.door === id).map(l => row(l.name, l.address));
 if (home === 'os') doorsOf(at('doors'), PARTS, p => [...front(p.id, tools).map(l => row(l.name, l.address, p.id === 'converter' ? undefined : l.icon ?? p.icon)), row(PARTS.find(x => x.id === p.id)!.all, `${p.id}.html`)]);
-else if (home === 'converter') { const all = ways(tools); doorsOf(at('doors'), DOORS.converter, d => all.filter(w => w.door === d.id).map(w => format(w, choose))); }
+else if (home === 'converter') { const all = ways(tools), more = others(tools); doorsOf(at('doors'), DOORS.converter, d => [...all.filter(w => w.door === d.id).map(w => format(w, choose)), ...inDoor(more, d.id)]); }
 else if (home === 'editor') { const all = shown('editor', tools); doorsOf(at('doors'), DOORS.editor, d => inDoor(all, d.id)); }
 else at('rows').replaceWith(Object.assign(make('ul', { class: 'apps' }, ...shown('create', tools).map(l => row(l.name, l.address, l.icon ?? 'create', l.does)))));
 bar(tools, '', goOn);

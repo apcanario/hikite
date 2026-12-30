@@ -19,10 +19,11 @@ Each tool says what it is. The home, the search and the next step after a result
 
 ## How a tool turns on
 The homes show all that is planned, and what is not built is off: it says "later" and takes no press. A `tool.json` turns it on, and no home changes.
-- **The converter:** each format that the tool takes, with what it gives; the formats it does not give yet stand behind "later". The line "HEIC to JPEG" in hikiteOS goes on with any tool that does that pair. "Open a file" and "Choose a file" go on with the first converter.
+- **The converter:** each format that the tool takes, with what it gives; the formats it does not give yet stand behind "later". A tool that no format there opens (it keeps the format, as `join-pdf`, or another tool takes the file first, as with `pictures-to-pdf`) has a line of its own under the formats: `others()` in `shown.ts`. "Open a file" and "Choose a file" go on with the first converter.
+- **The converter door of hikiteOS** is one list, `LINES.converter` in `planned.ts`: the lines of the approved picture, then "All formats", seven at the most. A line stands there when its tool is finished; "HEIC to JPEG" goes on with any tool that does that pair. No other tool comes onto it by itself.
 - **The editor:** the line with the same `id` (`text`, `sign-pdf`, `join-pdf`, `sheets`, `slides`), also when the tool stands in `converter/`, as `join-pdf`. Any other id stands in the door of the first file that it takes. "Open a document" goes on too.
 - **create:** the line with the same `id`.
-- **No line for it?** It shows all the same, before the first line that is off, and the search finds it by its `words`. A line in `planned.ts` gives a place, an icon and a short text; no tool needs one.
+- **No line for it?** But for that door, it shows all the same, before the first line that is off, and the search finds it by its `words`. A line in `planned.ts` gives a place, an icon and a short text; no tool needs one.
 
 `planned.ts` is that list: all that the approved pages show, in their order. It is no tool, and it says nothing of what works. `shown.ts` says what is on and what is off, from it and `tools.json`, and answers the search.
 

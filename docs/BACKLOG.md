@@ -391,10 +391,6 @@ Found in HK-13. A file with only a chart or a linked picture is refused with "Th
 
 Today each of them is refused by its name, with the way on: save it as XLSX. Found by HK-18.
 
-### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door holds nine lines, and no line that says later (S)
-
-With seven tools of the converter, the door has nine lines and "All formats". A long door has lower rows (`src/home.css`), and on a phone 700 high it scrolls a little. "Word to PDF" and "Word to PDF and more" both stand in it. No line that says later has room (`front()` in `kit/shown.ts`, room 6). Found by HK-18; counted again when HK-10 and HK-13 came together.
-
 ### 182-tables-what-the-review-of-hk-18-left · tables: what the review of HK-18 left (S)
 
 - A link over A1:A2 reaches only A1.
@@ -444,7 +440,21 @@ Found in HK-15. `converter/markdown/docx.ts` writes headings, lists, tables, pic
 
 Found in HK-15. Only LibreOffice and our own reader opened them.
 
+### 250-converter-the-name-documents-breaks-over-two-lin · converter: the name documents breaks over two lines on a phone when its door is open (S)
+
+Found by HK-51, and it was so before it: at 390 px the open door "documents" in converter.html shows "document" and "s" under it. The test "the homes fit the window" looks only at the door that is open first, "pictures". With one line for the name, the lines under it get 37 px back: at 390 by 700 px that door scrolls a little since its tools have lines there.
+
+### 251-hikiteos-letters-alone-at-200-percent-cut-the-na · hikiteOS: letters alone at 200 percent cut the name converter on a desk (S)
+
+Found by HK-51 by hand, and it was so before it: when only the letters are made two times as large, not the whole page, the name "converter" runs under the next door at 1440 px. The zoom of the browser to 200 percent is right: there the page of the phone comes. On a phone the name breaks and nothing is cut.
+
 ## Done
+
+### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door holds nine lines, and no line that says later (S · closed 2026-12-30)
+
+With seven tools of the converter, the door has nine lines and "All formats". A long door has lower rows (`src/home.css`), and on a phone 700 high it scrolls a little. "Word to PDF" and "Word to PDF and more" both stand in it. No line that says later has room (`front()` in `kit/shown.ts`, room 6). Found by HK-18; counted again when HK-10 and HK-13 came together.
+
+Done by HK-51, after the approved picture (`design/approved/home-*.png`): HEIC to JPEG, Word to PDF, PDF to pictures, All formats. One list says it, `LINES.converter` in `kit/planned.ts`. All other tools are found in the home of the converter and by the search.
 
 ### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · closed 2026-12-30)
 
