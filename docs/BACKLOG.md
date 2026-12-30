@@ -43,7 +43,7 @@ Minutes: 5
 
 ### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · needs Pedro)
 
-Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, grass. Three palettes, light and dark, five effects. What was taken from where and where they could stand: its README.
+Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. What was taken from where and where they could stand: its README.
 
 #### For Pedro
 Device: phone or computer.
@@ -175,7 +175,7 @@ HK-47 could not open them: the museums are closed to the cloud machine. A sessio
 
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
-With the CPU slowed four times and no graphics card the wave and the grass are the dear ones (numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (sheet in design/tries/escape/scenes.js) and are far cheaper there; try it for the wave if a real phone needs it.
+With the CPU slowed four times and no graphics card one frame of the wave takes about 100 ms, of the aurora and the whirl about 80, and 30 pictures a second allow 33 (all numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (`sheet` in design/tries/escape/scenes.js, HK-45) and cost a fraction there. Give both sets one drawer of lines.
 
 ## Inbox
 

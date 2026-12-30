@@ -14,4 +14,4 @@ claim:
 
 # What a living picture costs on a real phone
 
-With the CPU slowed four times and no graphics card the wave and the grass are the dear ones (numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (sheet in design/tries/escape/scenes.js) and are far cheaper there; try it for the wave if a real phone needs it.
+With the CPU slowed four times and no graphics card one frame of the wave takes about 100 ms, of the aurora and the whirl about 80, and 30 pictures a second allow 33 (all numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (`sheet` in design/tries/escape/scenes.js, HK-45) and cost a fraction there. Give both sets one drawer of lines.

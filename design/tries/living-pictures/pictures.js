@@ -54,11 +54,11 @@ function talon(g, x, y, dir, len, curl, broad) {
 // On each, a part swells and runs along it: so one sees where the water goes. at(v) gives the line at v, 0 to 1
 function current(g, C, t, { n, at, drift = 0, lw, pitch, speed, big, loud = 5, banks = true }) {
   const o = t * drift, L = []; for (let i = 0; i < n; i++) { const id = i - Math.floor(o); const v = (i + o % 1) / n; L.push([at(v), id, banks ? ease(clamp(Math.min(v, 1 - v) / .1)) : 1]); }
-  line(g, C.line, lw, () => { for (const [P] of L) trace(g, P); });
-  for (const [c, k] of [[C.mass, 0], [C.loud, 1]]) fill(g, c, () => { for (const [P, id, rim] of L) { const own = ((id % loud) + loud) % loud; if (k ? own === 2 : own % 2 === 0 && own !== 2) run(g, P, t, { id, pitch: pitch * (k ? 1.3 : 1), speed: speed * (.85 + .3 * hash(id, 3)), wide: q => big(q) * rim * (k ? 1.15 : 1), full: k ? .5 : .7, tip: pitch * .3 }); } });
+  line(g, C.line, lw, cut => { for (const [P] of L) { trace(g, P); cut(); } });
+  for (const [c, k] of [[C.mass, 0], [C.loud, 1]]) fill(g, c, cut => { for (const [P, id, rim] of L) { const own = ((id % loud) + loud) % loud; if (k ? own === 2 : own % 2 === 0 && own !== 2) run(g, P, t, { id, pitch: pitch * (k ? 1.3 : 1), speed: speed * (.85 + .3 * hash(id, 3)), cut, wide: q => big(q) * rim * (k ? 1.15 : 1), full: k ? .5 : .7, tip: pitch * .3 }); } });
 }
 // rings round a point, out to far: they grow slowly. tight below 1: closer at the edge, above 1: closer in the middle
-const rings = (g, t, x, y, from, far, n, tight, on = 0) => { for (let i = 0; i < n; i++) { const q = from + (far - from) * ((i + t % 1) / n) ** tight; if (q > 1.5) { g.moveTo(x + q, y - on * q); g.arc(x, y - on * q, q, 0, TAU); } } };
+const rings = (g, t, x, y, from, far, n, tight, on = 0) => { for (let i = 0; i < n; i++) { const q = from + (far - from) * ((i + t % 1) / n) ** tight; if (q > 1.5) { g.beginPath(); g.arc(x, y - on * q, q, 0, TAU); g.stroke(); } } g.beginPath(); };
 
 // a small strong disc: its rings grow and go under its own edge
 const disc = (g, C, t, x, y, q, n, lw, on = 0) => { fill(g, C.loud, () => g.arc(x, y, q, 0, TAU)); line(g, C.paper, lw, () => rings(g, t, x, on ? y + q : y, 0, q, n, 1, on)); line(g, C.loud, lw * 2.4, () => g.arc(x, y, q, 0, TAU)); };
@@ -141,7 +141,7 @@ function mountain(g, f) {
   // rings go out from the sun and fill the sky, wider above it than below; the circles in the sun stand on the water
   const far = Math.hypot(Math.max(sx, f.w - sx), sea) * 1.25, K = Math.round(far / (11 * u) * f.dense), tight = 1.1 + .14 * Math.sin(t * .06);
   g.save(); g.beginPath(); g.rect(0, 0, f.w, sea); g.clip();
-  line(g, C.mass, lw, () => { for (let i = 0; i < K; i++) { const q = r + far * ((i + t * .07 % 1) / K) ** tight, y = sea - r - (q - r) * .28; g.moveTo(sx + q, y); g.arc(sx, y, q, 0, TAU); } }); g.restore();
+  line(g, C.mass, lw, () => { for (let i = 0; i < K; i++) { const q = r + far * ((i + t * .07 % 1) / K) ** tight, y = sea - r - (q - r) * .28; g.beginPath(); g.arc(sx, y, q, 0, TAU); g.stroke(); } }); g.restore();
   disc(g, C, t * .06, sx, sea - r, r, Math.round(9 * f.dense), lw, 1);
   // the mountain: two sides, filled with lines that lie along its slopes; one side close, the other wide
   const foot = ax - half[0] + (half[0] + half[1]) * (.40 + .05 * Math.sin(t * .05)), side = (from, to, n) => { for (let i = 0; i <= n; i++) { const q = i / n; g.moveTo(mix(ax, from, q), mix(ay, sea, q)); g.lineTo(mix(to, from, q) , sea); } };

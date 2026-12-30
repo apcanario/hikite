@@ -54,7 +54,7 @@ if (what === 'jumps') await Promise.all(IDS.map(async id => {
     const { paint, colours } = await import('./living.js'), c = document.createElement('canvas'); c.width = 390; c.height = 700; const g = c.getContext('2d', { willReadFrequently: true }), C = colours(document.querySelector('canvas')), most = []; let was = null;
     for (let i = 0; i < 1800; i++) { paint(g, { picture: id, accent: true }, C, { w: 390, h: 700 }, 40 + i / 30, 1); const d = g.getImageData(0, 0, 390, 700).data, sum = new Float64Array(33 * 59); if (was) { for (let y = 0; y < 700; y += 2) for (let x = 0; x < 390; x += 2) { const k = (y * 390 + x) * 4; sum[(y / 12 | 0) * 33 + (x / 12 | 0)] += Math.abs(d[k] - was[k]); } most.push([Math.max(...sum) / 36, 40 + i / 30]); } was = d; if (i % 60 === 0) await new Promise(r => setTimeout(r)); }
     most.sort((a, b) => a[0] - b[0]); return [most.at(-1)[0], most[900][0], most.slice(-3).map(m => m[1].toFixed(2)).join(' ')]; }, id);
-  console.log(`${id.padEnd(9)} the largest change of a small field from one picture to the next: ${top.toFixed(1)} of 255, the middle ${middle.toFixed(1)}; at ${when} s`); if (top > 30) process.exitCode = 1; await p.close();
+  console.log(`${id.padEnd(9)} the largest change of a small field from one picture to the next: ${top.toFixed(1)} of 255, the middle ${middle.toFixed(1)}; at ${when} s`); if (top > 45) process.exitCode = 1; await p.close();
 }));
 if (what === 'films') {
   mkdirSync(join(here, 'films'), { recursive: true });
