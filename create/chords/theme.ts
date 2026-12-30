@@ -1,6 +1,7 @@
 // chords: the app rdr with the theme of hikite. What a theme can say stands in look.js and docs/themes.md of rdr; where things stand and how they look: kit/app/frame.css, and style.css beside this file. No note is played and nothing is saved here.
 import { edge, rooms } from '../../kit/app/frame.ts';
 import { BACK, sign, type Sign } from '../../kit/app/signs.ts';
+import { offline } from '../../kit/offline.ts';
 
 const $$ = (s: string) => document.querySelectorAll<HTMLElement>(s);
 const pic = (name: Sign) => `<span class="sign">${sign(name)}</span>`, both = (word: string, name: Sign) => `<span>${word}</span>${pic(name)}`;
@@ -27,6 +28,7 @@ export default {
   // the colours stand in style.css
   colours: { voices: [1, 2, 3, 4, 5, 6].map(n => `var(--voice-${n})`), ink: 'var(--word)', line: 'var(--seam)', field: 'var(--field)', sun: 'var(--sun)', quiet: 'var(--soft)' },
   start() {
+    offline(); // rdr has no shell of its own for a time with no network
     // the rows of rdr are the lanes of the frame, with its arrows
     for (const r of $$('.lane > .names')) r.classList.add('run');
     for (const b of $$('.lane > .go')) { b.classList.add('more'); b.dataset.to = b.dataset.key; }

@@ -19,6 +19,7 @@ The progressions that a person edits, under `hikite.chords.mine`. What one saved
 ## Good to know
 - rdr has its own rows (`rows.css`) under the frame, and its own guard against a double tap. `theme.ts` gives its rows the names that the frame knows (`run`, `more`).
 - rdr opens all of a group from 900 by 481 px on. The frame would begin its desktop at 600 px of height, so `build.js` changes those two lines for chords.
+- rdr registers no offline shell, for its own site has none. `theme.ts` does it here, as each tool of hikite.
 - The menu is always on the page and slides by itself: it is no dialog that comes and goes, as in poster.
 
 ## What is not as in the drawing
