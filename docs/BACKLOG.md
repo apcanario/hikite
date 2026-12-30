@@ -3,17 +3,13 @@
 
 ## Waiting
 
-### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M · needs Pedro)
+### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M · waits for vdo: the theme of hikite, live; the same in rstr, fnt and rdr)
 
 Later, and only on Pedro's word. First groove, by its approved pictures (design/approved/groove-*). Then drawings of the other five, poster, video, fonts, chords and escape, for his yes. The planner holds it as its rows HK-40 to HK-42.5. The apps stand in their own repos (docs/plans/move-the-apps.md).
 
-#### For Pedro
-Device: phone or computer.
-App: Claude, the conversation of the planner.
-Button: none, it is a message.
-Paste: "Begin the look of the six create apps, with groove."
-You see: later, pictures of groove in the new look, and then drawings of the other five for your yes.
-Minutes: 2
+30 December 2026: groove and escape are approved. All screens of poster, video, fonts and chords stand in `design/tries/apps/` (HK-41), one design for each. Its README has the place of each function.
+
+30 December 2026, 14:17 UTC, his yes to all four: "Build and deploy them all, they look great and you can learn from your mistakes". The build is work in the four app repos, one row each; the planner has the order.
 
 ### 101-a-change-of-only-icons-does-not-publish-the-site · A change of only icons does not publish the site (S · needs Pedro)
 
@@ -184,6 +180,10 @@ Minutes: 2
 
 Found in HK-64 by the review, from reading `.agent/gate.py` (about line 398), not tried. When the clock stops a part, only `release.py` is stopped, not npm, Playwright and Chromium under it. They can still work while the next part builds `dist/` again, so later parts can be red with no fault of their own. The gate is red already then, so nothing false gets in. The file comes from apcanario/toolkit: the repair is there.
 
+### 330-the-case-study-of-hikiteos-the-portfolio-takes-it · The case study of hikiteOS: the portfolio takes it (S)
+
+Pedro said yes to all texts on 30 December 2026, 15:16 UTC. They stand in `portfolio/case.toml` and `portfolio/case.md`, and no word of them changes. How the case gets to the site: `portfolio/proposed/proof.md`, the last part.
+
 ## Inbox
 
 ### 30-polish-the-look-icons-and-interactions · Polish the look: icons and interactions (M)
@@ -342,6 +342,8 @@ Found in HK-46, and it is on main before that row too: the option "Rua do Almada
 Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder kit/scenes/ as it is.
 
 Left, a proposal of HK-47 and on his word only: one still in the empty state of a tool, in the colour of its section; a ground in poster. Not in the homes. And a question for him, when video or poster offers them: the palettes stone, indigo and dusk (design/tries/living-pictures/colour.css), which he has not named.
+
+What HK-50 needs to build them into vdo stands in `design/tries/apps/README.md`, under "What HK-50 needs" (HK-41).
 
 ### 151-toolkit-the-template-runs-page-tests-with-one-worker · Toolkit: the template runs page tests with one worker (S)
 
@@ -571,6 +573,12 @@ Found by HK-56. A new archive gives each file the time of now, and the page says
 ### 321-7z-more-than-one-processor-for-a-large-one · 7Z: more than one processor for a large one (S)
 
 Found by HK-56. A 7Z is packed by one worker: see converter/zip/README.md for the speed. Its blocks do not know each other, so two or more workers can pack them side by side, with 65 MB of memory for each.
+
+### 331-the-switch-between-simple-and-advanced-is-easier · Research: how to make the switch between simple and advanced easier to see
+
+Pedro, 30 December 2026: "One thing to think about later is how to make the advanced/simple toggle more evident, but I can't think of something now and it isn't urgent without adding more complexity to the screens". In the drawing of poster it stands in the menu (`design/tries/apps/`). Not urgent, and it may not add to the screens.
+
+Research, on his word of the same day: "Make sure it's in the backlog as something to research". To look at: how other apps with two levels show the switch, and where it stands today in poster (rstr), video (vdo) and groove. Then one proposal, no build.
 
 ## Done
 
