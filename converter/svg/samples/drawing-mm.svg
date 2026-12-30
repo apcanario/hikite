@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [
+  <!ENTITY ns_svg "http://www.w3.org/2000/svg">
+  <!ENTITY red "#eb6255">
+]>
+<svg xmlns="&ns_svg;" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="50mm" height="25mm" viewBox="0 0 50 25" inkscape:version="1.3">
+  <sodipodi:namedview pagecolor="#ffffff" inkscape:zoom="4"/>
+  <g inkscape:label="Layer 1" inkscape:groupmode="layer">
+    <rect x="0" y="0" width="25" height="25" style="fill:&red;"/>
+    <circle cx="37.5" cy="12.5" r="10" style="fill:#2a9d8f"/>
+  </g>
+</svg>

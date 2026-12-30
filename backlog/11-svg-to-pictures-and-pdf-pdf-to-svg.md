@@ -2,7 +2,7 @@
 id: 11-svg-to-pictures-and-pdf-pdf-to-svg
 type: code
 size: M
-state: ready
+state: done
 blocked_by: [07-the-result-page]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: SVG gives PNG, JPEG, WebP and PDF; PDF gives SVG with no AGPL engine, or docs/decisions says why not
 claim:
+closed: 2026-12-30
 ---
 
 # SVG to pictures and PDF, PDF to SVG
