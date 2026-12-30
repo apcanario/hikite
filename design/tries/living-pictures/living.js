@@ -40,21 +40,23 @@ export function play(canvas, first) {
   const look = () => { canvas.dataset.palette = o.palette; C = colours(canvas); };
   // a device that is too slow for all its dots gets fewer: 2, then 1.5, then 1 for each px. The way of the lines stays the same
   let most = 2, count = 0, spent = 0;
-  const watch = ms => { spent += ms; if (++count < 24) return; if (spent / count > 30 && Math.min(most, devicePixelRatio || 1) > 1) { most -= .5; fit(); } count = spent = 0; };
+  const watch = ms => { spent += ms; if (++count < 24) return; if (spent / count > 40 && Math.min(most, devicePixelRatio || 1) > 1) { most -= .5; fit(); } count = spent = 0; };
   const fit = () => { ratio = Math.min(most, devicePixelRatio || 1); size = { w: canvas.clientWidth, h: canvas.clientHeight }; canvas.width = Math.round(size.w * ratio); canvas.height = Math.round(size.h * ratio); };
   const draw = now => {
     if (!size.w || !size.h) return; g.setTransform(ratio, 0, 0, ratio, 0, 0);
     const k = old ? Math.min(1, (now - since) / 1000 / MOVE) : 1;
-    if (k < 1) paint(g, old.o, old.C, size, t, ratio); else old = null;
+    if (k < 1) old.snap ? g.drawImage(old.snap, 0, 0, size.w, size.h) : paint(g, old.o, old.C, size, t, ratio); else old = null;
     if (k > 0) { g.save(); if (k < 1) { g.beginPath(); g.rect(0, 0, size.w * (1 - (1 - k) ** 3), size.h); g.clip(); } paint(g, o, C, size, t, ratio); g.restore(); }
   };
   const step = now => { const dt = clamp((now - last) / 1000); if (now - last < 500) watch(now - last); last = now; pace += ((o.fast ? EFFECTS.fast : 1) - pace) * Math.min(1, dt * 2); t += dt * pace; draw(now); id = requestAnimationFrame(step); };
   const go = () => { cancelAnimationFrame(id); id = 0; if (calm.matches) { old = null; t = STILL; draw(0); } else if (seen) { last = performance.now(); id = requestAnimationFrame(step); } };
+  // a press in the middle of a slide: what one sees now is the old picture, and the new edge goes over it
+  const copy = () => { const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0); return c; };
   const again = () => { look(); go(); };
   const sizes = new ResizeObserver(() => { fit(); draw(performance.now()); }), sight = new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; go(); });
   look(); fit(); draw(0); sizes.observe(canvas); sight.observe(canvas); calm.addEventListener('change', go); dark.addEventListener('change', again); go();
   return {
-    set(next = {}) { const was = { o, C }; o = { ...o, ...next }; look(); if (Object.keys(next).some(k => k !== 'fast') || !Object.keys(next).length) { old = calm.matches ? null : was; since = performance.now(); } go(); },
+    set(next = {}) { const was = { o, C }; o = { ...o, ...next }; look(); if (Object.keys(next).some(k => k !== 'fast') || !Object.keys(next).length) { old = calm.matches ? null : old ? { snap: copy() } : was; since = performance.now(); } go(); },
     stop() { cancelAnimationFrame(id); sizes.disconnect(); sight.disconnect(); calm.removeEventListener('change', go); dark.removeEventListener('change', again); },
     get state() { return { ...o, t, ratio, moves: !!id }; },
   };

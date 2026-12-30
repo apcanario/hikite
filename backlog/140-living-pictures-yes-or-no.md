@@ -14,7 +14,7 @@ claim:
 
 # Living pictures: yes or no
 
-Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, grass. Three palettes, light and dark, five effects. What was taken from where and where they could stand: its README.
+Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. What was taken from where and where they could stand: its README.
 
 ## For Pedro
 Device: phone or computer.
