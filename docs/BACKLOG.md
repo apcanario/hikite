@@ -84,7 +84,7 @@ Two things from 29 December 2026, when Pedro took his address off the page about
 - [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
 
 From HK-44, when the site got its address before this item:
-- [ ] Take `noindex` out: `tools/noindex.mjs`, its two uses in `vite.config.ts` and `tools/site.mjs`, step 6 of "Add a tool" in `AGENTS.md`, the test in `tests/address.page.mjs`, and the words about it in `README.md` and `docs/NEXT.md`.
+- [x] The site is open to search machines since WP-6, on Pedro's word of 30 December 2026: no `noindex`, and `robots.txt` and `sitemap.xml` are on. What is left here is the repo.
 - [ ] Pages is on already then: only the visibility and the ruleset are left of the action below.
 
 #### For Pedro
@@ -201,10 +201,6 @@ Found on 29 December 2026, when the look became a theme (item 31). Each has a ru
 - **--a-unit:** form-steps, history, list-to-select, own-columns, person, small-question and two-lists count heights or widths in px beside it. With 1.125 px they leave their place. The smaller letters of some of them in front/theme.css go with it: their tile has no more room. The days of a calendar as fields are a choice of the look and stay.
 - **take.py:** a look from outside armory cannot be taken, and a token with the name of an inner value (--on, --ground, --ink, --rule) changes that value too.
 - **AR-22:** twelve parts are still drawn by hand (front/components.css). When armory draws them from names, they go out.
-
-### 39-the-icon-of-the-app-in-the-look-of-hikite · The icon of the app in the look of hikite (S)
-
-public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
 
 ### 51-each-tool-takes-the-file-of-the-home-and-writes · Each tool takes the file of the home and writes to the last list (S)
 
@@ -336,10 +332,6 @@ Found in HK-48, and red by chance before it too (103 says so). `motion` sets the
 ### 153-the-test-of-a-typed-signature-was-red-one-time · The test of a typed signature was red one time (S)
 
 Found in HK-48. "a typed name is a signature too, all by key" (editor/fill-pdf/fill-pdf.page.mjs) was red one time on GitHub, run 52653483988: after Sign and Enter on "Put it on the page" no box came in 5 s. Then green 30 of 30 on GitHub and 130 of 130 in a session, also with ten workers on two cores. The cause is not known. Look first if the press is lost, or if `putInk` ends with no word because the picture was not made: a person would see a press that does nothing.
-
-### 160-let-search-engines-find-the-page-of-each-pair · Let search engines find the page of each pair (S)
-
-Found in HK-21. The pages of the pairs are reached by the search of hikite and by one line of hikiteOS. No page links to most of them, and there is no sitemap. A search engine finds them only when something leads there. It has no effect while noindex stands (item 26).
 
 ### 161-the-words-of-a-pair-page-are-those-of-its-pair · The words of a pair page are those of its pair (S)
 
@@ -542,6 +534,14 @@ Found in HK-62. `picture()` asks for the PNG with `canvas.toBlob`. Chromium writ
 
 Found in HK-62. Chromium writes a PNG or a JPEG of `canvas.toBlob` on the page only when the page rests: a busy page waits 1 s or almost 7 s for one picture. In the signature that lost a press, and it is repaired there. Three more pages ask with `toBlob`: `editor/fill-pdf/main.ts` for the two pictures of the result, `converter/svg/main.ts` and `converter/pdf-to-pictures/main.ts`. There nothing is lost, for one waits at a progress bar; it can only be slower than it must be. Not measured.
 
+### 310-the-android-icon-in-the-logo-of-hikite · The Android icon in the logo of hikite (S)
+
+Found by WP-3. The web has the logo Half in all sizes. An app for Play needs more: the front and the ground as two pictures, one in a single colour, and 512 px for the store. hikite has no Android project today, and `npm run icons` (from the template) makes only 192, 512 and 1024 px from `public/icon.svg`, with no room for a round mask. The web picture with room is `public/icon-maskable-512.png`.
+
+### 311-two-tests-that-are-red-by-chance-on-a-busy-machi · Two tests that are red by chance on a busy machine (S)
+
+Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.spec.mjs`, "each file is in the build, and a reload with no network": red one time with "/icon.svg: does not load". The likely cause: the test goes to the next home while the browser still loads the icon of the last one, and the browser stops that request (`net::ERR_ABORTED`). The build from before WP-3 does it as often: 30 of 69 requests, against 29 of 53, when the next page comes within 60 ms. The test itself was then green 24 of 24 times on each build. A request that the next page stopped is no lost file. (2) `converter/books/books.test.ts`, "a broken file, an empty one, ...": over its limit of 5 s two times in the full `npm test`; alone it is green, and needs 4 s. It reads books with 600,000 tags, one after the other: split into tests of their own, each has room.
+
 ## Done
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
@@ -583,6 +583,12 @@ Closed by HK-55: a title takes the size at which its longest word fits (`kit/tit
 With seven tools of the converter, the door has nine lines and "All formats". A long door has lower rows (`src/home.css`), and on a phone 700 high it scrolls a little. "Word to PDF" and "Word to PDF and more" both stand in it. No line that says later has room (`front()` in `kit/shown.ts`, room 6). Found by HK-18; counted again when HK-10 and HK-13 came together.
 
 Done by HK-51, after the approved picture (`design/approved/home-*.png`): HEIC to JPEG, Word to PDF, PDF to pictures, All formats. One list says it, `LINES.converter` in `kit/planned.ts`. All other tools are found in the home of the converter and by the search.
+
+### 160-let-search-engines-find-the-page-of-each-pair · Let search engines find the page of each pair (S · closed 2026-12-30)
+
+Found in HK-21. The pages of the pairs are reached by the search of hikite and by one line of hikiteOS. No page links to most of them, and there is no sitemap. A search engine finds them only when something leads there. It has no effect while noindex stands (item 26).
+
+WP-3 made the sitemap with each pair (`tools/share.mjs`), and WP-6 switched it on.
 
 ### 150-toolkit-the-rule-rhythm-is-slow-on-a-long-page · Toolkit: the rule rhythm is slow on a long page (S · closed 2026-12-30)
 
@@ -669,6 +675,10 @@ Minutes: 2
 ### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S · closed 2026-12-29)
 
 Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
+
+### 39-the-icon-of-the-app-in-the-look-of-hikite · The icon of the app in the look of hikite (S · closed 2026-12-30)
+
+public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
 
 ### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S · closed 2026-12-29)
 

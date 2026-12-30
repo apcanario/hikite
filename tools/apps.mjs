@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { tagged } from './share.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 /** The apps with a theme: the repo is the word in the address, as "https://apcanario.github.io/esc/". */
@@ -33,12 +34,11 @@ export async function buildApp({ id, repo, name, does }, out, root = here) {
     cpSync(join(from, 'style.css'), join(theme, 'style.css'));
     cpSync(join(here, 'front/fonts'), join(theme, 'fonts'), { recursive: true });
     execFileSync(process.execPath, [join(app, 'tools/build.mjs'), '--theme', theme, '--out', out, '--name', name], { stdio: ['ignore', 'ignore', 'inherit'] });
-    // not to be listed before item 26, as each page of the site (tools/noindex.mjs)
     const page = join(out, 'index.html'), text = readFileSync(page, 'utf8'), own = `https://apcanario.github.io/${repo}/privacy.html`;
     if (!text.includes(`href="${own}"`)) throw new Error(`${id}: no link to ${own}. The page about privacy is that of hikite here, for the app stands on its site`);
-    // its line for a list, and its icon in the colour of create, as on the homes
+    // its line for a list, the tags of a link (tools/share.mjs), and its icon in the colour of create, as on the homes
     const sun = /--i-sun: (#\w+);/.exec(readFileSync(join(here, 'front/design/tokens.css'), 'utf8'))[1], icon = encodeURIComponent(readFileSync(join(here, `design/icons/line/${id}.svg`), 'utf8').trim().replaceAll('currentColor', sun)).replaceAll("'", '%27');
-    writeFileSync(page, text.replace('</head>', () => `<meta name="description" content="${does}">\n<link rel="icon" href="data:image/svg+xml,${icon}">\n<meta name="robots" content="noindex">\n</head>`).replace(`href="${own}"`, 'href="../privacy.html"'));
+    writeFileSync(page, tagged(text.replace('</head>', () => `<meta name="description" content="${does}">\n<link rel="icon" href="data:image/svg+xml,${icon}">\n</head>`).replace(`href="${own}"`, 'href="../privacy.html"'), { part: 'create', path: `${id}/`, name }));
   } finally { rmSync(theme, { recursive: true, force: true }); }
 }
 

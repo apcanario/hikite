@@ -1,0 +1,13 @@
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "url": "https://hikite.org/pictures/",
+ "name": "Pictures",
+ "description": "Turn a HEIC, JPEG, PNG, WebP, TIFF or BMP into another one of them, or into a PDF. The file stays on your device.",
+ "applicationCategory": "UtilitiesApplication",
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "hikite",
+  "url": "https://hikite.org/"
+ }
+}
