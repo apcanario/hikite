@@ -30,11 +30,11 @@ function lines({ door, kept, spec }: Shown) {
 export default {
   key: 'hikite.poster',
   slots: { 'bar-start': BACK },
-  frame: { phone: ['bar', 'stage', 'locks', 'panel', 'tabs', 'foot'], desk: ['bar', 'tabs', 'stage', 'panel', 'locks', 'foot'] },
+  frame: { phone: ['bar', 'stage', 'format', 'locks', 'panel', 'tabs', 'foot'], desk: ['bar', 'tabs', 'stage', 'format', 'panel', 'locks', 'foot'] },
   bar: ['name', 'back', 'keep', 'kept', 'menu'], foot: ['export', 'shuffle'], menu: ['mode', 'kept', 'full', 'seed', 'fonts', 'privacy'],
   panel: { phone: 'names', desk: 'open' }, rowMax: 40, lanes: true, layer: 'door',
   icons: { ...signs, close: 'done', more: 'more', kept: 'kept', add: '+' },
-  words: { Finish: 'Look', Formats: 'Formats, any of them', Print: 'A3 Print', Privacy: 'Privacy policy' },
+  words: { '1:1': 'Square', A: 'A size', Finish: 'Look', Formats: 'Formats, any of them', Print: 'A3 Print', Privacy: 'Privacy policy' },
   turn: slideOver,
   away: (door: HTMLElement) => { if (door.matches('.sheet')) slideAway(door); },
   start(app: { open(door: null): void }) {
