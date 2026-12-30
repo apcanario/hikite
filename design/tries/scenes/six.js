@@ -2,74 +2,9 @@
 // Close parallel lines fill flat shapes, one over the other, from edge to edge. No glow, no gradient, nothing see-through, no empty ground. One strong colour, in a few lines or one shape.
 // Nothing fades: a line goes under what lies before it. What is hidden is worked out and not drawn, so that a picture costs little.
 // Each scene is a function (g, f) with no memory. f = { w, h, t, size, T, sun, big, notes }: T are four steps of tone from quiet to strong, size is the breath (0 to 1), big the ground, which the scene paints itself.
-const TAU = Math.PI * 2;
-export function hash(n, t, salt = 0) { const x = Math.sin(n * 12.9898 + t * 78.233 + salt * 37.719) * 43758.5453; return x - Math.floor(x); }
-function life(t, i, l0, l1, salt) { const L = l0 + l1 * hash(i, 0, salt), x = t / L + hash(i, 0, salt + 1), g = Math.floor(x); return { g, u: x - g }; }
-const ease = x => x * x * (3 - 2 * x), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-// the part of a mark that is there: it grows from its start, stays, and is drawn in after its end
-const span = (u, edge = .28) => [ease(clamp((u - 1 + edge) / edge)), ease(clamp(u / edge))];
-const pick = (T, x) => T[Math.min(T.length - 1, Math.floor(x * T.length))];
+import { clamp, ease, hash, life, span, TAU } from './hand.js';
+import { sheet } from './sheet.js';
 
-
-// ---- the sheet: thin lines and flat discs, written as pixels and put on the canvas in one piece ----
-// A canvas needs 50 to 190 ms to stroke a frame full of lines on a slow phone; this needs a fifth. Each line has soft edges, as a stroke has.
-let page = null;
-const tones = new Map();
-function toneOf(g, css) { let c = tones.get(css); if (c === undefined) { const was = g.fillStyle; g.fillStyle = css; const v = parseInt(g.fillStyle.slice(1), 16); g.fillStyle = was; c = (255 << 24 | (v & 255) << 16 | v & 0xff00 | v >> 16) | 0; if (tones.size > 200) tones.clear(); tones.set(css, c); } return c; }
-// a pixel that is covered in part, a of 256
-const blend = (d, a, rb, gg) => { const q = 256 - a; return -16777216 | (Math.imul(d & 0xff00ff, q) + Math.imul(rb, a)) >>> 8 & 0xff00ff | (Math.imul(d & 0xff00, q) + Math.imul(gg, a)) >>> 8 & 0xff00; };
-const soft = new Int32Array(257); // the tone of a line at its soft edge on the bare ground, worked out before
-// all lines of one tone and width. v: x, y, x, y ...; NaN before the start of a line. Each piece goes along its longer way pixel by pixel; how much of a pixel is covered comes from its distance to the line
-function strokes(px, W, H, v, w, col, ground) {
-  const rb = col & 0xff00ff, gg = col & 0xff00, n = v.length, wide = w / 2 + .5; for (let a = 0; a <= 256; a++) soft[a] = blend(ground, a, rb, gg);
-  let x = 0, y = 0, way = 0;
-  for (let p = 0; p < n; p += 2) {
-    if (v[p] !== v[p]) { x = v[p + 2]; y = v[p + 3]; p += 2; way = 0; continue; }
-    const x0 = x, y0 = y; x = v[p]; y = v[p + 1]; const flat = Math.abs(x - x0) >= Math.abs(y - y0), turned = way !== 0 && way !== (flat ? 1 : 2); way = flat ? 1 : 2;
-    let a0 = flat ? x0 : y0, b0 = flat ? y0 : x0, a1 = flat ? x : y, b1 = flat ? y : x; if (Math.abs(a1 - a0) < 1e-6) continue; const m = (b1 - b0) / (a1 - a0);
-    if (turned) { const e = a1 > a0 ? -w * .3 : w * .3; a0 += e; b0 += m * e; } // where the longer way changes, two pieces lie a little over each other, so that no corner is open
-    if (a0 > a1) { let t = a0; a0 = a1; a1 = t; t = b0; b0 = b1; b1 = t; }
-    const c = 256 / Math.sqrt(1 + m * m), out = wide * 256 / c, A = flat ? W : H, B = flat ? H : W, da = flat ? 1 : W, db = flat ? W : 1; if (Math.max(b0, b1) + out < 0 || Math.min(b0, b1) - out > B) continue;
-    const end = Math.min(A, Math.ceil(a1 - .5)); let i = Math.max(0, Math.ceil(a0 - .5)), mid = b0 + m * (i + .5 - a0);
-    for (let row = i * da; i < end; i++, mid += m, row += da) {
-      const lo = mid - out - .5, hi = mid + out - .5; let q = lo <= 0 ? 0 : lo | 0; if (q < lo) q++; let z = hi < 0 ? -1 : hi | 0; if (z >= B) z = B - 1;
-      let at = row + q * db, up = (q - lo) * c, down = (hi - q) * c; for (; q <= z; q++, at += db, up += c, down -= c) { const a = (up < down ? up : down) | 0; if (a >= 256) px[at] = col; else { const d = px[at]; px[at] = d === ground ? soft[a] : blend(d, a, rb, gg); } }
-    }
-  }
-}
-// f.part: { x, y, w, h }, the part of the frame that is seen; without it all of it is drawn. The pixels go on the canvas as they are: a clip of the canvas does not hold them, f.part does
-function sheet(g, f) {
-  const M = g.getTransform(), k = M.a, p = f.part ?? { x: 0, y: 0, w: f.w, h: f.h }, L = Math.max(0, Math.floor(p.x * k)), O = Math.max(0, Math.floor(p.y * k)), W = Math.max(1, Math.min(Math.round(f.w * k), Math.ceil((p.x + p.w) * k)) - L), H = Math.max(1, Math.min(Math.round(f.h * k), Math.ceil((p.y + p.h) * k)) - O);
-  if (page?.W !== W || page.H !== H) { const im = g.createImageData(W, H); page = { W, H, im, px: new Int32Array(im.data.buffer) }; }
-  const { px, im } = page, kinds = new Map(), ground = toneOf(g, f.big); px.fill(ground); let ma = k, mb = 0, mc = 0, md = k, me = -L, mf = -O;
-  const dab = (i, a, rb, gg) => { px[i] = blend(px[i], a, rb, gg); };
-  const S = {
-    // the points of a line go into a list; all lines of one tone and width share it
-    line(tone, width) { const key = tone + width; let l = kinds.get(key); if (!l) { const v = []; l = { v, tone, width, moveTo(x, y) { v.push(NaN, 0, ma * x + mc * y + me, mb * x + md * y + mf); }, lineTo(x, y) { v.push(ma * x + mc * y + me, mb * x + md * y + mf); },
-      arc(x, y, r, a, b) { const n = Math.max(3, Math.ceil((b - a) * Math.sqrt(r * k))), c = Math.cos((b - a) / n), s = Math.sin((b - a) / n); let p = r * Math.cos(a), q = r * Math.sin(a); l.moveTo(x + p, y + q); for (let i = 0; i < n; i++) { const o = p; p = p * c - q * s; q = o * s + q * c; l.lineTo(x + p, y + q); } } }; kinds.set(key, l); } return l; },
-    // the lines of the list, in the order in which their tones came
-    ink() { for (const { v, tone, width } of kinds.values()) strokes(px, W, H, v, width * k, toneOf(g, tone), ground); kinds.clear(); },
-    // a flat shape: a disc, or a long band with round ends when it has a length
-    // low: nothing is drawn under this height. over: newer discs that cover it
-    disc(x, y, r, tone, long = 0, low = 1e9, over = []) {
-      const col = toneOf(g, tone), rb = col & 0xff00ff, gg = col & 0xff00, X = x * k - L, Y = y * k - O, R = r * k, far = X + long * k;
-      for (let j = Math.max(0, Math.floor(Y - R - 1)), foot = Math.min(H, Y + R + 1, Math.round(low * k) - O); j < foot; j++) {
-        const d = j + .5 - Y, o2 = (R + .5) ** 2 - d * d; if (o2 <= 0) continue; const out = Math.sqrt(o2), full = Math.sqrt(Math.max(0, (R - .5) ** 2 - d * d)), row = j * W, e = Math.min(W, Math.ceil(far + out)), a0 = Math.ceil(X - full), a1 = full ? Math.floor(far + full) : a0;
-        for (let i = Math.max(0, Math.floor(X - out)); i < e; i++) {
-          if (!over.length && i >= a0 && i < a1) { const to = Math.min(e, a1); px.fill(col, row + i, row + to); i = to - 1; continue; }
-          const q = i + .5; if (over.length && over.some(({ o }) => (q + L - o.x * k) ** 2 + (j + .5 + O - o.y * k) ** 2 < (o.r * k) ** 2)) continue;
-          const c = q < X ? X - q : q > far ? q - far : 0, a = R + .5 - Math.sqrt(c * c + d * d); if (a >= 1) px[row + i] = col; else if (a > 0) dab(row + i, a * 256 | 0, rb, gg);
-        }
-      }
-    },
-    under(from, to, top, foot) { for (let i = Math.max(0, Math.round(from * k) - L), e = Math.min(W, Math.round(to * k) - L); i < e; i++) for (let j = clamp(Math.round(top((i + L + .5) / k) * k) - O, 0, H); j < Math.min(H, Math.round(foot * k) - O); j++) px[j * W + i] = ground; }, // the ground again, from an edge down to a height
-    clear(from) { px.fill(ground, clamp(Math.round(from * k) - O, 0, H) * W); }, // the ground again, from this height down
-    // all that follows is turned round a point
-    turn(a, x, y) { const c = Math.cos(a) * k, s = Math.sin(a) * k; ma = c; mb = s; mc = -s; md = c; me = x * k - L; mf = y * k - O; },
-    show() { g.putImageData(im, M.e + L, M.f + O); },
-  };
-  return S;
-}
 // a row of points as a line, only where there is room: room(k) > 0 is seen, below 0 is covered. It ends exactly on the edge that covers it
 function trace(path, n, X, Y, room) {
   let was = 0, on = false;
@@ -204,14 +139,4 @@ function drift(g, f) {
   for (let i = 1; i <= n; i++) trace(S.line(f.T[i % 3 === 1 ? 3 : 2], 2), M, k => (k - .5) * step, k => list[i - 1]((k - .5) * step), k => low(i, (k - .5) * step) - list[i - 1]((k - .5) * step));
   S.ink(); S.show();
 }
-export const SCENES = { tide, rings, light, wind, ink, drift };
-
-// The small pictures of the sounds, one for each lane. much: how loud the background is (0 to 1), as more or fewer marks
-export const LANES = {
-  rain(g, f) { for (let i = 0; i < 70 * f.much; i++) { const v = 70 + 60 * hash(i, 1, 1), l = 8 + 10 * hash(i, 1, 2), x = f.w * hash(i, 1, 3), y = (f.t * v + 300 * hash(i, 1, 4)) % (f.h + 40) - 20; g.fillStyle = i % 5 ? f.T[2] : f.sun; g.fillRect(x, y, 1.5, l); } },
-  leaves(g, f) { g.lineWidth = 2.5; for (let i = 0; i < 40 * f.much; i++) { const x = (f.t * (12 + 14 * hash(i, 2, 1)) + 900 * hash(i, 2, 2)) % (f.w + 40) - 20, y = f.h * hash(i, 2, 3) + 5 * Math.sin(f.t * .8 + i), a = Math.sin(f.t * .7 + i * 2) * .9; g.strokeStyle = i % 5 ? f.T[2] : f.sun; g.beginPath(); g.moveTo(x - 5 * Math.cos(a), y - 5 * Math.sin(a)); g.lineTo(x + 5 * Math.cos(a), y + 5 * Math.sin(a)); g.stroke(); } },
-  birds(g, f) { for (let k = 0; k < 9 * f.much; k++) { const { g: q, u } = life(f.t, k, 4, 5, 91), x = f.w * hash(k, q, 92), y = f.h * (.18 + .55 * hash(k, q, 93)); for (let j = 0; j < 5; j++) { const [a, b] = span(clamp(u * 2.2 - j * .16), .4); g.fillStyle = k % 3 ? f.T[3] : f.sun; g.fillRect(x + j * 9 + 7 * a, y + (j % 2 ? -7 : 0) + 3 * (j % 3), 7 * (b - a), 2.5); } } },
-  river(g, f) { for (let i = 0; i < 46 * f.much; i++) { const l = 16 + 40 * hash(i, 3, 1), x = (f.t * (34 + 30 * hash(i, 3, 2)) + 900 * hash(i, 3, 3)) % (f.w + 80) - 70, y = f.h * hash(i, 3, 4) + 3 * Math.sin(x / 26 + i); g.fillStyle = i % 5 ? f.T[1 + i % 3] : f.sun; g.fillRect(x, y, l, 2); } },
-  waves(g, f) { const n = Math.max(1, Math.round(6 * f.much)); for (let i = 0; i < n; i++) { g.beginPath(); for (let x = 0; x <= f.w + 6; x += 6) g[x ? 'lineTo' : 'moveTo'](x, f.h * (i + .7) / n + 4 * Math.sin(x / 22 + (i % 2 ? 1 : -1) * f.t * .5 + i * 1.7)); g.lineWidth = 1.75; g.strokeStyle = i === 2 ? f.sun : f.T[2]; g.stroke(); } },
-  brown(g, f) { for (let x = 3, i = 0; x < f.w; x += 5, i++) { const H = f.h * .8 * f.much * (.35 + .65 * Math.abs(Math.sin(i * .37 + f.t * .35) * Math.sin(i * .11 - f.t * .21) + .3 * Math.sin(i * 1.9 + f.t * .5))); g.fillStyle = i % 9 ? f.T[2] : f.sun; g.fillRect(x, (f.h - H) / 2, 2, H); } },
-};
+export const SIX = { tide, rings, light, wind, ink, drift };
