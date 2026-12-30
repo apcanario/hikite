@@ -21,6 +21,8 @@ function rows(): void {
     arrows(box, run);
   }
 }
+/** A panel can draw itself again when `drawn` has been called already: then the arrows come with the next picture. */
+let wait = 0;
 /** The notes of another vibe slide over those that were there, lane by lane. */
 let vibe = '';
 function notes(): void {
@@ -41,6 +43,14 @@ function sections(): void {
   }
 }
 
+/** The name of the vibe in its large letters, smaller when it is long, down to 16 px (DESIGN.md). */
+function name(): void {
+  const b = document.querySelector<HTMLElement>('#vibe-open > b'), box = b?.parentElement;
+  if (!b || !box?.clientWidth) return;
+  b.style.fontSize = ''; const css = getComputedStyle(box), room = box.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight), r = document.createRange(); r.selectNodeContents(b);
+  const wide = r.getBoundingClientRect().width; if (wide > room) b.style.fontSize = `${Math.max(16, Math.floor(parseFloat(getComputedStyle(b).fontSize) * room / wide))}px`;
+}
+
 export default {
   key: 'hikite.groove', slots: { 'bar-start': BACK }, links: { privacy: '../privacy.html' }, lab: false,
   words: { 'New jam': 'new jam', Songs: 'songs', Advanced: 'advanced', DROP: 'Drop', Morph: 'morph', Record: 'record' },
@@ -50,9 +60,9 @@ export default {
   size: (w: number, h: number) => w >= 900 && h >= 600 ? 'landscape' : 'phone',
   start() {
     offline(); // the app has no shell of its own for a time with no network
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', edge); addEventListener('resize', () => requestAnimationFrame(rows)); void document.fonts.ready.then(rows);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', edge); addEventListener('resize', () => requestAnimationFrame(() => { name(); rows(); })); void document.fonts.ready.then(() => { name(); rows(); });
     // the app takes a sheet off the page at once; a copy of it slides away
-    new MutationObserver(all => { for (const m of all) for (const n of m.removedNodes) if (n instanceof HTMLElement && n.matches('.shade:not(.gone)')) slideAway(n); }).observe(document.querySelector('#app')!, { childList: true, subtree: true });
+    new MutationObserver(all => { for (const m of all) for (const n of m.removedNodes) if (n instanceof HTMLElement && n.matches('.shade:not(.gone)')) slideAway(n); if (!wait) wait = requestAnimationFrame(() => { wait = 0; rows(); }); }).observe(document.querySelector('#app')!, { childList: true, subtree: true });
   },
-  drawn() { edge(); sections(); rows(); notes(); },
+  drawn() { edge(); sections(); name(); rows(); notes(); },
 };
