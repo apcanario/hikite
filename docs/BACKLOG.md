@@ -692,6 +692,10 @@ What a theme of vdo cannot say today, create/video/theme.ts does after vdo has d
 
 Found by HK-42.2. While a film is made, vdo draws each picture at full size (888 x 1920 on a phone, 1728 x 1080 on a desktop), and by measurement `new VideoFrame` in src/mirrors/vdo/out.ts waits until it is drawn. vdo pauses between two pictures already; what is left is the time inside one, and a press needs several of them. On a machine that draws without a graphics chip the page does nothing else in that time: 5 times as long for the first scene of Swiss as for Brutalist, and under a heavy load Cancel took 11 to 14 s. With a CPU 6 times slower and nothing else beside it, a press of 90 ms ended the film after 0.9 s. What a person feels on a slow phone is not measured. The work for it is in vdo.
 
+### 383-books-the-unit-test-of-broken-files-is-close-to · books: the unit test of broken files is close to its limit of 5 s (S)
+
+Found in HK-72. "a broken file, an empty one, one that says it is huge, a bomb and a script" takes 4.2 to 4.3 s when it runs alone, and the limit of a unit test is 5 s. Beside the other files it went over the limit in three of five runs of `npm test` in a cloud container (5.3 to 6.0 s). The test has five cases in one: part it, and keep each case.
+
 ## Done
 
 ### 382-video-the-shape-of-a-film-in-sight-as-in-poster · video: the shape of a film in sight, as in poster (S · closed 2026-12-30)
