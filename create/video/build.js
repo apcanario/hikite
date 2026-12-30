@@ -5,6 +5,7 @@ export const tool = 'tools/themed.mjs';
 export const words = [
   [/^assets\/.*\.js$/, 'https://apcanario.github.io/vdo/privacy.html', '../privacy.html'], // the page about privacy is that of hikite
   [/^index\.html$/, /[ \t]*<link rel="(?:icon|apple-touch-icon)"[^>]*>\n?/g, ''], // the icon and the line for a list are those of hikite (tools/apps.mjs)
+  [/^index\.html$/, '<main id="app"></main>', '<main id="app"></main>\n  <noscript><p>video needs JavaScript. <a href="../privacy.html">Privacy policy</a></p></noscript>'], // vdo has its link in the menu alone, which its script makes
   [/^index\.html$/, /[ \t]*<meta name="description"[^>]*>\n?/g, ''],
 ];
 /** Files of vdo with no use here. */
