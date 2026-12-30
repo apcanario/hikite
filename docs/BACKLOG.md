@@ -155,9 +155,9 @@ HK-08 (29 December 2026): JPEG, PNG and WebP go to a second tool now, `pictures-
 
 Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
 
-**Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to about 5 min with 233, and nothing is stopped at 10 minutes any more.
+**Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 50 s to 6 min 52 s with 239, by the machine, and nothing is stopped at 10 minutes any more.
 
-**What is left:** the whole check takes about 6 minutes. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The tests need about 285 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
+**What is left:** the whole check takes 5 min 51 s, 7 min 50 s and 8 min 33 s in three runs of one commit. The first had a machine that is twice as fast. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The step needs 290 to 412 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
 
 In `.agent/gate.toml`, `parts` of `[smoke]` becomes the first line, and the rest goes to the end of the file:
 
@@ -168,15 +168,15 @@ parts = ["page-rules", "page-site", "page-converter", "page-editor", "release"]
 on = true
 
 [split.seconds]
-page-rules = 75
-page-site = 100
-page-converter = 83
-page-editor = 43
+page-rules = 100
+page-site = 130
+page-converter = 130
+page-editor = 75
 unit = 8
 typecheck = 1
 ```
 
-Then `python3 <toolkit>/guard/install.py .` of toolkit 0.31.0 writes `.github/workflows/gate.yml` with its three jobs, and `.agent/guard.lock`. Tried in a copy: `gate.py split` gives five machines, and `install.py . --check` is OK. It saves about 2 minutes for each check (6 to under 4, reckoned and not measured), and costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
+Then `python3 <toolkit>/guard/install.py .` of toolkit 0.31.0 writes `.github/workflows/gate.yml` with its three jobs, and `.agent/guard.lock`. Tried in a copy: `gate.py split` gives five machines, and `install.py . --check` is OK. It saves about 4 minutes for each check on a slow machine (8 and a half to a little over 4, reckoned and not measured), and costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
 
 #### For Pedro
 Device: phone or computer.
