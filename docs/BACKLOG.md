@@ -43,15 +43,15 @@ Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the p
 You see: the look moves to design/approved/, and item 111 can begin.
 Minutes: 5
 
+### 210-7z-and-rar-open-them · 7z and RAR: open them (M · waits for Pedro: the licence (LGPL and the unRAR rule))
+
+Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR rule, and only MIT, BSD or Apache may come in now. RAR to ZIP was right in 40 of 40 samples. The converter shows both as later. Never make a RAR.
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
-
-### 11-svg-to-pictures-and-pdf-pdf-to-svg · SVG to pictures and PDF, PDF to SVG (M · blocked by 07-the-result-page)
-
-svg2pdf.js (MIT). For PDF to SVG try hayro-svg (MIT or Apache) first; it is Rust and needs a build for the browser. If it fails, PDF to SVG goes to the program for EPS.
 
 ### 12-eps-and-ai-a-program-of-its-own · EPS and AI: a program of its own (M · blocked by 11-svg-to-pictures-and-pdf-pdf-to-svg)
 
@@ -68,10 +68,6 @@ The same PDF writer as DOCX. HTML from a stranger is shown with no script.
 ### 16-epub-and-mobi · EPUB and MOBI (M · blocked by 15-markdown-html-and-txt)
 
 @prose-reader/mobi-to-epub (MIT), tested on 28 December with an old MOBI and an AZW3 made by calibre. A book with copy protection is refused in plain words. Nothing writes MOBI: say that Kindle takes EPUB.
-
-### 19-zip-7z-and-rar · ZIP, 7z and RAR (M · blocked by 07-the-result-page)
-
-fflate (MIT) for ZIP. 7z-wasm for the rest: LGPL and the unRAR rule, as a file of its own. RAR to ZIP was right in 40 of 40 samples. Never make a RAR. A limit on the size when an archive opens.
 
 ### 20-pass-a-file-to-hikite-poster · Pass a file to hikite poster (M · blocked by 07-the-result-page)
 
@@ -175,6 +171,14 @@ HK-47 could not open them: the museums are closed to the cloud machine. A sessio
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
 With the processor slowed four times and no graphics card one picture of the wave takes 42 to 44 ms at 390 px (it was 101 to 106), the whirl 30 to 35 (it was 82 to 84), all other scenes 12 to 27; 30 pictures a second allow 33. All eleven have one drawer of lines since HK-49; the table: design/tries/scenes/README.md. No real phone is measured. If the wave is slow there: fewer dots while it is slow, as the player of design/tries/living-pictures/ does, or the drawing in a second thread (item 112).
+
+### 211-zip-from-files-make-the-files-smaller · ZIP from files: make the files smaller (S)
+
+Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page says so. It needs a way to pack (CompressionStream deflate-raw, no library) and, for more than 4 GB or 65,535 files, ZIP64.
+
+### 212-one-zip-reader-in-kit-for-zip-and-tables · One ZIP reader in kit for zip and tables (S)
+
+Found by HK-19. Three readers stand: kit/zip-read.ts (for documents: the whole file in memory, 20,000 files, no ZIP64, no sum), converter/tables/zip-read.ts, and converter/zip/read.ts (ZIP64, a Blob in pieces, sums, names in the old code of DOS). kit/ takes the pieces and the sums of the third one, and the two others go.
 
 ## Inbox
 
@@ -418,6 +422,10 @@ HK-10, 30 December 2026: tests/page.spec.mjs, 'desk, dark: each file is in the b
 
 Review of HK-10: the loop over the resources in converter/psd/file.ts stops at a signature that is not 8BIM or MeSa, as PHUT. A profile that stands after it is not read, and the page does not say so.
 
+### 213-a-home-sends-any-file-to-a-new-zip · A home sends any file to a new ZIP
+
+Found by HK-19. tool.json lists file types one by one, so a home cannot give any file to the ZIP tool to pack it; a person opens the tool and chooses the files there. A folder that is dropped is not taken either.
+
 ### 220-kit-give-the-text-of-a-pdf-and-a-page-strip-with · kit: give the text of a PDF, and a page strip with no turn buttons (S)
 
 Found in HK-17. `kit/pdf-read.ts` draws pages and gives no text, so `converter/pdf-to-text/read.ts` opens the file a second time with the same engine: twice the memory, and the loader of the maps of letters stands twice. `kit/pages.ts` has no way to leave out the two turn buttons, so the tool hides them in its own `app.css`.
@@ -427,6 +435,26 @@ Found in HK-17. `kit/pdf-read.ts` draws pages and gives no text, so `converter/p
 Found in HK-17. Each line or paragraph is plain text: no heading, list or table is made. Text that runs from top to bottom (Japanese, Chinese) comes out letter by letter. A simple font with a wrong table of Unicode gives wrong letters that no code can see. Columns are found by a gap between prose; a page of narrow columns is read row by row.
 
 A word that is cut at the end of a page stays cut, for pages can be moved or left out. From the review: text that is read right to left comes from the order on the page, so a number beside a Latin word in a Hebrew line can stand on its other side.
+
+### 230-pdf-to-svg-with-hayro-after-a-word-on-its-licenc · PDF to SVG with hayro, after a word on its licences (M · needs Pedro)
+
+`docs/decisions/0005`. hayro-svg 0.10.0 compiles to wasm in about a minute. It needs a crate of a few lines (`wasm-bindgen`), the `wasm-bindgen` tool of the same version, and the built files kept in the folder of the tool with all licences. The SVG that comes out must be checked: no script, no address outside it.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, this repo, `docs/decisions/0005`.
+Button: none, read the two lists under "Decision".
+Paste: "Yes to the licences of hayro", or "No", in the conversation of the planner.
+You see: this item moves to ready, or is closed.
+Minutes: 5
+
+### 231-a-pdf-of-an-svg-that-keeps-lines-and-words · A PDF of an SVG that keeps lines and words (M)
+
+`docs/decisions/0005`. Ways: jsPDF with those three parts cut out by a script that can be run again; or an own writer of the shapes on pdf-lib; or Pedro takes jsPDF as it is. What the PDF cannot hold (masks, filters) is then said before the work.
+
+### 232-a-very-thin-svg-picture-loses-its-shape · A very thin SVG picture loses its shape (S)
+
+`dots()` in `converter/svg/file.ts` keeps each side at 1 dot or more and at 8,192 or less. A drawing of 1,000,000 to 1 then gets another shape than it has, with no word about it. Found by the review of HK-11.
 
 ### 250-converter-the-name-documents-breaks-over-two-lin · converter: the name documents breaks over two lines on a phone when its door is open (S)
 
@@ -438,7 +466,7 @@ Found by HK-51 by hand, and it was so before it: when only the letters are made 
 
 ## Done
 
-### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door holds nine lines, and no line that says later (S · closed 2026-12-30)
+### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
 
 With seven tools of the converter, the door has nine lines and "All formats". A long door has lower rows (`src/home.css`), and on a phone 700 high it scrolls a little. "Word to PDF" and "Word to PDF and more" both stand in it. No line that says later has room (`front()` in `kit/shown.ts`, room 6). Found by HK-18; counted again when HK-10 and HK-13 came together.
 
@@ -579,6 +607,10 @@ People look for the task and not for the suite. No page is written by hand.
 
 Built in HK-21: `pairs()` in `kit/shown.ts` says which pairs there are, `tools/pairs.mjs` writes `<tool>/<from>-to-<to>/index.html` from the built page of the tool, and `kit/pair.ts` gets the tool ready. How it works: `kit/README.md`, "A page for each pair".
 
+### 19-zip-7z-and-rar · ZIP (M · blocked by 07-the-result-page · closed 2026-12-30)
+
+HK-19 (30 December 2026): `converter/zip/`. The browser unpacks (DecompressionStream) and the writer is that of `kit/zip.ts`, so no library came in. 7z and RAR are item 210 and wait for Pedro. What is left of ZIP: 211 to 213.
+
 ### 18-xlsx-and-csv · XLSX and CSV (S · blocked by 07-the-result-page · closed 2026-12-30)
 
 SheetJS (Apache-2.0). One CSV for each sheet. Dates and zeros at the start are the known traps.
@@ -594,6 +626,10 @@ Text only, on purpose. A scan has no text: say so.
 docs/decisions/0002. mammoth (BSD-2) and pdfmake (MIT). Look for letters that the font does not have before the tool says "done". Headers and footers: say that they are left out, or take them in.
 
 HK-13 (30 December 2026): `converter/docx/`, with the PDF writer in `kit/pdf-write.ts` for 15 and the others. The seven files of the test of 28 December are not in this repo: ten samples of our own cover the same cases, one of them a letter with a header that LibreOffice wrote. No letter that Microsoft Word wrote for a real person went through: that is 170. Header and footer come in, one time. What is left: 170 to 174.
+
+### 11-svg-to-pictures-and-pdf-pdf-to-svg · SVG to pictures and PDF, PDF to SVG (M · blocked by 07-the-result-page · closed 2026-12-30)
+
+svg2pdf.js (MIT). For PDF to SVG try hayro-svg (MIT or Apache) first; it is Rust and needs a build for the browser. If it fails, PDF to SVG goes to the program for EPS.
 
 ### 10-psd-the-flat-picture-and-each-layer · PSD: the flat picture and each layer (S · blocked by 07-the-result-page · closed 2026-12-30)
 

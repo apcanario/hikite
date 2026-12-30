@@ -1,0 +1,10 @@
+{
+  "id": "zip",
+  "name": "zip",
+  "does": "Open a ZIP and take files out, or make a ZIP from your files",
+  "words": ["zip", "unzip", "extract", "open", "archive", "compress", "pack", "unpack", "files"],
+  "takes": ["application/zip", "application/x-zip-compressed"],
+  "gives": ["application/zip", "application/octet-stream"],
+  "next": "Look inside the ZIP",
+  "load": []
+}
