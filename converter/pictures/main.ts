@@ -5,7 +5,7 @@ import '../../lib/field.js';
 import '../../lib/progress.js';
 import { mount, sync } from '../../lib/core.js';
 import { sizeOf } from '../../lib/file-preview.js';
-import { arrived, failed, went } from '../../lib/upload.js';
+import { arrived, failed, went, type UploadItem } from '../../lib/upload.js';
 import { remember } from '../../kit/last.ts';
 import { bar, toolsOf } from '../../kit/bar.ts';
 import { keep, offline } from '../../kit/offline.ts';
@@ -20,7 +20,7 @@ import licence3 from './libheif/LICENSE-libheif.txt?url&no-inline';
 import type { Answer, Ask } from './work.ts';
 
 type Now = 'start' | 'reading' | 'ready' | 'unread' | 'working' | 'result';
-interface Item { file: File; row: HTMLElement }
+interface Item extends UploadItem { file: File; row: HTMLElement }
 const at = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const content = at('content'), tool = at('tool'), stage = at('stage'), file = at<HTMLInputElement>('file'), picker = at<HTMLInputElement>('pick'), live = at('live'), leaf = at('leaf'), become = at('become'), main = at<HTMLButtonElement>('main'), more = at('more'), stop = at('stop'), way = at('way'), said = way.querySelector<HTMLElement>('[data-el="said"]')!;
 const rows = tool.querySelector<HTMLElement>('[data-el="rows"]')!, size = tool.querySelector<HTMLElement>('[data-el="size"]')!;
@@ -214,21 +214,21 @@ function walk(goal: number, end?: () => void): void {
   const tick = (t: number) => {
     const part = time ? Math.min(1, Math.max(0, (t - start) / time)) : 1;
     shown = from + (goal - from) * (1 - (1 - part) ** 3);
-    if (!went(mine, shown)) return;
+    if (!went(mine!, shown)) return;
     tool.toggleAttribute('data-late', shown > .6);
     if (part < 1) frame = requestAnimationFrame(tick); else end?.();
   };
   tick(start);
 }
 const WHY = { unread: 'The browser could not read this file. Try it again, or copy it to this device first.', off: 'A part of hikite did not load. Look at your connection, open this page again, and give the file again.', broken: 'The browser could not open the picture.', large: 'There is not enough room in this browser for a picture of this size.', wrong: 'The new file was not right when it was opened again, so it is not kept.', heic: 'The part that opens a HEIC did not load. Go online one time and try again: then it stays on this device.', webp: 'The part that writes a WebP did not load. Go online one time and try again: then it stays on this device.' };
-function back(why: string): void { stopWalk(); rest(); failed(item, why); go('ready'); way.removeAttribute('data-off'); }
+function back(why: string): void { stopWalk(); rest(); failed(item!, why); go('ready'); way.removeAttribute('data-off'); }
 function start(): void {
   if (!item || !facts) return;
   const { file: from } = item, name = NAME[to];
   stopWalk(); shown = 0; free = performance.now() + (still.matches ? 0 : TIME / 2);
   way.removeAttribute('data-is');
   at('making').textContent = `Making ${name}. Then it is opened once, to check it. The ${own} stays as it is.`;
-  went(item, 0);
+  went(item!, 0);
   go('working');
   ask({ do: 'turn', file: from.slice(0, from.size, facts.type), to, clear, p3: facts.p3 }, answer => {
     if ('step' in answer) return walk(answer.step / 4);
@@ -238,7 +238,7 @@ function start(): void {
     walk(1, () => {
       if (!facts) return;
       const { lost } = about(facts, clear, to), was = from.slice(0, from.size, facts.type);
-      void result.show({ file: new File([answer.done], newName(from.name, to), { type: to }), was, size: `${count(answer.width)} by ${count(answer.height)}`, lost, seen: true, look: { file: answer.view, was: look } }).then(is => { if (is) { arrived(item); go('result'); photo.remove(); } }); // one picture less in memory: show() brings it back
+      void result.show({ file: new File([answer.done], newName(from.name, to), { type: to }), was, size: `${count(answer.width)} by ${count(answer.height)}`, lost, seen: true, look: { file: answer.view, was: look } }).then(is => { if (is) { arrived(item!); go('result'); photo.remove(); } }); // one picture less in memory: show() brings it back
     });
   });
 }
