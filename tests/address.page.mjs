@@ -21,7 +21,7 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
   test.afterEach(() => site.close());
   test.afterAll(() => rmSync(box, { recursive: true, force: true }));
 
-  /** A person on this device, after the pop-up of the first opening. `asked`: each address that a page asks for. `bad`: what did not load, and errors. */
+  /** A person on this device, after the note of the first visit. `asked`: each address that a page asks for. `bad`: what did not load, and errors. */
   async function person(browser, more = {}) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', ...more }), page = await context.newPage(), asked = [], bad = [];
     await context.addInitScript(() => localStorage.setItem('hikite.closed', '{"free":true}'));

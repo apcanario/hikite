@@ -1,0 +1,62 @@
+/* ---- What is new in this drawing. Everything above is the style sheet of hikite.org as it is on 30 December 2026. ---- */
+/* Widths. --strip a closed door, --wide an open one, --logo the room of the logo. Only edges move. */
+.house > main { grid-template-rows: minmax(0, 1fr) auto; }
+:root:root:root .house .doors { --strip: 64px; --rest: calc(100cqi - 3 * var(--strip)); --wide: calc(100cqi - 2 * var(--strip)); --logo: 0px; --door-strip: var(--strip); --pull-line: 42%; }
+:root:root:root .house .doors[data-open="0"] { --logo: var(--rest); }
+:root:root:root .house .doors > .door { flex: 0 0 var(--strip); background: var(--a-control); --door-wide: var(--wide); --pull-at: 0px; --pull-turn: 0deg; --pull-top: var(--pull-line); }
+:root:root:root .house .doors > .door[data-now] { flex-basis: var(--wide); background: var(--a-over); }
+:root:root:root .house .doors > .door[data-back] { --pull-at: calc(100% - var(--pull) + 1px); --pull-turn: 180deg; }
+:root:root:root .house .doors > .door > [data-el="head"] > [data-el="name"] { cursor: pointer; }
+:root:root:root .house .doors > .door > [data-el="head"] > [data-el="name"]:focus-visible { outline: 2px solid var(--a-focus); outline-offset: -4px; }
+/* the open door has its pull too, now that it can close: at the line of its right side, level with its sign, out of the way of words and lines */
+:root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"] { position: relative; }
+:root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::before, :root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::after { content: ""; position: absolute; box-sizing: border-box; clip-path: none; margin: 0; top: 20px; left: calc(100% - var(--pull) + 1px); width: var(--pull); height: var(--pull); pointer-events: none; }
+:root:root:root .house .doors > .door:last-child > [data-el="head"] > [aria-expanded="true"]::before, :root:root:root .house .doors > .door:last-child > [data-el="head"] > [aria-expanded="true"]::after { left: calc(100% - var(--pull)); }
+:root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::before { border: 1px solid var(--a-line); background: var(--a-ground); }
+:root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::after { color: var(--a-ink); background: var(--pull-one); rotate: 180deg; }
+
+/* The room of the logo: Half, the name, one sentence, at the top left as in a door, on the ground of the page (Pedro, 30 December 2026: logo at 70 %, top left, dark in dark mode, white in light mode). The doors slide over it. */
+.logo { position: relative; flex: 0 0 var(--logo); min-width: 0; overflow: clip; background: var(--a-over); }
+.logo::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 1px; background: var(--a-line); }
+.logo > div { display: flex; flex-direction: column; width: var(--rest); height: 100%; }
+.logo .sky { flex: none; padding: 20px var(--side) 0; }
+.logo .sky svg { display: block; width: min((100cqi - 3 * var(--strip) - 32px) * .7, 28vh); height: auto; }
+.logo .words { display: block; flex: none; max-width: none; padding: 16px var(--side) 18px; }
+.logo .name { font-weight: 300; font-size: min(132px, 20cqh, (100cqi - 3 * var(--strip) - 32px) / 3.46); line-height: 1.1; letter-spacing: -.045em; white-space: nowrap; }
+.logo .line { max-width: none; margin-top: 10px; color: var(--a-quiet); line-height: 1.4; text-wrap: pretty; }
+
+/* The foot: the filled field, and at the first visit the note in its place. The doors end at its top, so it covers and dims nothing. */
+.foot { position: relative; display: grid; min-height: var(--act); overflow: clip; }
+.foot > * { grid-area: 1 / 1; }
+.note { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; background: var(--a-over); }
+.note > p { align-self: center; padding: 20px 16px; font-weight: 300; font-size: 25px; line-height: 1.12; letter-spacing: -.045em; }
+.note > button { width: 52px; border: 0; border-left: 1px solid var(--a-line); background: var(--a-control); display: grid; place-items: center; cursor: pointer; }
+.note > .row { grid-column: 1 / -1; justify-content: space-between; }
+.note[hidden] { display: none; }
+
+@media (min-width: 900px) {
+  :root:root:root .house .doors { --strip: 96px; --pull-line: 44%; }
+  /* one open: as wide as today, and the logo keeps its room. Two: they share it. Three: the desktop of today */
+  :root:root:root .house .doors[data-open="1"] { --wide: calc(100cqi / 3); --logo: calc(100cqi * 2 / 3 - 2 * var(--strip)); }
+  :root:root:root .house .doors[data-open="2"] { --wide: calc((100cqi - var(--strip)) / 2); }
+  :root:root:root .house .doors[data-open="3"] { --wide: calc(100cqi / 3); }
+  :root:root:root .house .doors > .door > [data-el="body"] { width: var(--wide); }
+  :root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"] { width: var(--wide); }
+  :root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { display: flex; align-items: center; gap: calc(var(--pull) + 48px); width: var(--strip); padding: 18px 0 20px !important; font-size: clamp(32px, 3.4vw, 52px); }
+  :root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] > .word { max-inline-size: none; }
+  :root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] > .icon { width: 44px; height: 44px; stroke-width: 1.75; }
+  :root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"]::before, :root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"]::after { content: ""; }
+  :root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::before, :root:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::after { top: 24px; }
+  .logo .sky { padding: 24px 24px 0; } .logo .sky svg { width: min(271px, 34vh); }
+  .logo .words { width: calc(100cqi * 2 / 3 - 2 * var(--strip)); padding: 18px 24px 26px; }
+  .logo .name { font-size: clamp(64px, 9vw, 132px); line-height: 1.05; margin-left: -.04em; }
+  .logo .line { font-weight: 300; font-size: 25px; line-height: 1.3; letter-spacing: -.02em; text-wrap: balance; }
+  .note { grid-template-columns: minmax(0, 1fr) auto auto; } .note > p { padding: 16px 24px; }
+  .note > .row { grid-area: 1 / 2; width: 200px; border-top: 0; border-left: 1px solid var(--a-line); } .note > button { grid-area: 1 / 3; width: 64px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:root:root .house .doors.ready > .door { transition: flex-basis var(--slide); transition-delay: 0s; }
+  .doors.ready > .logo { transition: flex-basis var(--slide); }
+  .note.goes { position: absolute; inset: 0 0 auto; translate: 0 100%; transition: translate var(--door-time) var(--door-way); }
+  .foot.goes { transition: height var(--door-time) var(--door-way); } .foot .main { height: 100%; }
+}

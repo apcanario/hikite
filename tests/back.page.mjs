@@ -23,13 +23,13 @@ export default ({ test, expect, serve, known, visit, inGroups }) => {
   };
   const person = async (browser, viewport, more = {}) => { const context = await known(await browser.newContext({ viewport, reducedMotion: 'reduce', serviceWorkers: 'block', ...more })), page = await context.newPage(); page.setDefaultTimeout(15_000); return { context, page }; };
 
-  for (const [screen, viewport] of Object.entries(SCREENS)) for (const group of inGroups(ALL)) test(`the way back, ${screen}, ${group.map(t => t.id).join(', ')}: to hikiteOS with the door of the area open, from the home, from the page of the group and by the address`, async ({ browser }) => {
+  for (const [screen, viewport] of Object.entries(SCREENS)) for (const group of inGroups(ALL).flatMap(g => [g.slice(0, 2), g.slice(2)]).filter(g => g.length)) /* two at a time: four took 16.8 s on GitHub */ test(`the way back, ${screen}, ${group.map(t => t.id).join(', ')}: to hikiteOS with the door of the area open, from the home, from the page of the group and by the address`, async ({ browser }) => {
     const site = await serve('dist'), home = `${site.origin}/`;
     // each tool on a device of its own, all of the group at the same time
     await Promise.all(group.map(async tool => {
       const { context, page } = await person(browser, viewport);
       try {
-        for (const from of [home, `${home}${tool.part}.html`]) { await visit(page, from); await go(page, tool); await back(page, home, tool.part); }
+        for (const from of [home, `${home}${tool.part}.html`]) { await visit(page, from); if (from === home) await page.locator(`.door[data-value="${tool.part}"] [data-el="name"]`).click(); /* hikiteOS starts with its doors closed (HK-70) */ await go(page, tool); await back(page, home, tool.part); }
         await page.goto(home + tool.address); await back(page, home, tool.part);
       } catch (e) { e.message = `${tool.id}: ${e.message}`; throw e; }
       await context.close();

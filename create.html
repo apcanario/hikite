@@ -21,12 +21,11 @@
   <!-- bar name="create" -->
   <main>
     <div class="apps" id="rows"></div>
-    <button type="button" data-part="button" data-kind="main" data-wide data-sign="own" class="main" id="main" disabled><span>Go on</span><span class="later">later</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+    <div class="foot">
+      <button type="button" data-part="button" data-kind="main" data-wide data-sign="own" class="main" id="main" disabled><span>Go on</span><span class="later">later</span><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+      <section class="note" id="note" aria-labelledby="note-name" hidden><h2 id="note-name">Free, no account. Your files stay on your device.</h2><button type="button" class="shut" aria-label="Close this note"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><a class="row" href="privacy.html">Privacy<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></section>
+    </div>
   </main>
-  <div data-cell="sheet"><dialog data-part="sheet" data-el="sheet" class="leaf hello" id="hello">
-    <h2 data-el="heading" class="name">Free, no account. Your files stay on your device.</h2><button type="button" data-el="close" class="close" aria-label="Close this note"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <div data-el="body"><a class="row" href="privacy.html">Privacy<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
-  </dialog></div>
   <div data-cell="toast"><div data-part="toast" data-el="toast" id="said" role="status" data-time="0"><div data-el="note" class="plate" popover="manual"><span data-el="text"> </span><button type="button" data-el="close" class="press" aria-label="Close this note"><i class="cross"></i></button></div></div></div>
 </body>
 </html>

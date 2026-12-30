@@ -42,7 +42,7 @@ The same rows in all four, from the foot up: main action, groups, what the group
 | | Play, the screen with the pads | "pads" in the bar, for Play is the main action now. Eight scenes on pads, on the next bar; five effects while one holds them; themes, colours, tempo by taps, sound and output in the row of the groups; Loop is the black square, with its word, for it has four states |
 | | Next scenes, another film | Film |
 | | Kept, start again, strip on a tablet | The menu |
-| | Inks, new colours, colour drift, React, Bass, Middle, High, Trigger, several effects at once, Afterglow, With sound, the shape of the picture | Colour holds the first three, Sound the next ones when there is a sound, with Afterglow and Trigger; the shape is in Form; With sound is in Export. |
+| | Inks, new colours, colour drift, React, Bass, Middle, High, Trigger, several effects at once, Afterglow, With sound, the shape of the picture | Colour holds the first three, Sound the next ones when there is a sound, with Afterglow and Trigger; the shape is always in sight, one row at the foot of the picture: Screen, 9:16, 4:5, Square, 16:9 (asked for by Pedro on 30 December 2026, for a film is often shown on another screen; the drawing has it in Form); With sound is in Export. |
 | | One effect, or several at once | Effects: "Effect" takes one, "Mix" any of the seven, and each one that is on has its own strength beside them |
 | fonts | Test 1 to 6, rename, copy link, delete | The row under the letters; the bar; the menu |
 | | Ten sliders, Intensity, form of a and g; eleven more | Sliders, More |

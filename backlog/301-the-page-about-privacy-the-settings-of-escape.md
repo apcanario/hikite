@@ -2,7 +2,7 @@
 id: 301-the-page-about-privacy-the-settings-of-escape
 type: text
 size: S
-state: waiting
+state: done
 blocked_by: []
 touches:
 needs_pedro: one sentence for the page about privacy
@@ -10,6 +10,7 @@ place:
 model:
 done_when: the page about privacy says that the browser keeps the settings of escape, in his words, with a new date
 claim:
+closed: 2026-12-30
 ---
 
 # The page about privacy: the settings of escape

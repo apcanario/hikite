@@ -1,6 +1,6 @@
 // A title of a page, a door or a sheet has the size that its look gives it, or a smaller one: that at which its longest word fits on one line of its box. So no title breaks inside a word.
 // It works by itself, also for a title that comes later: bar.ts takes it in for each page with the bar, and the pages of words have it as their script. The box that a title may fill: bar.css.
-const TITLES = 'h1, h2, h3, [data-part="top-bar"] > [data-el="name"], .bar > .here, .apps .word, [data-part="doors"] [data-el="name"] > .word';
+const TITLES = 'h1, h2, h3, [data-part="top-bar"] > [data-el="name"], .bar > .here, .apps .word, .logo .name, [data-part="doors"] [data-el="name"] > .word';
 /** px: a title does not get smaller than this. One that is so small in its look stays as it is: that is the name of a file, which can be of any length and may break. */
 const LEAST = 16;
 
