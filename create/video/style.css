@@ -1,6 +1,6 @@
 /* video in hikite: what is only of video. The frame stands before it: kit/app/frame.css. The markup is that of vdo, and its own sheets for the places (src/shell/rows.css, src/play/rows.css) lie under all of this. */
 #app { height: auto; padding: 0; -webkit-user-select: none; user-select: none; }
-#app button { min-width: 0; min-height: 0; } #app [data-slot="main"] { min-height: 0 !important; } #app [data-slot="second"] { min-width: 0 !important; } #app > * > .sf-name { display: grid; }
+#app button { min-width: 0; min-height: 0; } #app [data-slot="main"] { min-height: 0 !important; } #app [data-slot="second"] { min-width: 0 !important; } #app > * > .sf-name { display: grid; } #app .lane > :is(.names, .chips, .play-banks, .play-colours) > button { min-width: 48px; }
 .play:not(.away) { display: contents; } /* the pads stand in the same places */
 [data-slot="picture"], .play-pads, .play-holds { touch-action: none; }
 .lane { position: relative; } .lane > .more { position: absolute; inset-block: 0; } .more[data-to="left"] { left: 0; } .more[data-to="right"] { right: 0; }

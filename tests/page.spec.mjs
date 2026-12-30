@@ -54,7 +54,11 @@ const MEANT_POSTER = [
   ['rhythm', /^div#app > div\.app > div\.locks > button\.lock > span\.top > span\.fit "\w+" and .* > span\.fit\.val .*: 0\.\d px apart/, 'the name of a part and what it is now are one label'],
 ];
 // The same for video.
-const MEANT_VIDEO = [];
+const MEANT_VIDEO = [
+  ['overflow', /^main#app > .*div\.(names|chips) scrolls sideways/, 'the scenes, and on a small phone the groups, stand in one row that scrolls, with an arrow at its end'],
+  ['clipped', /^main#app > .*div\.(names|chips) > button: "[A-Z][a-z ]+" runs out of main#app > div(\.lane| > div\.fill > div\.ctl\.ctl-steps), which clips it/, 'the same rows: what is not in sight, or only in part'],
+  ['rhythm', /^main#app > .*(strong\.sf-name|button) "[\w ]+" and main#app > .* > button "[\w ]+": (a rule 0\.0 px from a line of text|0\.0 px apart)/, 'fields that meet, with a line between them (DESIGN.md)'],
+];
 /** The pack looks at poster when the poster and the small ones in the moods are drawn, after the start, and for the rule that compares two pictures after each other width of the window too: that is work, and no movement. */
 const drawn = browser => {
   const settle = async p => {

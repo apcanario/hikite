@@ -37,9 +37,9 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
 
   for (const [name, size] of [['phone', PHONE], ['a small phone on its side', { width: 568, height: 320 }], ['a low wide window', { width: 1000, height: 520 }], ['desk', DESK]]) test(`${name}: each group and each of its controls can be used, and so can the pads`, async ({ browser }) => {
     const t = await open(browser, size), { page } = t, bad = [];
-    const look = async what => bad.push(...await page.evaluate(what => { const out = [], all = [...document.querySelectorAll('#app :is(button, a, input)')].filter(b => b.checkVisibility({ visibilityProperty: true }) && !b.matches('.more, .drop'));
+    const look = async what => bad.push(...await page.evaluate(async what => { await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); /* the theme dresses a new row before it is painted */ const out = [], all = [...document.querySelectorAll('#app :is(button, a, input)')].filter(b => b.checkVisibility({ visibilityProperty: true }) && !b.matches('.more, .drop'));
       for (const b of all) { const r = b.getBoundingClientRect(), n = b.dataset.name ?? b.getAttribute('aria-label') ?? b.textContent; if (r.width < 43.5 || r.height < 43.5) out.push(`${what}: ${n} ${Math.round(r.width)}x${Math.round(r.height)}`); if (!b.closest('.lane, [data-slot="tiles"], [data-slot="line"], .sheet') && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`${what}: ${n} leaves the window`); if (b.scrollWidth > b.clientWidth + 1 && !b.matches('input, [data-slot="main"], [data-slot="second"]')) out.push(`${what}: ${n} is cut`); }
-      if (document.querySelector('[data-slot="picture"] canvas').getBoundingClientRect().height < 60) out.push(`${what}: no picture`); return out; }, what));
+      if (![...document.querySelectorAll('[data-slot="picture"] canvas')].some(c => c.getBoundingClientRect().height >= 60)) out.push(`${what}: no picture`); return out; }, what));
     for (const g of ['Scene', 'Film', 'Form', 'Colour', 'Effects', 'Sound']) { await group(page, g); if (g === 'Sound') await choice(page, 'source', 1).click(); await look(g); for (const id of await page.locator('#app > [data-slot="tiles"] > .names > button').evaluateAll(l => l.map(b => b.dataset.name))) { await tile(page, id); await look(`${g}, ${id}`); } }
     await key(page, 'play').click(); for (const g of ['Themes', 'Colours', 'Tempo', 'Sound', 'Output']) { await page.locator(`.play [data-name="${g}"]`).click(); await look(`pads, ${g}`); }
     expect(bad).toEqual([]);
@@ -71,7 +71,7 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     await expect(row('closed')).toHaveAttribute('data-says', 'the end is the beginning'); await expect(row('seconds')).toHaveAttribute('data-says', '15 s'); await expect(page.locator('.sheet .shape')).toHaveAttribute('data-says', /^of the screen, \d+ x \d+$/);
     await page.waitForTimeout(800); await choice(page, 'seconds', 0).click(); await expect(row('seconds')).toHaveAttribute('data-says', '8 s');
     // that the file is a film is tested in vdo: here it is only asked for, and ended again
-    await main(page).click(); await expect(main(page)).toBeDisabled(); await expect(main(page)).toHaveAccessibleName('Making the film'); await expect(page.locator('#app')).toHaveAttribute('data-making', ''); await page.getByRole('button', { name: 'Cancel' }).click(); await expect(main(page)).toHaveAccessibleName('Save the film');
+    await main(page).click(); await expect(main(page)).toBeDisabled(); await expect(main(page)).toHaveAccessibleName('Making the film'); await expect(page.locator('#app')).toHaveAttribute('data-making', ''); await page.locator('.sheet .stop').click(); await expect(main(page)).toHaveAccessibleName('Save the film');
     await page.getByRole('button', { name: 'done' }).click(); await expect(page.locator('.sheet')).toHaveCount(0); await expect(main(page)).toHaveAccessibleName('Play');
     await t.end();
   });
