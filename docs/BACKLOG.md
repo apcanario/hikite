@@ -406,6 +406,10 @@ Minutes: 5
 
 `docs/decisions/0005`. Ways: jsPDF with those three parts cut out by a script that can be run again; or an own writer of the shapes on pdf-lib; or Pedro takes jsPDF as it is. What the PDF cannot hold (masks, filters) is then said before the work.
 
+### 232-a-very-thin-svg-picture-loses-its-shape · A very thin SVG picture loses its shape (S)
+
+`dots()` in `converter/svg/file.ts` keeps each side at 1 dot or more and at 8,192 or less. A drawing of 1,000,000 to 1 then gets another shape than it has, with no word about it. Found by the review of HK-11.
+
 ## Done
 
 ### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · closed 2026-12-30)

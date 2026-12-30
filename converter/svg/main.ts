@@ -17,7 +17,7 @@ import { resultPage } from '../../kit/result.ts';
 import pdfLibAt from '../../kit/pdf-lib/pdf-lib.esm.min.js?url&no-inline';
 import { read, type Drawing } from './clean.ts';
 import { drawnIn, lacking, render, sized, svgOf } from './draw.ts';
-import { dots, ownWidth, Refused, MOST_FILE, type Size } from './file.ts';
+import { dots, ownWidth, pagePoints, Refused, MOST_FILE, type Size } from './file.ts';
 import { about, count, END, GOALS, GROUND, NAME, newName, refusal, type Goal } from './words.ts';
 import licence1 from '../../kit/libwebp/LICENSE-jSquash.txt?url&no-inline';
 import licence2 from '../../kit/libwebp/LICENSE-libwebp.txt?url&no-inline';
@@ -118,7 +118,7 @@ function choose(kind: Goal): void {
 }
 function describe(): void {
   if (!open) return;
-  const [w, h] = dots(open.size, chosen ?? standard(open.size)), { good, lost } = about(open, to, w, h, ground), words = make('div', '', 'why');
+  const [w, h] = dots(open.size, chosen ?? standard(open.size)), { good, lost } = about(open, to, w, h, ground, chosen), words = make('div', '', 'why');
   words.append(...good.map(g => make('p', g)), make('p', lost.length ? 'Lost' : 'Nothing is lost.', 'small'));
   if (lost.length) { const list = make('ul', ''); list.append(...lost.map(l => make('li', l))); words.append(list); }
   leaf.ariaLabel = 'Can become';
@@ -159,8 +159,7 @@ const blobOf = (canvas: HTMLCanvasElement, type: string) => new Promise<Blob>((o
 /** One page as large as the drawing, 72 points for 96 dots, with its picture. It is opened again by pdf.js and compared. */
 async function pdf(canvas: HTMLCanvasElement, size: Size): Promise<Blob> {
   const { PDFDocument, PDFName } = await import(/* @vite-ignore */ there(pdfLibAt)).catch(() => { throw new Failed('The part that writes a PDF did not load. Go online one time and try again: then it stays on this device.'); }) as typeof import('../../kit/pdf-lib/pdf-lib.esm.min.js');
-  // a page of a PDF has at most 14,400 points and at least 3
-  const fit = Math.min(.75, 14400 / Math.max(size.width, size.height)), [wide, high] = [Math.max(3, size.width * fit), Math.max(3, size.height * fit)];
+  const [wide, high] = pagePoints(size);
   const doc = await PDFDocument.create(), page = doc.addPage([wide, high]), picture = await doc.embedPng(new Uint8Array(await (await blobOf(canvas, 'image/png')).arrayBuffer()));
   page.node.setXObject(PDFName.of('P'), picture.ref);
   page.node.addContentStream(doc.context.register(doc.context.stream(`q ${wide} 0 0 ${high} 0 0 cm /P Do Q`)));
@@ -188,7 +187,7 @@ async function check(made: Blob, canvas: HTMLCanvasElement): Promise<boolean> {
 async function start(): Promise<void> {
   if (!item || !open) return;
   const mine = ++turn, from = item, { drawing, size } = open, kind = to, [w, h] = dots(size, chosen ?? standard(size)), under = kind === 'image/jpeg' ? GROUND[ground] : '';
-  const { lost } = about(open, kind, w, h, ground);
+  const { lost } = about(open, kind, w, h, ground, chosen);
   main.disabled = true; main.textContent = `Making the ${NAME[kind]}`; live.textContent = main.textContent; go('working');
   await wait();
   try {

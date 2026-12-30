@@ -80,7 +80,7 @@ export default ({ test, expect, serve, room }) => test.describe('converter/svg',
 
   test('no size, only a viewBox, millimetres, and a size that no browser draws: each is said and drawn whole', async ({ browser }) => {
     const t = await open(browser);
-    for (const [file, wide, high, words] of [['no-size.svg', 200, 100, 'The file says no size.'], ['viewbox.svg', 24, 24, 'Its viewBox says 24 by 24'], ['drawing-mm.svg', 189, 95, 'millimetres'], ['huge.svg', 4096, 2048, 'No browser draws that']]) {
+    for (const [file, wide, high, words] of [['no-size.svg', 200, 100, 'The file says no size.'], ['viewbox.svg', 24, 24, 'Its viewBox says 24 by 24'], ['drawing-mm.svg', 189, 95, 'millimetres'], ['huge.svg', 4096, 2048, 'hikite draws at most']]) {
       await t.give(file, sample(file));
       await t.at('ready');
       await expect(t.leaf).toContainText(words);
@@ -103,6 +103,36 @@ export default ({ test, expect, serve, room }) => test.describe('converter/svg',
     await t.give('good.svg', svg('<rect width="100" height="100"/>'));
     await t.at('ready');
     expect(t.errors).toEqual([]);
+    await t.close();
+  });
+
+  test('copies that a style or a parent gives are counted; WebP, a drawing inside, fonts, movement and limits are said', async ({ browser }) => {
+    const t = await open(browser);
+    const tenth = (i, what) => Array.from({ length: 10 }, () => what(i)).join('');
+    const masks = `<style>${Array.from({ length: 7 }, (_, i) => `.c${i}{mask:url(#m${i})}`).join('')}</style>${Array.from({ length: 7 }, (_, i) => `<mask id="m${i}">${tenth(i, n => `<rect width="100" height="100" fill="#fff"${n ? ` class="c${n - 1}"` : ''}/>`)}</mask>`).join('')}<rect width="100" height="100" class="c6"/>`;
+    const patterns = `${Array.from({ length: 9 }, (_, i) => `<pattern id="p${i}" width="10" height="10" patternUnits="userSpaceOnUse">${tenth(i, n => `<g fill="${n ? `url(#p${n - 1})` : 'red'}"><rect width="10" height="10"/></g>`)}</pattern>`).join('')}<rect width="100" height="100" fill="url(#p8)"/>`;
+    const markers = `<marker id="a">${'<circle r="1"/>'.repeat(300)}</marker><g marker-mid="url(#a)"><path d="M0 0${' L1 1'.repeat(3000)}"/></g>`;
+    for (const [name, inside] of [['masks.svg', masks], ['patterns.svg', patterns], ['markers.svg', markers]]) {
+      await t.give(name, svg(inside));
+      await t.at('unread');
+      await expect(t.leaf, name).toContainText('too many parts');
+    }
+    await t.give('many-things.svg', svg('<style>@keyframes in { to { opacity: 1 } } rect { opacity: 0; animation: in 9s forwards } text { font: 20px "Nope Sans" }</style><rect width="100" height="100" fill="#f00"/><image href="data:image/svg+xml;base64,PHN2Zy8+" width="9" height="9"/><text y="20">a</text>'));
+    await t.at('ready');
+    for (const words of ['Movement: the picture stands still', 'A drawing inside the drawing', 'The font Nope Sans']) await expect(t.leaf).toContainText(words);
+    await expect(t.leaf).not.toContainText('from other addresses');
+    await t.page.getByRole('radio', { name: 'WebP' }).click();
+    await expect(t.leaf).toContainText('A little detail');
+    await t.width.fill('90000');
+    await expect(t.leaf).toContainText('hikite draws at most');
+    await t.turn('PNG');
+    near((await t.look((await t.save()).bytes, 'image/png', [[.5, .8]])).dots[0], [255, 0, 0, 255]);
+    await t.give('list.svg', svg('<text y="20" font-family="monospace, Nope">a</text><g font-family="Nope Two"/><rect width="9" height="9"/>'));
+    await t.at('ready');
+    await t.give('long.svg', svg('<rect width="30000" height="300"/>', 'width="30000" height="300"'));
+    await t.at('ready');
+    await t.page.getByRole('radio', { name: 'PDF' }).click();
+    await expect(t.leaf).toContainText('14,400 by 144 points');
     await t.close();
   });
 

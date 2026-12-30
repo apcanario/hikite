@@ -65,5 +65,39 @@ test('a style keeps only what is in the file', () => {
     expect(css, out).not.toMatch(/http|\/\/a|svg\+xml/);
     expect(outside, out).toBeGreaterThan(0);
   }
-  expect(families('@font-face{font-family:"Own";src:url(data:font/woff;base64,AA==)} text{font-family:\'Some Font\', serif}')).toEqual({ asked: ['Some Font'], brought: ['Own'] });
+  expect(families('@font-face{font-family:"Own";src:url(data:font/woff;base64,AA==)} text{font-family:\'Some Font\', serif}')).toEqual({ asked: [['Some Font']], brought: ['Own'] });
+});
+
+/** The work of `run` takes no more than a second: a file of a few kilobytes must not hold the page. */
+const quick = (run: () => unknown) => { const from = performance.now(); try { run(); } catch (e) { if (!(e instanceof Refused)) throw e; } expect(performance.now() - from).toBeLessThan(1000); };
+
+test('a tiny file made to be slow is read in one pass', () => {
+  for (const css of ['url(' + ' '.repeat(20_000), 'url('.repeat(100_000), '@font-face{'.repeat(50_000), 'url(#' + ' '.repeat(100_000) + 'x']) { quick(() => scrubCss(css)); quick(() => families(css)); }
+  quick(() => prolog('<!DOCTYPE svg [' + '<!--'.repeat(100_000)));
+  quick(() => prolog('<!DOCTYPE svg [' + '<!ENTITY a SYSTEM '.repeat(30_000) + '>]><svg/>'));
+  quick(() => length('1' + ' '.repeat(100_000) + '!'));
+  quick(() => length('1'.repeat(100_000) + '!'));
+  expect(why(() => prolog('<!DOCTYPE svg [<!--<!--'))).toBe('broken');
+});
+
+test('a backslash in a style does not take the style with it, and an escaped address outside still goes', () => {
+  const chinese = 'text { font-family: "\\5FAE\\8F6F" } rect { fill: url(#g) }';
+  expect(scrubCss(chinese)).toEqual({ css: chinese, outside: 0 });
+  for (const out of ['a{fill:u\\72l(http://a)}', 'a{fill:\\75 rl(http://a)}', '@\\69mport "http://a";', 'a{fill:url(\\68ttp://a)}', 'a{font-family:"url(#"} b{fill:url(http://a)}', 'a{fill:url("#x\n) } b{fill:url(http://a)}']) {
+    const { css, outside } = scrubCss(out);
+    expect(css, out).not.toMatch(/http|ttp:/);
+    expect(outside, out).toBeGreaterThan(0);
+  }
+});
+
+test('a UTF-8 file with the label of UTF-16 is read', () => expect(decode(sample('<?xml version="1.0" encoding="utf-16"?><svg/>'))).toContain('<svg/>'));
+
+test('a share of the window and no viewBox is 300 by 150, as a browser takes it', () => {
+  expect(sizeOf('100%', '100%', null)).toMatchObject({ width: 300, height: 150, from: 'share' });
+  expect(sizeOf('100%', '40', null)).toMatchObject({ width: 300, height: 40, from: 'share' });
+});
+
+test('the families: each list on its own, also from the short form `font`', () => {
+  expect(families('text{font: bold 30px/1.2 "Nope Sans", Arial, serif}').asked).toEqual([['Nope Sans', 'Arial']]);
+  expect(families('text{font-family: Arial, Nope; font-size: 3px}').asked).toEqual([['Arial', 'Nope']]);
 });

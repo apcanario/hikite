@@ -55,7 +55,7 @@ export async function measure(root: SVGSVGElement): Promise<Size> {
 export async function sized(drawing: Drawing): Promise<Size> { return drawing.size ?? measure(drawing.root); }
 
 /** What of the text this device cannot show as the file asks: families that are not here, and letters that no font here has. */
-export function lacking(fonts: string[], letters: string[]): { fonts: string[]; letters: string[] } {
+export function lacking(fonts: string[][], letters: string[]): { fonts: string[]; letters: string[] } {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
   const pen = canvas.getContext('2d', { willReadFrequently: true })!, sample = 'mmmmmmmmmmlli10OQ&@';
@@ -64,5 +64,6 @@ export function lacking(fonts: string[], letters: string[]): { fonts: string[]; 
   const here = (name: string) => ['monospace', 'serif'].some(other => wide(`72px "${name.replaceAll('"', '')}", ${other}`) !== wide(`72px ${other}`));
   const shape = (c: string) => { pen.clearRect(0, 0, 64, 64); pen.font = '40px sans-serif'; pen.textBaseline = 'middle'; pen.fillText(c, 8, 32); return canvas.toDataURL(); };
   const none = shape(String.fromCodePoint(0x10fffd));
-  return { fonts: fonts.filter(name => !here(name)), letters: letters.filter(c => shape(c) === none) };
+  // a list is missing when none of its names is here: the first one is named
+  return { fonts: [...new Set(fonts.filter(list => !list.some(here)).map(list => list[0]!))], letters: letters.filter(c => shape(c) === none) };
 }
