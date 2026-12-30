@@ -9,6 +9,7 @@ import { arrived, failed, went } from '../../lib/upload.js';
 import { remember } from '../../kit/last.ts';
 import { bar, toolsOf } from '../../kit/bar.ts';
 import { keep, offline } from '../../kit/offline.ts';
+import { pair } from '../../kit/pair.ts';
 import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
 import { named, type Facts, type Goal, type Kind } from './file.ts';
@@ -29,7 +30,9 @@ const CURVE = getComputedStyle(document.documentElement).getPropertyValue('--a-e
 
 /** The picture of the stage. It stands in the page only while there is one. */
 const photo = Object.assign(new Image(), { id: 'photo', alt: '' });
-let item: Item | null = null, facts: Facts | null = null, own = '', clear = false, to: Goal = 'image/jpeg', picked: Goal | null = null, look: Blob | undefined, turn = 0;
+/** On the page of one pair: its format goes in, and the other one is chosen. */
+const ready = pair(), IN = ready ? [ready.fromType as Kind] : KINDS;
+let item: Item | null = null, facts: Facts | null = null, own = '', clear = false, to: Goal = 'image/jpeg', picked: Goal | null = ready?.toType as Goal ?? null, look: Blob | undefined, turn = 0;
 let given = ''; // the name of the file that a home gave: the home has written it to the last list
 
 // ---- the movement: only edges move
@@ -198,7 +201,7 @@ picker.addEventListener('change', () => { const [one] = picker.files ?? []; pick
 addEventListener('drop', e => { if (isSame(e.dataTransfer?.files[0])) void take(item!); }, true);
 addEventListener('paste', e => { if (isSame(e.clipboardData?.files[0])) void take(item!); }, true);
 // a press on the picture: the input of the library lies there, and takes a drop alone (app.css)
-at('area').addEventListener('click', e => { e.preventDefault(); if (!(e.target as Element).closest('.panel') && content.dataset.now !== 'working') pick(KINDS); });
+at('area').addEventListener('click', e => { if ((e.target as Element).closest('a')) return; e.preventDefault(); if (!(e.target as Element).closest('.panel') && content.dataset.now !== 'working') pick(KINDS); });
 
 // ---- the work
 let frame = 0;
@@ -242,6 +245,7 @@ function start(): void {
 
 // ---- what one presses
 mount(document);
+if (ready) main.textContent = `Choose a ${ready.from}`;
 tool.addEventListener('partchange', e => {
   const { what, items, value } = (e as CustomEvent).detail;
   if (e.target === become) choose(picked = value);
@@ -251,7 +255,8 @@ tool.addEventListener('click', e => {
   const button = (e.target as Element).closest('button');
   if (!button) return;
   if (KINDS.includes(button.value as Kind) && button.closest('.formats')) pick([button.value as Kind]);
-  else if (button === more || button.value === 'choose') pick(KINDS);
+  else if (button === more) pick(KINDS);
+  else if (button.value === 'choose') pick(content.dataset.now === 'start' ? IN : KINDS);
   else if (button.value === 'convert') start();
   else if (button.value === 'stop') back('Stopped. The original is not changed.');
 });

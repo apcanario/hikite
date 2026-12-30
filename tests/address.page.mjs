@@ -5,6 +5,8 @@ import { join } from 'node:path';
 
 const pagesIn = dir => readdirSync(dir, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html')).sort();
 const NOINDEX = '<meta name="robots" content="noindex">';
+/** The page of one pair (item 21): a folder in the folder of its tool, with the code and the offline shell of the tool. */
+const PAIR = /-to-[^/]+\/index\.html$/;
 const APPS = ['esc', 'fnt', 'groovebox', 'rdr', 'rstr', 'vdo'];
 
 export default ({ test, expect, serve, planted }) => test.describe('the address /hikite/', () => {
@@ -31,7 +33,7 @@ export default ({ test, expect, serve, planted }) => test.describe('the address 
   const onlyHere = asked => { for (const [method, url, sent] of asked) { expect(url).toMatch(new RegExp(`^(blob:${site.origin}/|data:|${home})`)); expect([method, sent], url).toEqual(['GET', 0]); } };
 
   test('all pages open, all that they ask for is in the folder, and after the first visit they open with no network', async ({ browser }) => {
-    const t = await person(browser), pages = pagesIn('dist'), words = {}, tools = pages.filter(p => p.includes('/'));
+    const t = await person(browser), pages = pagesIn('dist').filter(p => !PAIR.test(p)), words = {}, tools = pages.filter(p => p.includes('/'));
     expect(tools.length, 'a tool is in the site').toBeGreaterThan(0);
     const at = async p => { await t.page.goto(home + p.replace(/(^|\/)index\.html$/, '$1'), { waitUntil: 'networkidle' }); return t.page.locator('body').innerText(); };
     for (const p of pages) { words[p] = await at(p); expect(words[p].trim().length, p).toBeGreaterThan(20); }
@@ -86,6 +88,41 @@ export default ({ test, expect, serve, planted }) => test.describe('the address 
     await t.page.reload();
     await t.page.locator('#pick').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: photo });
     await convert();
+    expect(t.bad).toEqual([]);
+    await t.context.close();
+  });
+
+  test('from the home to the page of a pair, to the tool and back; the tool is ready for the pair, and it opens with no network', async ({ browser }) => {
+    const t = await person(browser), { page } = t, ask = page.getByRole('combobox', { name: 'What do you need?' });
+    await page.goto(home, { waitUntil: 'networkidle' });
+    await ask.fill('heic to jpg');
+    await page.getByRole('option').first().click();
+    await page.waitForURL(`${home}pictures/heic-to-jpg/`);
+    await expect(page.getByRole('heading', { name: 'HEIC to JPG' }).last()).toBeVisible();
+    await expect(page.locator('#have .formats button')).toHaveText([/^HEIC ?to JPEG$/]);
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Choose a HEIC' }).click()]);
+    expect(await chooser.element().getAttribute('accept')).toBe('image/heic,image/heif,.heic,.heif');
+    await chooser.setFiles('converter/pictures/samples/strong.heic');
+    await expect(page.locator('main')).toHaveAttribute('data-now', 'ready', { timeout: 25_000 });
+    await expect(page.getByRole('radio', { name: 'JPEG' })).toBeChecked();
+    await page.goto(`${home}pictures/heic-to-jpg/`, { waitUntil: 'networkidle' });
+    await page.getByRole('link', { name: 'All of pictures' }).click();
+    await expect(page).toHaveURL(`${home}pictures/`);
+    await expect(page.locator('#have .formats button')).toHaveCount(6);
+    await page.goBack();
+    await page.getByRole('link', { name: 'Back to converter' }).click();
+    await expect(page).toHaveURL(`${home}converter.html`);
+    // a tool of pages: the other format is chosen there too
+    await page.goto(`${home}pdf-to-pictures/pdf-to-png/`, { waitUntil: 'networkidle' });
+    await page.locator('#pick').setInputFiles('converter/pdf-to-pictures/samples/pages.pdf');
+    await expect(page.getByRole('radio', { name: 'PNG' })).toBeChecked();
+    onlyHere(t.asked);
+    expect(t.bad).toEqual([]);
+    await page.goto(`${home}pictures/heic-to-jpg/`, { waitUntil: 'networkidle' });
+    await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(`${home}pictures/sw.js`);
+    await t.offline();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Choose a HEIC' })).toBeVisible();
     expect(t.bad).toEqual([]);
     await t.context.close();
   });

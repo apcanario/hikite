@@ -12,7 +12,9 @@ import { buildTools } from '../tools/site.mjs';
 // when the page has no such thing, take it out when it has. verify-report.json says which rule was red, and where.
 // `rhythm`: the pack opens each home on a fresh device, where the pop-up lies over the page. With the body as one box the rule reads the words of the pop-up
 // as words that touch those under it. So the page and what lies over it are boxes of their own, and all words of each are measured.
-verifySite({ base: 'dist', rhythm: ['body:not(.house)', '.house > header', '.house > main', '#hello', '#menu'], allowEmpty: ['images', 'diagram', 'shots', 'cover', 'measure'] });
+// The pages of the pairs (item 21) are their tool with other words. The pack reads one of them; tests/pairs.test.mjs reads what all of them say.
+const PACK = existsSync('dist') ? readdirSync('dist', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html') && (!/-to-[^/]+\/index\.html$/.test(f) || f === 'pictures/heic-to-jpg/index.html')).map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1')).sort() : undefined;
+verifySite({ base: 'dist', pages: PACK, rhythm: ['body:not(.house)', '.house > header', '.house > main', '#hello', '#menu'], allowEmpty: ['images', 'diagram', 'shots', 'cover', 'measure'] });
 // Behind an open pop-up some rules, contrast first, read nothing of the page. So the four homes go through the whole pack once more, as a person sees them after the first time.
 for (const path of ['/', '/converter.html', '/editor.html', '/create.html']) for (const theme of ['light', 'dark']) test(`the rule pack with the pop-up closed before: ${path} ${theme}`, async ({ browser }) => {
   const site = await serve('dist');
@@ -150,7 +152,7 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
     await go(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/${part}\\.html$`));
     const ask = page.getByRole('combobox', { name: 'What do you need?' });
     await go(); await ask.fill('typeface'); await page.getByRole('option').first().click(); await expect(page).toHaveURL(/\/fnt\/$/);
-    await go(); await ask.fill('heic to jpeg'); await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG'); await ask.press('Enter'); await expect(page).toHaveURL(/\/pictures\/$/);
+    await go(); await ask.fill('heic to jpeg'); await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG'); await ask.press('Enter'); await expect(page).toHaveURL(/\/pictures\/heic-to-jpg\/$/);
   }
   expect(errors).toEqual([]);
   await context.close();
@@ -166,7 +168,7 @@ test('hikiteOS: the three doors, the six apps of create at their addresses, and 
   await expect(create.locator('a[href^="../"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
   expect((await create.locator('a[href^="../"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
-  await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/');
+  await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/heic-to-jpg/');
   for (const name of ['Word to PDF later', 'Text later']) await expect(page.getByRole('link', { name, exact: true, disabled: true })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'PDF', exact: true }), 'on since the first editor').toHaveAttribute('href', /.+/);
   await expect(page.getByRole('button', { name: 'Open a file', exact: true }), 'on since the first converter').toBeEnabled();
@@ -205,7 +207,7 @@ test('a tool.json alone turns a tool on: its formats, its pair in hikiteOS, the 
   const context = await known(await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })), page = await context.newPage();
   try {
     await page.goto(site.origin);
-    await expect(page.getByRole('link', { name: 'HEIC to JPEG' })).toHaveAttribute('href', 'planted/');
+    await expect(page.getByRole('link', { name: 'HEIC to JPEG' })).toHaveAttribute('href', 'planted/heic-to-jpg/');
     await expect(page.getByRole('link', { name: 'Photos' })).toHaveAttribute('href', 'planted/');
     await expect(page.getByRole('link', { name: 'Word to PDF later', disabled: true })).toHaveCount(1);
     const open = page.getByRole('button', { name: 'Open a file' });
@@ -243,11 +245,11 @@ test('a tool.json alone turns a tool on: its formats, its pair in hikiteOS, the 
     expect(page.url(), 'a person who only leaves the field stays on the page').toBe(`${site.origin}/converter.html`);
     await ask.fill('png to jpeg');
     await ask.press('Enter');
-    await page.waitForURL(`${site.origin}/planted/`);
+    await page.waitForURL(`${site.origin}/planted/png-to-jpg/`);
     await page.goto(`${site.origin}/converter.html`);
     await ask.fill('iphone jpeg');
     await page.getByRole('option').first().click();
-    await page.waitForURL(`${site.origin}/planted/`);
+    await page.waitForURL(`${site.origin}/planted/heic-to-jpg/`);
   } finally { await context.close(); site.end(); }
 });
 

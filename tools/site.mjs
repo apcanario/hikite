@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { plugin as bar } from '../kit/bar.mjs';
 import { find } from '../kit/tools.mjs';
+import { pairs } from '../kit/shown.ts';
+import { pairPage } from './pairs.mjs';
 import { plugin as noindex } from './noindex.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
@@ -45,6 +47,12 @@ export async function buildTools(root, out) {
       root: join(root, part, id), configFile: false, base: './', logLevel: 'warn', plugins: [bar, noindex],
       build: { outDir: join(out, id), emptyOutDir: true, modulePreload: { polyfill: false } },
     });
+    // the pages of its pairs, before the shell: with no network they open too
+    const html = readFileSync(join(out, id, 'index.html'), 'utf8');
+    for (const pair of pairs(tools).filter(p => p.tool.id === id)) {
+      mkdirSync(join(out, pair.path), { recursive: true });
+      writeFileSync(join(out, pair.path, 'index.html'), pairPage(html, pair));
+    }
     shell(join(out, id), enginesOf(join(out, id), join(root, part, id), join(root, 'kit'), load), ['../tools.json']);
   }
   listOf(out, tools);

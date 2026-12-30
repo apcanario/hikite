@@ -10,6 +10,7 @@ import { pagesNow, ticked } from '../lib/page-strip.js';
 import { bar as topBar, toolsOf } from './bar.ts';
 import { remember } from './last.ts';
 import { keep, offline } from './offline.ts';
+import { pair } from './pair.ts';
 import { count } from './pages-words.ts';
 import { passed } from './pass.ts';
 import type { Size } from './pdf-read.ts';
@@ -70,15 +71,18 @@ export function pagesPage<S extends Source>(own: Tool<S>): void {
   const at = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const content = at('content'), have = at('have'), live = at('live');
   content.insertAdjacentHTML('beforeend', PAGE);
+  // on the page of one pair: its format goes in, and the other one is chosen, when it is a choice of this tool
+  const ready = pair(), has = (goal: string) => own.goals.some(g => g.value === goal);
   at('area').append(have);
   const tool = at('tool'), stage = at('stage'), sheets = at('sheets'), strip = at('strip'), list = strip.querySelector<HTMLElement>('[data-el="list"]')!, leaf = at('leaf'), nope = at('nope'), way = at('way'), become = at('become'), note = at('note'), more = at<HTMLButtonElement>('more'), stop = at<HTMLButtonElement>('stop'), main = at<HTMLButtonElement>('main'), picker = at<HTMLInputElement>('pick');
   const said = way.querySelector<HTMLElement>('[data-el="said"]')!, bar = way.querySelector('progress')!, still = matchMedia('(prefers-reduced-motion: reduce)');
   const curve = getComputedStyle(document.documentElement).getPropertyValue('--a-ease').trim() || 'ease';
-  more.textContent = own.words.more; picker.multiple = own.many; picker.accept = own.accept; picker.ariaLabel = own.words.choose;
-  become.replaceChildren(...own.goals.map((g, i) => { const b = make('button', g.name); b.type = 'button'; b.value = g.value; b.dataset.el = 'item'; b.setAttribute('aria-checked', String(!i)); return b; }));
+  more.textContent = own.words.more; picker.multiple = own.many; picker.accept = ready && own.accept.split(',').includes(ready.fromType) ? [ready.fromType, ...own.accept.split(',').filter(a => a.startsWith('.'))].join() : own.accept; picker.ariaLabel = own.words.choose;
+  const first = ready && has(ready.toType) ? ready.toType : own.goals[0]!.value;
+  become.replaceChildren(...own.goals.map((g, i) => { const b = make('button', g.name); b.type = 'button'; b.value = g.value; b.dataset.el = 'item'; b.setAttribute('aria-checked', String(g.value === first)); return b; }));
   become.style.setProperty('--cols', String(own.goals.length === 3 ? 3 : 2));
 
-  let sources: S[] = [], goal = own.goals[0]!.value, given = '', keys = 0, off = new AbortController(), reading = false, missed = '';
+  let sources: S[] = [], goal = first, given = '', keys = 0, off = new AbortController(), reading = false, missed = '';
   const places = new Map<string, { source: S; at: number }>();
   const result = own.result(tool, { id: own.id, another: f => f ? void bring([f]) : pick() });
   const now = () => content.dataset.now as Now;
