@@ -1,0 +1,9 @@
+{
+  "id": "pictures-to-pdf",
+  "name": "pictures to PDF",
+  "does": "Photos and scans, as the pages of one PDF",
+  "words": ["picture", "photo", "image", "scan", "jpeg", "jpg", "png", "webp", "pdf", "pages", "a4", "document", "convert"],
+  "takes": ["image/jpeg", "image/png", "image/webp"],
+  "gives": ["application/pdf"],
+  "load": ["pdf-lib", "pdfjs"]
+}

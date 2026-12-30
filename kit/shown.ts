@@ -25,11 +25,11 @@ function doorOf(tool: Tool): string {
   return planned ?? ({ PDF: 'pdf', XLSX: 'sheets', CSV: 'sheets', PPTX: 'slides' } as Record<string, string>)[first] ?? 'text';
 }
 
-/** The lines of one part in the planned order. A tool that has no line stands before the first one that is off. */
+/** The lines of one part in the planned order. A line goes on by the tool with its id, wherever that one stands: joining a PDF is a converter, and one looks for it in the editor too. A tool that has no line stands before the first one that is off. */
 export function shown(part: string, tools: Tool[]): Shown[] {
   const own = tools.filter(t => t.part === part), used = new Set<Tool>();
   const lines = LINES[part].map((line: Line): Shown => {
-    const same = own.find(t => t.id === line.id), tool = same ?? (line.from && line.to ? own.find(t => line.to!.some(to => does(t, line.from!, to))) : undefined);
+    const same = own.find(t => t.id === line.id) ?? tools.find(t => t.id === line.id), tool = same ?? (line.from && line.to ? own.find(t => line.to!.some(to => does(t, line.from!, to))) : undefined);
     if (same) used.add(same);
     return { id: line.id, name: same?.name ?? line.name, does: line.does ?? tool?.does ?? '', icon: line.icon, door: line.door, address: tool?.address };
   });
