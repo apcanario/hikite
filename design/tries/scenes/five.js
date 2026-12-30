@@ -79,13 +79,13 @@ function wave(g, f) {
   const flow = v => { const z = v * 3, i = Math.min(2, Math.floor(z)), k = z - i; return path(WAVE[0].map((_, j) => go([0, 1].map(c => cat(...[Math.max(0, i - 1), i, i + 1, Math.min(3, i + 2)].map(w => far0(WAVE[w][j])[c]), k)))), 13 * u); };
   const face = flow(0), back = flow(1), mx = X + S * (tall ? .74 : 1.25), sea = Y + S * .03, mw = S * .23, mh = S * .165, far = Math.hypot(Math.max(mx, f.w - mx), sea) + 9;
   // the sky: rings go out from a small sun behind the mountain
-  const sunY = sea - mh * 1.02, sun = S * .085; line(g, C.mass, lw, () => rings(g, t * .06, mx, sunY, sun, far, Math.round(far / (13 * u) * f.dense), 1.12 + .1 * Math.sin(t * .05)));
+  const sunY = sea - mh * 1.02, sun = S * .085; g.save(); g.beginPath(); g.rect(0, 0, f.w, sea); g.clip(); line(g, C.mass, lw, () => rings(g, t * .06, mx, sunY, sun, far, Math.round(far / (13 * u) * f.dense), 1.12 + .1 * Math.sin(t * .05))); g.restore();
   disc(g, C, t * .045, mx, sunY, sun, Math.round(3 * f.dense), lw);
   // the mountain, small and far, filled with lines that fall from its top; and the far sea
   const slope = k => { g.moveTo(mx + mw * .07 * k, sea - mh); g.quadraticCurveTo(mx + mw * .3 * k, sea - mh * .55, mx + mw * k, sea); };
   fill(g, C.paper, () => { g.moveTo(mx - mw, sea); g.quadraticCurveTo(mx - mw * .3, sea - mh * .55, mx - mw * .07, sea - mh); g.lineTo(mx + mw * .07, sea - mh); g.quadraticCurveTo(mx + mw * .3, sea - mh * .55, mx + mw, sea); g.closePath(); });
   const M = Math.round(8 * f.dense); line(g, C.line, lw, () => { for (let i = 0; i <= M; i++) slope(2 * i / M - 1); g.moveTo(mx - mw * .07, sea - mh); g.lineTo(mx + mw * .07, sea - mh); });
-  fill(g, C.paper, () => g.rect(0, sea, f.w, f.h - sea)); line(g, C.line, lw, () => { for (let y = 0; y < S * .3; y += 6 * u / f.dense) { g.moveTo(0, sea + y); g.lineTo(f.w, sea + y); } });
+  line(g, C.line, lw, () => { for (let y = 0; y < S * .3; y += 6 * u / f.dense) { g.moveTo(0, sea + y); g.lineTo(f.w, sea + y); } });
   // the body
   fill(g, C.plane, () => { trace(g, back); for (let i = face.length - 1; i >= 0; i--) g.lineTo(face[i].x, face[i].y); g.lineTo(f.w + 40, f.h + 40); g.lineTo(-40, f.h + 40); g.closePath(); });
   const n = Math.round(28 * f.dense);

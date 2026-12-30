@@ -34,6 +34,7 @@ const S = { mood: 'calm', mode: 'listen', playing: false, need: null, done: fals
 const asked = new URLSearchParams(location.search).get('theme'); // ?theme=light or dark, to look at one of the two
 if (asked) root.dataset.theme = asked;
 const tint = new URLSearchParams(location.search).get('colour'); if (PALETTES[tint]) S.colour = tint; // ?colour=reef, for the pictures
+const seen = new URLSearchParams(location.search).get('scene'); if (SCENES[seen]) S.scene = seen; // ?scene=wave, the same
 
 // ---- the parts that are many ----
 const cells = (box, list, name) => { for (const [v, html, cls = ''] of list) box.append(el('button', `key cell ${cls}`, html, { role: 'radio', 'data-pick': name, value: v })); };

@@ -30,7 +30,9 @@ class Points {
 // ---- lines ----
 // Each piece of a line goes along its longer way pixel by pixel; how much of a pixel is covered comes from its distance to the line. All numbers of the inner loops are whole: 65536 is one pixel
 const LONG = 9; let parts = new Int32Array(LONG * 4096), used = 0; // the pieces of all lines: first and last step, middle at the first step, change with each step, half the width, lean (256 is level), level or upright, top and foot
-const soft = new Int32Array(257); let softOf = 0, softOn = 0; // the tone of a line (softOf) at its soft edge on the bare ground (softOn), worked out before
+// the tone of a line at its soft edge on a flat ground, worked out before: one table of 257 for each pair of tones
+const softs = new Map();
+function softOf(col, ground) { const key = (col & 0xffffff) * 16777216 + (ground & 0xffffff); let t = softs.get(key); if (t) return t; if (softs.size > 60) softs.clear(); t = new Int32Array(257); for (let a = 0; a <= 256; a++) t[a] = blend(ground, a, col & 0xff00ff, col & 0xff00); softs.set(key, t); return t; }
 // from points to pieces. hole: a disc outside of which nothing is drawn. sharp: 0 leaves corners as they are, 1 brings them to a point, 2 makes them round. corner(x, y, ...) is told where
 function pieces({ v }, from, to, w, W, H, hole, sharp, corner) {
   const wide = w / 2 + .5, lap = w * .36 + .5; let x = 0, y = 0, way = 0;
@@ -57,9 +59,10 @@ function pieces({ v }, from, to, w, W, H, hole, sharp, corner) {
     const u = used; parts[u] = i0; parts[u + 1] = end; parts[u + 2] = Math.round((b0 + m * (i0 + .5 - a0) - .5) * 65536); parts[u + 3] = Math.round(m * 65536); parts[u + 4] = out * 65536; parts[u + 5] = c; parts[u + 6] = flat ? 1 : 0; parts[u + 7] = flat ? Math.floor(lo) - 1 : i0; parts[u + 8] = flat ? Math.ceil(hi) + 1 : end; used += LONG;
   }
 }
+// ground: the tone on which these lines mostly lie
 // the pieces from..to, as far as they lie in the rows y0 to y1 and the columns x0 to x1. px holds the band that begins at row Y
 function strokes(px, W, Y, from, to, col, ground, x0, x1, y0, y1) {
-  const rb = col & 0xff00ff, gg = col & 0xff00, all = parts; if (softOf !== col || softOn !== ground) { softOf = col; softOn = ground; for (let a = 0; a <= 256; a++) soft[a] = blend(ground, a, rb, gg); }
+  const rb = col & 0xff00ff, gg = col & 0xff00, all = parts, soft = softOf(col, ground);
   for (let u = from; u < to; u += LONG) {
     if (all[u + 8] <= y0 || all[u + 7] >= y1) continue;
     const first = all[u], step = all[u + 3], o = all[u + 4], c = all[u + 5], flat = all[u + 6] === 1, b0 = flat ? y0 : x0, b1 = (flat ? y1 : x1) - 1, da = flat ? 1 : W, db = flat ? W : 1; let i0 = first, end = all[u + 1], mid = all[u + 2];
@@ -77,9 +80,9 @@ function strokes(px, W, Y, from, to, col, ground, x0, x1, y0, y1) {
         while (a < 256) { const d = px[till]; px[till] = d === ground ? soft[a] : blend(d, a, rb, gg); till = till - db | 0; a = a + c | 0; }
         while (at <= till) { px[at] = col; at = at + db | 0; }
       }
-    } else for (let i = i0; i < end; i++, mid = mid + step | 0, row = row + da | 0) { // at the rim, or thinner than a pixel
+    } else for (let i = i0, most = Math.min(256, o / 128 - 65536 / c | 0); i < end; i++, mid = mid + step | 0, row = row + da | 0) { // at the rim, or thinner than a pixel: then no pixel is covered whole (most)
       const lo = mid - o | 0, hi = mid + o | 0; let q = lo + 65535 >> 16, z = hi >> 16; if (q < b0) q = b0; if (z > b1) z = b1;
-      for (let at = row + q * db; q <= z; q++, at += db) { const a = Math.min(256, Math.imul(Math.min((q << 16) - lo, hi - (q << 16)) >> 8, c) >> 8); px[at] = a === 256 ? col : blend(px[at], a, rb, gg); }
+      for (let at = row + q * db; q <= z; q++, at += db) { const a = Math.min(most, Math.imul(Math.min((q << 16) - lo, hi - (q << 16)) >> 8, c) >> 8); px[at] = a === 256 ? col : blend(px[at], a, rb, gg); }
     }
   }
 }
@@ -128,13 +131,13 @@ function pageOf(W, H) { if (page.W === W && page.H === H) return page; const n =
 // f.part: { x, y, w, h }, the part of the frame that is seen; without it all of it is drawn. The pixels go on the canvas as they are: a clip of the canvas does not hold them, f.part does
 export function sheet(g, f) {
   const M = g.getTransform(), k = M.a, p = f.part ?? { x: 0, y: 0, w: f.w, h: f.h }, L = Math.max(0, Math.floor(p.x * k)), O = Math.max(0, Math.floor(p.y * k)), W = Math.max(1, Math.min(Math.round(f.w * k), Math.ceil((p.x + p.w) * k)) - L), H = Math.max(1, Math.min(Math.round(f.h * k), Math.ceil((p.y + p.h) * k)) - O);
-  const kinds = new Map(), ground = toneOf(g, f.big), marks = [], was = []; ma = md = k; mb = mc = 0; me = -L; mf = -O; used = tips.n = pen.n = pen.from = 0;
-  let box = { x0: 0, y0: 0, x1: W, y1: H }, hole = null, round = null, rect = null, free = 0, still = null, keep = null; // still: what is laid down in place of the bare ground. keep: its marks end here, and it is kept
+  const kinds = new Map(), ground = toneOf(g, f.big), marks = [], was = [], discs = []; ma = md = k; mb = mc = 0; me = -L; mf = -O; used = tips.n = pen.n = pen.from = 0;
+  let box = { x0: 0, y0: 0, x1: W, y1: H }, hole = null, round = null, rect = null, free = 0, base = ground, last = ground, still = null, keep = null; // base: what lies under all marks. last: the tone of the last flat shape. still: what is laid down in place of the bare ground. keep: its marks end here, and it is kept
   // a mark: its first and last row, and draw(px, Y, y0, y1), which draws the rows y0 to y1 into the band that begins at Y
   const mark = (top, foot, draw) => { top = Math.max(0, Math.floor(top)); foot = Math.min(H, Math.ceil(foot)); if (top < foot) marks.push({ top, foot, draw }); };
   const lines = (pts, from, to, width, tone, sharp) => {
-    const w = width * k, col = toneOf(g, tone), a = used, b = box, h = hole, corners = []; pieces(pts, from, to, w, W, H, hole, sharp, (...c) => corners.push(c)); const e = used; let top = 1e9, foot = -1; for (let u = a; u < e; u += LONG) { if (parts[u + 7] < top) top = parts[u + 7]; if (parts[u + 8] > foot) foot = parts[u + 8]; }
-    if (a < e) mark(Math.max(top, b.y0), Math.min(foot, b.y1), (px, Y, y0, y1) => strokes(px, W, Y, a, e, col, ground, b.x0, b.x1, Math.max(y0, b.y0), Math.min(y1, b.y1)));
+    const w = width * k, col = toneOf(g, tone), a = used, b = box, h = hole, on = last, corners = []; pieces(pts, from, to, w, W, H, hole, sharp, (...c) => corners.push(c)); const e = used; let top = 1e9, foot = -1; for (let u = a; u < e; u += LONG) { if (parts[u + 7] < top) top = parts[u + 7]; if (parts[u + 8] > foot) foot = parts[u + 8]; }
+    if (a < e) mark(Math.max(top, b.y0), Math.min(foot, b.y1), (px, Y, y0, y1) => strokes(px, W, Y, a, e, col, on, b.x0, b.x1, Math.max(y0, b.y0), Math.min(y1, b.y1)));
     for (const c of corners) {
       if (c.length === 2) { S.disc((c[0] + L) / k, (c[1] + O) / k, width / 2, tone); continue; }
       const from = tips.n; tips.room(10); tips.v.set([NaN, 0, ...c], from); const n = tips.n += 10; mark(Math.max(b.y0, Math.min(c[1], c[3], c[5], c[7])), Math.min(b.y1, Math.max(c[1], c[3], c[5], c[7])), (px, Y, y0, y1) => shape(px, W, high, Y, tips, from, n, col, b.x0, b.x1, y0, y1, h));
@@ -152,6 +155,11 @@ export function sheet(g, f) {
         const c = q < X ? X - q : q > far ? q - far : 0, a = R + .5 - Math.sqrt(c * c + d * d); if (a >= 1) px[row + i] = col; else if (a > 0) px[row + i] = blend(px[row + i], a * 256 | 0, rb, gg);
       }
     } });
+  };
+  // the shape of the points from..n of the path
+  const flat = (from, n, col, b, h) => {
+    if (n - from < 6) return; const v = pen.v; let top = 1e9, foot = -1e9; for (let i = from + 1; i < n; i += 2) { const y = v[i]; if (v[i - 1] !== v[i - 1]) continue; if (y < top) top = y; if (y > foot) foot = y; }
+    mark(Math.max(b.y0, top), Math.min(b.y1, foot), (px, Y, y0, y1) => shape(px, W, high, Y, pen, from, n, col, b.x0, b.x1, y0, y1, h));
   };
   const S = {
     // ---- lists ----
@@ -172,14 +180,15 @@ export function sheet(g, f) {
     turn(a, x, y) { const c = Math.cos(a) * k, s = Math.sin(a) * k; ma = c; mb = s; mc = -s; md = c; me = x * k - L; mf = y * k - O; },
     // ---- the words of a canvas ----
     fillStyle: f.big, strokeStyle: f.big, lineWidth: 1, lineJoin: 'miter',
-    beginPath() { pen.from = pen.n; round = rect = null; },
+    beginPath() { pen.from = pen.n; round = rect = null; discs.length = 0; },
     moveTo(x, y) { round = rect = null; pen.moveTo(x, y); }, lineTo(x, y) { round = null; pen.lineTo(x, y); }, closePath() { pen.closePath(); },
     quadraticCurveTo(a, b, x, y) { const x0 = (pen.v[pen.n - 2] - me) / k, y0 = (pen.v[pen.n - 1] - mf) / k; for (let i = 1; i <= 12; i++) { const q = i / 12, o = 1 - q; pen.lineTo(o * o * x0 + 2 * o * q * a + q * q * x, o * o * y0 + 2 * o * q * b + q * q * y); } },
-    arc(x, y, r, a, b) { round = pen.n > pen.from || b - a < 6.28 ? null : { x: x * k - L, y: y * k - O, r: r * k }; pen.arc(x, y, r, a, b); },
+    arc(x, y, r, a, b) { const c = b - a < 6.28 ? null : { x: x * k - L, y: y * k - O, r: r * k, from: pen.n }; round = pen.n > pen.from ? null : c; pen.arc(x, y, r, a, b); if (c) { c.to = pen.n; discs.push(c); } },
     rect(x, y, w, h) { rect = pen.n > pen.from ? null : { x0: Math.max(box.x0, Math.round(x * k) - L), y0: Math.max(box.y0, Math.round(y * k) - O), x1: Math.min(box.x1, Math.round((x + w) * k) - L), y1: Math.min(box.y1, Math.round((y + h) * k) - O) }; pen.moveTo(x, y); pen.lineTo(x + w, y); pen.lineTo(x + w, y + h); pen.lineTo(x, y + h); pen.closePath(); },
     fill() {
-      const { v, from, n } = pen, col = toneOf(g, S.fillStyle), b = box, h = hole; if (round) return discOf(round.x, round.y, round.r, col, 0, b, [], h); let top = 1e9, foot = -1e9; for (let i = from + 1; i < n; i += 2) { const y = v[i]; if (v[i - 1] !== v[i - 1]) continue; if (y < top) top = y; if (y > foot) foot = y; }
-      mark(Math.max(b.y0, top), Math.min(b.y1, foot), (px, Y, y0, y1) => shape(px, W, high, Y, pen, from, n, col, b.x0, b.x1, y0, y1, h));
+      const col = toneOf(g, S.fillStyle), b = box, h = hole; last = col;
+      if (rect && !h && !still && !keep && rect.x1 - rect.x0 === W && rect.y1 - rect.y0 === H) { base = col; marks.length = 0; return; } // all is covered: a new ground
+      let from = pen.from; for (const c of discs) { flat(from, c.from, col, b, h); discOf(c.x, c.y, c.r, col, 0, b, [], h); from = c.to; } flat(from, pen.n, col, b, h); // whole circles are quicker as discs
     },
     stroke() { lines(pen, pen.from, pen.n, S.lineWidth, S.strokeStyle, S.lineJoin === 'round' ? 2 : 1); },
     save() { was.push([box, hole]); }, restore() { [box, hole] = was.pop(); },
@@ -190,7 +199,7 @@ export function sheet(g, f) {
     show() {
       const { px, im } = pageOf(W, high);
       for (let Y = 0; Y < H; Y += high) {
-        const y1 = Math.min(H, Y + high); if (still) px.set(still.subarray(Y * W, y1 * W)); else px.fill(ground);
+        const y1 = Math.min(H, Y + high); if (still) px.set(still.subarray(Y * W, y1 * W)); else px.fill(base);
         for (let i = 0; i <= marks.length; i++) { if (keep?.after === i) keep.px.set(px.subarray(0, (y1 - Y) * W), Y * W); if (i === marks.length) break; const m = marks[i]; if (m.foot > Y && m.top < y1) m.draw(px, Y, Math.max(Y, m.top), Math.min(y1, m.foot)); }
         g.putImageData(im, M.e + L, M.f + O + Y, 0, 0, W, y1 - Y);
       }

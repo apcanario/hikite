@@ -2,7 +2,7 @@
 id: 140-living-pictures-yes-or-no
 type: text
 size: S
-state: waiting
+state: done
 blocked_by: []
 touches:
 needs_pedro: his yes to each of the five, or what is wrong in it
@@ -10,16 +10,11 @@ place:
 model:
 done_when: Pedro has said yes or no to each picture and each palette
 claim:
+closed: 2026-12-30
 ---
 
 # Living pictures: yes or no
 
-Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. What was taken from where and where they could stand: its README.
+Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. The drawings themselves stand in design/tries/scenes/ since HK-49.
 
-## For Pedro
-Device: phone or computer.
-App: GitHub, the pull request of HK-47.
-Button: none, look at the picture sheet and the films. The page can be pressed: design/tries/living-pictures/living-pictures-one-file.html.
-Paste: "Yes to the living pictures", or the name of a picture and what is wrong in it, in the conversation of the planner.
-You see: the pictures move to design/approved/, and item 143 can begin.
-Minutes: 5
+**Pedro said yes to all five** on 30 December 2026, 00:54 UTC: "All of the living pictures go into escape and eventually into video too, they're gorgeous." In escape they take the colours of the mood or of its palette. The three palettes of the page he did not name one by one. What was taken from where and where they could stand: its README.
