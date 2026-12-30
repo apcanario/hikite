@@ -9,6 +9,7 @@ Fill in, date and sign a PDF form in one go, on the device: one with fields, and
 | `face.ts`, `face/` | the typeface that goes into the file, Liberation Sans 2.1.5 (OFL), with only the letters that are used: Latin, Greek and Cyrillic |
 | `words.ts` | what one reads: why a file is refused, what is lost, the name of the new one |
 | `main.ts`, `app.css` | the screens. The page lies on `stage` of armory, a text, a mark and a signature are its `handles`, the steps its `undo`, and one signs on its `signature`. The last screen is the result page of all tools |
+| `ink.ts` | the picture of a signature, there with the press. The library asks for it with `toBlob`, and on a busy page Chromium answers after 1 s or almost 7 s (item 302) |
 | `kept.ts` | the signatures that a person keeps under `hikite.fill-pdf`, four at the most. **Switched off** by its one line `KEEPS`, until the page about privacy says it (item 121) |
 | `fill-pdf.test.ts`, `fill-pdf.page.mjs` | the tests of the logic, and of the built page in the browser |
 | `samples/`, `shots/` | the sample files; pictures of the screens |

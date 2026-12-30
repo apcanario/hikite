@@ -86,8 +86,7 @@ Two things from 29 December 2026, when Pedro took his address off the page about
 - [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
 
 From HK-44, when the site got its address before this item:
-- [ ] Switch the search part on (ready since WP-3): `PUBLIC` in `tools/share.mjs` becomes `true`. Then `noindex` goes, and each page gets its one address (canonical), the home and the tools say what they are (JSON-LD), and `robots.txt` and `sitemap.xml` are in the build. That also closes 160.
-- [ ] With the switch: the tests that say "off" change (`tests/share.test.mjs`, the last one of `tests/address.page.mjs`, and for escape `create/escape/escape.page.mjs` and `tests/foundation.test.mjs`), and step 6 of "Add a tool" in `AGENTS.md` and the words about `noindex` in `README.md` and `docs/NEXT.md`.
+- [x] The site is open to search machines since WP-6, on Pedro's word of 30 December 2026: no `noindex`, and `robots.txt` and `sitemap.xml` are on. What is left here is the repo.
 - [ ] Pages is on already then: only the visibility and the ruleset are left of the action below.
 
 #### For Pedro
@@ -115,6 +114,8 @@ HK-08 (29 December 2026): JPEG, PNG and WebP go to a second tool now, `pictures-
 Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
 
 **Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 50 s to 6 min 52 s with 239, by the machine, and nothing is stopped at 10 minutes any more.
+
+**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s.
 
 **What is left:** the whole check takes 5 min 51 s, 7 min 50 s and 8 min 33 s in three runs of one commit. The first had a machine that is twice as fast. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The step needs 290 to 412 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
 
@@ -144,8 +145,6 @@ Button: none, it is a message.
 Paste: "Put the gate of hikite on more machines, as item 103 says. I put the label guard-change on it."
 You see: a pull request with these lines, and its check in under 5 minutes.
 Minutes: 3
-
-Measured by HK-56 (30 December 2026): the step `page` has a limit of 10 minutes in `.agent/gate.toml`, and it took 7.4 to 9.3 minutes on six green runs of that day. On a slow machine of GitHub (the same tests 1.27 times slower) two pull requests went over 10 minutes, #63 and #64. Both had a red test of `fill-pdf` too, but the limit alone would have made them red. So the next tools bring the limit nearer with each merge.
 
 ### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
 
@@ -333,12 +332,6 @@ Found in HK-48, and red by chance before it too (103 says so). `motion` sets the
 ### 153-the-test-of-a-typed-signature-was-red-one-time · The test of a typed signature was red one time (S)
 
 Found in HK-48. "a typed name is a signature too, all by key" (editor/fill-pdf/fill-pdf.page.mjs) was red one time on GitHub, run 52653483988: after Sign and Enter on "Put it on the page" no box came in 5 s. Then green 30 of 30 on GitHub and 130 of 130 in a session, also with ten workers on two cores. The cause is not known. Look first if the press is lost, or if `putInk` ends with no word because the picture was not made: a person would see a press that does nothing.
-
-### 160-let-search-engines-find-the-page-of-each-pair · Let search engines find the page of each pair (S · blocked by 26-go-public)
-
-Found in HK-21. The pages of the pairs are reached by the search of hikite and by one line of hikiteOS. No page links to most of them, and there is no sitemap. A search engine finds them only when something leads there. It has no effect while noindex stands (item 26).
-
-WP-3: the sitemap with each pair is ready in `tools/share.mjs`, switched off. It comes with item 26.
 
 ### 161-the-words-of-a-pair-page-are-those-of-its-pair · The words of a pair page are those of its pair (S)
 
@@ -529,6 +522,14 @@ From item 111. On a phone the scene is drawn for the whole window behind the han
 
 Tried in HK-42.5 on 30 December 2026, at 7b402bd: lib/ comes in, the types hold, and the sheet of each of the 14 tools is written again (about 6,200 lines, each sheet larger; that of the home 114 kB). escape takes nothing from lib/ of hikite, so it is not in that row. The page tests were not run with it.
 
+### 302-toolkit-the-picture-of-a-signature-comes-with-th · Toolkit: the picture of a signature comes with the press (S)
+
+Found in HK-62. `picture()` asks for the PNG with `canvas.toBlob`. Chromium writes that only when the page rests: on a busy page the answer took 1.0 s or almost 7 s, measured with the processor slowed 6 and 8 times. An app that waits for it loses what a person presses in that time. hikite draws the same picture itself in `editor/fill-pdf/ink.ts` and reads it with `toDataURL` (0 to 3 ms, the same dots). The signature is small, so the page does not feel it.
+
+### 303-toblob-in-the-converters-waits-for-a-page-that-r · toBlob in three other places waits for a page that rests (S)
+
+Found in HK-62. Chromium writes a PNG or a JPEG of `canvas.toBlob` on the page only when the page rests: a busy page waits 1 s or almost 7 s for one picture. In the signature that lost a press, and it is repaired there. Three more pages ask with `toBlob`: `editor/fill-pdf/main.ts` for the two pictures of the result, `converter/svg/main.ts` and `converter/pdf-to-pictures/main.ts`. There nothing is lost, for one waits at a progress bar; it can only be slower than it must be. Not measured.
+
 ### 310-the-android-icon-in-the-logo-of-hikite · The Android icon in the logo of hikite (S)
 
 Found by WP-3. The web has the logo Half in all sizes. An app for Play needs more: the front and the ground as two pictures, one in a single colour, and 512 px for the store. hikite has no Android project today, and `npm run icons` (from the template) makes only 192, 512 and 1024 px from `public/icon.svg`, with no room for a round mask. The web picture with room is `public/icon-maskable-512.png`.
@@ -544,10 +545,6 @@ Found by HK-56. A new archive gives each file the time of now, and the page says
 ### 321-7z-more-than-one-processor-for-a-large-one · 7Z: more than one processor for a large one (S)
 
 Found by HK-56. A 7Z is packed by one worker: see converter/zip/README.md for the speed. Its blocks do not know each other, so two or more workers can pack them side by side, with 65 MB of memory for each.
-
-### 322-fill-pdf-the-signature-tests-are-red-on-a-slow-m · fill-pdf: the signature tests are red on a slow machine (S)
-
-Found by HK-56, on a slow machine of GitHub. `editor/fill-pdf/fill-pdf.page.mjs`, "a signature that a field would cover is not called done": after "Make the PDF" it waits 5 s for the sentence in `#notes`, and in that time two PDF engines come and work. It took 7.5 s and was red in #63 and #64 on the same day; on the machine of the session it took 2 s, green 5 of 5 times. In #64 two more tests of the same tool were red. No limit is to be made wider without a look at the cause: the test should wait for the end of the work (the state of the page) first, and then ask for the sentence.
 
 ## Done
 
@@ -598,6 +595,12 @@ Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page 
 With seven tools of the converter, the door has nine lines and "All formats". A long door has lower rows (`src/home.css`), and on a phone 700 high it scrolls a little. "Word to PDF" and "Word to PDF and more" both stand in it. No line that says later has room (`front()` in `kit/shown.ts`, room 6). Found by HK-18; counted again when HK-10 and HK-13 came together.
 
 Done by HK-51, after the approved picture (`design/approved/home-*.png`): HEIC to JPEG, Word to PDF, PDF to pictures, All formats. One list says it, `LINES.converter` in `kit/planned.ts`. All other tools are found in the home of the converter and by the search.
+
+### 160-let-search-engines-find-the-page-of-each-pair · Let search engines find the page of each pair (S · closed 2026-12-30)
+
+Found in HK-21. The pages of the pairs are reached by the search of hikite and by one line of hikiteOS. No page links to most of them, and there is no sitemap. A search engine finds them only when something leads there. It has no effect while noindex stands (item 26).
+
+WP-3 made the sitemap with each pair (`tools/share.mjs`), and WP-6 switched it on.
 
 ### 150-toolkit-the-rule-rhythm-is-slow-on-a-long-page · Toolkit: the rule rhythm is slow on a long page (S · closed 2026-12-30)
 
