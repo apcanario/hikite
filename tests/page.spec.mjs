@@ -29,7 +29,7 @@ test.beforeAll(async ({ browser }) => {
 const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`), KEPT = ['pictures/heic-to-jpg/index.html', 'pdf-to-pictures/pdf-to-jpg/index.html'];
 const BUILT = existsSync('dist') ? readdirSync('dist', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html')).sort() : [];
 // An app of create in the look of hikite is a screen and no page of words: it goes through the whole pack too, in a test of its own below, which names what is meant there.
-const APPS = ['escape/index.html', 'poster/index.html'];
+const APPS = ['escape/index.html', 'poster/index.html', 'fonts/index.html'];
 const PACK = BUILT.length ? BUILT.filter(f => !APPS.includes(f) && (!PAIRS.includes(f) || KEPT.includes(f))).map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1')) : undefined;
 test('the pack leaves out the pages of the pairs and no other page, but for one of each kind', () => {
   expect(BUILT.filter(f => PAIRS.includes(f)).length, 'each pair is built').toBe(PAIRS.length);
@@ -53,6 +53,9 @@ const MEANT_POSTER = [
   ['clipped', /^div#panel > .* > button\.tile > span\.words > span\.fit\.name: "[A-Z][a-z ]+" runs out of .* > div\.lane, which clips it/, 'the same row: what is not in sight, or only in part'],
   ['rhythm', /^div#app > div\.app > div\.locks > button\.lock > span\.top > span\.fit "\w+" and .* > span\.fit\.val .*: 0\.\d px apart/, 'the name of a part and what it is now are one label'],
 ];
+// The same for fonts.
+const MEANT_FONTS = [
+];
 /** The pack looks at poster when the poster and the small ones in the moods are drawn, after the start, and for the rule that compares two pictures after each other width of the window too: that is work, and no movement. */
 const drawn = browser => {
   const settle = async p => {
@@ -68,7 +71,7 @@ const drawn = browser => {
   const from = (o, second = false) => new Proxy(o, { get: (t, k) => typeof t[k] !== 'function' ? t[k] : (...a) => { const r = t[k](...a), f = GIVES[k]; return f ? r instanceof Promise ? r.then(x => f(x, second)) : f(r, second) : r; } });
   return from(browser);
 };
-for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}, with what is meant there: ${theme}`, async ({ browser }) => {
+for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER], ['fonts', MEANT_FONTS]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}, with what is meant there: ${theme}`, async ({ browser }) => {
   const site = await serve('dist');
   try {
     const r = await checkTheme(app === 'poster' ? drawn(browser) : browser, site.origin, `/${app}/`, resolveConfig({ base: 'dist', rhythm: ['body'] }), theme);
@@ -230,7 +233,7 @@ for (const group of inGroups(TOOLS)) for (const [screen, viewport] of Object.ent
     await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
     await start(); await page.getByRole('link', { name: 'Back to' }).click(); await expect(page).toHaveURL(new RegExp(`/${part}\\.html$`));
     const ask = page.getByRole('combobox', { name: 'What do you need?' });
-    await start(); await ask.fill('typeface'); await page.getByRole('option').first().click(); await expect(page).toHaveURL(/\/fnt\/$/);
+    await start(); await ask.fill('typeface'); await page.getByRole('option').first().click(); await expect(page).toHaveURL(/\/fonts\/$/);
     await start(); await ask.fill('heic to jpeg'); await expect(page.getByRole('option').first()).toHaveText('HEIC to JPEG'); await ask.press('Enter'); await expect(page).toHaveURL(/\/pictures\/heic-to-jpg\/$/);
   }
   expect(errors).toEqual([]);
@@ -254,16 +257,17 @@ test('words that are typed in the search before a tool has its list get their an
   } finally { come(); await context.close(); site.close(); }
 });
 
-test('hikiteOS: the three doors, the six apps of create, escape and poster in hikite and four at their addresses, and the rest is off and says so', async ({ browser }) => {
+test('hikiteOS: the three doors, the six apps of create, escape, fonts and poster in hikite and three at their addresses, and the rest is off and says so', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 1440, height: 900 } })), tools = JSON.parse(readFileSync('dist/tools.json', 'utf8'));
   await page.goto(site.origin);
   const doors = page.locator('.door'), create = doors.nth(2);
   await expect(doors.getByRole('heading', { level: 2 })).toHaveText(['converter', 'editor', 'create']);
-  // four at an address of their own, two here
-  await expect(create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
+  // three at an address of their own, three here
+  await expect(create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"], a[href="fonts/"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
   await expect(create.getByRole('link', { name: 'escape', exact: true })).toHaveAttribute('href', 'escape/');
   await expect(create.getByRole('link', { name: 'poster', exact: true })).toHaveAttribute('href', 'poster/');
-  expect((await create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
+  await expect(create.getByRole('link', { name: 'fonts', exact: true })).toHaveAttribute('href', 'fonts/');
+  expect((await create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"], a[href="fonts/"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
   await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/heic-to-jpg/');
   await expect(page.getByRole('link', { name: 'Text later', exact: true, disabled: true })).toHaveCount(1);
