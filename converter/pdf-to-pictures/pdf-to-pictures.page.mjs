@@ -123,7 +123,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
   test('the converter home turns PDF on and gives it the file', async ({ browser }) => {
     const t = await open(browser, { viewport: { width: 1440, height: 900 } });
     await t.page.evaluate(() => localStorage.setItem('hikite.closed', '{"free":true}'));
-    await t.page.goto(`${site.origin}/converter.html`, { waitUntil: 'networkidle' });
+    await t.page.goto(`${site.origin}/converter.html`);
     const [window] = await Promise.all([t.page.waitForEvent('filechooser'), t.page.getByRole('button', { name: /^PDF: choose a file. It can become JPEG, PNG, WebP/ }).click()]);
     await window.setFiles({ name: 'boat.pdf', mimeType: 'application/pdf', buffer: sample('pdf-to-pictures', 'pages.pdf') });
     await expect(t.page).toHaveURL(/\/pdf-to-pictures\//);

@@ -15,13 +15,13 @@ document.getElementById('go')!.addEventListener('click', () => void page.show({ 
 };
 const PAGES = { part: 'converter', id: 'pages', name: 'pages', takes: ['image/*', 'text/markdown'], gives: ['application/pdf'] };
 
-export default ({ test, expect, serve, planted, room, longer }) => test.describe('kit/result', () => {
+export default ({ test, expect, serve, planted, room, longer, visit }) => test.describe('kit/result', () => {
   /** The first converter with a result on the screen. `tools`: what tools.json says beside it. */
   async function done(browser, origin, { to = 'PNG', tools, name = 'photo.jpg', ...more } = {}) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block', ...more }), page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message)); page.on('filechooser', () => {});
     if (tools) await context.route('**/tools.json', r => r.fulfill({ json: tools }));
-    await page.goto(`${origin}/pictures/`, { waitUntil: 'networkidle' });
+    await visit(page, `${origin}/pictures/`);
     const again = async () => {
       await page.locator('#pick').setInputFiles({ name, mimeType: 'image/jpeg', buffer: photo() });
       await expect(page.locator('main')).toHaveAttribute('data-now', 'ready');
@@ -169,7 +169,7 @@ export default ({ test, expect, serve, planted, room, longer }) => test.describe
     test.setTimeout(60_000);
     const site = await planted([SECOND, PAGES]), context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto(`${site.origin}/loud/`, { waitUntil: 'networkidle' });
+    await page.goto(`${site.origin}/loud/`);
     await page.locator('#go').click();
     const result = page.getByRole('region', { name: 'The result' });
     await expect(result.getByRole('heading')).toHaveText('hello.md');
