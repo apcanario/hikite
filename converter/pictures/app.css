@@ -80,4 +80,6 @@ main:not([data-now="working"]) #way > [data-el="value"], main:not([data-now="wor
   .plate { padding: 24px; } .to { font-size: 104px; } .why { max-width: 30em; font-size: 16px; } #nope { font-size: 104px; }
   #way > [data-el="said"] { padding: 16px 24px 20px; } #way > [data-el="value"] { font-size: 96px; padding: 12px 20px 16px; } #become > button { min-height: 60px; } #tool [data-el="row"], #tool > #note { padding: 16px 24px; } #tool > :is(#more, #stop) { min-height: 60px; padding-inline: 24px; } #tool > #main { min-height: 112px; padding-inline: 24px; }
 }
+/* the page of one pair has one format: it takes the whole row */
+.formats > button:only-of-type { grid-column: 1 / -1; }
 @media (min-width: 900px) and (max-height: 700px) { .head { display: flex; align-items: center; gap: 16px; } .head h2 { margin: 0; } .head p { margin: 0 0 0 auto; } .to { font-size: 64px; } #tool > #main { min-height: 80px; } #have .formats > button { min-height: 120px; } }

@@ -30,7 +30,7 @@ The text above this heading belongs to the shared process (toolkit `template/`).
 **To work on one tool, read three things:** this file, `kit/README.md` and the folder of that tool. No more.
 
 ## Add a tool
-1. Make `converter/<id>/` or `editor/<id>/` with `tool.json`, `index.html`, `main.ts` and a test, `<name>.test.ts`, with a small real sample file in `samples/`. Tests of the built page in the browser: `<id>.page.mjs`, found by `tests/page.spec.mjs`.
+1. Make `converter/<id>/` or `editor/<id>/` with `tool.json`, `index.html`, `main.ts` and a test, `<name>.test.ts`, with a small real sample file in `samples/`. Tests of the built page in the browser: `<id>.page.mjs`, found by `tests/page.spec.mjs`. A converter has `pairs.test.ts` too: its `tool.json` says the pairs that its code does, for each pair gets a page.
 2. The page has the mark `tdm-reservation` in its head and the bar of all pages, with its menu and the link to privacy: one line, `<!-- bar ... -->` (`kit/README.md`).
 3. Its markup is that of armory (`data-part`, `lib/<part>.json`), and it links `./look.css`. `npm run look` makes that file from the parts that the page names. No colour and no font stands in a tool: names `--a-...` (`front/README.md`).
 4. It imports from its own folder, `kit/` and `lib/` only. An engine comes with the first use (`await import`), never with the page. It stands in a folder of its own that `load` names.

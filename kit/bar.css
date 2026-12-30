@@ -33,6 +33,10 @@ small { display: block; color: var(--a-quiet); font-size: 14px; line-height: 1.3
 /* The menu, the pop-up and a message: parts of front/ (sheet, toast), each in its cell. The cell itself takes no room */
 body > [data-cell] { display: contents; }
 .leaf.leaf { color: var(--a-ink); } .leaf.leaf > .name { padding: 10px var(--side); } .leaf.leaf .rows, .leaf.leaf li { margin: 0; padding: 0; list-style: none; }
+/* on the page of one pair: the way to the whole tool, at the foot of its start */
+/* `--side` is the column of the tool here, so the padding is said again */
+#have > a.row { justify-content: space-between; padding-inline: 16px; color: var(--a-ink); text-decoration: none; }
+@media (min-width: 900px) { #have > a.row { padding-inline: 24px; } }
 .leaf.leaf a.row { justify-content: space-between; } .leaf.leaf > [data-el="body"] { grid-column: 1 / -1; min-height: 0; border-bottom: 1px solid var(--a-line); }
 .menu.menu { inset: 0 0 0 auto; width: min(86%, 420px); height: 100%; max-height: none; border: 0; border-left: 1px solid var(--soft); overflow: hidden; } .menu.menu[open] { grid-template-rows: var(--bar) minmax(0, 1fr); }
 .menu.menu > .name { padding-block: 0; font-size: 24px; } .menu.menu > [data-el="body"] { display: flex; flex-direction: column; border: 0; overflow: hidden auto; padding-bottom: env(safe-area-inset-bottom); } .menu [data-el="body"] > * { flex: none; }

@@ -26,6 +26,9 @@ The homes show all that is planned, and what is not built is off: it says "later
 
 `planned.ts` is that list: all that the approved pages show, in their order. It is no tool, and it says nothing of what works. `shown.ts` says what is on and what is off, from it and `tools.json`, and answers the search.
 
+## A page for each pair
+`pairs(tools)` in `shown.ts`: each pair of formats that a tool of the converter takes and gives, one time. A pair that two tools do belongs to the one that is made for fewer pairs (JPG to PDF: `pictures-to-pdf`). The build writes `dist/<id>/<from>-to-<to>/index.html` from the built page of that tool (`tools/pairs.mjs`): `<base href="../">`, so it is the same code, files and offline shell; its own title, line and headings ("HEIC to JPG", "Turn HEIC into JPG." and the tool's own sentence about where the file stays); and a link to the whole tool. The search and a line of hikiteOS with one pair go there. `pair.ts` reads the pair from `<html>`: of the start only the line of what goes in stays. A tool that wants to be ready asks it (`pages.ts` does so for each tool of pages). A tool writes no address that begins with `#`, for `<base>` would turn it away.
+
 ## The bar and its menu
 One for the homes and for each tool: the way back, the name, the search, and one button that opens the menu from the side with the recent files, Privacy and Info. Its markup stands one time, in `bar.html`; the build puts it where a page says (`bar.mjs`).
 
