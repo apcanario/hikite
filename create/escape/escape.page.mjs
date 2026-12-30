@@ -104,12 +104,15 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
   test('phone: a double tap on done or on the pull does not reach what lies under it', async ({ browser }) => {
     const t = await open(browser), { page, body } = t;
     await mode(page, 'breathe'); await page.locator('.need').nth(2).click(); await page.locator('.to-sounds').click();
-    const twice = async s => { const b = await page.locator(s).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height - 14; await page.touchscreen.tap(x, y); await page.touchscreen.tap(x, y); }; // at once: the guard of the app counts 350 ms of real time
-    await twice('[data-slot=sounds] .done'); await page.waitForTimeout(100);
+    // The guard of the app counts 350 ms. A slow machine needs longer for two taps, so the clock of the page stands still for them and says 150 ms.
+    const two = async (x, y) => { const clock = ms => page.evaluate(n => { const own = globalThis.ownNow ??= performance.now.bind(performance); if (n === null) { performance.now = own; return; } if (n === 0) globalThis.held = own(); performance.now = () => globalThis.held + n; }, ms);
+      await clock(0); await page.touchscreen.tap(x, y); await clock(150); await page.touchscreen.tap(x, y); await clock(null); };
+    const done = await page.locator('[data-slot=sounds] .done').boundingBox();
+    await two(done.x + done.width / 2, done.y + done.height - 14); await page.waitForTimeout(100);
     await expect(body).not.toHaveAttribute('data-side', ''); await expect(body).toHaveAttribute('data-mode', 'breathe'); await expect(body).toHaveAttribute('data-need', 'run');
     await mode(page, 'play'); await page.locator('#eye').click(); await expect(page.locator('.shut')).toBeVisible(); 
     await page.evaluate(() => { globalThis.heard = 0; document.querySelector('#pan').addEventListener('pointerdown', () => { globalThis.heard++; }, true); });
-    const pull = await page.locator('.shut').boundingBox(); for (const _ of [1, 2]) await page.touchscreen.tap(pull.x + 40, pull.y + 16); // the area to press is 44 px, and the pan begins at 24
+    const pull = await page.locator('.shut').boundingBox(); await two(pull.x + 40, pull.y + 16); // the area to press is 44 px, and the pan begins at 24
     await expect(page.locator('#pan')).toBeVisible(); expect(await page.evaluate(() => globalThis.heard)).toBe(0);
     await t.end();
   });
