@@ -16,6 +16,8 @@ claim:
 
 He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. On a phone the moods stand in one row, the handpan has the whole width with the scene faintly behind it, and See is a black square beside Start; each mood has its own colours. He said of the scenes "the visualizers are perfect!" and of the colours "look absolutely gorgeous". The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
 
+On 30 December 2026 he said of the five living pictures: "All of the living pictures go into escape and eventually into video too, they're gorgeous." They stand in the drawing since HK-49, in "scene" of the settings, beside the six. What waits for his yes is the rest: the door, the handpan, the places of the functions.
+
 ## For Pedro
 Device: phone or computer.
 App: GitHub, the pull request of HK-45.
