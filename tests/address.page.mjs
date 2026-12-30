@@ -235,7 +235,7 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     expect(titles.size, 'no two pages have the same title').toBe(pagesIn('dist').length);
   });
 
-  test('the site is open to search machines: no page says noindex, robots.txt lets them in, and the sitemap has each page, one time, at an address that answers', async () => {
+  test('the site is open to search machines: no page says noindex, robots.txt lets them in, and the sitemap has each page, one time, at an address that answers; a page that a later tool brings is open too', async ({ browser }) => {
     for (const p of pagesIn('dist')) { const text = readFileSync(`dist/${p}`, 'utf8'); expect(text, p).not.toMatch(/<meta[^>]*noindex/i); expect(text.match(/<link rel="canonical" href="[^"]*">/g), p).toEqual([`<link rel="canonical" href="https://hikite.org/${p.replace(/(^|\/)index\.html$/, '$1')}">`]); }
     const site = await serve('dist'), get = path => fetch(`${site.origin}/${path}`);
     try {
@@ -244,5 +244,10 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
       expect([...all].sort()).toEqual(pagesIn('dist').map(p => p.replace(/(^|\/)index\.html$/, '$1')).sort());
       for (const path of all) { const r = await get(path); expect([r.status, r.headers.get('x-robots-tag')], path).toEqual([200, null]); }
     } finally { site.close(); }
+    const later = await planted([{ part: 'editor', id: 'later-tool', name: 'later', takes: ['text/plain'], gives: ['text/markdown'] }]), page = await browser.newPage();
+    await page.goto(`${later.origin}/later-tool/`);
+    await expect(page.locator('head > meta[name="robots"]')).toHaveCount(0);
+    await expect(page.locator('head > link[rel="canonical"]')).toHaveAttribute('href', 'https://hikite.org/later-tool/');
+    await page.close(); later.end();
   });
 };
