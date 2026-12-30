@@ -10,6 +10,7 @@ import { find } from '../kit/tools.mjs';
 import { pairs } from '../kit/shown.ts';
 import { pairPage } from './pairs.mjs';
 import { plugin as noindex } from './noindex.mjs';
+import { PICTURE, PUBLIC, robots, share, sitemap } from './share.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 const walk = d => readdirSync(d).sort().flatMap(f => statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]);
@@ -23,9 +24,9 @@ function enginesOf(dir, tool, kit, load) {
     return [name, files];
   }));
 }
-/** The offline shell of one page: it keeps the files of its own folder, and `more`: a tool reads the list of tools for its search and its menu. The files of an engine come later. */
+/** The offline shell of one page: it keeps the files of its own folder, and `more`: a tool reads the list of tools for its search and its menu. The files of an engine come later. The pictures of a link are for the machines of other sites, and no page shows them: a visitor does not load them. */
 function shell(dir, engines = {}, more = []) {
-  const files = walk(dir), hash = createHash('sha256');
+  const files = walk(dir).filter(f => !PICTURE.test(relative(dir, f))), hash = createHash('sha256');
   for (const f of files) hash.update(relative(dir, f)).update(readFileSync(f));
   const at = f => './' + relative(dir, f).split(sep).join('/'), late = Object.values(engines).flat(), list = ['./', ...files.filter(f => !late.includes(f)).map(at), ...more];
   writeFileSync(join(dir, 'sw.js'), readFileSync(join(here, 'tools', 'sw.js'), 'utf8')
@@ -42,9 +43,9 @@ function listOf(dir, tools) {
 export async function buildTools(root, out) {
   const tools = find(root);
   mkdirSync(out, { recursive: true });
-  for (const { part, id, load } of tools.filter(t => t.part !== 'create')) {
+  for (const { part, id, name, load } of tools.filter(t => t.part !== 'create')) {
     await build({
-      root: join(root, part, id), configFile: false, base: './', logLevel: 'warn', plugins: [bar, noindex],
+      root: join(root, part, id), configFile: false, base: './', logLevel: 'warn', plugins: [bar, noindex, share({ part, id, name })],
       build: { outDir: join(out, id), emptyOutDir: true, modulePreload: { polyfill: false } },
     });
     // the pages of its pairs, before the shell: with no network they open too
@@ -66,6 +67,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   cpSync(join(here, 'LICENSE'), join(dist, 'LICENSE.txt'));
   listOf(dist, find(here));
   shell(dist); // before the tools: the home keeps its own files only
+  if (PUBLIC) { writeFileSync(join(dist, 'robots.txt'), robots()); writeFileSync(join(dist, 'sitemap.xml'), sitemap(find(here))); } // after the shell: no visitor needs them
   const tools = await buildTools(here, dist);
   console.log(`build: dist/ (the home, ${tools.filter(t => t.part !== 'create').length} tools, ${tools.filter(t => t.part === 'create').length} addresses)`);
 }

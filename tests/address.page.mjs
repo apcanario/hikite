@@ -66,6 +66,35 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     await first.context.close();
   });
 
+  test('the logo answers in each size, with no network too, and the pictures of a link answer but are not loaded by a visitor', async ({ browser }) => {
+    const t = await person(browser), { page } = t, LINKS = ['link.png', 'link-converter.png', 'link-editor.png', 'link-create.png'];
+    const real = src => page.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); return `${img.naturalWidth}x${img.naturalHeight}`; }, src).catch(() => 'does not load');
+    await page.goto(home, { waitUntil: 'networkidle' });
+    const heads = await page.evaluate(async pages => Promise.all(pages.map(async p => { const d = new DOMParser().parseFromString(await (await fetch(p)).text(), 'text/html'); return [...d.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')].map(l => `${l.rel} ${l.getAttribute('href')}`); })), HOME);
+    for (const [i, head] of heads.entries()) expect(head, HOME[i]).toEqual(['icon ./favicon.ico', 'icon ./icon.svg', 'apple-touch-icon ./apple-touch-icon.png', 'manifest ./manifest.webmanifest']);
+    const manifest = () => page.evaluate(async () => (await fetch('./manifest.webmanifest')).json()), icons = (await manifest()).icons;
+    expect(icons.map(i => `${i.src} ${i.purpose ?? 'any'}`)).toEqual(['icon-192.png any', 'icon-512.png any', 'icon-maskable-512.png maskable']);
+    const logo = async () => { expect((await manifest()).icons).toEqual(icons); for (const { src, sizes } of [...icons, { src: 'apple-touch-icon.png', sizes: '180x180' }]) expect(await real(home + src), src).toBe(sizes); for (const src of ['icon.svg', 'favicon.ico']) expect(await real(home + src), src).toMatch(/^\d+x\d+$/); };
+    await logo();
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    // the shell loads its files by itself, so the site is asked what it gave out
+    const kept = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => r.url)))).flat());
+    expect(kept).toContain(`${home}icon-maskable-512.png`);
+    expect(kept.filter(url => /\/link[^/]*\.png$/.test(url))).toEqual([]);
+    for (const src of LINKS) expect(await real(home + src), src).toBe('1200x630');
+    expect(t.bad).toEqual([]);
+    await t.context.close();
+    // a new device with one visit and no picture in the memory of the browser
+    const later = await person(browser);
+    await later.page.goto(home, { waitUntil: 'networkidle' });
+    await expect.poll(() => later.page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(`${home}sw.js`);
+    await later.offline();
+    await later.page.reload();
+    const lost = await later.page.evaluate(async files => { const bad = []; for (const f of files) if (!(await fetch(f, { cache: 'no-store' }).catch(() => ({ ok: false }))).ok) bad.push(f); return bad; }, ['manifest.webmanifest', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png', ...icons.map(i => i.src)]);
+    expect(lost).toEqual([]);
+    await later.context.close();
+  });
+
   test('the first converter from the home to Save: the copy goes when the tool takes it, only the name stays, no file is sent; and again with no network', async ({ browser }) => {
     const t = await person(browser), photo = readFileSync('converter/pictures/samples/photo.jpg');
     const eye = await t.context.newPage(); // a second page of this device: the first one answers nothing while it goes to the tool
@@ -173,6 +202,23 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     expect(t.bad).toEqual([]);
     await t.context.close();
   });
+  });
+
+  test('each page has the tags of a link: its own title and line, its own address, and the picture of its part', () => {
+    const tools = find('.'), titles = new Set();
+    for (const p of pagesIn('dist')) {
+      const [head] = readFileSync(`dist/${p}`, 'utf8').split('</head>'), all = [...head.matchAll(/<meta (?:property|name)="(og:[^"]+|twitter:[^"]+|description)" content="([^"]*)">/g)], tag = Object.fromEntries(all.map(m => [m[1], m[2]]));
+      expect(all.length, `${p}: each tag one time`).toBe(Object.keys(tag).length);
+      const part = tools.find(t => p.startsWith(`${t.id}/`))?.part ?? /^(converter|editor|create)\.html$/.exec(p)?.[1];
+      expect(tag, p).toEqual({
+        'description': tag.description, 'og:type': 'website', 'og:title': /<title>([^<]*)<\/title>/.exec(head)[1], 'og:description': tag.description, 'og:url': `https://hikite.org/${p.replace(/(^|\/)index\.html$/, '$1')}`,
+        'og:image': `https://hikite.org/link${part ? `-${part}` : ''}.png`, 'og:image:width': '1200', 'og:image:height': '630', 'og:image:alt': { converter: 'Any file into another one.', editor: 'Change what is in the file.', create: 'Make something new.' }[part] ?? 'Free tools for files, in the browser.', 'twitter:card': 'summary_large_image',
+      });
+      expect(tag.description.length, p).toBeGreaterThan(20);
+      expect(existsSync(`dist/${tag['og:image'].split('/').pop()}`), p).toBe(true);
+      titles.add(tag['og:title']);
+    }
+    expect(titles.size, 'no two pages have the same title').toBe(pagesIn('dist').length);
   });
 
   test('each page says noindex to search machines, also a page that a later tool brings, and no robots.txt stops them from reading it', async ({ browser }) => {
