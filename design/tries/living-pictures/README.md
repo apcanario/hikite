@@ -5,7 +5,7 @@
 **Open `living-pictures-one-file.html`:** the page in one file, on any device. A press on the picture takes the controls away, a second one brings them back. The address keeps what is chosen, as in `#aurora:indigo:dark:grain,accent`. It is made by `node design/tries/living-pictures/one-file.mjs`; run that after a change. For a phone: `pictures/sheet.jpg`, and `films/`.
 
 ## The measure
-Pedro, later the same evening: "I want all as line art like the circles i saw which remind me of japanese patterns", and "Filled frames of flowing scenery with color pops". The circles are the scene Rings of escape. So: close parallel lines fill flat shapes, one laid over the other, from edge to edge; no empty ground, no loose stroke; a few lines and a disc carry the strong colour.
+Pedro, later the same evening: "I want all as line art like the circles i saw which remind me of japanese patterns", and "Filled frames of flowing scenery with color pops". The circles are the scene Rings of escape. On 30 December, at 00:03 UTC, he said of the six scenes of escape, drawn again in that language: "the visualizers are perfect!" The five were looked at beside them. So: close parallel lines fill flat shapes, one laid over the other, from edge to edge; no empty ground, no loose stroke; a few lines and a disc carry the strong colour.
 
 ## The five
 | Picture | What moves | What was taken, and from where |
@@ -34,18 +34,18 @@ In the dark the foam takes the lighter one of paper and line, so that it stays l
 Each is off or on: **faster** (twice), **thicker** (lines 1.8 times; the running swells of the water up to 1.3 times, or they would close the gaps), **denser** (1.6 times the lines), **grain** (the paper shows through in fine specks, as in a print rubbed by hand), **accent** (off: the loud colour goes quiet). They are said once, in `frame` and `paint` of `living.js`. 
 
 ## How it moves
-Only edges move. Lines slide close to each other and apart; a swell on a line begins and ends in a point and has a length of its own, so there is no loop to see. What goes away goes under an edge: `make.mjs jumps` compares each picture of a minute with the next one. A new picture or palette slides over the old one in 0.68 s, and a second press takes over in the middle. With less motion the first frame stands, and a change is there at once.
+Only edges move. Lines slide close to each other and apart; a swell on a line begins and ends in a point and has a length of its own, so there is no loop to see. What goes away goes under an edge: `make.mjs jumps` compares each picture of two minutes with the next one. A new picture or palette slides over the old one in 0.68 s, and a second press takes over in the middle. With less motion the first frame stands, and a change is there at once.
 
 ## What a frame costs
 Measured with `make.mjs time`: Chromium with no graphics card, CPU slowed four times, 390 by 844 px at twice the dots. A real phone is not measured.
 
 | Picture | One frame, ms | With all effects, ms | In the page, pictures a second |
 |---|---|---|---|
-| wave | 99.9 | 138.2 | 21, at 1 dots for a px |
-| aurora | 77.9 | 120.8 | 25, at 1 dots for a px |
-| sun | 40.1 | 64.1 | 28, at 2 dots for a px |
-| river | 28.1 | 42.3 | 42, at 2 dots for a px |
-| whirl | 79.1 | 126.9 | 21, at 1 dots for a px |
+| wave | 110.2 | 157.0 | 20, at 1 dots for a px |
+| aurora | 75.2 | 120.1 | 26, at 1 dots for a px |
+| sun | 41.9 | 66.6 | 26, at 2 dots for a px |
+| river | 28.2 | 43.0 | 38, at 2 dots for a px |
+| whirl | 91.0 | 147.2 | 20, at 1 dots for a px |
 
 The numbers are the middle of 60 frames; between two runs they differ by up to a third.
 

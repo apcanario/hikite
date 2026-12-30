@@ -112,7 +112,7 @@ function fit() { const k = Math.min(2, devicePixelRatio || 1); for (const c of [
 function draw(name, look, from = 0, to = canvas.clientHeight) {
   const w = canvas.clientWidth, h = canvas.clientHeight, k = canvas.width / w, part = { x: 0, y: from, w, h: to - from }; if (part.h <= 0) return;
   if (wide.matches && !S.hush && performance.now() - moved > 900) { const r = $('.see').getBoundingClientRect(); part.x = r.left - 1; part.w = r.width + 2; }
-  const calm = quiet(), size = calm ? .5 : breathAt(clockT).size, key = [name, w, h, k, part.x, part.w, look.id, look.big, look.T, look.sun, sceneT, size, calm ? 0 : taps].join(); if (!change && key === held) return; held = change ? '' : key; // a picture that stands still is drawn one time
+  const calm = quiet(), size = calm ? .5 : breathAt(clockT).size, key = [name, w, h, k, part.x, part.w, look.id, look.big, look.T, look.sun, sceneT, size, calm, calm ? 0 : taps].join(); if (!change && key === held) return; held = change ? '' : key; // a picture that stands still is drawn one time
   g.save(); g.setTransform(k, 0, 0, k, 0, 0); g.beginPath(); g.rect(part.x, part.y, part.w, part.h); g.clip(); SCENES[name](g, { w, h, t: 40 + sceneT, size, notes: calm ? [] : heard, part, ...look }); g.restore();
 }
 const sceneNow = () => S.scene === 'mood' ? MOODS[S.mood].scene : S.scene;
@@ -185,7 +185,8 @@ $('#create').addEventListener('click', e => { if (e.target.closest('[data-to-esc
 
 // ---- each screen has an address, for the pictures and the list in README.md ----
 const [at, more] = location.hash.slice(1).split(':'), SHOW = { playing: { playing: true }, mood: { playing: true, mood: 'happy' }, play: { playing: true, mode: 'play' }, slide: { playing: true, mode: 'play', pad: 'slide' }, breathe: { playing: true, mode: 'breathe' }, sounds: { playing: true, side: 'sounds' }, settings: { playing: true, side: 'settings' }, see: { playing: true, see: true, hush: true }, open: { playing: true, see: true }, end: { mode: 'breathe', need: 'unwind', done: true, playing: true } };
-if (MOODS[more]) S.mood = more; if (SHOW[at]) Object.assign(S, SHOW[at]); shown = sceneNow(); tones(); shownLook = look; render(); if (NEEDS[at]) { S.mode = 'breathe'; need(at); if (more === 'see') set({ see: true, hush: true }); }
+if (MOODS[more]) S.mood = more; if (SHOW[at]) Object.assign(S, SHOW[at]); shown = sceneNow(); tones(); shownLook = look; render(); if (new URLSearchParams(location.search).has('look')) window.lookOfScene = look; // for check/scene-films.mjs
+ if (NEEDS[at]) { S.mode = 'breathe'; need(at); if (more === 'see') set({ see: true, hush: true }); }
 home(at === 'create', true);
 if (at === 'settings' && more) document.querySelector(`[data-set="${more}"] > button`)?.click();
 addEventListener('resize', row); wide.addEventListener('change', () => { if (wide.matches && S.side === 'sounds') S.side = null; render(); wait(); }); addEventListener('hashchange', () => location.reload()); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { tones(); newScene(); }); requestAnimationFrame(frame);

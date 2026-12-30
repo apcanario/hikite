@@ -88,21 +88,21 @@ function wave(g, f) {
   fill(g, C.paper, () => g.rect(0, sea, f.w, f.h - sea)); line(g, C.line, lw, () => { for (let y = 0; y < S * .3; y += 6 * u / f.dense) { g.moveTo(0, sea + y); g.lineTo(f.w, sea + y); } });
   // the body
   fill(g, C.plane, () => { trace(g, back); for (let i = face.length - 1; i >= 0; i--) g.lineTo(face[i].x, face[i].y); g.lineTo(f.w + 40, f.h + 40); g.lineTo(-40, f.h + 40); g.closePath(); });
-  const n = Math.round(24 * f.dense);
-  current(g, C, t, { n, at: flow, drift: .035, lw, pitch: S * .9, speed: S * .055, big: k => S * mix(.052, .013, clamp(k * 1.25) ** .8) * 24 / n * Math.min(1.4, .6 + .4 * f.thick) });
+  const n = Math.round(28 * f.dense);
+  current(g, C, t, { n, at: flow, drift: .035, lw, pitch: S * .9, speed: S * .055, big: k => S * mix(.036, .010, clamp(k * 1.25) ** .8) * 28 / n * Math.min(1.4, .6 + .4 * f.thick) });
   line(g, C.line, lw * 1.8, () => { trace(g, back); g.moveTo(face[0].x, face[0].y); trace(g, face); });
   // the foam. Hands of claws go along the lip as on a band; each grows, reaches down, bends, and is drawn in again at the end
   const lip = path(LIP.map(p => go(p)), 9 * u);
   const band = (slots, pace, salt) => { const o = t * pace + salt * .37, list = []; for (let k = 0; k < slots; k++) { const q = (k + o % 1) / slots, id = k - Math.floor(o); list.push({ q, h: s => hash(id, salt, s), p: at(lip, lip.len * q), grow: ease(clamp(q / .45)) * ease(clamp((1 - q) / .14)) }); } return list; };
   const REACH = [[0, -1.2], [.28, -.75], [.46, -.15], [.6, .55], [.74, 1.15], [1, 1.45]], reach = q => { let i = 0; while (i < 4 && REACH[i + 1][0] < q) i++; const [a, b] = [REACH[i], REACH[i + 1]]; return mix(a[1], b[1], (q - a[0]) / (b[0] - a[0])); };
-  const hands = (list, big, cut) => { for (const { p, q, h, grow } of list) {
+  const hands = (list, big, cut, part = 1) => { for (const { p, q, h, grow } of list) {
     const len = S * big * (.75 + .5 * h(2)) * grow * mix(1, .62, clamp((q - .62) / .25)), dir = reach(q) + .24 * (h(3) - .5), curl = .95 + .45 * h(4); if (len < 2) continue;
-    g.moveTo(p.x + len * .24, p.y); g.arc(p.x, p.y, len * .24, 0, TAU); talon(g, p.x, p.y, dir, len, curl, len * .24);
-    for (const [k, l] of [[.28, .62], [.55, .52], [.78, .34]]) { const e = dir + curl * k ** 1.4, a = dir + curl * .35 * k; talon(g, p.x + Math.cos(a) * len * k * .97, p.y + Math.sin(a) * len * k * .97, e - .95, len * l, 1.5, len * l * .27); }
+    if (part === 1) { g.moveTo(p.x + len * .24, p.y); g.arc(p.x, p.y, len * .24, 0, TAU); } talon(g, p.x, p.y, dir, len, curl, len * .24 * part);
+    for (const [k, l] of [[.30, .66], [.62, .50]]) { const e = dir + curl * k ** 1.4, a = dir + curl * .35 * k; talon(g, p.x + Math.cos(a) * len * k * .97, p.y + Math.sin(a) * len * k * .97, e - .95, len * l, 1.5, len * l * .27 * part); }
     cut();
   } };
   g.lineJoin = 'round';
-  for (const [list, big, c] of [[band(9, .063, 1), .35, C.plane], [band(9, .063, 2), .31, C.high]]) { line(g, C.line, lw * 2, cut => hands(list, big, cut)); fill(g, c, cut => hands(list, big, cut)); }
+  for (const [list, big, c, fine] of [[band(7, .049, 1), .42, C.plane, C.line], [band(7, .049, 2), .38, C.high, C.dark ? C.mass : C.line]]) { line(g, C.line, lw * 2, cut => hands(list, big, cut)); fill(g, c, cut => hands(list, big, cut)); line(g, fine, lw * .8, cut => { hands(list, big, cut, .62); hands(list, big, cut, .22); }); } // lines inside each claw run to its point
   // the foam itself: discs with rings, one laid over the other as scales, from the claws back to the water
   const scale = (x, y, r) => { if (r < 1) return; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = C.high; g.fill(); g.strokeStyle = C.dark ? C.mass : C.line; g.lineWidth = lw; g.stroke(); g.beginPath(); const gap = 7.5 * u * (S / u / 363) / f.dense; for (let q = r - gap; q > 1.5; q -= gap) { g.moveTo(x + q, y); g.arc(x, y, q, 0, TAU); } g.stroke(); };
   const heart = go([.625, .86]);
@@ -121,13 +121,18 @@ function aurora(g, f) {
   const runs = []; let k = 0; while (k < N) { const way = Q[k + 1][0] >= Q[k][0]; let e = k + 1; while (e < N && (Q[e + 1][0] >= Q[e][0]) === way) e++; runs.push([k, e, way]); k = e; }
   const along = (a, b, h, first = true) => { for (let i = a; i <= b; i++) g[i > a || !first ? 'lineTo' : 'moveTo'](Q[i][0], Q[i][1] - Q[i][2] * h); };
   const strip = (a, b, lo, hi) => { along(a, b, lo); for (let i = b; i >= a; i--) g.lineTo(Q[i][0], Q[i][1] - Q[i][2] * hi); g.closePath(); };
+  const broad = runs.map(([a, b]) => Math.abs(Q[b][0] - Q[a][0])), fold = i => ease(clamp(Math.min(...runs.map(([a, b], k) => a === i || b === i ? broad[k] : 1e9)) / (26 * u))); // a new fold is narrow: its upright line grows with it
   for (const [a, b, front] of runs) {
     fill(g, C.plane, () => strip(a, b, 0, .46));
     line(g, C.line, lw, () => { for (let i = a; i < b; i++) { const [x0, y0, h0] = Q[i], [x1, y1, h1] = Q[i + 1], lo = Math.min(x0, x1), hi = Math.max(x0, x1); for (let c = Math.ceil(lo / step - .5); (c + .5) * step < hi; c++) { const x = (c + .5) * step, k = (x - x0) / (x1 - x0 || 1), y = mix(y0, y1, k), h = mix(h0, h1, k); g.moveTo(x, y - h * .46); g.lineTo(x, y - h * (c % 2 ? .82 : 1)); } } });
     // the bands: lines along the foot. They climb slowly, close together below and wide apart above; three at the foot carry the colour
-    const m = Math.round(10 * f.dense); line(g, C.line, lw, () => { for (let j = 0; j < m; j++) along(a, b, .13 + .33 * ((j + t * .05 % 1) / m) ** 1.5); along(a, b, .13); along(a, b, .46); });
-    if (front) line(g, C.loud, lw * 2.2, () => { for (const h of [.025, .065, .105]) along(a, b, h); }); else line(g, C.line, lw, () => { for (const h of [.03, .06, .09]) along(a, b, h); });
-    line(g, C.line, lw * 1.6, () => { along(a, b, 0); for (const i of [a, b]) { g.moveTo(Q[i][0], Q[i][1]); g.lineTo(Q[i][0], Q[i][1] - Q[i][2] * .46); } });
+    // they are drawn in pieces, each as thick as its place allows: far away the curtain is low, and its lines thin
+    const m = Math.round(10 * f.dense); for (let q = Math.floor(a / 20) * 20; q < b; q += 20) {
+      const c = Math.max(a, q), d = Math.min(b, q + 20), high = Q[Math.min(N, q + 10)][2], thin = Math.min(lw, high * .33 / (10 * f.dense) * .55), bold = Math.min(lw * 2.2, high * .04 * .7);
+      line(g, C.line, thin, () => { for (let j = 0; j < m; j++) along(c, d, .13 + .33 * ((j + t * .05 % 1) / m) ** 1.5); along(c, d, .13); along(c, d, .46); });
+      line(g, front ? C.loud : C.line, front ? bold : thin, () => { for (const h of [.03, .065, .10]) along(c, d, h); });
+      line(g, C.line, Math.min(lw * 1.6, thin * 2.5), () => { along(c, d, 0); for (const i of [a, b]) if (i === c || i === d) { g.moveTo(Q[i][0], Q[i][1]); g.lineTo(Q[i][0], Q[i][1] - Q[i][2] * .46 * fold(i)); } });
+    }
   }
   // the land: low hills, one before the other, filled with lines that follow their backs
   for (let r = 0; r < 3; r++) { const back = d => { for (let i = 0; i <= 40; i++) { const x = i / 40; g[i ? 'lineTo' : 'moveTo'](f.w * x, sea + f.h * (.045 * r - .035 * Math.sin(x * 5.2 + r * 2.3) ** 2 * (1 - r * .2)) + d); } };
@@ -151,9 +156,10 @@ function mountain(g, f) {
   line(g, C.line, lw * 1.6, () => { g.moveTo(ax - half[0], sea); g.lineTo(ax, ay); g.lineTo(ax + half[1], sea); });
   // the water: level lines, close at the horizon. They swell a little, and the light of the sun lies on them
   fill(g, C.plane, () => g.rect(0, sea, f.w, f.h - sea)); const n = Math.round((f.h - sea) / (8.5 * u) * f.dense), open = 1.4 + .16 * Math.sin(t * .07), Y = j => sea + (f.h - sea) * ((j + t * .07 % 1) / n) ** open;
-  const id = j => j - Math.floor(t * .07), wavy = (x, j) => 2.2 * u * (j / n) * Math.sin(x / (46 * u) + id(j) * 1.3 + t * .22);
-  line(g, C.line, lw, () => { for (let j = 0; j < n; j++) for (let x = 0; x <= f.w + 12 * u; x += 12 * u) g[x ? 'lineTo' : 'moveTo'](x, Y(j) + wavy(x, j)); g.moveTo(0, sea); g.lineTo(f.w, sea); });
-  line(g, C.loud, lw * 2.6, () => { for (let j = 0; j < n; j++) { const w = r * (1.8 - 1.0 * (j / n)) * (.78 + .22 * Math.sin(t * .31 + id(j) * 1.9)) * ease(clamp((j + t * .07 % 1) * 1.5)), x0 = sx + r * .12 * Math.sin(t * .23 + id(j) * 2.4) - w / 2; for (let k = 0; k <= 8; k++) { const x = x0 + w * k / 8; g[k ? 'lineTo' : 'moveTo'](x, Y(j) + wavy(x, j)); } } });
+  // one line more than there is room for: the last one leaves under the edge of the picture
+  const id = j => j - Math.floor(t * .07), deep = j => (j + t * .07 % 1) / n, wavy = (x, j) => 2.2 * u * deep(j) * Math.sin(x / (46 * u) + id(j) * 1.3 + t * .22);
+  line(g, C.line, lw, () => { for (let j = 0; j <= n; j++) for (let x = 0; x <= f.w + 12 * u; x += 12 * u) g[x ? 'lineTo' : 'moveTo'](x, Y(j) + wavy(x, j)); g.moveTo(0, sea); g.lineTo(f.w, sea); });
+  for (let j = 0; j <= n; j++) line(g, C.loud, Math.min(lw * 2.6, (Y(j + 1) - Y(j)) * .5), () => { const w = r * (1.8 - deep(j)) * (.78 + .22 * Math.sin(t * .31 + id(j) * 1.9)) * ease(clamp(deep(j) * n * 1.5)), x0 = sx + r * .12 * Math.sin(t * .23 + id(j) * 2.4) - w / 2; for (let k = 0; k <= 8; k++) { const x = x0 + w * k / 8; g[k ? 'lineTo' : 'moveTo'](x, Y(j) + wavy(x, j)); } });
 }
 
 // ---- 4. A river through raked gravel: the gravel is still, the water runs ----
@@ -170,7 +176,7 @@ function river(g, f) {
   const L = bank(-wide / 2), R = bank(wide / 2);
   fill(g, C.plane, () => { trace(g, L); for (let i = R.length - 1; i >= 0; i--) g.lineTo(R[i].x, R[i].y); g.closePath(); });
   const n = Math.round(17 * f.dense);
-  current(g, C, t, { n, at: v => bank((v + .11 * Math.sin(TAU * v) * Math.sin(t * .05) / 2 - .5) * wide), drift: .05, lw, pitch: 300 * u, speed: 30 * u, big: () => wide / n * .62 * Math.min(1.3, .6 + .4 * f.thick) });
+  current(g, C, t, { n, at: v => bank((v + .11 * Math.sin(TAU * v) * Math.sin(t * .05) / 2 - .5) * wide), drift: .05, lw, pitch: 300 * u, speed: 30 * u, big: () => wide / n * .5 * Math.min(1.3, .6 + .4 * f.thick) });
   line(g, C.line, lw * 2, () => { trace(g, L); trace(g, R); });
 }
 
@@ -181,9 +187,10 @@ function whirl(g, f) {
     const x = f.w * (px + .012 * Math.sin(t * .06 + k * 2)), y = f.h * (py + .010 * Math.sin(t * .05 + k)), far = size ? m * size : Math.hypot(Math.max(x, f.w - x), Math.max(y, f.h - y)) + 20, eye = m * (size ? .035 : .075);
     const n = 5 * Math.round((size ? 5 : 7) * f.dense), turns = Math.log(far / eye) / (size ? 1.9 : 1.75);
     // an arm: a line that comes nearer to the eye by the same part in each turn. So the lines are close within and wide without
-    const arm = v => { const P = [], K = Math.ceil(turns * 14); for (let i = 0; i <= K; i++) { const q = i / K, d = far * (eye * .9 / far) ** q, a = way * (v * TAU + q * turns * TAU * .62 + t * .035); P.push([x + Math.cos(a) * d * (1 + .035 * Math.sin(2 * a + k + t * .07)), y + Math.sin(a) * d * (1 + .035 * Math.sin(2 * a + k + t * .07))]); } return path(P, 13 * u); };
+    const arm = v => { const P = [], K = Math.ceil(turns * 14); for (let i = 0; i <= K; i++) { const q = i / K, d = far * 1.12 * (eye * .8 / far) ** q, a = way * (v * TAU + q * turns * TAU * .62 + t * .035); P.push([x + Math.cos(a) * d * (1 + .035 * Math.sin(2 * a + k + t * .07)), y + Math.sin(a) * d * (1 + .035 * Math.sin(2 * a + k + t * .07))]); } return path(P, 13 * u); };
     fill(g, size ? C.paper : C.plane, () => size ? g.arc(x, y, far * 1.035, 0, TAU) : g.rect(0, 0, f.w, f.h));
-    current(g, C, t, { n, at: arm, banks: false, lw, pitch: m * (size ? .5 : .95), speed: m * (size ? .045 : .07), big: q => far * (eye / far) ** q * TAU / n * .17 * Math.min(1.4, .6 + .4 * f.thick) });
+    g.save(); if (size) { g.beginPath(); g.arc(x, y, far * 1.035, 0, TAU); g.clip(); }
+    current(g, C, t, { n, at: arm, banks: false, lw, pitch: m * (size ? .5 : .95), speed: m * (size ? .045 : .07), big: q => far * (eye / far) ** q * TAU / n * .13 * Math.min(1.4, .6 + .4 * f.thick) }); g.restore();
     if (size) line(g, C.line, lw * 1.8, () => g.arc(x, y, far * 1.035, 0, TAU));
     disc(g, C, t * .045, x, y, eye, Math.round((size ? 2 : 4) * f.dense), lw); line(g, C.line, lw * 1.6, () => g.arc(x, y, eye + lw, 0, TAU));
   });

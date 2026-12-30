@@ -1,7 +1,7 @@
 // The pictures, the films and the numbers of this folder, from the one-file page's own code. In the root of the repo:
 //   node design/tries/living-pictures/make.mjs time    (or: time wave)  the time of a frame at 390 px, with the CPU slowed four times
 //   node design/tries/living-pictures/make.mjs check   every button at 390 and 1440 px, the still frame with less motion, no mark cut off
-//   node design/tries/living-pictures/make.mjs jumps   looks for a mark that comes or goes at once: each 1/30 s of a minute against the next one
+//   node design/tries/living-pictures/make.mjs jumps   looks for a mark that comes or goes at once: each 1/30 s of two minutes against the next one
 //   node design/tries/living-pictures/make.mjs sheet   pictures/sheet.jpg, for a phone
 //   node design/tries/living-pictures/make.mjs films   films/<picture>.mp4: 10 s, 30 pictures a second, drawn one by one and packed by ffmpeg (H.264)
 import { spawn } from 'node:child_process';
@@ -15,7 +15,7 @@ const here = import.meta.dirname, root = join(here, '../../..'), what = process.
 const server = createServer((q, r) => { try { const f = join(root, decodeURIComponent(q.url.split('?')[0])); r.setHeader('content-type', type[extname(f)] ?? 'application/octet-stream'); r.end(readFileSync(f)); } catch { r.statusCode = 404; r.end(); } }).listen(0);
 const base = `http://localhost:${server.address().port}/design/tries/living-pictures/`, browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const open = async (w, h, scale, hash = '', o = {}) => { const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale, ...o }); p.on('pageerror', e => { throw e; }); await p.goto(`${base}index.html${hash}`); await p.evaluate(() => document.fonts.ready); return p; };
-const IDS = process.argv[2] === 'time' && process.argv[3] ? [process.argv[3]] : ['wave', 'aurora', 'mountain', 'river', 'whirl'], NAME = { wave: 'wave', aurora: 'aurora', mountain: 'sun', river: 'river', whirl: 'whirl' };
+const IDS = ['time', 'jumps'].includes(process.argv[2]) && process.argv[3] ? [process.argv[3]] : ['wave', 'aurora', 'mountain', 'river', 'whirl'], NAME = { wave: 'wave', aurora: 'aurora', mountain: 'sun', river: 'river', whirl: 'whirl' };
 
 if (what === 'time') {
   const p = await open(390, 844, 2); await p.evaluate(() => window.living.stop()); const cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -50,11 +50,14 @@ if (what === 'check') {
 }
 if (what === 'jumps') await Promise.all(IDS.map(async id => {
   const p = await open(390, 700, 1, `#${id}:stone:light`); await p.evaluate(() => window.living.stop());
-  const [top, middle, when] = await p.evaluate(async id => {
-    const { paint, colours } = await import('./living.js'), c = document.createElement('canvas'); c.width = 390; c.height = 700; const g = c.getContext('2d', { willReadFrequently: true }), C = colours(document.querySelector('canvas')), most = []; let was = null;
-    for (let i = 0; i < 1800; i++) { paint(g, { picture: id, accent: true }, C, { w: 390, h: 700 }, 40 + i / 30, 1); const d = g.getImageData(0, 0, 390, 700).data, sum = new Float64Array(33 * 59); if (was) { for (let y = 0; y < 700; y += 2) for (let x = 0; x < 390; x += 2) { const k = (y * 390 + x) * 4; sum[(y / 12 | 0) * 33 + (x / 12 | 0)] += Math.abs(d[k] - was[k]); } most.push([Math.max(...sum) / 36, 40 + i / 30]); } was = d; if (i % 60 === 0) await new Promise(r => setTimeout(r)); }
-    most.sort((a, b) => a[0] - b[0]); return [most.at(-1)[0], most[900][0], most.slice(-3).map(m => m[1].toFixed(2)).join(' ')]; }, id);
-  console.log(`${id.padEnd(9)} the largest change of a small field from one picture to the next: ${top.toFixed(1)} of 255, the middle ${middle.toFixed(1)}; at ${when} s`); if (top > 45) process.exitCode = 1; await p.close();
+  // a jump: a small field that changes much more in one picture than in the one before and the one after
+  const [top, when] = await p.evaluate(async id => {
+    const { paint, colours } = await import('./living.js'), c = document.createElement('canvas'); c.width = 390; c.height = 700; const g = c.getContext('2d', { willReadFrequently: true }), C = colours(document.querySelector('canvas')); let was = null, d1 = null, d2 = null, top = 0, when = 0;
+    for (let i = 0; i < 3600; i++) { paint(g, { picture: id, accent: true }, C, { w: 390, h: 700 }, 40 + i / 30, 1); const d = g.getImageData(0, 0, 390, 700).data, sum = new Float64Array(33 * 59);
+      if (was) { for (let y = 0; y < 700; y += 2) for (let x = 0; x < 390; x += 2) { const k = (y * 390 + x) * 4; sum[(y / 12 | 0) * 33 + (x / 12 | 0)] += Math.max(Math.abs(d[k] - was[k]), Math.abs(d[k + 1] - was[k + 1]), Math.abs(d[k + 2] - was[k + 2])) / 36; }
+        if (d2) for (let q = 0; q < sum.length; q++) { const z = d1[q] - Math.max(d2[q], sum[q]); if (z > top) { top = z; when = 40 + (i - 1) / 30; } } d2 = d1; d1 = sum; } was = d; if (i % 60 === 0) await new Promise(r => setTimeout(r)); }
+    return [top, when]; }, id);
+  console.log(`${id.padEnd(9)} two minutes, the largest jump of a small field: ${top.toFixed(1)} of 255, at ${when.toFixed(2)} s`); if (top > 40) process.exitCode = 1; await p.close();
 }));
 if (what === 'films') {
   mkdirSync(join(here, 'films'), { recursive: true });

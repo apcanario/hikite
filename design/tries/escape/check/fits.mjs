@@ -1,5 +1,5 @@
 import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright'); const b = await chromium.launch(); const bad = [];
-const SIZES = [[390,844],[360,560],[320,640],[390,664],[430,932],[844,390],[1024,540],[1024,768],[1440,900],[1920,1080]], AT = ['first','playing','play','slide','breathe','panic','end','sounds','settings','settings:colour','settings:scene','create'];
+const SIZES = [[390,844],[360,560],[320,640],[390,664],[430,932],[844,390],[1024,540],[1024,768],[1440,900],[1920,1080]], AT = ['first','playing','open','play','slide','breathe','panic','end','sounds','settings','settings:colour','settings:scene','create'];
 const measure = ([where, long]) => { const out = [];
   if (long) { const w = document.createTreeWalker(document.querySelector('.esc:not([data-away])') ?? document.querySelector('#create'), 4); for (let n; n = w.nextNode();) { const t = n.textContent.trim(); if (t.length > 1 && /[a-z]/i.test(t)) n.textContent = n.textContent.replace(/[A-Za-z]{2,}/g, x => x + 'enenenenen'.slice(0, Math.max(1, Math.round(x.length * .4)))); } }
   const W = innerWidth, H = innerHeight; if (document.scrollingElement.scrollWidth > W) out.push('page wider');
