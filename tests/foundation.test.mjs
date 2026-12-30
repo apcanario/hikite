@@ -46,6 +46,11 @@ test('a tool.json with a fault stops the build and says what is wrong', () => {
   tool('last');
   expect(() => find(box)).toThrow(/"last" is a name of hikite itself/);
   rmSync(join(box, 'converter', 'last'), { recursive: true });
+  tool('two', { lines: ['sing-pdf'] });
+  expect(() => find(box)).toThrow(/lines: ids of other lines in kit\/planned\.ts/);
+  tool('two', { lines: ['sign-pdf'] });
+  expect(() => find(box)).not.toThrow();
+  rmSync(join(box, 'converter', 'two'), { recursive: true });
   tool('one', {}, 'editor');
   expect(() => find(box)).toThrow(/the id "one" is taken/);
   rmSync(join(box, 'editor'), { recursive: true });
