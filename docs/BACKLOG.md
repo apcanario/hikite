@@ -3,14 +3,6 @@
 
 ## Waiting
 
-### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M · waits for vdo: the theme of hikite, live; the same in rstr, fnt and rdr)
-
-Later, and only on Pedro's word. First groove, by its approved pictures (design/approved/groove-*). Then drawings of the other five, poster, video, fonts, chords and escape, for his yes. The planner holds it as its rows HK-40 to HK-42.5. The apps stand in their own repos (docs/plans/move-the-apps.md).
-
-30 December 2026: groove and escape are approved. All screens of poster, video, fonts and chords stand in `design/tries/apps/` (HK-41), one design for each. Its README has the place of each function.
-
-30 December 2026, 14:17 UTC, his yes to all four: "Build and deploy them all, they look great and you can learn from your mistakes". The build is work in the four app repos, one row each; the planner has the order.
-
 ### 101-a-change-of-only-icons-does-not-publish-the-site · A change of only icons does not publish the site (S · needs Pedro)
 
 Found by the review of HK-44. `src/main.ts` takes its icons from `design/icons/line/`, but `.github/workflows/pages.yml` ignores all of `design/**`. A merge that changes only icons publishes nothing, and the old icons stay until the next merge of code. In `pages.yml` the line `design/**` becomes three: `design/approved/**`, `design/directions/**` and `design/tries/**`.
@@ -77,6 +69,18 @@ App: the browser, https://hikite.org/chords/
 Button: Start, then Bloom, then Dice.
 Paste: nothing.
 You see: the rings light up with the notes, and the door slides away from the lines.
+Minutes: 3
+
+### 384-groove-on-a-real-phone · groove on a real phone (S · needs Pedro)
+
+Tested in Chromium alone, with the sizes of phones. Not seen: Safari, Firefox, a real phone, a screen reader, and nobody has listened to it here: the sound is the code of groovebox, not changed. Open https://hikite.org/groove/, press Play, then Drop, then a name of an instrument for a moment.
+
+#### For Pedro
+Device: your phone.
+App: the browser, https://hikite.org/groove/
+Button: Play, then Drop, then "synth" in the row over Drop.
+Paste: nothing.
+You see: five lanes with one line that runs through them, and the panel of the synth.
 Minutes: 3
 
 ## Ready
@@ -646,7 +650,17 @@ Found by HK-42.2. While a film is made, vdo draws each picture at full size (888
 
 Found by the review of HK-67. fonts keeps the text that one writes in the memory of its tab (history.state, `src/main.ts` of fnt), not in the storage of the site. The page about privacy ends with "To delete all of this, clear the data of the site." With the tab of fonts still open that is not whole: after the clearing, a reload of that same tab brings the text back and writes the font again. In a new tab all of it is gone. Its place is fnt.
 
+### 386-the-page-info-leads-to-the-licences · The page info leads to the licences (S)
+
+Found by the review of HK-40. The MP3 writer of groove (lamejs) and the HEIC reader (libheif) are LGPL. Their texts are on the site, but no page links to them. One line in the page info would do it; its words are for Pedro, with item 60.
+
 ## Done
+
+### 385-the-page-about-privacy-what-groove-keeps · The page about privacy: what groove keeps (S)
+
+Proposed: "It also keeps the songs that you play or change in groove, what you moved in the last recording of each, and your settings there." Read in the code of groovebox: IndexedDB hikite.groove (songs, logs, meta) and localStorage hikite.groove.mode, .motion and .vibeBag. The MP3 is not kept. The sentence goes into src/privacy.html and tests/privacy.test.mjs.
+
+He said yes to these words on 30 December 2026, passed on by the conductor. They are in the page.
 
 ### 383-books-the-unit-test-of-broken-files-is-close-to · books: the unit test of broken files is close to its limit of 5 s (S · closed 2026-12-30)
 
@@ -867,6 +881,16 @@ Minutes: 2
 ### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S · closed 2026-12-29)
 
 Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
+
+### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M)
+
+Later, and only on Pedro's word. First groove, by its approved pictures (design/approved/groove-*). Then drawings of the other five, poster, video, fonts, chords and escape, for his yes. The planner holds it as its rows HK-40 to HK-42.5. The apps stand in their own repos (docs/plans/move-the-apps.md).
+
+30 December 2026: groove and escape are approved. All screens of poster, video, fonts and chords stand in `design/tries/apps/` (HK-41), one design for each. Its README has the place of each function.
+
+30 December 2026, 14:17 UTC, his yes to all four: "Build and deploy them all, they look great and you can learn from your mistakes". The build is work in the four app repos, one row each; the planner has the order.
+
+Built in HK-40: groove, the last one. All six stand in hikite.
 
 ### 39-the-icon-of-the-app-in-the-look-of-hikite · The icon of the app in the look of hikite (S · closed 2026-12-30)
 

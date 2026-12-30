@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { search } from '../kit/shown.ts';
 
-const TOOLS = JSON.parse(readFileSync('dist/tools.json', 'utf8')), ALL = TOOLS.filter(t => !t.address.includes('://')); // groove stands at an address of its own
+const TOOLS = JSON.parse(readFileSync('dist/tools.json', 'utf8')), ALL = TOOLS.filter(t => !t.address.includes('://'));
 const SCREENS = { phone: { width: 390, height: 844 }, desk: { width: 1280, height: 800 } };
 
 export default ({ test, expect, serve, known, visit, inGroups }) => {
@@ -71,7 +71,7 @@ export default ({ test, expect, serve, known, visit, inGroups }) => {
 
   // The line under the bar of each app of create
   // [where the bar is, what carries its line]
-  const APPS = { escape: ['header', 'header > .wm'], poster: ['header', 'header'], video: ['[data-slot="bar"]', '[data-slot="bar"]'], chords: ['[data-slot="bar"]', '[data-slot="bar"]'], fonts: ['[data-slot="bar"]', '[data-slot="bar"]'] };
+  const APPS = { escape: ['header', 'header > .wm'], poster: ['header', 'header'], video: ['[data-slot="bar"]', '[data-slot="bar"]'], chords: ['[data-slot="bar"]', '[data-slot="bar"]'], fonts: ['[data-slot="bar"]', '[data-slot="bar"]'], groove: ['.hdr', '.hdr'] };
   /** How many colours the lowest row of pixels of the bar has, and whether the one is that of the line, and not that of the bar. */
   const line = async (page, eye, [bar, own]) => {
     const { y, width, colour, ground } = await page.evaluate(([bar, own]) => { const r = document.querySelector(bar).getBoundingClientRect(), s = getComputedStyle(document.querySelector(own)); return { y: r.bottom - 1, width: r.width, colour: s.borderBottomColor, ground: s.backgroundColor }; }, [bar, own]);
@@ -89,7 +89,7 @@ export default ({ test, expect, serve, known, visit, inGroups }) => {
     const says = `${viewport.width} px, ${Object.values(more).join(' ')}`;
     /** `eye` reads the pictures. */
     const look = async (browser, run) => { const site = await serve('dist'), { context, page } = await person(browser, viewport, { ...more, reducedMotion: 'no-preference' }); await run(site, page, await context.newPage()); await context.close(); site.close(); };
-    for (const apps of [['escape', 'poster'], ['video', 'chords', 'fonts']]) test(`a line stands at the foot of the bar in ${apps.join(', ')}, over the picture: ${says}`, async ({ browser }) => look(browser, async (site, page, eye) => {
+    for (const apps of [['escape', 'poster'], ['video', 'chords', 'fonts'], ['groove']]) test(`a line stands at the foot of the bar in ${apps.join(', ')}, over the picture: ${says}`, async ({ browser }) => look(browser, async (site, page, eye) => {
       for (const app of apps) { const where = APPS[app]; await page.goto(`${site.origin}/${app}/`); await expect(key(page)).toBeVisible(); await expect.poll(() => line(page, eye, where), `${app}, ${says}`).toEqual(whole); }
     }));
     test(`the line under the bar of escape stays while a door slides, and over the open one: ${says}`, async ({ browser }) => look(browser, async (site, page, eye) => {

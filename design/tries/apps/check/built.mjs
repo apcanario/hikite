@@ -7,8 +7,8 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
 const [id, out, widths = '390,1024,1440', themes = 'light,dark', only = ''] = process.argv.slice(2), SIZES = { 390: [390, 844], 1024: [1024, 768], 1440: [1440, 900] };
-const STRIP = 32; // the strip at the top of the drawing, which is no part of it
-const DRAWING = pathToFileURL(resolve(process.env.DRAWING ?? `${import.meta.dirname}/../proposal-one-file.html`)).href;
+const STRIP = id === 'groove' ? 0 : 32; // the strip at the top of the drawing, which is no part of it; that of groove is a page of its own
+const DRAWING = pathToFileURL(resolve(process.env.DRAWING ?? `${import.meta.dirname}/${id === 'groove' ? '../../os/groove.html' : '../proposal-one-file.html'}`)).href;
 const words = (v, level, i) => ({ id: `t${i}`, level, v, on: true, pos: null });
 const SPEC = { v: 4, style: 'swiss', format: '3:4', mode: 'light', finish: 'clean', marks: 'off', seeds: { layout: 11005, colour: 22005, graphic: 33005, type: 44005 }, pick: { mood: 'quirky', energy: 'bold' }, photo: null, params: {},
   text: [words('Signal and noise', 'headline', 0), words('A modular identity system', 'subhead', 1), words([{ k: 'Where', v: 'Lisboa' }, { k: 'When', v: '23 Nov 2026' }], 'data', 2), words('Vol. 01 — generated, not drawn', 'caption', 3)] };
@@ -46,6 +46,8 @@ export const SCREENS = { poster: { key: 'hikite.poster', saved: { v: 1, spec: SP
   sliders: [() => {}, () => {}], intensity: [phone(t(5)), pickOf('intensity')], bends: [phone(t(6)), pickOf('bends')], form: [phone(item('Form of a, g')), pickOf('form')], more: [g(1), part('more')], ap: [run(g(1), phone(t(2))), run(part('more'), pickOf('ap'))],
   mine: [heavy, heavier], deco: [g(2), part('deco')], ticked: [run(g(2), t(0), pause), run(part('deco'), at('.box'), pause)], mix: [run(g(2), item('Mix')), run(part('deco'), at('.wide'))], letter: [g(3), part('letter')], bar: [run(g(3), item('No bar'), pause), run(part('letter'), at('.forms button:nth-child(2)'), pause)],
   wrong: [g(4), part('wrong')], marked: [run(g(4), t(1), t(3)), run(part('wrong'), at('#ten button:nth-child(2)'), at('#ten button:nth-child(4)'))], page: [at('.app:not([data-off]) .black'), at('[data-key="page"]')], menu: [bar(2), at('[data-key="menu"]')], 'menu-mine': [run(heavy, bar(2)), run(heavier, at('[data-key="menu"]'))], copied: [bar(1), at('[data-key="link"]')],
+} }, groove: { key: 'hikite.groove.fixedSong', saved: 1, ready: () => globalThis.__groovebox && document.querySelector('.shell'), screens: { // the drawing has one screen: it plays, and on a desktop the panel of synth is open
+  play: [() => {}, async (p, w) => { await p.evaluate(() => { const v = globalThis.__vibes.find(x => x.name === 'Deep house'); globalThis.__groovebox.loadSong(globalThis.__vibeSong(v.id), v.start); }); if (w >= 900) await at('.deskrow[data-row="synth"]')(p); await at('#play')(p); }],
 } } };
 
 if (process.argv[1] === import.meta.filename) {
@@ -57,14 +59,14 @@ if (process.argv[1] === import.meta.filename) {
     await d.setViewportSize({ width, height: height + STRIP }); /* a film is drawn without a graphics card here, and that takes seconds */ d.setDefaultTimeout(15000); a.setDefaultTimeout(15000);
     a.on('pageerror', e => say(e.message)); a.on('console', m => m.type() === 'error' && say(m.text())); a.on('request', r => { if (/^http/.test(r.url()) && !r.url().startsWith(site)) say(`asks ${r.url()}`); });
     await a.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [key, JSON.stringify(saved)]);
-    const kept = `${out}/drawing/${n}-${w}-${theme}.png`, fresh = !existsSync(kept);
+    const approved = `${import.meta.dirname}/../../../approved/groove-${w}-${theme}.png`, kept = id === 'groove' && existsSync(approved) ? approved : `${out}/drawing/${n}-${w}-${theme}.png`, fresh = !existsSync(kept);
     await Promise.all([fresh && d.goto(`${DRAWING}?look&mode=${theme}#${id}`), a.goto(`${site}.apps/${id}/index.html`)]);
     await a.waitForFunction(ready, null, { timeout: 20000 });
     for (const [p, f, who] of [...(fresh ? [[d, draw, 'drawing']] : []), [a, act, 'app']]) try { await f(p, w); } catch (e) { say(`${who}: ${e.message.split('\n').slice(0, 3).join(' ')}`); }
     await a.waitForTimeout(1200);
     if (fresh) writeFileSync(kept, await d.screenshot({ clip: { x: 0, y: STRIP, width, height } }));
     const [x, y] = [readFileSync(kept), await a.screenshot()].map(i => i.toString('base64'));
-    await d.goto('about:blank'); await d.setViewportSize({ width: width * 2 + 12, height }); await d.setContent(`<body style="margin:0;display:flex;gap:12px;background:#f0f">${[x, y].map(i => `<img src="data:image/png;base64,${i}">`).join('')}`);
+    await d.goto('about:blank'); await d.setViewportSize({ width: width * 2 + 12, height }); await d.setContent(`<body style="margin:0;display:flex;gap:12px;background:#f0f">${[x, y].map(i => `<img width="${width}" src="data:image/png;base64,${i}">`).join('')}`);
     await d.screenshot({ path: `${out}/${n}-${w}-${theme}.jpg`, type: 'jpeg', quality: 78 }); await c.close();
   };
   await Promise.all(Array.from({ length: 4 }, async () => { for (let j; (j = jobs.shift());) try { await one(j); } catch (e) { console.log(j.slice(0, 3).join(' '), e.message.split('\n')[0]); } }));

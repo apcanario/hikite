@@ -9,5 +9,6 @@
     "mp3",
     "drums"
   ],
-  "address": "https://apcanario.github.io/groovebox/"
+  "address": "https://apcanario.github.io/groovebox/",
+  "open": true
 }

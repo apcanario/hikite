@@ -29,7 +29,7 @@ test.beforeAll(async ({ browser }) => {
 const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`), KEPT = ['pictures/heic-to-jpg/index.html', 'pdf-to-pictures/pdf-to-jpg/index.html'];
 const BUILT = existsSync('dist') ? readdirSync('dist', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html')).sort() : [];
 // An app of create in the look of hikite is a screen and no page of words: it goes through the whole pack too, in a test of its own below, which names what is meant there.
-const APPS = ['chords/index.html', 'escape/index.html', 'fonts/index.html', 'poster/index.html', 'video/index.html'];
+const APPS = ['chords/index.html', 'escape/index.html', 'fonts/index.html', 'groove/index.html', 'poster/index.html', 'video/index.html'];
 const PACK = BUILT.length ? BUILT.filter(f => !APPS.includes(f) && (!PAIRS.includes(f) || KEPT.includes(f))).map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1')) : undefined;
 test('the pack leaves out the pages of the pairs and no other page, but for one of each kind', () => {
   expect(BUILT.filter(f => PAIRS.includes(f)).length, 'each pair is built').toBe(PAIRS.length);
@@ -69,6 +69,14 @@ const MEANT_FONTS = [
   ['rhythm', /^main\.places > .*(h1|button) "[\w ,]+" and main\.places > .*div\.names\.run > button "[\w ,]+": (a rule 0\.0 px from a line of text|0\.0 px apart)/, 'fields that meet, with a line between them (DESIGN.md)'],
   ['rhythm', /^main\.places > .*div\.ag > .*button "g, two storeys" and button#save > span "Save TTF"/, 'in a low window the column of the sliders goes on behind the foot, and scrolls'],
 ];
+// The same for groove (design/tries/os/groove.html).
+const MEANT_GROOVE = [
+  ['overflow', /^div#app > div\.shell[^ ]* > nav\.tabs scrolls sideways/, 'the views stand in one row that scrolls on a phone, with an arrow at its end'],
+  ['clipped', /^div#app > div\.shell[^ ]* > nav\.tabs > button\.tab[^ ]* > span: "[A-Z][\w ]+" runs out of /, 'the same row: what is not in sight, or only in part'],
+  ['rhythm', /> button\.(sec|sec\.playing) > b "[A-D]" and .* > button\.(sec|sec\.playing) > span "\w+": /, 'the letter of a section and its name are one label, as in the drawing'],
+  ['rhythm', /> button\.(tile\.now-tile|rowhead\.deskrow) > b > span\.nm "[\w ]+" and .* > button\.(tile\.now-tile|rowhead\.deskrow) > span "[^"]+": /, 'the name of an instrument and what it plays are one label, as in the drawing'],
+  ['rhythm', /> div\.feels > button\.chip[^ ]* "\w+" and .* > div\.feels > button\.chip[^ ]* "\w+": /, 'fields that meet, with a line between them (DESIGN.md)'],
+];
 // The same for video.
 const MEANT_VIDEO = [
   ['rhythm', /^main#app > div > button\.main > span\.under > span "Play" and main#app > div > button\.main > span\.over > span "Play"/, 'the word of the main action stands on the fill and under it, at one place, so it can be read at the edge of the fill'],
@@ -93,7 +101,7 @@ const drawn = browser => {
 };
 // Poster is drawn again at each width, so its widths go in three parts, for the machine of the gate is slow: each part runs all rules, and together they have every width.
 const WIDTHS = resolveConfig({ base: 'dist', pages: [] }).widths, PARTS = { poster: [[' in a narrow window', WIDTHS.slice(0, 2)], [' in a middle window', WIDTHS.slice(2, 4)], [' in a wide window', WIDTHS.slice(4)]] };
-for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER], ['video', MEANT_VIDEO], ['chords', MEANT_CHORDS], ['fonts', MEANT_FONTS]]) for (const [part, widths] of PARTS[app] ?? [['', WIDTHS]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}${part}, with what is meant there: ${theme}`, async ({ browser }) => {
+for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER], ['video', MEANT_VIDEO], ['chords', MEANT_CHORDS], ['fonts', MEANT_FONTS], ['groove', MEANT_GROOVE]]) for (const [part, widths] of PARTS[app] ?? [['', WIDTHS]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}${part}, with what is meant there: ${theme}`, async ({ browser }) => {
   const site = await serve('dist');
   try {
     const r = await checkTheme(app === 'poster' ? drawn(browser) : browser, site.origin, `/${app}/`, resolveConfig({ base: 'dist', rhythm: ['body'], widths }), theme);
@@ -235,7 +243,7 @@ for (const group of inGroups(TOOLS)) for (const [screen, viewport] of Object.ent
   await Promise.all(group.map(({ part, address: at }) => named(at, async () => {
   const context = await known(await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' })), page = await context.newPage(), { button, box } = menuOf(page), errors = [];
   page.on('pageerror', e => { if (!/ViewTransition opt-in/.test(e.message)) errors.push(e.message); });
-  await page.route('**/groovebox/', r => r.fulfill({ body: 'groove' }));
+  await page.route('**/groove/', r => r.fulfill({ body: 'groove' }));
   // each part of the bar and of the open menu: its place, its colours and its letters
   const look = () => page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); return [...document.querySelectorAll('header, header :is(.back, .here, form, input, button), #menu, #menu :is(h2, h3, a, button, li, .icon, .word)')].filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return [e.className?.baseVal ?? e.className, r.x, r.y, r.width, r.height, s.color, s.backgroundColor, s.font, s.letterSpacing, s.border].join(' '); }); });
   await visit(page, `${site.origin}/converter.html`);
@@ -253,7 +261,7 @@ for (const group of inGroups(TOOLS)) for (const [screen, viewport] of Object.ent
     await expect(page.locator('#last a')).toHaveText(['boat.heic', '<b>slow</b> one', 'flat']);
     await page.keyboard.press('Escape');
     await expect(box).toBeHidden(); await expect(button).toBeFocused();
-    for (const [name, url] of [['Privacy', /\/privacy\.html$/], ['Info', /\/info\.html$/], ['boat.heic', /\/pictures\/$/], ['<b>slow</b> one', /\/groovebox\/$/]]) { await start(); await button.click(); await box.getByRole('link', { name, exact: true }).click(); await expect(page).toHaveURL(url); }
+    for (const [name, url] of [['Privacy', /\/privacy\.html$/], ['Info', /\/info\.html$/], ['boat.heic', /\/pictures\/$/], ['<b>slow</b> one', /\/groove\/$/]]) { await start(); await button.click(); await box.getByRole('link', { name, exact: true }).click(); await expect(page).toHaveURL(url); }
     await start(); await button.click(); await box.getByRole('button', { name: 'Take flat off the list' }).click();
     expect(await page.evaluate(() => localStorage.getItem('hikite.last'))).not.toContain('flat');
     await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
@@ -283,20 +291,20 @@ test('words that are typed in the search before a tool has its list get their an
   } finally { come(); await context.close(); site.close(); }
 });
 
-test('hikiteOS: the three doors, the six apps of create, escape, poster, video, fonts and chords in hikite and groove at its address, and the rest is off and says so', async ({ browser }) => {
+test('hikiteOS: the three doors, the six apps of create, all in hikite, and the rest is off and says so', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 1440, height: 900 } })), tools = JSON.parse(readFileSync('dist/tools.json', 'utf8'));
   await page.goto(site.origin);
   const doors = page.locator('.door'), create = doors.nth(2);
   await expect(doors.getByRole('heading', { level: 2 })).toHaveText(['converter', 'editor', 'create']);
   await openDoors(page, ...PART_NAMES); // a desk has room for the three
-  // one at an address of its own, five here
-  await expect(create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"], a[href="video/"], a[href="chords/"], a[href="fonts/"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
+  await expect(create.locator('a[href^="https://apcanario.github.io/"], a[href="groove/"], a[href="escape/"], a[href="poster/"], a[href="video/"], a[href="chords/"], a[href="fonts/"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
   await expect(create.getByRole('link', { name: 'escape', exact: true })).toHaveAttribute('href', 'escape/');
   await expect(create.getByRole('link', { name: 'poster', exact: true })).toHaveAttribute('href', 'poster/');
   await expect(create.getByRole('link', { name: 'video', exact: true })).toHaveAttribute('href', 'video/');
   await expect(create.getByRole('link', { name: 'chords', exact: true })).toHaveAttribute('href', 'chords/');
   await expect(create.getByRole('link', { name: 'fonts', exact: true })).toHaveAttribute('href', 'fonts/');
-  expect((await create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"], a[href="video/"], a[href="chords/"], a[href="fonts/"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
+  await expect(create.getByRole('link', { name: 'groove', exact: true })).toHaveAttribute('href', 'groove/');
+  expect((await create.locator('a[href^="https://apcanario.github.io/"], a[href="groove/"], a[href="escape/"], a[href="poster/"], a[href="video/"], a[href="chords/"], a[href="fonts/"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
   await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/heic-to-jpg/');
   await expect(page.getByRole('link', { name: 'Text later', exact: true, disabled: true })).toHaveCount(1);
@@ -532,7 +540,7 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
     // each home on a device of its own, all at the same time
     await Promise.all(HOMES.map(async home => {
       const context = await known(await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' })), page = await context.newPage(), { button, box } = menuOf(page);
-      await page.route('**/groovebox/', r => r.fulfill({ body: 'groove' }));
+      await page.route('**/groove/', r => r.fulfill({ body: 'groove' }));
       await visit(page, `${site.origin}/${home}.html`);
       const at = JSON.stringify(await button.boundingBox());
       places.push(at);
@@ -549,7 +557,7 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
       await page.keyboard.press('Enter'); await expect(box).toBeHidden(); await expect(button).toBeFocused();
       await button.click(); await page.mouse.click(5, 300); await expect(box, 'a press beside it').toBeHidden();
       await opened(page, LAST);
-      for (const [name, url] of [['Privacy', /\/privacy\.html$/], ['Info', /\/info\.html$/], ['<b>slow</b> one', /\/groovebox\/$/]]) {
+      for (const [name, url] of [['Privacy', /\/privacy\.html$/], ['Info', /\/info\.html$/], ['<b>slow</b> one', /\/groove\/$/]]) {
       await visit(page, `${site.origin}/${home}.html`);
       await button.click();
       await box.getByRole('link', { name, exact: true }).click();
@@ -597,18 +605,18 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
 test('the menu shows what a tool has written, as words and never as markup, and create goes on with the newest work', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 1440, height: 900 } })), { button, box } = menuOf(page), errors = [];
   page.on('pageerror', e => { if (!/ViewTransition opt-in/.test(e.message)) errors.push(e.message); }); // the browser says so when the page that comes has no slide
-  await page.route('**/groovebox/', r => r.fulfill({ body: 'groove' }));
+  await page.route('**/groove/', r => r.fulfill({ body: 'groove' }));
   await page.goto(site.origin);
   await opened(page, LAST);
   await page.goto(`${site.origin}/create.html`);
   await button.click();
   await expect(page.locator('#last a')).toHaveText(['<b>slow</b> one', 'flat']);
-  await expect(page.locator('#last a').first()).toHaveAttribute('href', 'https://apcanario.github.io/groovebox/');
+  await expect(page.locator('#last a').first()).toHaveAttribute('href', 'groove/');
   expect(await page.locator('#last .icon').first().evaluate(e => getComputedStyle(e).color), 'the colour of its section').toBe(await page.locator('.apps .icon').first().evaluate(e => getComputedStyle(e).color));
   await page.getByRole('button', { name: 'Take flat off the list' }).click();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Go on with <b>slow</b> one' }).click();
-  await page.waitForURL('https://apcanario.github.io/groovebox/');
+  await page.waitForURL(`${site.origin}/groove/`);
   await page.goto(`${site.origin}/create.html`);
   await button.click();
   await page.getByRole('button', { name: 'Take <b>slow</b> one off the list' }).click();
