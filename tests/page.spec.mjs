@@ -53,10 +53,19 @@ const MEANT_POSTER = [
   ['clipped', /^div#panel > .* > button\.tile > span\.words > span\.fit\.name: "[A-Z][a-z ]+" runs out of .* > div\.lane, which clips it/, 'the same row: what is not in sight, or only in part'],
   ['rhythm', /^div#app > div\.app > div\.locks > button\.lock > span\.top > span\.fit "\w+" and .* > span\.fit\.val .*: 0\.\d px apart/, 'the name of a part and what it is now are one label'],
 ];
-/** The pack looks at poster when the poster and the small ones in the moods are drawn: that is work, and no movement. */
+/** The pack looks at poster when the poster and the small ones in the moods are drawn, after the start, and for the rule that compares two pictures after each other width of the window too: that is work, and no movement. */
 const drawn = browser => {
-  const wait = p => { const go = p.goto.bind(p); p.goto = async (...a) => { const r = await go(...a); await p.waitForFunction(() => window.__rstr?.app?.stage() && document.querySelector('[data-testid=export]:enabled')); await p.evaluate(() => window.__rstr.idle(300000)); await expect.poll(async () => { const was = await p.screenshot(); await p.waitForTimeout(250); return was.equals(await p.screenshot()); }).toBe(true); return r; }; return p; };
-  const from = o => new Proxy(o, { get: (t, k) => { const v = t[k]; return k === 'newPage' ? async (...a) => wait(await v.apply(t, a)) : k === 'newContext' ? async (...a) => from(await v.apply(t, a)) : typeof v === 'function' ? v.bind(t) : v; } });
+  const settle = async p => {
+    await p.waitForFunction(() => window.__rstr?.app?.stage() && document.querySelector('[data-testid=export]:enabled')); await p.evaluate(() => window.__rstr.idle(300000));
+    await expect.poll(async () => { const was = await p.screenshot(); await p.waitForTimeout(250); return was.equals(await p.screenshot()); }).toBe(true);
+  };
+  const waits = (p, second) => {
+    for (const does of second ? ['goto', 'setViewportSize'] : ['goto']) { const own = p[does].bind(p); p[does] = async (...a) => { const r = await own(...a); await settle(p); return r; }; }
+    const its = p.context(); p.context = () => from(its, true); // that rule opens a second page by way of the first one
+    return p;
+  };
+  const GIVES = { newPage: waits, newContext: (o, second) => from(o, second), browser: (o, second) => from(o, second) };
+  const from = (o, second = false) => new Proxy(o, { get: (t, k) => typeof t[k] !== 'function' ? t[k] : (...a) => { const r = t[k](...a), f = GIVES[k]; return f ? r instanceof Promise ? r.then(x => f(x, second)) : f(r, second) : r; } });
   return from(browser);
 };
 for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}, with what is meant there: ${theme}`, async ({ browser }) => {

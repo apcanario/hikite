@@ -23,7 +23,7 @@ export const SCREENS = { poster: { key: 'hikite.poster', saved: { v: 1, spec: SP
   print: [run(at('.app:not([data-off]) .black'), at('.app:not([data-off]) .side [value="A"]'), at('.app:not([data-off]) .side [value="A3 Print"]')), run(at('[data-testid="export"]'), at('[data-fmt="A"]'), pause, at('[data-fmt="3:4"]'), at('[data-size="print"]'))],
   full: [at('.app:not([data-off]) .sheet'), at('[data-testid="stage"]')], held: [p => p.locator('.app:not([data-off]) .own button').nth(1).click(), at('[data-lock="colour"]')],
   style: [adv, run(advanced, tab('style'))], layout: [run(adv, g(1)), run(advanced, tab('layout'))], range: [run(adv, g(1), phone(t(5))), run(advanced, tab('layout'), phone(p => p.locator('.names [data-name]').filter({ hasText: 'Margin' }).first().click()))],
-  graphic: [run(adv, g(2)), run(advanced, tab('graphic'))], type: [run(adv, g(3)), run(advanced, tab('type'))], 'colour-adv': [run(adv, at('.app:not([data-off]) .groups [value="colour"]')), run(advanced, tab('colour'))], 'text-adv': [run(adv, g(5)), run(advanced, tab('text'))], 'photo-adv': [run(adv, g(6)), run(advanced, tab('photo'))],
+  graphic: [run(adv, g(2)), run(advanced, tab('graphic'))], type: [run(adv, g(3)), run(advanced, tab('type'))], 'colour-adv': [run(adv, p => p.locator('.app:not([data-off]) .groups [value="colour"]').evaluate(e => e.click())), run(advanced, tab('colour'))], 'text-adv': [run(adv, g(5)), run(advanced, tab('text'))], 'photo-adv': [run(adv, g(6)), run(advanced, tab('photo'))],
 } } };
 
 if (process.argv[1] === import.meta.filename) {
