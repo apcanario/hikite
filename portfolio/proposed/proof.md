@@ -40,10 +40,8 @@ npm run build && find dist -mindepth 3 -name index.html | wc -l
 ## Live, each address opened on that day
 https://hikite.org/ with its three homes and 14 tools, https://hikite.org/escape/, and the six apps at https://apcanario.github.io/ (esc, fnt, groovebox, rdr, rstr, vdo): all 200 and with no error on the page. `later` stands on hikite.org beside what is not there, and the case names none of it but EPS (item 12), under what is next.
 
-## Needs his yes, one by one
-1. `why`: `proposed/why.md`.
-2. The quote in `case.md`: "I will never ask money from you to use, and I will never want you to send over stuff to me" (28 December 2026, 19:44, `portfolio/notes.md`).
-3. All other texts of `case.toml` and `case.md`.
+## His yes
+Pedro, 30 December 2026, 15:16 UTC: "Case study good to go". It holds for all 16 texts, word for word: `why`, the quote in `case.md` ("I will never ask money from you to use, and I will never want you to send over stuff to me", 28 December 2026, 19:44, `portfolio/notes.md`) and all others of `case.toml` and `case.md`.
 
 ## Before it can be on the site
 The portfolio does not know `hikite` yet: a `[[source]]` in its `sources.toml`. This repo is private, so its folder is copied to `content/hikite/` with `private = true` and `local = true` (`docs/CONTRACT.md` there, "A private project"), or it waits until the repo is public (item 26). A ledger is not in this folder, for it would carry his quotes out.

@@ -115,12 +115,12 @@ test('the look of hikite as names for an app with no armory: each colour once, l
   expect(css).not.toMatch(/:host|\/\*/);
 });
 
-test('the real build puts escape on the site, not to be listed, with the way back', async () => {
+test('the real build puts escape on the site, open to search machines, with the way back', async () => {
   const one = join(box, 'opened'), dir = join(one, 'create', 'escape');
   for (const d of ['create/escape', 'kit/scenes', 'kit/offline.ts']) cpSync(join(root, d), join(one, d), { recursive: true });
   await buildTools(one, join(one, 'out'));
   const page = readFileSync(join(one, 'out/escape/index.html'), 'utf8');
-  expect(page).toMatch(/<title>escape<\/title>/); expect(page).toMatch(/name="robots" content="noindex"/); expect(page).toMatch(/name="tdm-reservation"/); expect(page).not.toMatch(/ks esc/);
+  expect(page).toMatch(/<title>escape<\/title>/); expect(page).not.toMatch(/noindex/); expect(page).toMatch(/name="tdm-reservation"/); expect(page).not.toMatch(/ks esc/);
   expect(page).toMatch(/<link rel="icon" href="data:image\/svg\+xml,/); expect(page).toContain('<meta name="description" content="Sound and moving pictures to calm down with">');
   // each file that the shell asks for is there, with no hidden one, and a recording is known by its bytes: a changed one has another name for the shell
   const sw = readFileSync(join(one, 'out/escape/sw.js'), 'utf8'), kept = JSON.parse(/const FILES = (.*);/.exec(sw)[1]), late = Object.values(JSON.parse(/const ENGINES = (.*);/.exec(sw)[1])).flat();

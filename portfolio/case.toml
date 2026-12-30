@@ -1,17 +1,17 @@
-# DRAFT for Pedro (30 Dec 2026): not published, and no source of the portfolio reads it. Each text waits for his yes.
+# Pedro said yes to all texts, word for word, on 30 Dec 2026, 15:16 UTC: "Case study good to go". Not published yet: no source of the portfolio reads it (item 330).
 # The shape: docs/CONTRACT.md of apcanario/portfolio. The proof of each number: proposed/proof.md, counted on 30 Dec 2026.
-# `why` is his alone: the proposal for it is proposed/why.md. There is no `use`: that line is his own.
-# The one quote, in case.md, needs his yes.
+# His yes holds for `why` and for the one quote, in case.md, too. No agent rewords them. There is no `use`: that line is his own.
 id = "hikite"
 name = "hikiteOS"
 kind = "Tools"
 accent = "coral"
 line = "One free place in the browser to convert a file, fill it in and sign it, and make something new."
-why = "Not written yet: the proposal waits in proposed/why.md."
+why = "Sometimes I just need to zip something, sign a PDF or turn a picture into a JPEG, and the tools for that are usually gatekept by a paywall or an account. I wanted one place for all of them that's free and doesn't take your files. I decided what it should be, and AI built it."
 summary = "Free tools to convert, fill in and sign files in the browser, with six creative apps beside them. Your files stay on your device."
 status = "live"
 started = 2026-12-28
 updated = 2026-12-30
+reviewed = 2026-12-30
 
 [links]
 live = "https://hikite.org/"
