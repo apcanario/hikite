@@ -730,6 +730,8 @@ test.describe('front/example/: the parts of the first converter', () => {
 
 // The pull of the doors
 (await import('./pull.page.mjs')).default({ test, expect, serve, known, visit });
+// The titles of all pages
+(await import('./titles.page.mjs')).default({ test, expect, serve, known, visit, longer });
 // The result page of all tools
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer, visit });
 // The site at the root of an address and in the folder /hikite/
