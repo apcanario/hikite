@@ -107,6 +107,9 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
   test('the row of the formats takes no more than its line: the poster is the largest thing on a phone', async ({ browser }) => {
     const t = await open(browser), { page } = t;
     for (const height of [664, 844]) { await page.setViewportSize({ width: 390, height }); await expect.poll(() => page.evaluate(() => { const high = s => document.querySelector(s).getBoundingClientRect().height, rows = ['.app > .seg', '.locks', '.line', '.head', '.tabs', '.actions'].map(high); return high('.stage canvas') > 3 * Math.max(...rows) && high('.stage') > innerHeight * .45; }), `${height}`).toBe(true); }
+    // on its side the row lies under the work, beside the foot
+    await page.setViewportSize({ width: 667, height: 375 });
+    await expect.poll(() => page.evaluate(() => { const box = s => document.querySelector(s).getBoundingClientRect(), work = box('.stage'), foot = box('.actions > .shuffle'); return [...document.querySelectorAll('.app > .seg > button')].map(b => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && Math.abs(r.top - work.bottom) <= 2 && r.right <= work.right + 1 && r.bottom <= innerHeight + 1 && Math.abs(r.top - foot.top) <= 2; }); })).toEqual([true, true, true, true]);
     await t.end();
   });
 

@@ -8,7 +8,7 @@ One app, two themes. The app is `apcanario/rstr`: its engine, its page, its file
 | `places.js` | which part of the page of rstr is which place of the frame |
 | `theme.ts` | the order of the places, the signs, the words, the lines of the doors |
 | `style.css` | what is only of poster |
-| `build.js` | what the build needs beside that: the fonts, the page about privacy, no call to another address |
+| `build.js` | what the build needs beside that: the fonts, the page about privacy, the order of the formats, no call to another address |
 | `poster.page.mjs` | the tests of the built page |
 
 `npm run apps` builds it into `.apps/poster/`, `npm run page-create` tests it, `node design/tries/apps/check/built.mjs poster <folder>` puts each screen beside its drawing. A change of the app: `node tools/apps.mjs --take rstr`, the tests, a pull request.
@@ -20,6 +20,7 @@ rstr asks Google for a font that is not in its bundle. No page of hikite calls a
 Under names of its own that begin with `hikite.poster`: the settings, the posters, the photos and the fonts of a person. What one saved in rstr stays at the address of rstr, for a browser keeps the two apart.
 
 ## What is not as in the drawing
+- The format is always in sight, in a row at the foot of the sheet: Square, 3:4, A size, 9:16 (Pedro, 30 December 2026). The drawing has it only in Export, which now starts with the chosen one and can take others beside it for one Save; the sheet on the page stays as it is. rstr has the place (`format` in `frame`); the order of the four is changed by `build.js`.
 - A press on Shuffle or on a row while a door is open shuts the door first: it is a modal dialog of the app.
 - Look has "New" with layout, graphic and type in one row. The drawing has three names.
 - The palettes have their colours beside the name: rstr shows them, and a name alone says little.
