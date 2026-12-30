@@ -8,7 +8,8 @@ import { pass } from '../kit/pass.ts';
 import { mount } from '../lib/core.js';
 import { toast } from '../lib/toast.js';
 import { DOORS, PARTS, type Door } from '../kit/planned.ts';
-import { accept, front, others, shown, toolFor, ways, type Shown, type Tool, type Way } from '../kit/shown.ts';
+import { steps } from '../kit/steps.ts';
+import { accept, front, others, packer, shown, toolFor, typeByEnd, ways, type Shown, type Tool, type Way } from '../kit/shown.ts';
 
 const home = document.documentElement.dataset.home!, at = (id: string) => document.getElementById(id)!;
 
@@ -81,19 +82,41 @@ const main = at('main') as HTMLButtonElement;
 function files(tools: Tool[]): (only?: Way) => void {
   const input = document.getElementById('file') as HTMLInputElement | null, takers = tools.filter(t => t.part !== 'create' && (home === 'os' || t.part === home) && t.takes?.length && (t.part === 'editor' || t.gives?.length));
   const on = !!input && takers.some(t => home === 'editor' || t.part === 'converter'); // hikiteOS opens a file from the first converter on
-  let asked: Tool | undefined;
+  let asked: Way | undefined;
+  const pack = packer(takers);
   main.disabled = !on;
-  const choose = (only?: Way) => { asked = only?.tool; input!.accept = accept(takers, only?.name); input!.value = ''; input!.click(); };
+  const choose = (only?: Way) => { asked = only; input!.accept = only?.any || !only && pack ? '' : accept(takers, only?.name); input!.value = ''; input!.click(); };
   if (on) main.addEventListener('click', () => choose());
   input?.addEventListener('change', async () => {
-    const file = input.files?.[0], tool = file && (toolFor(file, asked ? [asked] : []) ?? toolFor(file, takers));
+    const file = input.files?.[0], tool = file && (toolFor(file, asked?.tool ? [asked.tool] : []) ?? toolFor(file, takers));
     if (!file) return;
+    const go = async (to: Tool, into = '') => {
+      const address = await pass(file, 'home', to.address);
+      remember(to.id, file.name);
+      location.href = address.includes('#') && into ? `${address}&to=${into}` : address;
+    };
+    if (pack && asked?.any) return go(pack.tool, pack.into[0]);
+    // any file can be packed: with no format asked for, a person says what it becomes
+    if (pack && !asked) return offer(file.name, [...tool ? [{ words: wordsFor(tool, file), go: () => go(tool) }] : [], ...pack.into.map(to => ({ words: `Pack it into a ${to}`, go: () => go(pack.tool, to) }))]);
     if (!tool) return say(`hikite cannot read this file yet: ${file.name}`);
-    const address = await pass(file, 'home', tool.address);
-    remember(tool.id, file.name);
-    location.href = address;
+    await go(tool);
   });
   return choose;
+}
+
+/** What a tool does with this file, in the words of a next step: "Turn it into JPEG, PNG or another". */
+const wordsFor = (tool: Tool, file: File): string => steps([tool], { type: tool.takes?.includes(file.type) ? file.type : typeByEnd(file.name), was: '', from: '' })[0]?.words ?? `Open it in ${tool.name}`;
+/** What a file can become: a sheet as that of the first opening, with one line for each way. */
+function offer(name: string, all: { words: string; go(): void }[]): void {
+  const sheet = hello.cloneNode(true) as HTMLDialogElement, body = sheet.querySelector('[data-el="body"]')!;
+  sheet.id = 'offer';
+  sheet.querySelector('h2')!.textContent = name;
+  sheet.querySelector('.close')!.setAttribute('aria-label', 'Close, and choose no way');
+  body.replaceChildren(...all.map(({ words, go }) => { const b = make('button', { class: 'row', text: words }); b.type = 'button'; b.append(drawing('sign', 'go')); b.addEventListener('click', () => { sheet.close(); go(); }); return b; }));
+  hello.after(sheet);
+  mount(document);
+  sheet.addEventListener('close', () => sheet.remove());
+  sheet.showModal();
 }
 
 /** Words about what just happened: a plate over the panels, until a person closes it. */

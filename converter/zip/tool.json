@@ -1,10 +1,11 @@
 {
   "id": "zip",
   "name": "zip",
-  "does": "Open a ZIP and take files out, or make a ZIP from your files",
-  "words": ["zip", "unzip", "extract", "open", "archive", "compress", "pack", "unpack", "files"],
+  "does": "Pack files or a folder into a ZIP or a 7Z, or open a ZIP and take files out",
+  "words": ["zip", "unzip", "extract", "open", "archive", "compress", "pack", "unpack", "files", "folder", "7z", "smaller"],
   "takes": ["application/zip", "application/x-zip-compressed"],
   "gives": ["application/zip", "application/octet-stream"],
+  "packs": ["application/zip", "application/x-7z-compressed"],
   "next": "Look inside the ZIP",
-  "load": []
+  "load": ["lzma"]
 }

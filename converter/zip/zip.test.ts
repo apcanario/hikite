@@ -112,8 +112,8 @@ test('words: sizes, types by the end of a name, and what is lost', () => {
   expect([typeOf('A.JPG'), typeOf('x.weird'), typeOf('no end')]).toEqual(['image/jpeg', 'application/x-weird', 'application/x-file']);
   const entry = { name: 'x', was: '../x', folder: false, method: 0, locked: false, link: true } as Entry;
   expect(notes({ entries: [entry], end: 0, comments: true, guessed: false }, false)).toEqual(['1 name was changed to be safe on your device.', 'A link in the ZIP comes out as a small text file.', 'Lost when you take a file out: its date and its rights, and the comments in the ZIP. This browser cannot save a folder, so folders are lost too.']);
-  expect(madeNotes(0, 2).at(-1)).toBe('2 names were changed, so that no two are the same.');
-  expect(madeNotes(1, 0).at(-1)).toBe('1 name was changed to be safe on your device.');
+  expect(madeNotes('ZIP', 0, 2).at(-1)).toBe('2 names were changed, so that no two are the same.');
+  expect(madeNotes('7Z', 1, 0).at(-1)).toBe('1 name was changed to be safe on your device.');
 });
 
 test('a folder has a limit of its own, and a write that the browser refuses is not called a read', () => {

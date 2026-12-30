@@ -15,6 +15,8 @@ export interface Result {
   was: Blob;
   /** The measures, as "1,500 by 1,000". */
   size?: string;
+  /** For a file that was made smaller: how many bytes went in. The page then says the size before and after. */
+  before?: number;
   /** What this one file lost, in the words that were said before the work. Empty: nothing. */
   lost: string[];
   /** Both are pictures that a browser shows: then the door lies over them. */
@@ -147,7 +149,7 @@ export function resultPage(over: HTMLElement, { id, another, back }: { id: strin
         door.ariaLabel = `${first} and ${second}`; at('[data-el="line"]').ariaLabel = `The door between the new ${name} and the original${pages ? '' : ` ${old}`}`;
       }
       at('h2').textContent = short(file.name); at('h2').title = file.name;
-      at('.data').textContent = [name, size, sizeOf(page, file.size)].filter(Boolean).join(', ');
+      at('.data').textContent = [name, size, next.before === undefined ? sizeOf(page, file.size) : `${sizeOf(page, next.before)} before, ${sizeOf(page, file.size)} now`].filter(Boolean).join(', ');
       const loss = lost.length ? `Lost: ${lost.join('. ')}.` : 'Nothing is lost.';
       at('.lost').textContent = loss;
       said.textContent = checked = `Opened and checked. The original is not changed.${seen ? ` Slide the door to see the ${second}.` : ''}`;

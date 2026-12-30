@@ -33,7 +33,7 @@ export const METHODS: Record<number, string> = { 1: 'Shrink', 6: 'Implode', 9: '
 export const canUnpack = (e: Entry) => !e.locked && (e.method === 0 || e.method === 8);
 
 const TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
-const add = (sum: number, bytes: Uint8Array) => { for (let i = 0; i < bytes.length; i++) sum = TABLE[(sum ^ bytes[i]!) & 255]! ^ sum >>> 8; return sum; };
+export const add = (sum: number, bytes: Uint8Array) => { for (let i = 0; i < bytes.length; i++) sum = TABLE[(sum ^ bytes[i]!) & 255]! ^ sum >>> 8; return sum; };
 
 async function piece(file: Blob, from: number, to: number): Promise<DataView<ArrayBuffer>> {
   if (from < 0 || to > file.size || to < from) throw new Bad('broken');
