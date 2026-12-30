@@ -77,10 +77,18 @@ page.hide(); // when the next file comes
 - `zip.ts`: a ZIP that packs nothing, for results of more than one file. `pages-words.ts`: what the bytes say a file is, and names for new files.
 - Known: while the page is not in sight, a browser draws nothing, so the work waits until a person comes back.
 
+## Documents
+What the tools for documents share. One reads a file into a text, others write it.
+- `doc.ts`: the text: headings, paragraphs, lists, tables, pictures, notes. `letters` and `missing` count what a new file does not have.
+- `pdf-write.ts`: that text as a PDF, by pdfmake. `writePdf(doc, await loadPdfEngine(), devicePen())` in a worker (`pdf-engine.ts`); a test gives a pen of its own. A word with a letter that Liberation Sans does not have, and all that is read from right to left, is a picture made with the letters of the device, with the word itself unseen under it (`pdf-blank.ts`), so it is found and copied. `foreign` says which letters these are: tell a person before the work.
+- `Pdf.holds()` of `pdf-read.ts` gives the words and the pictures of a PDF, for the check.
+- `zip-read.ts` opens a ZIP of a stranger with a limit on what comes out; `xml.ts` reads and writes XML in a worker, and refuses what can grow.
+
 ## Engines that more than one tool uses
 Each with its licences, `LICENSE-<name>.txt`, which the page info shows by itself. Not changed; the `.d.ts` beside each names only what hikite uses. A tool loads them with the first file (`?url` and `await import`), never with the page.
 - `pdf-lib/`: pdf-lib 1.17.1 (MIT) writes a PDF. Inside: pako (MIT and Zlib), UPNG (MIT), its standard fonts (MIT), tslib (0BSD). It cannot open a PDF that is locked.
 - `pdfjs/`: pdf.js 6.5.438 (Apache-2.0), the build for older browsers, draws and reads a PDF. Inside: core-js and the small part that calls qcms (both MIT). With it: the two decoders for scanned pages (JBIG2, OpenJPEG) two sign fonts of Foxit (BSD), and `cmaps.zip`, the maps of Adobe for letters of East Asia that are not in the file (BSD), 168 files in one, not packed. Left out: the engine of qcms, and its **Liberation fonts, which are GPL** and not of this repo. A font that is not in a PDF is that of the device.
+- `pdfmake/`: pdfmake 0.3.16 (MIT) writes a PDF from a text. Inside: pdfkit, fontkit and others (MIT), sax (Blue Oak), ieee754 (BSD), and a decoder of Google under Apache-2.0 in a package that says MIT: no LGPL, no GPL. With it: Liberation Sans 2.1.5 in four styles (OFL). Its own typeface, Roboto, is left out. It lays its names on `self`, which a worker forbids: `pdf-engine.ts` takes it as a module.
 - `libwebp/`: as in `converter/pictures/libwebp/`, for a browser that cannot write WebP.
 
 ## look/
