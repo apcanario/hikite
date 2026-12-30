@@ -93,11 +93,11 @@ const longer = page => page.evaluate(() => {
 
 /** The words as they were before `longer`. */
 const shorter = page => page.evaluate(() => { for (const [n, data] of window.words) n.data = data; });
-/** Opens a page, or loads it again with no address, and waits until it stands: the list of tools and the letters are in, and two frames are drawn. It waits for these and not for a time, so it is short on a quick machine and long enough on a slow one. */
+/** Opens a page, or loads it again with no address, and waits until it stands: the list of tools and the letters are in, two frames are drawn, and a slide that the load itself began is at its end: a press in the middle of such a slide turns it round, and the new one is shorter. It waits for these and not for a time, so it is short on a quick machine and long enough on a slow one. */
 const visit = async (page, url) => {
   await (url ? page.goto(url) : page.reload());
   await page.waitForFunction(() => globalThis.hikiteTools || !document.getElementById('menu') || performance.getEntriesByType('resource').some(r => /\/tools\.json$/.test(r.name) && r.responseEnd));
-  await page.evaluate(() => document.fonts.ready.then(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))));
+  await page.evaluate(() => document.fonts.ready.then(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) a.finish(); ok(); })))));
 };
 
 const HOMES = ['index', 'converter', 'editor', 'create'];
@@ -131,6 +131,7 @@ const TOOLS = JSON.parse(readFileSync('dist/tools.json', 'utf8')).filter(t => t.
 
 for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 844 }, desk: { width: 1440, height: 900 } })) test(`${screen}: a tool has the bar and the menu of the homes, in the same place and with the same look, and its ways go to the right pages`, async ({ browser }) => {
   const site = await serve('dist');
+  const homes = {}; // the look of the bar in the home of each part, one time for all its tools
   // each tool on a device of its own, all at the same time: mostly a page waits, and the test stays inside its time also with many tools
   await Promise.all(TOOLS.map(async ({ part, address: at }) => {
   const context = await known(await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' })), page = await context.newPage(), { button, box } = menuOf(page), errors = [];
@@ -142,7 +143,7 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
   await opened(page, [...LAST, { tool: 'pictures', name: 'boat.heic', at: 9 }]);
   const lookOf = async at => { await visit(page, `${site.origin}/${at}`); await button.click(); await expect(box).toBeVisible(); return look(); };
   {
-    const home = await lookOf(`${part}.html`);
+    const home = await (homes[part] ??= lookOf(`${part}.html`));
     expect(home.length).toBeGreaterThan(15);
     expect(await lookOf(at), `${at} beside the home of its part`).toEqual(home);
     const start = () => visit(page, `${site.origin}/${at}`);
@@ -358,7 +359,7 @@ for (const [screen, viewport] of Object.entries({ phone: { width: 390, height: 8
     site.close();
   });
 
-  test(`${screen}: an opened file stands in the menu after a new load; taken off, it stays off until it is opened again`, { tag: '@alone' }, async ({ browser }) => {
+  test(`${screen}: an opened file stands in the menu after a new load; taken off, it stays off until it is opened again`, async ({ browser }) => {
     const site = await planted([{ part: 'converter', id: 'planted', name: 'Photos', takes: ['image/png'], gives: ['image/jpeg'] }]);
     const context = await known(await browser.newContext({ viewport, serviceWorkers: 'block' })), page = await context.newPage(), { button, box } = menuOf(page), files = page.locator('#last a');
     const open = async name => { const window = page.waitForEvent('filechooser'); await page.getByRole('button', { name: 'Open a file' }).click(); await (await window).setFiles({ name, mimeType: 'image/png', buffer: Buffer.from('x') }); await expect(page.locator('#got')).toContainText(name); await page.goBack(); };
@@ -480,7 +481,7 @@ test('the doors: on a phone one is open; on a desk the pressed one takes room an
   const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 390, height: 844 } }));
   const widths = () => page.locator('.door').evaluateAll(d => d.map(x => Math.round(x.getBoundingClientRect().width)));
   const slides = () => page.evaluate(() => [...document.querySelectorAll('.door')].flatMap(d => d.getAnimations().filter(a => a.transitionProperty === 'flex-grow').map(a => a.effect.getComputedTiming().duration)));
-  await page.goto(site.origin);
+  await visit(page, site.origin);
   await expect(page.getByRole('link', { name: 'groove' })).toBeHidden();
   await page.getByRole('button', { name: 'create' }).click();
   expect((await slides()).every(t => t === 680) && (await slides()).length).toBe(2);
@@ -613,7 +614,7 @@ test.describe('front/example/: the parts of the first converter', () => {
     await page.close();
   });
 
-  test('the work is the edge of a door over the photo', { tag: '@alone' }, async ({ browser }) => {
+  test('the work is the edge of a door over the photo', async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await visit(page, site.origin);
     await page.locator('#photo').setInputFiles('design/directions/shared/photo.jpg');
@@ -636,7 +637,7 @@ test.describe('front/example/: the parts of the first converter', () => {
 });
 
 // The pull of the doors
-(await import('./pull.page.mjs')).default({ test, expect, serve, known });
+(await import('./pull.page.mjs')).default({ test, expect, serve, known, visit });
 // The result page of all tools
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer, visit });
 // The site in the folder /hikite/, as it is published

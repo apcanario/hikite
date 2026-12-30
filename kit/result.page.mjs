@@ -66,7 +66,7 @@ export default ({ test, expect, serve, planted, room, longer, visit }) => test.d
     await t.context.close(); site.close();
   });
 
-  test('the door: it comes back a piece, a drag, a key and a press on a name move it, and a person who takes it has it at once', { tag: '@alone' }, async ({ browser }) => {
+  test('the door: it comes back a piece, a drag, a key and a press on a name move it, and a person who takes it has it at once', async ({ browser }) => {
     const site = await serve('dist'), t = await done(browser, site.origin, { reducedMotion: 'no-preference' }), line = t.page.getByRole('slider'), names = t.result.locator('[data-el="names"] button');
     await expect(line).toHaveValue('78');
     await expect(line).toHaveAccessibleName('The door between the new PNG and the original JPEG');
