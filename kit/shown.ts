@@ -56,12 +56,14 @@ export function shown(part: string, tools: Tool[]): Shown[] {
   return lines;
 }
 
-/** What stands in one door of hikiteOS: all that is on, and what is off as long as there is room for it. */
+/** What stands in one door of hikiteOS: what is on, nine lines at the most, for no more stand on the smallest phone beside the line that leads to all (in a full door a tool that a line of one pair leads to already has no second line); and what is off as long as there is room for it. */
 export function front(part: string, tools: Tool[], room = 6): Shown[] {
   const all = shown(part, tools);
   if (part === 'editor') return DOORS.editor.map(d => ({ ...d, name: d.front ?? d.name, address: all.some(l => l.door === d.id && l.address) ? `editor.html#${d.id}` : undefined })).filter(d => d.front || d.address);
   let free = room - all.filter(l => l.address).length;
-  return all.filter(l => l.address || free-- > 0);
+  const lines = all.filter(l => l.address || free-- > 0);
+  if (lines.length <= 9) return lines;
+  return lines.filter(l => !lines.some(o => l.address && o !== l && o.address !== l.address && o.address?.startsWith(l.address))).slice(0, 9);
 }
 
 /** Every format that goes in, by door. */

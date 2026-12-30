@@ -34,6 +34,14 @@ test('hikiteOS shows each tool that is on, and what is off while there is room',
   expect(front('editor', [tool('editor', 'rows', { takes: ['text/csv'], gives: ['text/csv'] })]).map(l => [l.name, l.address])).toEqual([['Text', undefined], ['PDF', undefined], ['sheets', 'editor.html#sheets']]);
 });
 
+test('a full door of hikiteOS holds nine lines: a second line to one tool goes first, then what stands last', () => {
+  const many = Array.from({ length: 12 }, (_, i) => tool('converter', `t${i}`, { takes: ['image/bmp'], gives: ['image/png'] }));
+  expect(front('converter', many).map(l => l.id)).toEqual(many.slice(0, 9).map(t => t.id));
+  const heic = tool('converter', 'pictures', { takes: ['image/heic'], gives: ['image/jpeg'] });
+  expect(front('converter', [heic, ...many.slice(0, 7)]).map(l => l.id), 'nine are not full').toContain('pictures');
+  expect(front('converter', [heic, ...many.slice(0, 8)]).map(l => l.id)).toEqual(['heic-to-jpeg', ...many.slice(0, 8).map(t => t.id)]);
+});
+
 test('a format is on for what a tool makes of it, and says what comes later; to itself does not count', () => {
   const of = (tools: Tool[], name: string) => ways(tools).find(w => w.name === name)!;
   expect(of([pictures], 'JPEG')).toMatchObject({ now: ['PNG'], later: ['WebP', 'TIFF', 'BMP', 'PDF'], tool: { id: 'pictures' } });
