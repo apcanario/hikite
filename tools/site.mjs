@@ -10,8 +10,7 @@ import { find } from '../kit/tools.mjs';
 import { pairs } from '../kit/shown.ts';
 import { buildApp, themed } from './apps.mjs';
 import { pairPage } from './pairs.mjs';
-import { plugin as noindex } from './noindex.mjs';
-import { PICTURE, PUBLIC, robots, share, sitemap } from './share.mjs';
+import { PICTURE, robots, share, sitemap } from './share.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 const walk = d => readdirSync(d).sort().flatMap(f => statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]);
@@ -58,7 +57,7 @@ export async function buildTools(root, out) {
   mkdirSync(out, { recursive: true });
   for (const { part, id, name, load } of tools.filter(t => t.part !== 'create')) {
     await build({
-      root: join(root, part, id), configFile: false, base: './', logLevel: 'warn', plugins: [bar, noindex, share({ part, id, name })],
+      root: join(root, part, id), configFile: false, base: './', logLevel: 'warn', plugins: [bar, share({ part, id, name })],
       build: { outDir: join(out, id), emptyOutDir: true, modulePreload: { polyfill: false } },
     });
     // the pages of its pairs, before the shell: with no network they open too
@@ -82,7 +81,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   cpSync(join(here, 'LICENSE'), join(dist, 'LICENSE.txt'));
   listOf(dist, find(here));
   shell(dist); // before the tools: the home keeps its own files only
-  if (PUBLIC) { writeFileSync(join(dist, 'robots.txt'), robots()); writeFileSync(join(dist, 'sitemap.xml'), sitemap(find(here))); } // after the shell: no visitor needs them
+  writeFileSync(join(dist, 'robots.txt'), robots()); writeFileSync(join(dist, 'sitemap.xml'), sitemap(find(here))); // after the shell: no visitor needs them
   const tools = await buildTools(here, dist);
   console.log(`build: dist/ (the home, ${tools.filter(t => t.part !== 'create').length} tools, ${tools.filter(t => t.part === 'create').length} addresses)`);
 }

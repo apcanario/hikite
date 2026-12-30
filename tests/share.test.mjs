@@ -4,8 +4,7 @@ import { expect, test } from 'vitest';
 import { pairs } from '../kit/shown.ts';
 import { find } from '../kit/tools.mjs';
 import { pairPage } from '../tools/pairs.mjs';
-import { plugin as noindex } from '../tools/noindex.mjs';
-import { PUBLIC, robots, sitemap, tagged } from '../tools/share.mjs';
+import { robots, sitemap, tagged } from '../tools/share.mjs';
 
 const read = name => readFileSync(new URL(`../${name}`, import.meta.url));
 const one = (html, pattern) => { const all = [...html.matchAll(pattern)]; expect(all, String(pattern)).toHaveLength(1); return all[0][1]; };
@@ -43,27 +42,20 @@ test('the tags of a link come from the title and the description of the page, an
   const pair = pairPage(html, { from: 'HEIC', to: 'JPEG', path: 'one/heic-to-jpg/', tool: { part: 'converter', name: 'one' } });
   expect(['title', 'description', 'url', 'image'].map(k => og(pair, k))).toEqual(['HEIC to JPG · hikite converter', 'Turn HEIC into JPG. The file stays on your device.', 'https://hikite.org/one/heic-to-jpg/', 'https://hikite.org/link-converter.png']);
   const flat = PAGE.replaceAll('\n', '');
-  expect(tagged(tagged(flat, { part: 'home', path: '' }, true), { part: 'home', path: '' }).match(/<body>.*/)[0], 'the page in one line keeps the rest of it').toBe(flat.match(/<body>.*/)[0]);
+  expect(tagged(tagged(flat, { part: 'home', path: '' }), { part: 'home', path: '' }).match(/<body>.*/)[0], 'the page in one line keeps the rest of it').toBe(flat.match(/<body>.*/)[0]);
   expect(() => tagged('<html></html>', { part: 'home', path: '' })).toThrow(/needs a title/);
 });
 
-test('the search part is off until item 26, go public', () => {
-  expect(PUBLIC).toBe(false);
-  expect(noindex.transformIndexHtml()).toHaveLength(1);
-  expect(tagged(PAGE, { part: 'home', path: '' })).not.toMatch(/canonical|ld\+json/);
-});
-
-test('once it is on, each page names its one address, and the home and each tool say what they are', () => {
-  const on = page => tagged(PAGE, page, true), ld = html => JSON.parse(one(html, /<script type="application\/ld\+json">(.*?)<\/script>/g)), address = html => one(html, /<link rel="canonical" href="([^"]*)">/g);
+test('each page names its one address, and the home and each tool say what they are', () => {
+  const on = page => tagged(PAGE, page), ld = html => JSON.parse(one(html, /<script type="application\/ld\+json">(.*?)<\/script>/g)), address = html => one(html, /<link rel="canonical" href="([^"]*)">/g);
   const home = on({ part: 'home', path: '' }), tool = on({ part: 'converter', path: 'pictures/', name: 'pictures' }), pair = on({ part: 'converter', path: 'pictures/heic-to-jpg/' });
   expect([home, tool, pair].map(address)).toEqual(['', 'pictures/', 'pictures/heic-to-jpg/'].map(p => `https://hikite.org/${p}`));
   expect(ld(home)).toEqual({ '@context': 'https://schema.org', '@type': 'WebSite', url: 'https://hikite.org/', name: 'hikite', description: 'Free tools for files, in the browser.', inLanguage: 'en' });
   expect(ld(tool)).toEqual({ '@context': 'https://schema.org', '@type': 'WebApplication', url: 'https://hikite.org/pictures/', name: 'Pictures', description: 'Turn A into B. The file stays on your device.', applicationCategory: 'UtilitiesApplication', isPartOf: { '@type': 'WebSite', name: 'hikite', url: 'https://hikite.org/' } });
   expect(pair).not.toMatch(/ld\+json/);
-  expect(tagged(tool, { part: 'converter', path: 'pictures/' }), 'and off again').not.toMatch(/canonical|ld\+json/);
 });
 
-test('once it is on, the sitemap has each page one time and no app of another address, and robots.txt names it', () => {
+test('the sitemap has each page one time and no app of another address, and robots.txt names it', () => {
   const tools = find('.'), all = [...sitemap(tools).matchAll(/<loc>https:\/\/hikite\.org\/([^<]*)<\/loc>/g)].map(m => m[1]);
   const own = tools.filter(t => !t.address.startsWith('https:')).map(t => t.address);
   expect(all).toEqual(['', 'converter.html', 'editor.html', 'create.html', 'info.html', 'privacy.html', ...own, ...pairs(tools).map(p => p.path)]);

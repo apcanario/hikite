@@ -84,8 +84,7 @@ Two things from 29 December 2026, when Pedro took his address off the page about
 - [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
 
 From HK-44, when the site got its address before this item:
-- [ ] Switch the search part on (ready since WP-3): `PUBLIC` in `tools/share.mjs` becomes `true`. Then `noindex` goes, and each page gets its one address (canonical), the home and the tools say what they are (JSON-LD), and `robots.txt` and `sitemap.xml` are in the build. That also closes 160.
-- [ ] With the switch: the tests that say "off" change (`tests/share.test.mjs`, the last one of `tests/address.page.mjs`, and for escape `create/escape/escape.page.mjs` and `tests/foundation.test.mjs`), and step 6 of "Add a tool" in `AGENTS.md` and the words about `noindex` in `README.md` and `docs/NEXT.md`.
+- [x] The site is open to search machines since WP-6, on Pedro's word of 30 December 2026: no `noindex`, and `robots.txt` and `sitemap.xml` are on. What is left here is the repo.
 - [ ] Pages is on already then: only the visibility and the ruleset are left of the action below.
 
 #### For Pedro
@@ -334,12 +333,6 @@ Found in HK-48, and red by chance before it too (103 says so). `motion` sets the
 
 Found in HK-48. "a typed name is a signature too, all by key" (editor/fill-pdf/fill-pdf.page.mjs) was red one time on GitHub, run 52653483988: after Sign and Enter on "Put it on the page" no box came in 5 s. Then green 30 of 30 on GitHub and 130 of 130 in a session, also with ten workers on two cores. The cause is not known. Look first if the press is lost, or if `putInk` ends with no word because the picture was not made: a person would see a press that does nothing.
 
-### 160-let-search-engines-find-the-page-of-each-pair · Let search engines find the page of each pair (S · blocked by 26-go-public)
-
-Found in HK-21. The pages of the pairs are reached by the search of hikite and by one line of hikiteOS. No page links to most of them, and there is no sitemap. A search engine finds them only when something leads there. It has no effect while noindex stands (item 26).
-
-WP-3: the sitemap with each pair is ready in `tools/share.mjs`, switched off. It comes with item 26.
-
 ### 161-the-words-of-a-pair-page-are-those-of-its-pair · The words of a pair page are those of its pair (S)
 
 Found by the review of HK-21. 1. Words of the whole tool stay: "any file from this list" over a list of one; jpg-to-pdf/ says "Choose pictures" and takes JPEG only, also in "Add pictures" and "Choose another" (kit/pages.ts). 2. Before the script runs, the page shows all the formats of the tool (kit/pair.ts). 3. A JPG that is given to heic-to-jpg/ is offered PNG with no word about why.
@@ -582,6 +575,12 @@ Closed by HK-55: a title takes the size at which its longest word fits (`kit/tit
 With seven tools of the converter, the door has nine lines and "All formats". A long door has lower rows (`src/home.css`), and on a phone 700 high it scrolls a little. "Word to PDF" and "Word to PDF and more" both stand in it. No line that says later has room (`front()` in `kit/shown.ts`, room 6). Found by HK-18; counted again when HK-10 and HK-13 came together.
 
 Done by HK-51, after the approved picture (`design/approved/home-*.png`): HEIC to JPEG, Word to PDF, PDF to pictures, All formats. One list says it, `LINES.converter` in `kit/planned.ts`. All other tools are found in the home of the converter and by the search.
+
+### 160-let-search-engines-find-the-page-of-each-pair · Let search engines find the page of each pair (S · closed 2026-12-30)
+
+Found in HK-21. The pages of the pairs are reached by the search of hikite and by one line of hikiteOS. No page links to most of them, and there is no sitemap. A search engine finds them only when something leads there. It has no effect while noindex stands (item 26).
+
+WP-3 made the sitemap with each pair (`tools/share.mjs`), and WP-6 switched it on.
 
 ### 150-toolkit-the-rule-rhythm-is-slow-on-a-long-page · Toolkit: the rule rhythm is slow on a long page (S · closed 2026-12-30)
 
