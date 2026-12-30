@@ -216,9 +216,10 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
     await t.end();
   });
 
-  test('it fits the window from 320 to 1920 px: nothing is cut, and what one presses is 44 px', async ({ browser }) => {
+  // in parts, for each window opens Export too: the machine of the gate is slow
+  for (const [name, sizes] of Object.entries({ 'a phone': [[320, 640], [320, 480], [360, 560], [390, 664]], 'a phone on its side': [[568, 320], [844, 390], [932, 370], [932, 430]], 'a tablet and a desk': [[768, 1024], [1024, 540], [1024, 768], [1440, 900], [1920, 1080]] })) test(`it fits the window of ${name}, from 320 to 1920 px in all: nothing is cut, and what one presses is 44 px`, async ({ browser }) => {
     const t = await open(browser), { page } = t, low = [];
-    for (const [width, height] of [[320, 640], [320, 480], [360, 560], [390, 664], [768, 1024], [568, 320], [844, 390], [932, 370], [932, 430], [1024, 540], [1024, 768], [1440, 900], [1920, 1080]]) {
+    for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height }); await page.waitForTimeout(80);
       const look = what => page.evaluate(([w, h, what]) => { const bad = [], at = `${w}x${h} ${what}`, door = document.querySelector('dialog');
         for (const b of (door ?? document).querySelectorAll('button, a[href]')) { if (b.matches('.more') || !b.checkVisibility({ visibilityProperty: true })) continue; const r = b.getBoundingClientRect(), name = b.getAttribute('aria-label') || b.textContent;
