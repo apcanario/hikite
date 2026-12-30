@@ -3,17 +3,13 @@
 
 ## Waiting
 
-### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M · needs Pedro)
+### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M · waits for vdo: the theme of hikite, live; the same in rstr, fnt and rdr)
 
 Later, and only on Pedro's word. First groove, by its approved pictures (design/approved/groove-*). Then drawings of the other five, poster, video, fonts, chords and escape, for his yes. The planner holds it as its rows HK-40 to HK-42.5. The apps stand in their own repos (docs/plans/move-the-apps.md).
 
-#### For Pedro
-Device: phone or computer.
-App: Claude, the conversation of the planner.
-Button: none, it is a message.
-Paste: "Begin the look of the six create apps, with groove."
-You see: later, pictures of groove in the new look, and then drawings of the other five for your yes.
-Minutes: 2
+30 December 2026: groove and escape are approved. All screens of poster, video, fonts and chords stand in `design/tries/apps/` (HK-41), one design for each. Its README has the place of each function.
+
+30 December 2026, 14:17 UTC, his yes to all four: "Build and deploy them all, they look great and you can learn from your mistakes". The build is work in the four app repos, one row each; the planner has the order.
 
 ### 101-a-change-of-only-icons-does-not-publish-the-site · A change of only icons does not publish the site (S · needs Pedro)
 
@@ -47,18 +43,6 @@ Paste: "Yes: It also keeps your settings of escape.", or your own words.
 You see: the sentence in the part "What stays on your device".
 Minutes: 1
 
-### 340-the-page-about-privacy-what-poster-keeps · The page about privacy: what poster keeps (S · needs Pedro)
-
-poster stands in hikite since HK-42.1, and its page leads to the page about privacy of hikite. That page lists what the browser keeps. poster keeps more on the device, and nothing of it is sent: the poster, the last steps, the kept posters, and the photos, logos and fonts that a person brings. The promise is true as it is; the list is not whole. It goes well with item 301, the same for escape.
-
-#### For Pedro
-Device: phone or computer.
-App: the conversation of the planner.
-Button: none.
-Paste: "Yes: It also keeps your posters, and the photos, logos and fonts that you put on them.", or your own words.
-You see: the sentence in the part "What stays on your device".
-Minutes: 1
-
 ### 342-poster-on-a-real-phone · poster on a real phone (S · needs Pedro)
 
 Tested in Chromium alone, with the sizes of phones. Not seen: Safari, Firefox, a real phone, a screen reader. To look at: how long a poster takes with its new door, Export in A3, a finger on the arrows of a row, the word "done" on its side, a photo from the camera.
@@ -69,6 +53,30 @@ App: the browser, https://hikite.org/poster/
 Button: Shuffle, then the black square, then Save.
 Paste: nothing.
 You see: a new poster slides over the old one, and the file is on the phone.
+Minutes: 3
+
+### 350-the-page-about-privacy-what-video-keeps · The page about privacy: what video keeps (S · needs Pedro)
+
+video stands in hikite since HK-42.2, and its page leads to the page about privacy of hikite. video keeps on the device the film of now, the last steps and the kept films, as numbers and no pictures. Nothing is sent. With the microphone on it hears the sound and keeps nothing of it. It goes well with items 301 and 340.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps the films that you make and keep. What the microphone hears is not kept.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
+
+### 352-video-on-a-real-phone · video on a real phone (S · needs Pedro)
+
+Tested in Chromium alone, with the sizes of phones and a slow drawing without a graphics card. Not seen: Safari, Firefox, a real phone, a screen reader. To look at: how smooth the film goes while a door slides, the pads under two thumbs, the time that a film of 15 s takes, the microphone.
+
+#### For Pedro
+Device: your phone.
+App: the browser, https://hikite.org/video/
+Button: Play, then Export, then Save the film.
+Paste: nothing.
+You see: the film plays, and the file is on the phone.
 Minutes: 3
 
 ### 360-the-page-about-privacy-what-fonts-keeps · The page about privacy: what fonts keeps (S · needs Pedro)
@@ -93,6 +101,30 @@ App: the browser, https://hikite.org/fonts/
 Button: move Weight, then the eye, then Save TTF.
 Paste: nothing.
 You see: the letters change under your finger, "Mine 1" comes into the row, and the file is on the phone.
+Minutes: 3
+
+### 380-the-page-about-privacy-what-chords-keeps · The page about privacy: what chords keeps (S · needs Pedro)
+
+chords stands in hikite since HK-42.4, and its menu leads to the page about privacy of hikite. That page lists what the browser keeps. chords keeps the progressions that a person edits, on the device, and nothing of it is sent. The promise is true as it is; the list is not whole. It goes well with 301 and 340, the same for escape and poster.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps the chords that you change.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
+
+### 381-chords-on-a-real-phone · chords on a real phone (S · needs Pedro)
+
+Tested in Chromium alone, with the sizes of phones. Not seen: Safari, Firefox, a real phone, a screen reader, and nobody has listened to it here: the sound is the code of rdr, not changed. To look at: the sound after Start, also with the switch for silence; the lines behind the rings while it plays; four fingers on the pad; the word "done" on its side.
+
+#### For Pedro
+Device: your phone.
+App: the browser, https://hikite.org/chords/
+Button: Start, then Bloom, then Dice.
+Paste: nothing.
+You see: the rings light up with the notes, and the door slides away from the lines.
 Minutes: 3
 
 ## Ready
@@ -232,6 +264,10 @@ Minutes: 2
 
 Found in HK-64 by the review, from reading `.agent/gate.py` (about line 398), not tried. When the clock stops a part, only `release.py` is stopped, not npm, Playwright and Chromium under it. They can still work while the next part builds `dist/` again, so later parts can be red with no fault of their own. The gate is red already then, so nothing false gets in. The file comes from apcanario/toolkit: the repair is there.
 
+### 330-the-case-study-of-hikiteos-the-portfolio-takes-it · The case study of hikiteOS: the portfolio takes it (S)
+
+Pedro said yes to all texts on 30 December 2026, 15:16 UTC. They stand in `portfolio/case.toml` and `portfolio/case.md`, and no word of them changes. How the case gets to the site: `portfolio/proposed/proof.md`, the last part.
+
 ### 362-fnt-a-theme-says-where-privacy-stands · fnt: a theme says where privacy stands (S)
 
 The build of fonts changes the address of the page about privacy in the built app (create/fonts/build.js, words), as that of poster does (341). Better is a place for it in src/look.ts of fnt; then the lines go out here.
@@ -369,10 +405,6 @@ Found in HK-09. The bar gives more ways out of the page: the search and the rece
 
 A scene fills four times the pixels on a desktop: 43 to 89 ms a picture with the processor slowed four times (73 to 213 before HK-49), so about 11 to 22 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/scenes/README.md.
 
-### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S)
-
-Found in HK-24. The editor home shows "Sign a PDF" as off, with the word "later", and the search does too. The tool `fill-pdf` signs now, but a line goes on only with a tool of its own id (`sign-pdf`). Either the line goes out, or a tool.json can say that it does a second line too.
-
 ### 121-keep-a-signature-on-the-device-the-sentence-of-t · Keep a signature on the device: the sentence of the page about privacy, then the switch (S · needs Pedro)
 
 Built and tested in HK-24, and switched off with one line, `KEEPS` in `editor/fill-pdf/kept.ts`: `tests/privacy.test.mjs` is red when it is on and the page does not say it. The sentence that is missing in "What stays on your device", after the one about the last twelve files: "It keeps a signature only when you ask for it, and you can take it away with one press."
@@ -402,6 +434,8 @@ Found in HK-46, and it is on main before that row too: the option "Rua do Almada
 Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder kit/scenes/ as it is.
 
 Left, a proposal of HK-47 and on his word only: one still in the empty state of a tool, in the colour of its section; a ground in poster. Not in the homes. And a question for him, when video or poster offers them: the palettes stone, indigo and dusk (design/tries/living-pictures/colour.css), which he has not named.
+
+What HK-50 needs to build them into vdo stands in `design/tries/apps/README.md`, under "What HK-50 needs" (HK-41).
 
 ### 151-toolkit-the-template-runs-page-tests-with-one-worker · Toolkit: the template runs page tests with one worker (S)
 
@@ -596,7 +630,11 @@ HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB
 
 Pedro, 29 December 2026: "I update the app and both the standalone and hikite get the ui updated". The step is one line today, node tools/apps.mjs --take esc, and somebody must run it. A workflow of this repo runs it each hour or on a word from esc. HK-42.5 may not change .github.
 
-The same for rstr since HK-42.1: node tools/apps.mjs --take rstr, and for fnt since HK-42.3: --take fnt. The build takes the fonts of poster from the site of rstr, so the pull request waits until that site is deployed.
+The same for rstr since HK-42.1: node tools/apps.mjs --take rstr. The build takes the fonts of poster from the site of rstr, so the pull request waits until that site is deployed.
+
+The same for rdr since HK-42.4: node tools/apps.mjs --take rdr. It waits for nothing else.
+And for vdo since HK-42.2: node tools/apps.mjs --take vdo.
+And for fnt since HK-42.3: node tools/apps.mjs --take fnt.
 
 ### 292-what-escape-costs-on-a-real-phone · What escape costs on a real phone (S)
 
@@ -622,6 +660,12 @@ Found by WP-3. The web has the logo Half in all sizes. An app for Play needs mor
 
 Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.spec.mjs`, "each file is in the build, and a reload with no network": red one time with "/icon.svg: does not load". The likely cause: the test goes to the next home while the browser still loads the icon of the last one, and the browser stops that request (`net::ERR_ABORTED`). The build from before WP-3 does it as often: 30 of 69 requests, against 29 of 53, when the next page comes within 60 ms. The test itself was then green 24 of 24 times on each build. A request that the next page stopped is no lost file. (2) `converter/books/books.test.ts`, "a broken file, an empty one, ...": over its limit of 5 s two times in the full `npm test`; alone it is green, and needs 4 s. It reads books with 600,000 tags, one after the other: split into tests of their own, each has room.
 
+HK-42.4, a cloud session with four processors: the second one alone takes 5.0 to 5.5 s, so it is red each time there, on the commit before that row too.
+
+### 315-the-search-finds-sign-in-design · The search finds sign in design (S)
+
+Found in HK-63. The search looks for the letters anywhere in a word, so "sign" also shows PSD and poster, for the letters of "design" are in their words. "Sign a PDF" stands first, so it is only noise.
+
 ### 320-zip-and-7z-keep-the-date-of-each-file · ZIP and 7Z: keep the date of each file (S)
 
 Found by HK-56. A new archive gives each file the time of now, and the page says so. A browser tells the date of a file (File.lastModified), so a ZIP (time of DOS) and a 7Z (kMTime) can hold it. Then the sentence about what is lost gets shorter: only the rights. Taking files out cannot keep it: a page cannot set the date of a file that it writes.
@@ -630,11 +674,33 @@ Found by HK-56. A new archive gives each file the time of now, and the page says
 
 Found by HK-56. A 7Z is packed by one worker: see converter/zip/README.md for the speed. Its blocks do not know each other, so two or more workers can pack them side by side, with 65 MB of memory for each.
 
+### 331-the-switch-between-simple-and-advanced-is-easier · Research: how to make the switch between simple and advanced easier to see
+
+Pedro, 30 December 2026: "One thing to think about later is how to make the advanced/simple toggle more evident, but I can't think of something now and it isn't urgent without adding more complexity to the screens". In the drawing of poster it stands in the menu (`design/tries/apps/`). Not urgent, and it may not add to the screens.
+
+Research, on his word of the same day: "Make sure it's in the backlog as something to research". To look at: how other apps with two levels show the switch, and where it stands today in poster (rstr), video (vdo) and groove. Then one proposal, no build.
+
 ### 341-rstr-says-by-its-theme-what-the-build-changes-now · rstr: a theme says where privacy stands and that nothing is asked elsewhere (S)
 
 The build of poster changes two texts in the built app (create/poster/build.js, words): the address of the page about privacy, and the address of Google Fonts, the reserve of rstr. It stops when one of them is not there. Better is a place for both in src/look.ts of rstr; then the two lines go out here. Small, in the same place: a lane brings the chosen one into sight when it is shown the first time (its words have no size yet, so kit/app/frame.ts does it now), and a second tap beside a door that opens does not shut it.
 
+### 351-vdo-says-by-its-theme-what-video-changes-now · vdo: a theme can say the words of the pads, the Mix, and where privacy stands (S)
+
+What a theme of vdo cannot say today, create/video/theme.ts does after vdo has drawn: the name of the key of the pads (vdo calls it Play, as the main action), "Second window", "tap in time", None for the sound of the pads; the control Mix, made of the seven effects; the names Shape and Source; a switch as a choice of two; the words of a slider. create/video/build.js changes the address of the page about privacy. The name of the file begins with "vdo", and the size in Export is not written again when the window changes. Each is a word or a control in src/look.ts of vdo; then the lines go out here. Three more: when the pads open and the film has not played yet, their picture is black until the first one is drawn, where the resting picture could stay; the pads begin to play when they open, also when the film stood still; and with the film at rest a new size of the picture (See) shows the old one stretched until the next one is drawn.
+
 ## Done
+
+### 340-the-page-about-privacy-what-poster-keeps · The page about privacy: what poster keeps (S · closed 2026-12-30)
+
+poster stands in hikite since HK-42.1, and its page leads to the page about privacy of hikite. That page lists what the browser keeps. poster keeps more on the device, and nothing of it is sent: the poster, the last steps, the kept posters, and the photos, logos and fonts that a person brings. The promise is true as it is; the list is not whole. It goes well with item 301, the same for escape.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps your posters, and the photos, logos and fonts that you put on them.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
 
 ### 312-a-test-says-when-the-parts-of-page-are-not-the-l · A test says when the parts of page are not the list of page (S · closed 2026-12-30)
 
@@ -706,6 +772,10 @@ The pin of toolkit is cfc5a88. On `info.html` with all licences open the rule ta
 Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. The drawings themselves stand in design/tries/scenes/ since HK-49.
 
 **Pedro said yes to all five** on 30 December 2026, 00:54 UTC: "All of the living pictures go into escape and eventually into video too, they're gorgeous." In escape they take the colours of the mood or of its palette. The three palettes of the page he did not name one by one: that question stands in 143. The pictures of the yes stand in design/tries/scenes/pictures/; the look moves to design/approved/ with the drawing of escape (110). What was taken from where and where they could stand: its README.
+
+### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S · closed 2026-12-30)
+
+Found in HK-24. The editor home shows "Sign a PDF" as off, with the word "later", and the search does too. The tool `fill-pdf` signs now, but a line goes on only with a tool of its own id (`sign-pdf`). Either the line goes out, or a tool.json can say that it does a second line too.
 
 ### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing · closed 2026-12-30)
 

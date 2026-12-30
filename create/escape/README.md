@@ -32,7 +32,7 @@ In esc: `data-slot` in `index.html`, and all that a theme can say in `engine/loo
 | `sounds` | the sounds, the background, the pace and "next", out of the settings |
 
 ## The next five apps
-poster is the second, and what it shares with the next ones stands in `kit/app/`: its README has the way. The same way for each: the app gets its named places and a file that says what a theme can say, empty for its own look, with a proof that its page does not change; hikite gets `create/<id>/theme.ts` and `style.css`, and `tools/apps.mjs` finds them. An app that builds with Vite needs its own word for `--theme` in its build.
+poster is the second and chords the third, and what it shares with the next ones stands in `kit/app/`: its README has the way. The same way for each: the app gets its named places and a file that says what a theme can say, empty for its own look, with a proof that its page does not change; hikite gets `create/<id>/theme.ts` and `style.css`, and `tools/apps.mjs` finds them. An app that builds with Vite needs its own word for `--theme` in its build.
 
 ## What is not as in the drawing
 - With the settings open, a press on Pause closes them first: they are a modal dialog of armory, as in esc.

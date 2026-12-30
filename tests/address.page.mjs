@@ -8,8 +8,8 @@ import { find } from '../kit/tools.mjs';
 const pagesIn = dir => readdirSync(dir, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html')).sort();
 /** The pages of the pairs (item 21): each a folder in the folder of its tool, with the code and the offline shell of the tool. */
 const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`);
-// escape, fonts and poster stand in hikite itself since Pedro's yes of 30 December 2026
-const APPS = ['groovebox', 'rdr', 'vdo'], APPS_AT = 'https://apcanario.github.io/';
+// escape, poster, video, fonts and chords stand in hikite itself since Pedro's yes of 30 December 2026
+const APPS = ['groovebox'], APPS_AT = 'https://apcanario.github.io/';
 
 export default ({ test, expect, serve, planted, inGroups }) => { for (const folder of ['/', '/hikite/']) test.describe(`the address ${folder}`, () => {
   let box, site, home;
@@ -178,7 +178,7 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     await t.context.close();
   });
 
-  for (const [app, word, main, menu] of [['escape', 'handpan', 'Start', '#menu'], ['poster', 'flyer', 'Shuffle', '[data-testid=menu]'], ['fonts', 'typeface', 'Save TTF', '[data-key=menu]']]) test(`${app} opens in hikite, from the homes, the search and the menu, and leads back to create`, async ({ browser }) => {
+  for (const [app, word, main, menu] of [['escape', 'handpan', 'Start', '#menu'], ['poster', 'flyer', 'Shuffle', '[data-testid=menu]'], ['video', 'visualizer', 'Play', '[data-name=menu]'], ['chords', 'generative', 'Start', '[data-key=menu]'], ['fonts', 'typeface', 'Save TTF', '[data-key=menu]']]) test(`${app} opens in hikite, from the homes, the search and the menu, and leads back to create`, async ({ browser }) => {
     const t = await person(browser), { page } = t, there = async from => { await page.waitForURL(`${home}${app}/`); await expect(page.getByRole('button', { name: main }), from).toBeVisible(); await expect(page).toHaveTitle(app); };
     for (const p of ['', 'create.html']) { await page.goto(home + p, { waitUntil: 'networkidle' }); if (!p) await page.getByRole('button', { name: 'create' }).click(); await page.locator('main a.row').filter({ hasText: new RegExp(`^\\s*${app}`) }).click(); await there(p); }
     await page.getByRole('link', { name: 'Back to create' }).click(); await page.waitForURL(`${home}create.html`);
@@ -192,7 +192,7 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     await t.context.close();
   });
 
-  test('the three apps of create that stand elsewhere open at their own address, from the homes, the search and the menu', async ({ browser }) => {
+  test('the app of create that stands elsewhere opens at its own address, from the homes, the search and the menu', async ({ browser }) => {
     const t = await person(browser), { page } = t, tools = find('.').filter(x => x.part === 'create' && x.address.includes('://')), body = page.locator('p');
     // no test asks the real network: the apps are played here, and no other page of that address is there
     await t.context.route(`${APPS_AT}**`, r => { const app = APPS.find(a => r.request().url() === `${APPS_AT}${a}/`); return r.fulfill(app ? { contentType: 'text/html', body: `<!doctype html><title>${app}</title><link rel="icon" href="data:,"><p>the app ${app}</p>` } : { status: 404 }); });
@@ -206,10 +206,10 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     // a home and a tool one folder down: the way to the homes is another one there
     for (const p of ['', 'pictures/']) {
       await page.goto(home + p, { waitUntil: 'networkidle' });
-      await page.getByRole('combobox', { name: 'What do you need?' }).fill('generative');
+      await page.getByRole('combobox', { name: 'What do you need?' }).fill('drums');
       await page.getByRole('option').first().click();
-      await page.waitForURL(`${APPS_AT}rdr/`);
-      await expect(body).toHaveText('the app rdr');
+      await page.waitForURL(`${APPS_AT}groovebox/`);
+      await expect(body).toHaveText('the app groovebox');
       await page.goto(home + p, { waitUntil: 'networkidle' });
       await page.evaluate(() => localStorage.setItem('hikite.last', JSON.stringify([{ tool: 'groove', name: 'slow one', at: 1 }])));
       await page.locator('#menu-open').click();

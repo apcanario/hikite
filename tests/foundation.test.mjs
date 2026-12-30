@@ -46,6 +46,11 @@ test('a tool.json with a fault stops the build and says what is wrong', () => {
   tool('last');
   expect(() => find(box)).toThrow(/"last" is a name of hikite itself/);
   rmSync(join(box, 'converter', 'last'), { recursive: true });
+  tool('two', { lines: ['sing-pdf'] });
+  expect(() => find(box)).toThrow(/lines: ids of other lines in kit\/planned\.ts/);
+  tool('two', { lines: ['sign-pdf'] });
+  expect(() => find(box)).not.toThrow();
+  rmSync(join(box, 'converter', 'two'), { recursive: true });
   tool('one', {}, 'editor');
   expect(() => find(box)).toThrow(/the id "one" is taken/);
   rmSync(join(box, 'editor'), { recursive: true });
@@ -87,12 +92,12 @@ test('a tool imports from itself, kit/ and lib/ only', () => {
 });
 
 test('each folder of a part is a tool, and create/ holds addresses, and code only as the theme of an app', () => {
-  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['escape/', 'fonts/', 'poster/', ...['groovebox', 'rdr', 'vdo'].map(repo => `https://apcanario.github.io/${repo}/`)].sort());
+  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['chords/', 'escape/', 'fonts/', 'poster/', 'video/', ...['groovebox'].map(repo => `https://apcanario.github.io/${repo}/`)].sort());
   // from the root of an address of its own, https://hikite.org/, a way beside the site leads nowhere
   for (const [address, wrong] of [['../esc/', 1], ['esc/', 1], ['https://hikite.org/esc/', 1], ['https://apcanario.github.io/esc', 1], ['https://apcanario.github.io/esc/', 0]]) expect(faults({ id: 'x', name: 'x', does: 'x', words: ['x'], address }, 'create', 'x'), address).toHaveLength(wrong);
   // an app with a theme (tools/apps.mjs) has the theme beside its address and nothing of the app itself; it takes only from its folder, kit/ and lib/
   const all = themed(root).map(a => join(root, 'create', a.id));
-  expect(all.map(d => relative(join(root, 'create'), d))).toEqual(['escape', 'fonts', 'poster']);
+  expect(all.map(d => relative(join(root, 'create'), d))).toEqual(['chords', 'escape', 'fonts', 'poster', 'video']);
   for (const f of files(join(root, 'create'))) expect(f).toMatch(all.some(d => f.startsWith(d + '/')) ? /(\.ts|\.js|\.page\.mjs|style\.css|tool\.json|README\.md)$/ : /(tool\.json|README\.md)$/);
   for (const d of all) expect(leaks(root, d)).toEqual([]);
 });

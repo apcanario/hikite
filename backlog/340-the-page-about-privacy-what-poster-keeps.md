@@ -2,14 +2,15 @@
 id: 340-the-page-about-privacy-what-poster-keeps
 type: text
 size: S
-state: waiting
+state: done
 blocked_by: []
-touches: 
+touches:
 needs_pedro: one sentence for the page about privacy
 place:
 model:
 done_when: the page about privacy says what poster keeps, in his words, with a new date
 claim:
+closed: 2026-12-30
 ---
 
 # The page about privacy: what poster keeps
