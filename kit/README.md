@@ -20,7 +20,7 @@ Each tool says what it is. The home, the search and the next step after a result
 ## How a tool turns on
 The homes show all that is planned, and what is not built is off: it says "later" and takes no press. A `tool.json` turns it on, and no home changes.
 - **The converter:** each format that the tool takes, with what it gives; the formats it does not give yet stand behind "later". The line "HEIC to JPEG" in hikiteOS goes on with any tool that does that pair. "Open a file" and "Choose a file" go on with the first converter.
-- **The editor:** the line with the same `id` (`text`, `sign-pdf`, `join-pdf`, `sheets`, `slides`). Any other id stands in the door of the first file that it takes. "Open a document" goes on too.
+- **The editor:** the line with the same `id` (`text`, `sign-pdf`, `join-pdf`, `sheets`, `slides`), also when the tool stands in `converter/`, as `join-pdf`. Any other id stands in the door of the first file that it takes. "Open a document" goes on too.
 - **create:** the line with the same `id`.
 - **No line for it?** It shows all the same, before the first line that is off, and the search finds it by its `words`. A line in `planned.ts` gives a place, an icon and a short text; no tool needs one.
 
@@ -59,10 +59,19 @@ page.hide(); // when the next file comes
 - **The next steps** are read from `tools.json`: at most three tools whose `takes` has the type of the new file. First what the tool itself cannot do, then what takes just this type, then the order of the list. The tool of the result is no step, nor is the way back to the type of the original. A tool with no `takes` cannot get the file and is not shown: today that is so for all of create. An app of create that can take a file says so with `takes`.
 - The words: "Turn it into a PDF" for a converter, `next` when the tool has it, else "Open it in <name>". The file goes on by `pass.ts`; when that fails, the page stays and says so.
 
+## Pages
+`pages.ts`, with `pages.css`: the whole page of a tool that works on pages. Files come in, their pages stand small beside each other (the part `page-strip` of armory), a person orders, turns and deletes them by key, mouse or finger, reads what is lost, and starts the work. `converter/pictures-to-pdf/`, `converter/pdf-to-pictures/` and `converter/join-pdf/` are made with it: each has its start in `index.html` (`#have`), its words, and its work.
+- `pagesPage({ id, accept, many, words, goals, read, about, make, result })`. `read` opens a file or throws `Refused` with words for a person; `about` says what comes out and what is lost, or why the work cannot begin; `make` does the work, checks it, and gives what the result page shows. It throws `Failed` with words for a person. `off` in both is the signal of Stop.
+- At most 500 pages at one time. A small picture is drawn when its page is near.
+- `pdf-read.ts`: opens a PDF with pdf.js, says its pages and what a copy would lose, draws a page. A file that does not open in a minute is ended. `pdf-source.ts`: the same as a file of `pages.ts`, with the words for a password, a guard and a broken file. `pdf-check.ts`: opens a PDF that was made here, by the other engine: the number and the size of all pages, and how at most 12 of them look (`pdf-same.ts`: the worst cells count, so a line of words that is gone is seen).
+- `zip.ts`: a ZIP that packs nothing, for results of more than one file. `pages-words.ts`: what the bytes say a file is, and names for new files.
+- Known: while the page is not in sight, a browser draws nothing, so the work waits until a person comes back.
+
 ## Engines that more than one tool uses
 Each with its licences, `LICENSE-<name>.txt`, which the page info shows by itself. Not changed; the `.d.ts` beside each names only what hikite uses. A tool loads them with the first file (`?url` and `await import`), never with the page.
 - `pdf-lib/`: pdf-lib 1.17.1 (MIT) writes a PDF. Inside: pako (MIT and Zlib), UPNG (MIT), its standard fonts (MIT), tslib (0BSD). It cannot open a PDF that is locked.
-- `pdfjs/`: pdf.js 6.5.438 (Apache-2.0), the build for older browsers, draws and reads a PDF. Inside: core-js and the small part that calls qcms (both MIT). With it: the two decoders for scanned pages (JBIG2, OpenJPEG) and two sign fonts of Foxit (BSD). Left out: the engine of qcms, the CMaps for letters of East Asia that are not in the file, and its **Liberation fonts, which are GPL** and not of this repo.
+- `pdfjs/`: pdf.js 6.5.438 (Apache-2.0), the build for older browsers, draws and reads a PDF. Inside: core-js and the small part that calls qcms (both MIT). With it: the two decoders for scanned pages (JBIG2, OpenJPEG) two sign fonts of Foxit (BSD), and `cmaps.zip`, the maps of Adobe for letters of East Asia that are not in the file (BSD), 168 files in one, not packed. Left out: the engine of qcms, and its **Liberation fonts, which are GPL** and not of this repo. A font that is not in a PDF is that of the device.
+- `libwebp/`: as in `converter/pictures/libwebp/`, for a browser that cannot write WebP.
 
 ## look/
 The fonts of the look, with their licences. `npm run look` copies them from `front/fonts/`, so a tool finds all that it needs in its own folder, in `kit/` and in `lib/`. The look itself stands in `look.css` beside each page: a new tool brings its own and changes no other.

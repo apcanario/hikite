@@ -9,7 +9,7 @@ Free tools for files, in the browser. No account, and your files never leave you
 | hikite create | video, groove, escape, poster, chords, fonts | six repos of their own; addresses in `create/` |
 | hikiteOS | all of it in one place | `index.html`, `src/` |
 
-Today: hikiteOS and the homes of converter, editor and create, with all that is planned. The six apps of create are on. The first converter, pictures, is on. The rest says "later" until its tool is in: no editor is in it yet. Below that, the look as a theme of armory (`front/`), and the checks that keep one tool from changing another.
+Today: hikiteOS and the homes of converter, editor and create, with all that is planned. The six apps of create are on. Four converters are in: pictures into each other and into a PDF, many pictures to PDF, PDF to pictures, and join and split a PDF. The first editor is in: fill in a PDF. The rest says "later" until its tool is in. Below that, the look as a theme of armory (`front/`), and the checks that keep one tool from changing another.
 
 The address: https://apcanario.github.io/hikite/. Each merge into `main` publishes there, but not one that changes only files in the list `paths-ignore` of `.github/workflows/pages.yml`. Until item 26, go public, each page asks search machines not to list it.
 

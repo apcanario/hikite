@@ -11,7 +11,8 @@ const nameOf = file => file.split('/').pop().match(FILE)[1].replace(/([A-Z])([A-
 /** Name and text of each one. */
 export const licences = () => [
   { name: 'hikite', text: readFileSync(join(root, 'LICENSE'), 'utf8') },
-  ...['front/fonts', 'converter', 'editor', 'kit'].flatMap(walk).filter(f => FILE.test(f.split('/').pop()) && !f.startsWith('kit/look/')).sort().map(f => ({ name: nameOf(f), text: readFileSync(join(root, f), 'utf8') })),
+  ...['front/fonts', 'converter', 'editor', 'kit'].flatMap(walk).filter(f => FILE.test(f.split('/').pop()) && !f.startsWith('kit/look/')).sort().map(f => ({ name: nameOf(f), text: readFileSync(join(root, f), 'utf8') }))
+    .filter((l, i, all) => all.findIndex(o => o.text === l.text) === i), // an engine that lies in two places has one licence
 ];
 const safe = text => text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 

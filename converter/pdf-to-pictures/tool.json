@@ -1,0 +1,9 @@
+{
+  "id": "pdf-to-pictures",
+  "name": "PDF to pictures",
+  "does": "Each page of a PDF, as a JPEG, a PNG or a WebP",
+  "words": ["pdf", "page", "pages", "picture", "image", "jpeg", "jpg", "png", "webp", "convert"],
+  "takes": ["application/pdf"],
+  "gives": ["image/jpeg", "image/png", "image/webp"],
+  "load": ["pdfjs", "libwebp"]
+}
