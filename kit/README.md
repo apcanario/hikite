@@ -43,6 +43,13 @@ One for the homes and for each tool: the way back, the name, the search, and one
 ## Last on this device
 `last.ts`. The recent files, in the menu: seen only when there is one. The homes write the file that they give to a tool. A tool calls `remember('<its id>', '<name of the file or the work>')` for a file that a person opens in the tool itself, or a work that is saved. The newest stands first, twelve at the most, and a press opens the tool. The X of a line calls `forget(tool, name)`: the name goes from the device, until it is opened again. The key is `hikite.last`, a list of `{ tool, name, at }`: names only, no content. The name stays on the device, and the page about privacy says so. `hikite.closed` holds `{ free: true }` when the pop-up of the first opening was closed.
 
+## Tests of the built page
+`tests/page.spec.mjs` finds `<id>.page.mjs` and gives it `{ test, expect, serve, room, longer, shorter, visit, buildTools }`. Two tests run at the same time, on a machine with 2 cores: the check has 5 minutes for all of them.
+- **Each test has its own** context, and with it its own store and offline shell; `serve` takes a free port. A file that a test writes has a folder of its own.
+- **Wait for a sign,** never for a time and never for `networkidle`: that is half a second for each page. `visit(page, url)` opens a page and waits until it stands; with no address it loads it again. `networkidle` stays only where a test asks what the network or the offline shell did.
+- **One way through the screens** at each size: `longer(page)` makes the words longer, `shorter(page)` puts them back, so that nothing is made twice.
+- **A test that reads a movement within its 0.68 s,** or that opens a very large picture, has `{ tag: '@alone' }` after its title: those run after the others, one by one.
+
 ## The result page
 `result.ts`, with `result.css`; the choice of the steps is `steps.ts`. The last screen of each tool: the door over the new file and the original, its name and measures, what was lost, Save, the next steps, another file. A second tool uses it with no change here (`result.page.mjs` plants one).
 
