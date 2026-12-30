@@ -47,4 +47,4 @@ Paste: "Put the gate of hikite on more machines, as item 103 says. I put the lab
 You see: a pull request with these lines, and its check in under 5 minutes.
 Minutes: 3
 
-Measured by HK-56 (30 December 2026): the step `page` has a limit of 10 minutes in `.agent/gate.toml`, and it took 7.4 to 9.3 minutes on six green runs of that day. On a slow machine of GitHub (the same tests 1.27 times slower) two pull requests went over 10 minutes and were red for that alone, #63 and #64, also when each test is right. So the next tools bring the limit nearer with each merge.
+Measured by HK-56 (30 December 2026): the step `page` has a limit of 10 minutes in `.agent/gate.toml`, and it took 7.4 to 9.3 minutes on six green runs of that day. On a slow machine of GitHub (the same tests 1.27 times slower) two pull requests went over 10 minutes, #63 and #64. Both had a red test of `fill-pdf` too, but the limit alone would have made them red. So the next tools bring the limit nearer with each merge.

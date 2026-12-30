@@ -146,7 +146,7 @@ Paste: "Put the gate of hikite on more machines, as item 103 says. I put the lab
 You see: a pull request with these lines, and its check in under 5 minutes.
 Minutes: 3
 
-Measured by HK-56 (30 December 2026): the step `page` has a limit of 10 minutes in `.agent/gate.toml`, and it took 7.4 to 9.3 minutes on six green runs of that day. On a slow machine of GitHub (the same tests 1.27 times slower) two pull requests went over 10 minutes and were red for that alone, #63 and #64, also when each test is right. So the next tools bring the limit nearer with each merge.
+Measured by HK-56 (30 December 2026): the step `page` has a limit of 10 minutes in `.agent/gate.toml`, and it took 7.4 to 9.3 minutes on six green runs of that day. On a slow machine of GitHub (the same tests 1.27 times slower) two pull requests went over 10 minutes, #63 and #64. Both had a red test of `fill-pdf` too, but the limit alone would have made them red. So the next tools bring the limit nearer with each merge.
 
 ### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
 
@@ -535,6 +535,10 @@ Found by HK-56. A new archive gives each file the time of now, and the page says
 ### 302-7z-more-than-one-processor-for-a-large-one · 7Z: more than one processor for a large one (S)
 
 Found by HK-56. A 7Z is packed by one worker: see converter/zip/README.md for the speed. Its blocks do not know each other, so two or more workers can pack them side by side, with 65 MB of memory for each.
+
+### 303-fill-pdf-the-signature-tests-are-red-on-a-slow-m · fill-pdf: the signature tests are red on a slow machine (S)
+
+Found by HK-56, on a slow machine of GitHub. `editor/fill-pdf/fill-pdf.page.mjs`, "a signature that a field would cover is not called done": after "Make the PDF" it waits 5 s for the sentence in `#notes`, and in that time two PDF engines come and work. It took 7.5 s and was red in #63 and #64 on the same day; on the machine of the session it took 2 s, green 5 of 5 times. In #64 two more tests of the same tool were red. No limit is to be made wider without a look at the cause: the test should wait for the end of the work (the state of the page) first, and then ask for the sentence.
 
 ## Done
 
