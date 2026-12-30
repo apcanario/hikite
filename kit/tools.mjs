@@ -1,6 +1,7 @@
 // Finds the tools and checks what each one says of itself. The words of tool.json: kit/README.md.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { LINES } from './planned.ts';
 
 export const PARTS = ['converter', 'editor', 'create'];
 const TYPE = /^[a-z0-9.+-]+\/[a-z0-9.+*-]+$/;
@@ -17,10 +18,12 @@ export function faults(tool, part, folder) {
   for (const key of ['name', 'does']) need(typeof tool[key] === 'string' && tool[key].trim(), `${key}: a text`);
   need(list(tool.words), 'words: what people type to find it');
   need(!('next' in tool) || typeof tool.next === 'string' && tool.next.trim(), 'next: what a person reads when this tool is a next step, as "Put it on a poster"');
+  need(!('lines' in tool) || list(tool.lines) && tool.lines.every(l => l !== tool.id && Object.values(LINES).flat().some(x => x.id === l)), 'lines: ids of other lines in kit/planned.ts that this tool does too, as "sign-pdf"');
   if (part === 'create' && 'takes' in tool) need(list(tool.takes) && tool.takes.every(t => TYPE.test(t)), 'takes: a list of file types, as image/jpeg');
   if (part === 'create') return need(/^https:\/\/apcanario\.github\.io\/[a-z0-9-]+\/$/.test(tool.address ?? ''), 'address: https://apcanario.github.io/<repo>/'), need(!('open' in tool) || typeof tool.open === 'boolean', 'open: true or false'), bad;
   for (const key of ['address', 'open']) need(!(key in tool), `${key}: only a tool of create/ has one`);
   for (const key of ['takes', 'gives']) need(list(tool[key]) && tool[key].every(t => TYPE.test(t)), `${key}: a list of file types, as image/jpeg`);
+  need(!('packs' in tool) || list(tool.packs) && tool.packs.every(t => TYPE.test(t)), 'packs: what this tool packs any file into, a list of file types');
   need(Array.isArray(tool.load), 'load: the engines that come with the first use, each the name of its folder, in the tool or in kit/, or an empty list');
   return bad;
 }

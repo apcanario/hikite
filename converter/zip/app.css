@@ -1,6 +1,7 @@
 /* The shape is that of the tools of pages (kit/pages.css); here stands only the list of files. Colours and letters are names of the look. */
 @import '../../kit/pages.css';
-#sheets h2 { margin: 0; padding: 14px 16px; border-bottom: 1px solid var(--a-line); font: 400 14px/1.4 var(--a-font-data); overflow-wrap: anywhere; }
+#sheets .top { display: flex; align-items: stretch; border-bottom: 1px solid var(--a-line); } #sheets #again { flex: none; min-height: 48px; margin: 0; padding: 0 16px; border: 0; border-inline-start: 1px solid var(--a-line); border-radius: 0; background: var(--a-control); color: var(--a-ink); font: 400 14px/1.2 var(--a-font); } #sheets #again:active { background: var(--a-full); color: var(--a-on-full); }
+#sheets h2 { flex: 1; min-width: 0; margin: 0; padding: 14px 16px; font: 400 14px/1.4 var(--a-font-data); overflow-wrap: anywhere; }
 #list { margin: 0; padding: 0; list-style: none; }
 #list li { display: flex; align-items: stretch; border-bottom: 1px solid var(--a-line); }
 #list :is(.file, .still) { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-width: 0; min-height: 52px; margin: 0; padding: 8px 16px; border: 0; border-radius: 0; background: none; color: var(--a-ink); font: 400 14px/1.4 var(--a-font-data); letter-spacing: -.02em; text-align: start; white-space: normal; }
@@ -13,3 +14,8 @@
 #tool > #rest, #rest { width: 100%; min-height: 52px; border: 0; background: var(--a-control); }
 #note > p { max-width: 30em; } #note > .lost, #note > .bad { padding-bottom: 6px; }
 @media (min-width: 900px) { #sheets h2 { padding: 16px 24px; } #list :is(.file, .still) { padding-inline: 24px; } }
+/* the second key to add: the shape of #more in kit/pages.css */
+#tool > #adds { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 8px 20px 8px 16px; background: var(--a-control); text-align: start; } #tool > #adds:active { background: var(--a-full); }
+#adds::after { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; clip-path: polygon(0 47%, 47% 47%, 47% 0, 53% 0, 53% 47%, 100% 47%, 100% 53%, 53% 53%, 53% 100%, 47% 100%, 47% 53%, 0 53%); }
+@media (max-width: 899px) and (max-height: 700px) { #tool > #adds { min-height: 46px; } }
+@media (min-width: 900px) { #tool > #adds { min-height: 60px; padding-inline: 24px; } }

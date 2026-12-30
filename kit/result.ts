@@ -15,6 +15,8 @@ export interface Result {
   was: Blob;
   /** The measures, as "1,500 by 1,000". */
   size?: string;
+  /** For a file that was made smaller: how many bytes went in. The page then says the size before and after. */
+  before?: number;
   /** What this one file lost, in the words that were said before the work. Empty: nothing. */
   lost: string[];
   /** Both are pictures that a browser shows: then the door lies over them. */
@@ -36,8 +38,8 @@ const PAGE = `<div class="view"><div data-part="compare" data-el="compare"><div 
 <div class="foot"><div class="facts" role="group" aria-label="The new file"><h2></h2><p class="data"></p><p class="lost"></p><p class="said"></p></div>
 <button type="button" data-part="button" data-kind="main" data-wide value="save"></button><div class="steps"></div><button type="button" data-part="button" class="line" value="another">Another file</button></div>`;
 
-/** Makes the page over `over`, the box with the tool, and keeps it closed. `id`: that of the tool. `another` gets the file that a person drops here, or nothing: then the tool opens its window for files. `back`: for a tool where one can go on with the same file, the words of that line and what it does. */
-export function resultPage(over: HTMLElement, { id, another, back }: { id: string; another: (file?: File) => void; back?: { words: string; go: () => void } }): ResultPage {
+/** Makes the page over `over`, the box with the tool, and keeps it closed. `id`: that of the tool. `another` gets the file that a person drops here, or nothing: then the tool opens its window for files. `given`: for a tool that takes more than one file, or folders: it gets all that is dropped or pasted here, and `another` then gets no file. `back`: for a tool where one can go on with the same file, the words of that line and what it does. */
+export function resultPage(over: HTMLElement, { id, another, given, back }: { id: string; another: (file?: File) => void; given?: (data: DataTransfer) => void; back?: { words: string; go: () => void } }): ResultPage {
   const page: HTMLElement = Object.assign(document.createElement('section'), { className: 'result', innerHTML: PAGE, hidden: true, ariaLabel: 'The result' });
   const live = Object.assign(document.createElement('p'), { className: 'result-live' });
   live.setAttribute('role', 'status');
@@ -120,8 +122,8 @@ export function resultPage(over: HTMLElement, { id, another, back }: { id: strin
   at('[value="another"]').addEventListener('click', () => another());
   // this page lies over the place for files of the tool, and a browser would open what is dropped and leave
   page.addEventListener('dragover', e => e.preventDefault());
-  page.addEventListener('drop', e => { e.preventDefault(); const file = e.dataTransfer?.files[0]; if (file) another(file); });
-  document.addEventListener('paste', e => { const file = page.hidden ? undefined : e.clipboardData?.files[0]; if (file) { e.preventDefault(); another(file); } });
+  page.addEventListener('drop', e => { e.preventDefault(); const file = e.dataTransfer?.files[0]; if (!file) return; if (given) given(e.dataTransfer!); else another(file); });
+  document.addEventListener('paste', e => { const file = page.hidden ? undefined : e.clipboardData?.files[0]; if (file) { e.preventDefault(); if (given) given(e.clipboardData!); else another(file); } });
 
   return {
     async show(next) {
@@ -147,7 +149,7 @@ export function resultPage(over: HTMLElement, { id, another, back }: { id: strin
         door.ariaLabel = `${first} and ${second}`; at('[data-el="line"]').ariaLabel = `The door between the new ${name} and the original${pages ? '' : ` ${old}`}`;
       }
       at('h2').textContent = short(file.name); at('h2').title = file.name;
-      at('.data').textContent = [name, size, sizeOf(page, file.size)].filter(Boolean).join(', ');
+      at('.data').textContent = [name, size, next.before === undefined ? sizeOf(page, file.size) : `${sizeOf(page, next.before)} before, ${sizeOf(page, file.size)} now`].filter(Boolean).join(', ');
       const loss = lost.length ? `Lost: ${lost.join('. ')}.` : 'Nothing is lost.';
       at('.lost').textContent = loss;
       said.textContent = checked = `Opened and checked. The original is not changed.${seen ? ` Slide the door to see the ${second}.` : ''}`;

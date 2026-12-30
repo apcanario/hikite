@@ -3,17 +3,13 @@
 
 ## Waiting
 
-### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M · needs Pedro)
+### 40-the-look-of-hikite-for-the-six-create-apps · The look of hikite for the six create apps (M · waits for vdo: the theme of hikite, live; the same in rstr, fnt and rdr)
 
 Later, and only on Pedro's word. First groove, by its approved pictures (design/approved/groove-*). Then drawings of the other five, poster, video, fonts, chords and escape, for his yes. The planner holds it as its rows HK-40 to HK-42.5. The apps stand in their own repos (docs/plans/move-the-apps.md).
 
-#### For Pedro
-Device: phone or computer.
-App: Claude, the conversation of the planner.
-Button: none, it is a message.
-Paste: "Begin the look of the six create apps, with groove."
-You see: later, pictures of groove in the new look, and then drawings of the other five for your yes.
-Minutes: 2
+30 December 2026: groove and escape are approved. All screens of poster, video, fonts and chords stand in `design/tries/apps/` (HK-41), one design for each. Its README has the place of each function.
+
+30 December 2026, 14:17 UTC, his yes to all four: "Build and deploy them all, they look great and you can learn from your mistakes". The build is work in the four app repos, one row each; the planner has the order.
 
 ### 101-a-change-of-only-icons-does-not-publish-the-site · A change of only icons does not publish the site (S · needs Pedro)
 
@@ -32,6 +28,8 @@ Minutes: 3
 ### 210-7z-and-rar-open-them · 7z and RAR: open them (M · waits for Pedro: the licence (LGPL and the unRAR rule))
 
 Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR rule, and only MIT, BSD or Apache may come in now. RAR to ZIP was right in 40 of 40 samples. The converter shows both as later. Never make a RAR.
+
+From HK-56 (30 December 2026): `converter/zip/lzma/` packs a 7Z with the crate lzma-rust2 (Apache-2.0). The same crate opens LZMA and LZMA2, and that is what 7-Zip writes when nothing else is chosen: with it `lzma.wasm` grows by 24 KB (8 KB sent), measured. So most 7Z files can open with no LGPL; a password, PPMd, BZip2 and the filters for programs need more code. What is missing is a full reader of the head: `readHead` in `converter/zip/seven.ts` knows only what hikite writes. RAR has no such engine and still waits.
 
 ### 301-the-page-about-privacy-the-settings-of-escape · The page about privacy: the settings of escape (S · needs Pedro)
 
@@ -137,36 +135,46 @@ Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF
 
 **Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 50 s to 6 min 52 s with 239, by the machine, and nothing is stopped at 10 minutes any more.
 
-**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s.
+**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s. HK-56 too, at 16:39 UTC: 365 unit and 370 page tests green in 14 min 23 s, and red for the limit alone. Pedro let it go in like that and leaves the repair for later: #70 (HK-64) makes the step shorter.
 
-**What is left:** the whole check takes 5 min 51 s, 7 min 50 s and 8 min 33 s in three runs of one commit. The first had a machine that is twice as fast. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The step needs 290 to 412 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
+**Done in HK-64 (30 December 2026):** three workers and not two. With 362 tests the two cores wait for 13 to 34 percent of the time with two workers, and for 4 to 9 percent with three; four are slower than three. The whole list took 464 s and not 524 s, side by side on two processors of one machine, 11 percent less, and no test ran into its limit in three whole runs. On GitHub the gain is not shown: the machines differ by more than that. In HK-48 three workers were too many: the rule `rhythm` was slow then (150), and it is quick now.
 
-In `.agent/gate.toml`, `parts` of `[smoke]` becomes the first line, and the rest goes to the end of the file:
+**In the gate since HK-64:** the parts stand in `[smoke]` of `.agent/gate.toml`, one after the other on one machine. `timeout_minutes` stays 10, but it counts for each part and no longer for all page tests together, so no pull request is red by time alone. `tests/parts.test.mjs` and `tests/parts.page.mjs` are red when a part is not in the gate, or when a test is in no part or in two. A new tool falls into its part by its folder.
+
+**What is left:** more machines, so that the gate is under 5 minutes. Two files stand on the deny list of `.claude/settings.json`, so an agent does not write them: `.github/workflows/gate.yml` and `.agent/guard.lock`. Pedro does it by his own hand. At the end of `.agent/gate.toml`:
 
 ```toml
-parts = ["page-rules", "page-site", "page-converter", "page-editor", "release"]
-
 [split]
 on = true
 
 [split.seconds]
-page-rules = 100
-page-site = 130
-page-converter = 130
-page-editor = 75
-unit = 8
+page-rules = 134
+page-site = 195
+page-address = 100
+page-converter = 190
+page-editor = 87
+page-create = 41
+unit = 49
 typecheck = 1
 ```
 
-Then `python3 <toolkit>/guard/install.py .` of toolkit 0.31.0 writes `.github/workflows/gate.yml` with its three jobs, and `.agent/guard.lock`. Tried in a copy: `gate.py split` gives five machines, and `install.py . --check` is OK. It saves about 4 minutes for each check on a slow machine (8 and a half to a little over 4, reckoned and not measured), and costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
+Then, in the folder of hikite:
+
+```sh
+npm ci
+python3 node_modules/toolkit/guard/install.py .
+python3 node_modules/toolkit/guard/install.py . --check
+```
+
+The second command writes the two files; the third must say OK. The seconds are from run 52790765320 on GitHub, where the gate took 14 min 36 s in all on one machine. Tried in a copy in HK-64, with older seconds: five machines, and `--check` was OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
 
 #### For Pedro
-Device: phone or computer.
-App: Claude, the conversation of the planner.
-Button: none, it is a message.
-Paste: "Put the gate of hikite on more machines, as item 103 says. I put the label guard-change on it."
-You see: a pull request with these lines, and its check in under 5 minutes.
-Minutes: 3
+Device: computer.
+App: the terminal, in the folder of hikite, on a new branch.
+Button: none; then the label guard-change on the pull request.
+Paste: the lines above into `.agent/gate.toml`, then the three commands.
+You see: "OK" from the last command, and later a check in under 5 minutes.
+Minutes: 5
 
 ### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
 
@@ -176,13 +184,29 @@ HK-47 could not open them: the museums are closed to the cloud machine. A sessio
 
 With the processor slowed four times and no graphics card one picture of the wave takes 42 to 44 ms at 390 px (it was 101 to 106), the whirl 30 to 35 (it was 82 to 84), all other scenes 12 to 27; 30 pictures a second allow 33. All eleven have one drawer of lines since HK-49; the table: design/tries/scenes/README.md. No real phone is measured. If the wave is slow there: fewer dots while it is slow, as the player of design/tries/living-pictures/ does, or the drawing in a second thread (item 112).
 
-### 211-zip-from-files-make-the-files-smaller · ZIP from files: make the files smaller (S)
-
-Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page says so. It needs a way to pack (CompressionStream deflate-raw, no library) and, for more than 4 GB or 65,535 files, ZIP64.
-
 ### 212-one-zip-reader-in-kit-for-zip-and-tables · One ZIP reader in kit for zip and tables (S)
 
 Found by HK-19. Three readers stand: kit/zip-read.ts (for documents: the whole file in memory, 20,000 files, no ZIP64, no sum), converter/tables/zip-read.ts, and converter/zip/read.ts (ZIP64, a Blob in pieces, sums, names in the old code of DOS). kit/ takes the pieces and the sums of the third one, and the two others go.
+
+### 313-a-change-of-only-gate-toml-runs-no-test · A change of only gate.toml runs no test (S · needs Pedro)
+
+Found in HK-64 by the review. In `.agent/gate.toml`, `docs` has `.agent/**`, so a pull request that changes only that file plans no test. If somebody takes `page-create` out of `parts` there, `tests/parts.test.mjs` would be red but does not run, and 17 tests are out of the gate until the next change of code. What holds today: the file needs the label guard-change, so Pedro sees each change of it. The repair: name the files of `.agent/` that are docs, and put `.agent/gate.toml` in `force`; `force` alone does not help, for `docs` wins.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request with this change.
+Button: the label guard-change.
+Paste: nothing.
+You see: the check guard turns green.
+Minutes: 2
+
+### 314-toolkit-a-part-that-the-clock-stops-leaves-its-p · Toolkit: a part that the clock stops leaves its processes (S)
+
+Found in HK-64 by the review, from reading `.agent/gate.py` (about line 398), not tried. When the clock stops a part, only `release.py` is stopped, not npm, Playwright and Chromium under it. They can still work while the next part builds `dist/` again, so later parts can be red with no fault of their own. The gate is red already then, so nothing false gets in. The file comes from apcanario/toolkit: the repair is there.
+
+### 330-the-case-study-of-hikiteos-the-portfolio-takes-it · The case study of hikiteOS: the portfolio takes it (S)
+
+Pedro said yes to all texts on 30 December 2026, 15:16 UTC. They stand in `portfolio/case.toml` and `portfolio/case.md`, and no word of them changes. How the case gets to the site: `portfolio/proposed/proof.md`, the last part.
 
 ## Inbox
 
@@ -313,10 +337,6 @@ Found in HK-09. The bar gives more ways out of the page: the search and the rece
 
 A scene fills four times the pixels on a desktop: 43 to 89 ms a picture with the processor slowed four times (73 to 213 before HK-49), so about 11 to 22 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/scenes/README.md.
 
-### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S)
-
-Found in HK-24. The editor home shows "Sign a PDF" as off, with the word "later", and the search does too. The tool `fill-pdf` signs now, but a line goes on only with a tool of its own id (`sign-pdf`). Either the line goes out, or a tool.json can say that it does a second line too.
-
 ### 121-keep-a-signature-on-the-device-the-sentence-of-t · Keep a signature on the device: the sentence of the page about privacy, then the switch (S · needs Pedro)
 
 Built and tested in HK-24, and switched off with one line, `KEEPS` in `editor/fill-pdf/kept.ts`: `tests/privacy.test.mjs` is red when it is on and the page does not say it. The sentence that is missing in "What stays on your device", after the one about the last twelve files: "It keeps a signature only when you ask for it, and you can take it away with one press."
@@ -347,9 +367,11 @@ Pedro, 30 December 2026: "All of the living pictures go into escape and eventual
 
 Left, a proposal of HK-47 and on his word only: one still in the empty state of a tool, in the colour of its section; a ground in poster. Not in the homes. And a question for him, when video or poster offers them: the palettes stone, indigo and dusk (design/tries/living-pictures/colour.css), which he has not named.
 
+What HK-50 needs to build them into vdo stands in `design/tries/apps/README.md`, under "What HK-50 needs" (HK-41).
+
 ### 151-toolkit-the-template-runs-page-tests-with-one-worker · Toolkit: the template runs page tests with one worker (S)
 
-Found in HK-48. Playwright takes half of the cores, so one worker on a machine of GitHub with 2 cores, and each app from the template has that. The script `page` of hikite shows the way: `--workers=2 --grep-invert @alone`, then `--workers=1 --grep @alone` for tests that read a movement or a very large picture. An app with no such test needs `--pass-with-no-tests` there. The config file stays as it is.
+Found in HK-48. Playwright takes half of the cores, so one worker on a machine of GitHub with 2 cores, and each app from the template has that. The script `page` of hikite shows the way: `--workers=3 --grep-invert @alone` (HK-64: three are quicker than two there, four are slower; measure it), then `--workers=1 --grep @alone` for tests that read a movement or a very large picture. An app with no such test needs `--pass-with-no-tests` there. The config file stays as it is.
 
 ### 152-toolkit-the-rule-motion-looks-before-the-page-is-drawn · Toolkit: the rule motion looks before the page is drawn (S)
 
@@ -413,10 +435,6 @@ HK-10, 30 December 2026: tests/page.spec.mjs, 'desk, dark: each file is in the b
 ### 194-psd-a-colour-profile-after-a-resource-of-another · PSD: a colour profile after a resource of another signature is lost with no word (S)
 
 Review of HK-10: the loop over the resources in converter/psd/file.ts stops at a signature that is not 8BIM or MeSa, as PHUT. A profile that stands after it is not read, and the page does not say so.
-
-### 213-a-home-sends-any-file-to-a-new-zip · A home sends any file to a new ZIP
-
-Found by HK-19. tool.json lists file types one by one, so a home cannot give any file to the ZIP tool to pack it; a person opens the tool and chooses the files there. A folder that is dropped is not taken either.
 
 ### 220-kit-give-the-text-of-a-pdf-and-a-page-strip-with · kit: give the text of a PDF, and a page strip with no turn buttons (S)
 
@@ -570,11 +588,33 @@ Found by WP-3. The web has the logo Half in all sizes. An app for Play needs mor
 
 Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.spec.mjs`, "each file is in the build, and a reload with no network": red one time with "/icon.svg: does not load". The likely cause: the test goes to the next home while the browser still loads the icon of the last one, and the browser stops that request (`net::ERR_ABORTED`). The build from before WP-3 does it as often: 30 of 69 requests, against 29 of 53, when the next page comes within 60 ms. The test itself was then green 24 of 24 times on each build. A request that the next page stopped is no lost file. (2) `converter/books/books.test.ts`, "a broken file, an empty one, ...": over its limit of 5 s two times in the full `npm test`; alone it is green, and needs 4 s. It reads books with 600,000 tags, one after the other: split into tests of their own, each has room.
 
+### 315-the-search-finds-sign-in-design · The search finds sign in design (S)
+
+Found in HK-63. The search looks for the letters anywhere in a word, so "sign" also shows PSD and poster, for the letters of "design" are in their words. "Sign a PDF" stands first, so it is only noise.
+
+### 320-zip-and-7z-keep-the-date-of-each-file · ZIP and 7Z: keep the date of each file (S)
+
+Found by HK-56. A new archive gives each file the time of now, and the page says so. A browser tells the date of a file (File.lastModified), so a ZIP (time of DOS) and a 7Z (kMTime) can hold it. Then the sentence about what is lost gets shorter: only the rights. Taking files out cannot keep it: a page cannot set the date of a file that it writes.
+
+### 321-7z-more-than-one-processor-for-a-large-one · 7Z: more than one processor for a large one (S)
+
+Found by HK-56. A 7Z is packed by one worker: see converter/zip/README.md for the speed. Its blocks do not know each other, so two or more workers can pack them side by side, with 65 MB of memory for each.
+
+### 331-the-switch-between-simple-and-advanced-is-easier · Research: how to make the switch between simple and advanced easier to see
+
+Pedro, 30 December 2026: "One thing to think about later is how to make the advanced/simple toggle more evident, but I can't think of something now and it isn't urgent without adding more complexity to the screens". In the drawing of poster it stands in the menu (`design/tries/apps/`). Not urgent, and it may not add to the screens.
+
+Research, on his word of the same day: "Make sure it's in the backlog as something to research". To look at: how other apps with two levels show the switch, and where it stands today in poster (rstr), video (vdo) and groove. Then one proposal, no build.
+
 ### 341-rstr-says-by-its-theme-what-the-build-changes-now · rstr: a theme says where privacy stands and that nothing is asked elsewhere (S)
 
 The build of poster changes two texts in the built app (create/poster/build.js, words): the address of the page about privacy, and the address of Google Fonts, the reserve of rstr. It stops when one of them is not there. Better is a place for both in src/look.ts of rstr; then the two lines go out here. Small, in the same place: a lane brings the chosen one into sight when it is shown the first time (its words have no size yet, so kit/app/frame.ts does it now), and a second tap beside a door that opens does not shut it.
 
 ## Done
+
+### 312-a-test-says-when-the-parts-of-page-are-not-the-l · A test says when the parts of page are not the list of page (S · closed 2026-12-30)
+
+Found in HK-64 by the review. The gate will run the parts `page-*` in the place of `page` (103). A test that is in no part then goes out of the gate with no sign: the lines of 103 had lost the 17 tests of escape in this way. `playwright test --list` with the filters of each script gives the lists in about 10 s, but it needs `dist/`, which the unit tests do not have.
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
 
@@ -610,6 +650,14 @@ Found by HK-51, and it was so before it: at 390 px the open door "documents" in 
 
 Closed by HK-55: a title takes the size at which its longest word fits (`kit/title.ts`).
 
+### 213-a-home-sends-any-file-to-a-new-zip · A home sends any file to a new ZIP (S · closed 2026-12-30)
+
+Found by HK-19. tool.json lists file types one by one, so a home cannot give any file to the ZIP tool to pack it; a person opens the tool and chooses the files there. A folder that is dropped is not taken either.
+
+### 211-zip-from-files-make-the-files-smaller · ZIP from files: make the files smaller (S · closed 2026-12-30)
+
+Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page says so. It needs a way to pack (CompressionStream deflate-raw, no library) and, for more than 4 GB or 65,535 files, ZIP64.
+
 ### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
 
 With seven tools of the converter, the door has nine lines and "All formats". A long door has lower rows (`src/home.css`), and on a phone 700 high it scrolls a little. "Word to PDF" and "Word to PDF and more" both stand in it. No line that says later has room (`front()` in `kit/shown.ts`, room 6). Found by HK-18; counted again when HK-10 and HK-13 came together.
@@ -634,6 +682,10 @@ The pin of toolkit is cfc5a88. On `info.html` with all licences open the rule ta
 Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. The drawings themselves stand in design/tries/scenes/ since HK-49.
 
 **Pedro said yes to all five** on 30 December 2026, 00:54 UTC: "All of the living pictures go into escape and eventually into video too, they're gorgeous." In escape they take the colours of the mood or of its palette. The three palettes of the page he did not name one by one: that question stands in 143. The pictures of the yes stand in design/tries/scenes/pictures/; the look moves to design/approved/ with the drawing of escape (110). What was taken from where and where they could stand: its README.
+
+### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S · closed 2026-12-30)
+
+Found in HK-24. The editor home shows "Sign a PDF" as off, with the word "later", and the search does too. The tool `fill-pdf` signs now, but a line goes on only with a tool of its own id (`sign-pdf`). Either the line goes out, or a tool.json can say that it does a second line too.
 
 ### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing · closed 2026-12-30)
 
