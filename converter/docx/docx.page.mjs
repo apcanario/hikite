@@ -61,6 +61,10 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.page.locator('#main').click({ noWaitAfter: true }); await t.page.evaluate(() => document.getElementById('stop').click());
     await t.at('ready'); await expect(said(t)).toContainText('Stopped. The original is not changed.');
     await t.work(); expect((await t.save()).name).toBe('hidden.pdf');
+    // the page of one pair: the other format is chosen, and the engines are found from there too
+    await t.page.goto(`${site.origin}/docx/docx-to-epub/`); await t.give('letter.docx'); await t.at('ready');
+    await expect(t.page.getByRole('radio', { name: 'EPUB' })).toBeChecked();
+    await t.goal('PDF'); await t.work();
     await t.close();
     const poor = await open(browser, { worker: "const own = Blob; self.Blob = class extends own { constructor(parts, o) { super(o?.type === 'text/plain' ? [parts[0].replace('neighbours', '')] : parts, o); } };\n" });
     await poor.give('letter.docx'); await poor.at('ready'); await poor.goal('TXT'); await poor.main.click();

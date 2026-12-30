@@ -9,6 +9,7 @@ import { arrived, failed, went } from '../../lib/upload.js';
 import { remember } from '../../kit/last.ts';
 import { bar, toolsOf } from '../../kit/bar.ts';
 import { keep, offline } from '../../kit/offline.ts';
+import { pair } from '../../kit/pair.ts';
 import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
 import { check } from './check.ts';
@@ -25,7 +26,9 @@ const still = matchMedia('(prefers-reduced-motion: reduce)'), TIME = 680, PLATE 
 /** The curve of the door: front/design/tokens.json, as the look has it. */
 const CURVE = getComputedStyle(document.documentElement).getPropertyValue('--a-ease').trim() || 'ease';
 
-let item: Item | null = null, facts: Facts | null = null, to: Goal = GOALS[0]!, turn = 0;
+/** On the page of one pair the other format is chosen. */
+const ready = pair();
+let item: Item | null = null, facts: Facts | null = null, to: Goal = ready?.toType as Goal ?? GOALS[0]!, turn = 0;
 let given = ''; // the name of the file that a home gave: the home has written it to the last list
 
 // ---- the movement: only edges move
@@ -170,7 +173,7 @@ picker.addEventListener('change', () => { const [one] = picker.files ?? []; pick
 addEventListener('drop', e => { if (isSame(e.dataTransfer?.files[0])) void take(item!); }, true);
 addEventListener('paste', e => { if (isSame(e.clipboardData?.files[0])) void take(item!); }, true);
 // a press on the stage: the input of the library lies there, and takes a drop alone (app.css)
-at('area').addEventListener('click', e => { e.preventDefault(); if (!(e.target as Element).closest('.panel') && content.dataset.now !== 'working') pick(); });
+at('area').addEventListener('click', e => { if ((e.target as Element).closest('a')) return; e.preventDefault(); if (!(e.target as Element).closest('.panel') && content.dataset.now !== 'working') pick(); });
 
 // ---- the work
 let frame = 0;

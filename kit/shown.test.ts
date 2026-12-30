@@ -18,7 +18,7 @@ test('a tool takes the place of the line with its id, or of the pair that it doe
   expect(shown('create', [tool('create', 'poster')]).filter(l => l.address).map(l => l.id)).toEqual(['poster']);
   expect(shown('create', [tool('create', 'poster')])[3].id).toBe('poster');
   const heic = tool('converter', 'heic', { takes: ['image/heic'], gives: ['image/jpeg'] });
-  expect(shown('converter', [heic]).map(l => [l.name, l.address])).toEqual([['HEIC to JPEG', 'heic/'], ['heic', 'heic/'], ['Word to PDF', undefined], ['PDF to pictures', undefined]]);
+  expect(shown('converter', [heic]).map(l => [l.name, l.address])).toEqual([['HEIC to JPEG', 'heic/heic-to-jpg/'], ['heic', 'heic/'], ['Word to PDF', undefined], ['PDF to pictures', undefined]]);
   expect(shown('converter', [tool('converter', 'pages', { takes: ['application/pdf'], gives: ['image/png'] })]).find(l => l.name === 'PDF to pictures')?.address).toBe('pages/');
   expect(shown('converter', [pictures])[0].id).toBe('pictures');
   const join = tool('converter', 'join-pdf', { takes: ['application/pdf'], gives: ['application/pdf'] });
@@ -55,7 +55,7 @@ test('a file finds its tool by its type, and by the end of its name when it has 
 
 test('a question finds by name, line and words, and each word counts; what is on comes first', () => {
   const all = [tool('converter', 'heic', { does: 'Photos', words: ['iphone'], takes: ['image/heic'], gives: ['image/jpeg'] })];
-  expect(search(all, 'iphone jpeg').map(f => [f.name, f.address])).toEqual([['HEIC to JPEG', 'heic/']]);
+  expect(search(all, 'iphone jpeg').map(f => [f.name, f.address])).toEqual([['HEIC to JPEG', 'heic/heic-to-jpg/']]);
   expect(search(all, 'heic')[0].address).toBe('heic/');
   expect(search([], 'word pdf').map(f => f.name)).toContain('DOCX to PDF');
   expect(search([], 'sign')).toEqual([{ name: 'Sign a PDF', does: undefined, address: undefined }]);

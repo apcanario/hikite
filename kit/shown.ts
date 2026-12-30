@@ -19,6 +19,21 @@ const namesOf = (types: string[] = []) => [...new Set(types.flatMap(p => {
 }))];
 const does = (tool: Tool, from: string, to: string) => namesOf(tool.takes).includes(from) && namesOf(tool.gives).includes(to);
 
+/** A pair of formats that a tool of the converter does, and the address of its page (item 21). */
+export interface Pair { from: string; to: string; path: string; tool: Tool }
+/** "JPG" in a title and an address: what people type. */
+export const short = (name: string) => name === 'JPEG' ? 'JPG' : name;
+/** Each pair of formats one time, made from the `tool.json` of the tools. A pair that two tools do belongs to the one that is made for fewer pairs. */
+export function pairs(tools: Tool[]): Pair[] {
+  const all = tools.filter(t => t.part === 'converter').map(tool => ({ tool, own: namesOf(tool.takes).flatMap(from => namesOf(tool.gives).filter(to => to !== from).map(to => ({ from, to }))) }));
+  const made = new Map<string, Pair>();
+  for (const { tool, own } of all.sort((a, b) => a.own.length - b.own.length || (a.tool.id < b.tool.id ? -1 : 1))) {
+    for (const { from, to } of own) if (!made.has(`${from} ${to}`)) made.set(`${from} ${to}`, { from, to, tool, path: `${tool.address}${short(from)}-to-${short(to)}/`.toLowerCase() });
+  }
+  return [...made.values()];
+}
+const pairOf = (all: Pair[], from: string, to: string) => all.find(p => p.from === from && p.to === to);
+
 /** The door of a tool of the editor: that of its planned line, else that of the first file it takes. */
 function doorOf(tool: Tool): string {
   const planned = LINES.editor.find(l => l.id === tool.id)?.door, first = namesOf(tool.takes)[0];
@@ -27,11 +42,13 @@ function doorOf(tool: Tool): string {
 
 /** The lines of one part in the planned order. A line goes on by the tool with its id, wherever that one stands: joining a PDF is a converter, and one looks for it in the editor too. A tool that has no line stands before the first one that is off. */
 export function shown(part: string, tools: Tool[]): Shown[] {
-  const own = tools.filter(t => t.part === part), used = new Set<Tool>();
+  const own = tools.filter(t => t.part === part), used = new Set<Tool>(), made = pairs(tools);
   const lines = LINES[part].map((line: Line): Shown => {
     const same = own.find(t => t.id === line.id) ?? tools.find(t => t.id === line.id), tool = same ?? (line.from && line.to ? own.find(t => line.to!.some(to => does(t, line.from!, to))) : undefined);
     if (same) used.add(same);
-    return { id: line.id, name: same?.name ?? line.name, does: line.does ?? tool?.does ?? '', icon: line.icon, door: line.door, address: tool?.address };
+    // a line of one pair goes to the page of that pair
+    const pair = !same && tool && line.to?.length === 1 ? pairOf(made, line.from!, line.to[0]) : undefined;
+    return { id: line.id, name: same?.name ?? line.name, does: line.does ?? tool?.does ?? '', icon: line.icon, door: line.door, address: pair?.path ?? tool?.address };
   });
   const more = own.filter(t => !used.has(t)).map((t): Shown => ({ id: t.id, name: t.name, does: t.does, door: part === 'editor' ? doorOf(t) : undefined, address: t.address }));
   const off = lines.findIndex(l => !l.address);
@@ -81,9 +98,9 @@ export function search(tools: Tool[], question: string, most = 8): Found[] {
   const all: (Found & { words: string; first?: boolean })[] = tools.map(t => ({ name: t.name, does: t.does, address: t.address, words: t.words.join(' ') }));
   for (const { id } of PARTS) if (id !== 'converter') all.push(...shown(id, tools).filter(l => !l.address).map(l => ({ name: l.does && l.name === 'New, empty' ? l.does : l.name, words: `${l.does} ${l.door ?? ''} ${id}` })));
   const wordsOf = (name: string) => `${name} ${FORMATS[name]?.words ?? ''} ${FORMATS[name]?.door ?? ''}`;
+  const made = pairs(tools);
   for (const w of ways(tools)) for (const to of [...w.now, ...w.later]) {
-    const tool = w.now.includes(to) ? tools.find(t => t.part === 'converter' && does(t, w.name, to)) : undefined;
-    all.push({ name: `${w.name} to ${to}`, address: tool?.address, words: `${wordsOf(w.name)} ${w.door} ${wordsOf(to)} convert`, first: !!way && holds(wordsOf(w.name), way[1]) && holds(wordsOf(to), way[2]) });
+    all.push({ name: `${w.name} to ${to}`, address: w.now.includes(to) ? pairOf(made, w.name, to)?.path : undefined, words: `${wordsOf(w.name)} ${w.door} ${wordsOf(to)} convert`, first: !!way && holds(wordsOf(w.name), way[1]) && holds(wordsOf(to), way[2]) });
   }
   const rank = (f: { first?: boolean; address?: string }) => (f.first ? 0 : 2) + (f.address ? 0 : 1);
   return all.filter(f => f.first || holds(`${f.name} ${f.does ?? ''} ${f.words}`, asked)).sort((a, b) => rank(a) - rank(b)).slice(0, most).map(({ name, does, address }) => ({ name, does, address }));
