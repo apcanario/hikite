@@ -28,12 +28,33 @@ test.beforeAll(async ({ browser }) => {
 // tests/pairs.test.mjs reads what all of them say. The list of pairs says which pages those are, and no pattern of a name: two tools have "-to-" in theirs.
 const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`), KEPT = ['pictures/heic-to-jpg/index.html', 'pdf-to-pictures/pdf-to-jpg/index.html'];
 const BUILT = existsSync('dist') ? readdirSync('dist', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html')).sort() : [];
-const PACK = BUILT.length ? BUILT.filter(f => !PAIRS.includes(f) || KEPT.includes(f)).map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1')) : undefined;
+// escape is a screen of an app and no page of words: it goes through the whole pack too, in a test of its own below, which names what is meant there.
+const ESCAPE = 'escape/index.html';
+const PACK = BUILT.length ? BUILT.filter(f => f !== ESCAPE && (!PAIRS.includes(f) || KEPT.includes(f))).map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1')) : undefined;
 test('the pack leaves out the pages of the pairs and no other page, but for one of each kind', () => {
   expect(BUILT.filter(f => PAIRS.includes(f)).length, 'each pair is built').toBe(PAIRS.length);
-  expect(BUILT.length - PACK.length).toBe(PAIRS.length - KEPT.length);
+  expect(BUILT.length - PACK.length).toBe(PAIRS.length - KEPT.length + 1);
+  expect(BUILT, 'and escape, which has its own test').toContain(ESCAPE);
 });
 verifySite({ base: 'dist', pages: PACK, rhythm: ['body:not(.house)', '.house > header', '.house > main', '#hello', '#menu'], allowEmpty: ['images', 'diagram', 'shots', 'cover', 'measure'] });
+// What the approved drawing of escape has on purpose (design/tries/escape/). Each line is one rule and one place; any other finding of the pack is red.
+const MEANT = [
+  ['overflow', /^div#moods scrolls sideways/, 'the moods stand in one row that scrolls on a phone'],
+  ['clipped', /^div#moods > button\.raise[^:]*: "(Energy|Mystic|Sleep)" runs out of main/, 'the same row: the edge cuts the last one, so that one sees that there is more'],
+  ['rhythm', /^h1#title > span\.plate .* and p#sub > span\.plate .*: -[0-2]\.\d px apart/, 'the scale stands close under the title'],
+  ['rhythm', /^button#ding > span > span\.plate .* and button#ding > i\.hit > span\.d /, 'the plate of a note lies over the letter, and is shut'],
+  ['rhythm', /^button#go > span > span\.pause > span .* and button#go > span > span\.start > span /, 'Start lies over Pause, as a door'],
+  ['rhythm', /^(main > header > span\.wm|div#moods > button|div#mode > button|div#amb > button|button#eye > span\.word).* and (div#moods > button|div#mode > button|div#amb > button).*: (a rule 0\.0 px from a line of text|[01]\.0 px apart)/, 'fields that meet, with a line between them (DESIGN.md)'],
+  ['targets', /^main > div > button\.shut\.pull .* is 32 x 32 px/, 'on a desktop the pull is a sign and takes no touch: the whole opening does'],
+];
+for (const theme of ['light', 'dark']) test(`the rule pack on escape, with what is meant there: ${theme}`, async ({ browser }) => {
+  const site = await serve('dist');
+  try {
+    const r = await checkTheme(browser, site.origin, '/escape/', resolveConfig({ base: 'dist', rhythm: ['body'] }), theme);
+    expect(r.examined.contrast + r.examined.overflow).toBeGreaterThan(20);
+    expect(r.findings.filter(f => !MEANT.some(([rule, says]) => f.rule === rule && says.test(f.detail) && (rule !== 'targets' || f.width >= 900)))).toEqual([]);
+  } finally { site.close(); }
+});
 // Behind an open pop-up some rules, contrast first, read nothing of the page. So the four homes go through the whole pack once more, as a person sees them after the first time.
 for (const path of ['/', '/converter.html', '/editor.html', '/create.html']) for (const theme of ['light', 'dark']) test(`the rule pack with the pop-up closed before: ${path} ${theme}`, async ({ browser }) => {
   const site = await serve('dist');
@@ -212,13 +233,15 @@ test('words that are typed in the search before a tool has its list get their an
   } finally { come(); await context.close(); site.close(); }
 });
 
-test('hikiteOS: the three doors, the six apps of create at their addresses, and the rest is off and says so', async ({ browser }) => {
+test('hikiteOS: the three doors, the six apps of create, escape in hikite and five at their addresses, and the rest is off and says so', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 1440, height: 900 } })), tools = JSON.parse(readFileSync('dist/tools.json', 'utf8'));
   await page.goto(site.origin);
   const doors = page.locator('.door'), create = doors.nth(2);
   await expect(doors.getByRole('heading', { level: 2 })).toHaveText(['converter', 'editor', 'create']);
-  await expect(create.locator('a[href^="https://apcanario.github.io/"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
-  expect((await create.locator('a[href^="https://apcanario.github.io/"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
+  // five at an address of their own, and escape here
+  await expect(create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
+  await expect(create.getByRole('link', { name: 'escape', exact: true })).toHaveAttribute('href', 'escape/');
+  expect((await create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
   await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/heic-to-jpg/');
   await expect(page.getByRole('link', { name: 'Text later', exact: true, disabled: true })).toHaveCount(1);

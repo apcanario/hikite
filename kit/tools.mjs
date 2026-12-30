@@ -18,8 +18,8 @@ export function faults(tool, part, folder) {
   need(list(tool.words), 'words: what people type to find it');
   need(!('next' in tool) || typeof tool.next === 'string' && tool.next.trim(), 'next: what a person reads when this tool is a next step, as "Put it on a poster"');
   if (part === 'create' && 'takes' in tool) need(list(tool.takes) && tool.takes.every(t => TYPE.test(t)), 'takes: a list of file types, as image/jpeg');
-  if (part === 'create') return need(/^https:\/\/apcanario\.github\.io\/[a-z0-9-]+\/$/.test(tool.address ?? ''), 'address: https://apcanario.github.io/<repo>/'), bad;
-  need(!('address' in tool), 'address: only a tool of create/ has one');
+  if (part === 'create') return need(/^https:\/\/apcanario\.github\.io\/[a-z0-9-]+\/$/.test(tool.address ?? ''), 'address: https://apcanario.github.io/<repo>/'), need(!('open' in tool) || typeof tool.open === 'boolean', 'open: true or false'), bad;
+  for (const key of ['address', 'open']) need(!(key in tool), `${key}: only a tool of create/ has one`);
   for (const key of ['takes', 'gives']) need(list(tool[key]) && tool[key].every(t => TYPE.test(t)), `${key}: a list of file types, as image/jpeg`);
   need(!('packs' in tool) || list(tool.packs) && tool.packs.every(t => TYPE.test(t)), 'packs: what this tool packs any file into, a list of file types');
   need(Array.isArray(tool.load), 'load: the engines that come with the first use, each the name of its folder, in the tool or in kit/, or an empty list');
@@ -40,8 +40,9 @@ export function find(root) {
       bad.push(...faults(tool, part, entry.name));
       if (part !== 'create' && !existsSync(join(dir, entry.name, 'index.html'))) bad.push(`${part}/${entry.name}: no index.html`);
       if (part !== 'create' && Array.isArray(tool.load)) for (const name of tool.load) if (!/^[\w-]+$/.test(name) || ![join(dir, entry.name), join(root, 'kit')].some(d => existsSync(join(d, name)))) bad.push(`${part}/${entry.name}/tool.json: load: "${name}" is no folder of this tool, nor of kit/`);
+      if ('open' in tool && !existsSync(join(dir, entry.name, 'theme.ts'))) bad.push(`${part}/${entry.name}: open, but it has no theme.ts to build`);
       if (tools.some(t => t.id === tool.id)) bad.push(`${part}/${entry.name}: the id "${tool.id}" is taken. The address has no part in it, so an id stands once`);
-      tools.push({ part, ...tool, address: tool.address ?? `${tool.id}/` });
+      tools.push({ part, ...tool, address: tool.address && !tool.open ? tool.address : `${tool.id}/` }); // an app of create/ with a theme stands here once it is open
     }
   }
   if (bad.length) throw new Error(bad.join('\n'));

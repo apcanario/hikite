@@ -6,9 +6,9 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { SCENES } from '../index.js';
+import { SCENES } from '../../../../kit/scenes/index.js';
 
-const folder = join(import.meta.dirname, '..'), only = process.argv[2]?.split(',') ?? Object.keys(SCENES), w = +(process.argv[3] ?? 390), h = +(process.argv[4] ?? 844);
+const folder = join(import.meta.dirname, '../../../../kit/scenes'), only = process.argv[2]?.split(',') ?? Object.keys(SCENES), w = +(process.argv[3] ?? 390), h = +(process.argv[4] ?? 844);
 const server = createServer((q, r) => { try { r.setHeader('content-type', q.url === '/' ? 'text/html' : 'text/javascript'); r.end(q.url === '/' ? '<!doctype html><title>cost</title>' : readFileSync(join(folder, q.url))); } catch { r.statusCode = 404; r.end(); } }).listen(0);
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), p = await b.newPage(); await p.goto(`http://localhost:${server.address().port}/`); await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: 4 });
 for (const id of only) console.log(id.padEnd(9), await p.evaluate(async ([id, w, h]) => {

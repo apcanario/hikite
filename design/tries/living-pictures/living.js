@@ -2,7 +2,7 @@
 //   const p = play(canvas, { picture: 'wave', palette: 'stone', fast: false, thick: false, dense: false, grain: false, accent: true });
 //   p.set({ palette: 'indigo' }); p.stop();
 // A person who asks for less motion gets the first frame, and it stands.
-import { SCENES, STILL } from '../scenes/index.js';
+import { SCENES, STILL } from '../../../kit/scenes/index.js';
 export { STILL };
 export const NAMES = ['paper', 'plane', 'mass', 'line', 'loud'];
 export const EFFECTS = { fast: 2, thick: 1.8, dense: 1.6 };

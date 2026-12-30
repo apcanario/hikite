@@ -1,10 +1,10 @@
-// The eleven scenes (design/tries/scenes/): one drawer for all, one small interface, and nothing of the page around them.
+// The eleven scenes (kit/scenes/): one drawer for all, one small interface, and nothing of the page around them.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { NAMES, SCENES, STILL } from '../design/tries/scenes/index.js';
+import { NAMES, SCENES, STILL } from '../kit/scenes/index.js';
 
 globalThis.ImageData ??= class { constructor(data, width, height) { Object.assign(this, { data, width, height }); } };
-const DAY = { big: '#f0f0f0', T: ['#d0d0d0', '#a0a0a0', '#808080', '#101010'], sun: '#ff8800' }, W = 195, H = 300, folder = new URL('../design/tries/scenes/', import.meta.url);
+const DAY = { big: '#f0f0f0', T: ['#d0d0d0', '#a0a0a0', '#808080', '#101010'], sun: '#ff8800' }, W = 195, H = 300, folder = new URL('../kit/scenes/', import.meta.url);
 // a canvas that keeps the pixels that are put on it, one number for each
 function canvas(w = W, h = H, k = 1) {
   const px = new Int32Array(w * k * h * k), g = { fillStyle: '#000000', getTransform: () => ({ a: k, d: k, e: 0, f: 0 }), beginPath() {}, arc() {}, fill() {}, stroke() {},
