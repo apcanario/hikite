@@ -542,6 +542,10 @@ Found by WP-3. The web has the logo Half in all sizes. An app for Play needs mor
 
 Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.spec.mjs`, "each file is in the build, and a reload with no network": red one time with "/icon.svg: does not load". The likely cause: the test goes to the next home while the browser still loads the icon of the last one, and the browser stops that request (`net::ERR_ABORTED`). The build from before WP-3 does it as often: 30 of 69 requests, against 29 of 53, when the next page comes within 60 ms. The test itself was then green 24 of 24 times on each build. A request that the next page stopped is no lost file. (2) `converter/books/books.test.ts`, "a broken file, an empty one, ...": over its limit of 5 s two times in the full `npm test`; alone it is green, and needs 4 s. It reads books with 600,000 tags, one after the other: split into tests of their own, each has room.
 
+### 312-speed-up-the-gate-page · Speed up the gate: page (S)
+
+Found in HK-62. The step `page` is stopped after 600 s (`timeout_minutes` in `.agent/gate.toml`), and all page tests together now take about that long, by the machine that GitHub gives. On 30 December three branches in a row were red with every test green: HK-62 (357 passed in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones took 492 to 598 s: HK-41, WP-6, HK-56, WP-3. The limit is the emergency, the time is the fault.
+
 ## Done
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
