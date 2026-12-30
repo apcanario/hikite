@@ -57,10 +57,6 @@ svg2pdf.js (MIT). For PDF to SVG try hayro-svg (MIT or Apache) first; it is Rust
 
 Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a gradient becomes a picture; SVG to EPS crashes when a picture is inside; AI works only when it was saved with the PDF option. Open: its own page, or behind the same page as the others. Pedro makes the empty repo when this item starts; ask him then.
 
-### 14-pptx-out-pdf-html-markdown-txt · PPTX out: PDF, HTML, Markdown, TXT (M · blocked by 13-docx-out-pdf-html-markdown-txt-epub)
-
-docs/decisions/0002 has the three faults and their repairs. Dates, footers and slide numbers are left out.
-
 ### 15-markdown-html-and-txt · Markdown, HTML and TXT (S · blocked by 13-docx-out-pdf-html-markdown-txt-epub)
 
 The same PDF writer as DOCX. HTML from a stranger is shown with no script.
@@ -432,6 +428,22 @@ Found in HK-17. Each line or paragraph is plain text: no heading, list or table 
 
 A word that is cut at the end of a page stays cut, for pages can be moved or left out. From the review: text that is read right to left comes from the order on the page, so a number beside a Latin word in a Hebrew line can stand on its other side.
 
+### 255-a-real-deck-of-an-office-through-the-converter · A real deck of an office through the converter of PPTX (S)
+
+Found in HK-14. The three files of the test of 28 December are not in this repo; public files of Apache POI stand for them. No phone, no Safari. A real deck does not come into this repo.
+
+### 256-pictures-inside-a-diagram · The pictures inside a diagram of a PPTX (S)
+
+Found in HK-14. The words of a diagram come as a list; its pictures stay out, and the page says so.
+
+### 257-one-place-for-the-writers-of-documents · The writers, the check and the picture reader of documents in kit/ (S)
+
+Found in HK-14: `converter/pptx/` imports these three from `converter/docx/`, against the rule that a tool imports from its own folder, kit/ and lib/ only.
+
+### 258-a-pptx-with-other-prefixes · A PPTX that names its XML with other prefixes (S)
+
+Found in HK-14. PowerPoint, LibreOffice, POI and python-pptx use the usual ones. Another writer of files might not: today hikite then says that the file is no presentation.
+
 ## Done
 
 ### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · closed 2026-12-30)
@@ -578,6 +590,10 @@ HK-18 (30 December 2026): `converter/tables/`. The reader and the writer are our
 ### 17-pdf-to-text-docx-txt-markdown · PDF to text: DOCX, TXT, Markdown (S · blocked by 08-pdf-pages-in-and-out · closed 2026-12-30)
 
 Text only, on purpose. A scan has no text: say so.
+
+### 14-pptx-out-pdf-html-markdown-txt · PPTX out: PDF, HTML, Markdown, TXT (M · blocked by 13-docx-out-pdf-html-markdown-txt-epub · closed 2026-12-30)
+
+docs/decisions/0002 has the three faults and their repairs. Dates, footers and slide numbers are left out.
 
 ### 13-docx-out-pdf-html-markdown-txt-epub · DOCX out: PDF, HTML, Markdown, TXT, EPUB (M · blocked by 07-the-result-page · closed 2026-12-30)
 
