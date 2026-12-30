@@ -47,7 +47,7 @@ Minutes: 3
 
 video stands in hikite since HK-42.2, and its page leads to the page about privacy of hikite. video keeps on the device the film of now, the last steps and the kept films, as numbers and no pictures. Nothing is sent. While a person only listens, nothing of the microphone is kept. It goes well with items 301 and 340.
 
-He said yes on 30 December 2026 to "It also keeps the films that you make and keep. What the microphone hears is not kept." HK-67 looked at it in the built app before it went in, and the second half is not true for a film that is saved with Mic as its sound: that sound is in the file (15 s, peak 0.96 of 1). By the code of vdo (`src/mirrors/vdo/out.ts`, `disk.ts`), a film of more than 60 s also lies in the storage of the browser, with its sound, until video takes it away at a later start or film. So the sentence is not in the page, and he is asked again.
+He said yes on 30 December 2026 to "It also keeps the films that you make and keep. What the microphone hears is not kept." HK-67 looked at it in the built app before it went in, and the second half is not true for a film that is saved with Mic as its sound: that sound is in the file (15 s, peak 0.96 of 1). A film of more than 60 s also stays in the storage of the browser: one of 62 s (12 MB, with the sound) was still there after the page was closed, and went when video opened again (vdo, `src/mirrors/vdo/out.ts` and `disk.ts`). So the sentence is not in the page, and he is asked again.
 
 #### For Pedro
 Device: phone or computer.
@@ -653,6 +653,10 @@ The build of poster changes two texts in the built app (create/poster/build.js, 
 ### 351-vdo-says-by-its-theme-what-video-changes-now · vdo: a theme can say the words of the pads, the Mix, and where privacy stands (S)
 
 What a theme of vdo cannot say today, create/video/theme.ts does after vdo has drawn: the name of the key of the pads (vdo calls it Play, as the main action), "Second window", "tap in time", None for the sound of the pads; the control Mix, made of the seven effects; the names Shape and Source; a switch as a choice of two; the words of a slider. create/video/build.js changes the address of the page about privacy. The name of the file begins with "vdo", and the size in Export is not written again when the window changes. Each is a word or a control in src/look.ts of vdo; then the lines go out here. Three more: when the pads open and the film has not played yet, their picture is black until the first one is drawn, where the resting picture could stay; the pads begin to play when they open, also when the film stood still; and with the film at rest a new size of the picture (See) shows the old one stretched until the next one is drawn.
+
+### 382-fnt-an-open-tab-brings-the-text-back-after-the-d · fnt: an open tab brings the text back after the data is cleared (S)
+
+Found by the review of HK-67. fonts keeps the text that one writes in the memory of its tab (history.state, `src/main.ts` of fnt), not in the storage of the site. The page about privacy ends with "To delete all of this, clear the data of the site." With the tab of fonts still open that is not whole: after the clearing, a reload of that same tab brings the text back and writes the font again. In a new tab all of it is gone. Its place is fnt.
 
 ## Done
 
