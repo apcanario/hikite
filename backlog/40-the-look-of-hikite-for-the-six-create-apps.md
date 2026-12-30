@@ -6,6 +6,7 @@ state: waiting
 blocked_by: []
 touches:
 needs_pedro:
+waits_for: vdo: the theme of hikite, live; the same in rstr, fnt and rdr
 place:
 model:
 done_when: poster, video, fonts and chords are live with the theme of hikite, each as he approved it
