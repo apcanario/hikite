@@ -18,7 +18,7 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
   /** A press lights its field as yours. escape can play the same field a moment later, and its quiet plate takes the place of yours: so the light is noted when it comes, and not looked for afterwards. */
   const pressed = async field => {
     const plate = field.locator('.hit');
-    await plate.evaluate(e => { new MutationObserver(() => { if (e.dataset.hand === '') e.wasHand = true; }).observe(e, { attributeFilter: ['data-hand'] }); });
+    await plate.evaluate(e => { e.wasHand = false; e.removeAttribute('data-hand'); new MutationObserver(() => { if (e.dataset.hand === '') e.wasHand = true; }).observe(e, { attributeFilter: ['data-hand'] }); });
     await field.click();
     await expect.poll(() => plate.evaluate(e => e.wasHand === true), 'the press is seen as yours').toBe(true);
   };

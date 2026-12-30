@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LINES } from './planned.ts';
-import { accept, front, others, search, shown, toolFor, ways, type Tool } from './shown.ts';
+import { accept, front, others, packer, search, shown, toolFor, typeByEnd, ways, type Tool } from './shown.ts';
 
 const tool = (part: string, id: string, more: Partial<Tool> = {}): Tool => ({ part, id, name: id, does: `does ${id}`, words: [id], address: `${id}/`, ...more });
 const pictures = tool('converter', 'pictures', { takes: ['image/jpeg', 'image/png'], gives: ['image/jpeg', 'image/png'] });
@@ -81,4 +81,15 @@ test('a question finds by name, line and words, and each word counts; what is on
   expect(search([pictures], 'png to jpeg')[0].name, 'the way round that was asked').toBe('PNG to JPEG');
   expect(search([], 'word to pdf')[0].name).toBe('DOCX to PDF');
   expect(search([], 'pdf to pictures').slice(0, 3).map(f => f.name)).toEqual(['PDF to JPEG', 'PDF to PNG', 'PDF to WebP']);
+});
+
+test('a tool that packs any file: first in its door, and found by the search for each format, but not for an archive', () => {
+  const zip = tool('converter', 'zip', { takes: ['application/zip'], gives: ['application/octet-stream'], packs: ['application/zip', 'application/x-7z-compressed'] });
+  expect(packer([pictures])).toBeUndefined();
+  expect(packer([pictures, zip])).toMatchObject({ tool: { id: 'zip' }, into: ['ZIP', '7Z'] });
+  expect(ways([pictures, zip])[0]).toMatchObject({ name: 'Any file', door: 'archives', now: ['ZIP', '7Z'], later: [], any: true });
+  expect(ways([pictures, zip]).filter(w => w.name !== 'Any file').length, 'the formats are as before').toBe(ways([]).length);
+  expect(search([pictures, zip], 'word to 7z', 1)).toEqual([{ name: 'Any file to 7Z', address: 'zip/#to=7z' }]);
+  expect(search([pictures, zip], 'rar to zip')[0]!.name).toBe('RAR to ZIP');
+  expect(typeByEnd('IMG_1.HEIC')).toBe('image/heic');
 });

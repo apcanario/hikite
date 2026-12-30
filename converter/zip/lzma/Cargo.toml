@@ -1,0 +1,20 @@
+[package]
+name = "hikite-lzma"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+lzma-rust2 = { version = "=0.27.0", default-features = false, features = ["std", "encoder"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

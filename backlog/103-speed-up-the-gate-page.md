@@ -18,33 +18,43 @@ Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF
 
 **Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 50 s to 6 min 52 s with 239, by the machine, and nothing is stopped at 10 minutes any more.
 
-**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s.
+**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s. HK-56 too, at 16:39 UTC: 365 unit and 370 page tests green in 14 min 23 s, and red for the limit alone. Pedro let it go in like that and leaves the repair for later: #70 (HK-64) makes the step shorter.
 
-**What is left:** the whole check takes 5 min 51 s, 7 min 50 s and 8 min 33 s in three runs of one commit. The first had a machine that is twice as fast. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The step needs 290 to 412 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
+**Done in HK-64 (30 December 2026):** three workers and not two. With 362 tests the two cores wait for 13 to 34 percent of the time with two workers, and for 4 to 9 percent with three; four are slower than three. The whole list took 464 s and not 524 s, side by side on two processors of one machine, 11 percent less, and no test ran into its limit in three whole runs. On GitHub the gain is not shown: the machines differ by more than that. In HK-48 three workers were too many: the rule `rhythm` was slow then (150), and it is quick now.
 
-In `.agent/gate.toml`, `parts` of `[smoke]` becomes the first line, and the rest goes to the end of the file:
+**In the gate since HK-64:** the parts stand in `[smoke]` of `.agent/gate.toml`, one after the other on one machine. `timeout_minutes` stays 10, but it counts for each part and no longer for all page tests together, so no pull request is red by time alone. `tests/parts.test.mjs` and `tests/parts.page.mjs` are red when a part is not in the gate, or when a test is in no part or in two. A new tool falls into its part by its folder.
+
+**What is left:** more machines, so that the gate is under 5 minutes. Two files stand on the deny list of `.claude/settings.json`, so an agent does not write them: `.github/workflows/gate.yml` and `.agent/guard.lock`. Pedro does it by his own hand. At the end of `.agent/gate.toml`:
 
 ```toml
-parts = ["page-rules", "page-site", "page-converter", "page-editor", "release"]
-
 [split]
 on = true
 
 [split.seconds]
-page-rules = 100
-page-site = 130
-page-converter = 130
-page-editor = 75
-unit = 8
+page-rules = 134
+page-site = 195
+page-address = 100
+page-converter = 190
+page-editor = 87
+page-create = 41
+unit = 49
 typecheck = 1
 ```
 
-Then `python3 <toolkit>/guard/install.py .` of toolkit 0.31.0 writes `.github/workflows/gate.yml` with its three jobs, and `.agent/guard.lock`. Tried in a copy: `gate.py split` gives five machines, and `install.py . --check` is OK. It saves about 4 minutes for each check on a slow machine (8 and a half to a little over 4, reckoned and not measured), and costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
+Then, in the folder of hikite:
+
+```sh
+npm ci
+python3 node_modules/toolkit/guard/install.py .
+python3 node_modules/toolkit/guard/install.py . --check
+```
+
+The second command writes the two files; the third must say OK. The seconds are from run 52790765320 on GitHub, where the gate took 14 min 36 s in all on one machine. Tried in a copy in HK-64, with older seconds: five machines, and `--check` was OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
 
 ## For Pedro
-Device: phone or computer.
-App: Claude, the conversation of the planner.
-Button: none, it is a message.
-Paste: "Put the gate of hikite on more machines, as item 103 says. I put the label guard-change on it."
-You see: a pull request with these lines, and its check in under 5 minutes.
-Minutes: 3
+Device: computer.
+App: the terminal, in the folder of hikite, on a new branch.
+Button: none; then the label guard-change on the pull request.
+Paste: the lines above into `.agent/gate.toml`, then the three commands.
+You see: "OK" from the last command, and later a check in under 5 minutes.
+Minutes: 5

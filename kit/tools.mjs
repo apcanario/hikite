@@ -23,6 +23,7 @@ export function faults(tool, part, folder) {
   if (part === 'create') return need(/^https:\/\/apcanario\.github\.io\/[a-z0-9-]+\/$/.test(tool.address ?? ''), 'address: https://apcanario.github.io/<repo>/'), need(!('open' in tool) || typeof tool.open === 'boolean', 'open: true or false'), bad;
   for (const key of ['address', 'open']) need(!(key in tool), `${key}: only a tool of create/ has one`);
   for (const key of ['takes', 'gives']) need(list(tool[key]) && tool[key].every(t => TYPE.test(t)), `${key}: a list of file types, as image/jpeg`);
+  need(!('packs' in tool) || list(tool.packs) && tool.packs.every(t => TYPE.test(t)), 'packs: what this tool packs any file into, a list of file types');
   need(Array.isArray(tool.load), 'load: the engines that come with the first use, each the name of its folder, in the tool or in kit/, or an empty list');
   return bad;
 }

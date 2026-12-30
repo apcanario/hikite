@@ -1,13 +1,16 @@
 // The work, in a worker: the page stays quick, and Stop ends it at once. It reads the files that it gets and never writes to them.
-import { sumOf, zip } from '../../kit/zip.ts';
+import engineAt from './lzma/lzma.wasm?url&no-inline';
 import { Bad, blobOf, list, unpack, type Entry, type Listing, type Why } from './read.ts';
-import { ALL, ONE, typeOf } from './words.ts';
+import type { Item, Step } from './pack.ts';
+import { check, seven } from './seven.ts';
+import { ALL, ONE, typeOf, type Kind } from './words.ts';
+import { lay, packOne, type Packed } from './write.ts';
 
 export type Ask =
   | { do: 'list'; file: Blob }
   | { do: 'one'; file: Blob; entry: Entry; end: number }
   | { do: 'all'; file: Blob; entries: Entry[]; end: number; into?: FileSystemDirectoryHandle; folder: string }
-  | { do: 'make'; files: { name: string; data: Blob }[] }
+  | { do: 'make'; items: Item[]; kind: Kind }
   /** To a worker that writes into a folder: end, and take away the file that is not finished. */
   | { do: 'stop' };
 export type Answer =
@@ -19,7 +22,8 @@ export type Answer =
   /** `left`: the unfinished file that could not be taken away. */
   | { stopped: true; left: string }
   | { end: number; failed: { why: Why; file: string; method: number }[]; folder: string }
-  | { made: Blob } | { wrong: Why };
+  /** `engine`: the part that packs a 7Z did not load. */
+  | { made: Blob } | { wrong: Why | 'engine'; file: string };
 
 const tell = (answer: Answer) => postMessage(answer);
 let told = 0;
@@ -85,17 +89,27 @@ async function all({ file, entries, end, into, folder }: Extract<Ask, { do: 'all
   tell({ end: taken, failed, folder: name });
 }
 
-/** The new ZIP, and then it is read back: each file must have its name, its length and its sum. */
-async function make({ files }: Extract<Ask, { do: 'make' }>): Promise<void> {
-  const made = await zip(files);
-  tell({ part: .5 });
-  const back = await list(made);
-  if (back.entries.length !== files.length) throw new Bad('broken');
+/** The new archive, and then it is read back: each file must have its name, its length and the sum of the original. */
+async function make({ items, kind }: Extract<Ask, { do: 'make' }>): Promise<void> {
+  const total = items.reduce((n, i) => n + (i.data?.size ?? 0), 0);
+  let done = 0;
+  // to pack a 7Z takes most of the time, to read it back little
+  const part = (from: number, to: number): Step => { done = 0; return n => step(from + (to - from) * (done += n) / (total || 1), 1); };
+  if (kind === '7Z') {
+    const engine = await fetch(new URL(engineAt, self.location.href)).then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); }).then(b => WebAssembly.compile(b)).catch(() => null);
+    if (!engine) return tell({ wrong: 'engine', file: '' });
+    const { made, all } = await seven(items, engine, part(0, .85));
+    await check(made, all, engine, part(.85, 1));
+    return tell({ made });
+  }
+  const packed: Packed[] = [], one = part(0, .7);
+  for (const item of items) packed.push(await packOne(item, one));
+  const made = lay(packed), back = await list(made), again = part(.7, 1);
+  if (back.entries.length !== packed.length) throw new Bad('broken');
   for (const [i, entry] of back.entries.entries()) {
-    const own = files[i]!;
-    if (entry.name !== own.name || entry.size !== own.data.size || entry.sum !== sumOf(new Uint8Array(await own.data.arrayBuffer()))) throw new Bad('sum', entry.name);
-    for await (const _ of unpack(made, entry, back.end)) { /* unpack asks for the sum */ }
-    tell({ part: .5 + .5 * (i + 1) / files.length });
+    const own = packed[i]!;
+    if (entry.name !== own.name || entry.folder !== own.folder || entry.size !== own.size || entry.sum !== own.sum) throw new Bad('sum', own.name);
+    if (!entry.folder) for await (const bytes of unpack(made, entry, back.end)) again(bytes.length); // unpack asks for the length and the sum
   }
   tell({ made });
 }
@@ -112,8 +126,8 @@ onmessage = async ({ data }: MessageEvent<Ask>) => {
     try { tell({ one: await blobOf(data.file, data.entry, data.end, ONE, typeOf(data.entry.name), (() => { let done = 0; return (n: number) => step(done += n, data.entry.size); })()) }); }
     catch (e) { const bad = badOf(e, data.entry.name); tell({ bad: bad.why, file: bad.file || data.entry.name }); }
   } else if (data.do === 'all') {
-    try { await all(data); } catch { tell(stop ? { stopped: true, left } : { wrong: 'unread' }); }
+    try { await all(data); } catch { tell(stop ? { stopped: true, left } : { wrong: 'unread', file: '' }); }
   } else {
-    try { await make(data); } catch (e) { tell({ wrong: badOf(e).why }); }
+    try { await make(data); } catch (e) { const bad = badOf(e); tell({ wrong: bad.why, file: bad.file }); }
   }
 };

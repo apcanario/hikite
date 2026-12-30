@@ -3,8 +3,9 @@ import { METHODS, type Bad, type Entry, type Listing, type Why } from './read.ts
 
 /** The most that one take unpacks, in bytes: into the memory of the browser, and into a folder. */
 export const ONE = 1_000_000_000, ALL = 4_000_000_000;
-/** What one new ZIP holds: kit/zip.ts writes the first form of ZIP. */
-export const MADE = 2_000_000_000, MADE_FILES = 65_000;
+/** What one new ZIP or 7Z holds: what was tried, and what is read back. */
+export const MADE = 5_000_000_000, MADE_FILES = 100_000;
+export type Kind = 'ZIP' | '7Z';
 /** With no way to write a folder, each file is a download of its own. */
 export const DOWNLOADS = 20;
 
@@ -77,12 +78,21 @@ export function notes(l: Listing, folders: boolean): string[] {
   out.push(`Lost when you take a file out: its date and its rights${l.comments ? ', and the comments in the ZIP' : ''}.${folders ? '' : ' This browser cannot save a folder, so folders are lost too.'}`);
   return out;
 }
-/** What the new ZIP does not keep or does not do, before the work. */
-export function madeNotes(unsafe: number, same: number): string[] {
+/** Why no archive was made. */
+export function notMade(kind: Kind, answer: object): string {
+  const { wrong, file } = answer as { wrong?: string; file?: string };
+  if (wrong === 'engine') return 'The part of hikite that packs a 7Z did not load. Connect to the network and try it again, or make a ZIP.';
+  if (wrong === 'unread' && file) return `The browser could not read ${short(file)}. It may be gone or changed. No ${kind} was made.`;
+  if (wrong === 'sum' || wrong === 'broken' || wrong === 'longer' || wrong === 'shorter') return `The new ${kind} was not right when it was read back, so it is not kept.`;
+  return `The ${kind} could not be made. There may not be enough room in this browser. Your files are not changed.`;
+}
+/** What the new archive does and what it does not keep, before the work. `key`: a folder came by the key, and there a browser says nothing of a folder with no file in it. */
+export function madeNotes(kind: Kind, unsafe: number, same: number, key = false): string[] {
   const changed = (n: number) => n === 1 ? '1 name was changed' : `${count(n)} names were changed`;
   return [
-    'The files are not made smaller: hikite packs nothing yet.',
+    kind === 'ZIP' ? 'Opens on every device. Photos, films and PDFs do not get much smaller.' : 'Often smaller than a ZIP, and slower to make. Some devices need a program to open it.',
     'Lost: the date and the rights of each file. Each gets the time of now.',
+    ...key ? ['Empty folders do not come along with this key. Drop the folder on this page to keep them.'] : [],
     ...unsafe ? [`${changed(unsafe)} to be safe on your device.`] : [],
     ...same ? [`${changed(same)}, so that no two are the same.`] : [],
   ];
