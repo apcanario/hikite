@@ -212,6 +212,10 @@ Found by HK-19. Three readers stand: kit/zip-read.ts (for documents: the whole f
 
 The build of fonts changes the address of the page about privacy in the built app (create/fonts/build.js, words), as that of poster does (341). Better is a place for it in src/look.ts of fnt; then the lines go out here.
 
+### 363-fnt-an-old-link-stays-over-the-words-and-the-ord · fnt: an old link stays over the words, and the order of the keys (S)
+
+Found by the review of HK-42.3, in the app itself. (1) When the browser refuses the copy, fnt shows the link to hold it (#address). It stays when a slider moves the same font on, so one can copy the link of an older setting; in hikite it lies over the foot of the words. (2) On a large screen the groups stand at the left and what they hold at the right, but in the page the groups come after it, so the Tab key goes there last (src/ui/rows.ts of fnt).
+
 ## Inbox
 
 ### 30-polish-the-look-icons-and-interactions · Polish the look: icons and interactions (M)

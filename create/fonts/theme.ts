@@ -19,7 +19,7 @@ function fit(root: HTMLElement) {
 
 export default {
   key: 'hikite.fonts', offline: true, slots: { 'bar-start': BACK },
-  words: { link: 'copy link', copied: 'copied', hold: 'hold it to copy', done: 'done' },
+  words: { link: 'copy link', copied: 'copied', hold: 'hold it', done: 'done' },
   value(slider: string, v: number, text: string) {
     if (!/^\d+$/.test(text)) return text;
     const ends = ENDS[slider], [low, high] = ends ?? ['little', 'much'];

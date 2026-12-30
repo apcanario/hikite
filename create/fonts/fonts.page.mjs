@@ -4,7 +4,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 export default ({ test, expect, serve }) => test.describe('create/fonts', () => {
   const PHONE = { width: 390, height: 844 }, DESK = { width: 1440, height: 900 }, FONT = 'hikite.fonts fnt.font.';
   const key = (page, name) => page.locator(`[data-key="${name}"]`), group = (page, name) => page.locator(`[data-slot="groups"] [data-key="${name}"]`).click();
-  const bar = (page, name) => page.getByRole('slider', { name, exact: true }), places = page => page.locator('.places'), made = page => page.evaluate(() => getComputedStyle(document.querySelector('#say')).fontFamily);
+  const bar = (page, name) => page.getByRole('slider', { name, exact: true }), places = page => page.locator('.places'), made = page => page.evaluate(() => { const e = document.createElement('span'); e.style.cssText = 'position:absolute;font:100px var(--made)'; e.textContent = 'Hamburgefonts'; document.querySelector('.places').append(e); const w = e.getBoundingClientRect().width; e.remove(); return w; });
+  /** What stands behind a slider, or beside the forms, and is cut. */
+  const cut = page => page.evaluate(() => [...document.querySelectorAll('.s :is(.n, .v, .w), .why, [data-slot="notes"] > *')].filter(n => n.checkVisibility() && getComputedStyle(n).clipPath === 'none' && n.textContent && (n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1 || n.closest('.s, .ag') && !n.closest('[data-wide] .ag') && n.getBoundingClientRect().height > n.closest('.s, .ag').getBoundingClientRect().height + 1)).map(n => `${innerWidth}: ${n.textContent}`));
   const stands = async page => { await page.waitForFunction(() => document.querySelector('.places .face') && document.fonts.check('27px test6') && [...document.fonts].every(f => f.status !== 'loading')); await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))); };
   /** The page on a device: what went wrong, and each address that is not its own. */
   async function open(browser, viewport = PHONE, { hash = '', ...how } = {}) {
@@ -120,11 +122,30 @@ export default ({ test, expect, serve }) => test.describe('create/fonts', () => 
     const two = await open(browser, PHONE, { hash: new URL(link).hash }); expect((await fontsOn(two.page)).map(f => f.s.weight)).toEqual([137]); await two.end();
   });
 
+  test('why a slider or a form rests stands there whole, at each size', async ({ browser }) => {
+    const t = await open(browser, DESK), { page } = t, bad = [], sizes = async pick => { for (const [width, height] of [[320, 480], [360, 640], [390, 844], [932, 430], [1024, 768], [1440, 900]]) { await page.setViewportSize({ width, height }); for (const p of pick) { const b = page.locator(`[data-pick="${p}"]`); await group(page, p === 'cut' || p === 'xh' ? 'more' : 'sliders'); if (await b.isVisible()) await b.click(); bad.push(...await cut(page)); if (p === 'form') await expect(page.locator('.why'), `${width}`).toBeVisible(); } } await page.setViewportSize(DESK); };
+    await bar(page, 'Smooth to square').press('End'); await sizes(['cut', 'form']); await page.locator('#tests button').first().click();
+    await group(page, 'letter'); await page.locator('.forms button').nth(1).click(); await group(page, 'sliders'); await bar(page, 'Serifs').press('End'); await sizes(['serifs']); await page.locator('#tests button').first().click();
+    for (const shape of ['Cassiopeia', 'Loud vowels', 'One stroke gone']) { await group(page, 'sliders'); await bar(page, 'Shape').press('Home'); for (let i = 0; i < 25 && !(await bar(page, 'Shape').getAttribute('aria-valuetext')).startsWith(shape); i++) await bar(page, 'Shape').press('ArrowRight'); await expect(bar(page, 'Shape')).toHaveAttribute('aria-valuetext', shape); await bar(page, 'Intensity').press('End'); await bar(page, 'Weight').press('End'); await sizes(['weight', 'width', 'shape', 'form', 'xh']); }
+    expect([...new Set(bad)]).toEqual([]);
+    await t.end();
+  });
+
+  test('phone: no copy, no file, no shape: the app says it, and its words are whole', async ({ browser }) => {
+    const t = await open(browser), { page } = t; let come = () => {}; const wait = new Promise(ok => { come = ok; });
+    await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('no'); } } }); document.execCommand = () => false; URL.createObjectURL = () => { throw new Error('no'); }; });
+    await key(page, 'link').click(); await expect(key(page, 'link')).toHaveText('hold it'); await expect(page.locator('#address')).toBeVisible(); for (const width of [320, 360, 390]) { await page.setViewportSize({ width, height: 700 }); expect(await key(page, 'link').evaluate(b => b.scrollWidth <= b.clientWidth && [...b.childNodes].every(n => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect().width <= b.clientWidth; }))).toBe(true); }
+    await key(page, 'save').click(); const note = page.locator('#saved[data-seen]'); await expect(note).toHaveText(/not made/); expect(await note.evaluate(e => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.width === b.width; })).toBe(true);
+    await page.route('**/assets/gone-*.js', async r => { await wait; await r.abort(); }); await page.locator('[data-pick="shape"]').click(); for (let i = 0; i < 25 && !(await bar(page, 'Shape').getAttribute('aria-valuetext')).startsWith('One stroke gone'); i++) await bar(page, 'Shape').press('ArrowRight');
+    expect(await bar(page, 'Shape').locator('.v').evaluate(e => getComputedStyle(e, '::after').content), 'the letters are on their way').toBe('"loading"'); for (const [width, height] of [[320, 480], [390, 844]]) { await page.setViewportSize({ width, height }); expect(await cut(page)).toEqual([]); } come(); await expect(page.locator('#lack')).toHaveText(/did not load/); await expect(page.locator('#lack')).toBeVisible(); expect(await cut(page)).toEqual([]);
+    await t.end();
+  });
+
   test('with no network it starts, takes another shape and saves a font', async ({ browser }) => {
     const site = await serve('dist'), context = await browser.newContext({ viewport: PHONE, reducedMotion: 'reduce' }), page = await context.newPage(), bad = []; page.on('pageerror', e => bad.push(e.message)); page.on('request', r => { if (/^http/.test(r.url()) && !r.url().startsWith(site.origin)) bad.push(r.url()); });
     await page.goto(`${site.origin}/fonts/`); await stands(page); await page.evaluate(() => navigator.serviceWorker.ready); await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(`${site.origin}/fonts/sw.js`);
     await context.setOffline(true); await page.reload(); await stands(page); const was = await made(page);
-    await page.locator('[data-pick="shape"]').click(); await bar(page, 'Shape').press('End'); await expect(bar(page, 'Shape')).toHaveAttribute('aria-valuenow', '100'); await expect(bar(page, 'Shape')).not.toHaveAttribute('aria-valuetext', /load/); await expect.poll(() => made(page)).toBeTruthy(); expect(was).toBeTruthy();
+    await page.locator('[data-pick="shape"]').click(); await bar(page, 'Shape').press('End'); await expect(bar(page, 'Shape')).toHaveAttribute('aria-valuenow', '100'); await expect(bar(page, 'Shape')).not.toHaveAttribute('aria-valuetext', /load/); await expect.poll(() => made(page), 'the letters are other ones').not.toBe(was);
     const file = page.waitForEvent('download'); await page.getByRole('button', { name: 'Save TTF' }).click(); expect((await file).suggestedFilename()).toMatch(/\.ttf$/); expect(bad).toEqual([]); await context.close(); site.close();
   });
 
@@ -132,6 +153,7 @@ export default ({ test, expect, serve }) => test.describe('create/fonts', () => 
     for (const [colorScheme, ground] of [['light', 'rgb(230, 229, 225)'], ['dark', 'rgb(25, 25, 26)']]) { const t = await open(browser, PHONE, { colorScheme }); await expect(t.page.locator('meta[name=theme-color]')).toHaveCount(1); await expect(t.page.locator('meta[name=theme-color]')).toHaveAttribute('content', ground); await t.end(); }
     const t = await open(browser, PHONE, { forcedColors: 'active' }), line = s => t.page.locator(s).evaluate(e => getComputedStyle(e, '::after').translate);
     expect(await line('[data-key="sliders"]')).not.toBe(await line('[data-key="more"]')); expect(await key(t.page, 'save').evaluate(e => getComputedStyle(e).borderTopWidth)).toBe('2px');
+    await group(t.page, 'letter'); await t.page.locator('.forms button').nth(1).click(); expect(await t.page.locator('.strip .on').first().evaluate(e => getComputedStyle(e, '::before').backgroundColor !== getComputedStyle(e).backgroundColor), 'the point of a letter with another form').toBe(true); await group(t.page, 'sliders');
     expect(await t.page.evaluate(() => [...document.querySelectorAll('[data-slot="line"] .s:not([hidden]) :is(.fill, .k)')].filter(e => e.checkVisibility()).map(e => getComputedStyle(e).backgroundColor !== getComputedStyle(document.body).backgroundColor))).toEqual([true, true]);
     await t.end();
   });

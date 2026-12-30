@@ -33,3 +33,5 @@ With no network the whole app is there, with all shapes and Save: 1.2 MB, kept a
 - End cut keeps its own names: "Level", "Square to the curve", "Upright".
 - The line of a slider is a little shorter, for the room of its word is always the same.
 - 0 stands after the capitals in the row of the letters.
+- Why a slider or a form rests stands in small letters beside it, such as "rests with Cassiopeia". A shape that is on its way says "loading".
+- When the browser gives no copy, the key in the bar says "hold it", and the link stands over the foot of the words.
