@@ -1,15 +1,16 @@
 ---
 id: 213-a-home-sends-any-file-to-a-new-zip
 type: code
-size:
-state: inbox
+size: S
+state: done
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
+done_when: a home gives any file to the ZIP tool to pack it, and a folder that is dropped comes in
 claim:
+closed: 2026-12-30
 ---
 
 # A home sends any file to a new ZIP

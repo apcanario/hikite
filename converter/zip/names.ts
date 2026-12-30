@@ -18,9 +18,10 @@ function cut(name: string, room = LONG): string {
   while (letters.length && bytesOf(letters.join('') + end) > room) letters.pop();
   return letters.join('') + end;
 }
+/** A name that went through here once comes out the same the second time: a new ZIP is read back by its names. So what a cut leaves at the end is looked at again. */
 function part(one: string): string {
-  const safe = cut(one.replace(BAD, '_').replace(/[. ]+$/, ''));
-  return !safe ? '_' : safe.replace(DEVICE, '_$1');
+  const tail = /[. ]+$/, safe = cut(one.replace(BAD, '_').replace(tail, '').replace(DEVICE, '_$1')).replace(tail, '');
+  return safe.replace(DEVICE, '_$1') || '_';
 }
 /** The folders and the name of a file: "\\" counts as "/", and "..", "." and a start at the top are dropped. */
 export function parts(raw: string): string[] {
@@ -32,13 +33,14 @@ const key = (path: string) => path.normalize('NFC').toLowerCase();
 
 /** Gives each file and folder of one ZIP a safe path that no other one has. A folder keeps the letters of the first time. */
 export function namer(): (raw: string, folder?: boolean) => string {
-  const files = new Set<string>(), folders = new Map<string, string>(), next = new Map<string, number>();
+  // `folders`: by the name that was asked for. `given`: the paths that folders have, for one can have another name than it asked for
+  const files = new Set<string>(), given = new Set<string>(), folders = new Map<string, string>(), next = new Map<string, number>();
   const free = (above: string, name: string, taken: (path: string) => boolean) => {
     const join = (n: string) => above ? `${above}/${n}` : n;
     if (!taken(key(join(name)))) return join(name);
     const [base, end] = split(name), at = key(join(name));
     for (let n = next.get(at) ?? 2; ; n++) {
-      const other = join(cut(base, LONG - 12) + ` (${n})` + end);
+      const other = join(cut(base, LONG - 12 - bytesOf(end)) + ` (${n})` + end);
       if (!taken(key(other))) { next.set(at, n + 1); return other; }
     }
   };
@@ -49,11 +51,11 @@ export function namer(): (raw: string, folder?: boolean) => string {
     let above = '';
     for (const one of all) {
       const wanted = above ? `${above}/${one}` : one, known = folders.get(key(wanted));
-      above = known ?? free(above, one, at => files.has(at));
-      folders.set(key(wanted), above);
+      above = known ?? free(above, one, at => files.has(at) || given.has(at));
+      folders.set(key(wanted), above); given.add(key(above));
     }
     if (folder) return above;
-    const path = free(above, name, at => files.has(at) || folders.has(at));
+    const path = free(above, name, at => files.has(at) || folders.has(at) || given.has(at));
     files.add(key(path));
     return path;
   };
