@@ -456,14 +456,6 @@ Found in HK-15. `converter/markdown/docx.ts` writes headings, lists, tables, pic
 
 Found in HK-15. Only LibreOffice and our own reader opened them.
 
-### 250-converter-the-name-documents-breaks-over-two-lin · converter: the name documents breaks over two lines on a phone when its door is open (S)
-
-Found by HK-51, and it was so before it: at 390 px the open door "documents" in converter.html shows "document" and "s" under it. The test "the homes fit the window" looks only at the door that is open first, "pictures". With one line for the name, the lines under it get 37 px back: at 390 by 700 px that door scrolls a little since its tools have lines there.
-
-### 251-hikiteos-letters-alone-at-200-percent-cut-the-na · hikiteOS: letters alone at 200 percent cut the name converter on a desk (S)
-
-Found by HK-51 by hand, and it was so before it: when only the letters are made two times as large, not the whole page, the name "converter" runs under the next door at 1440 px. The zoom of the browser to 200 percent is right: there the page of the phone comes. On a phone the name breaks and nothing is cut.
-
 ### 255-a-real-deck-of-an-office-through-the-converter · A real deck of an office through the converter of PPTX (S)
 
 Found in HK-14. The three files of the test of 28 December are not in this repo; public files of Apache POI stand for them. No phone, no Safari. A real deck does not come into this repo.
@@ -551,6 +543,18 @@ The conductor passed on Pedro's answer of 30 December 2026: "Take the sentence o
 The words stand in `src/privacy.html` and in `tests/privacy.test.mjs`. The page promises a new date for a new text.
 
 DM-3 (30 December 2026): the sentence is out of the page and of its test, no other word changed, and the page has the date 30 December 2026. Pedro's answer came to this row by the conductor, from the chat of the planner (12:13 UTC): "Take the sentence out".
+
+### 251-hikiteos-letters-alone-at-200-percent-cut-the-na · hikiteOS: letters alone at 200 percent cut the name converter on a desk (S · closed 2026-12-30)
+
+Found by HK-51 by hand, and it was so before it: when only the letters are made two times as large, not the whole page, the name "converter" runs under the next door at 1440 px. The zoom of the browser to 200 percent is right: there the page of the phone comes. On a phone the name breaks and nothing is cut.
+
+Closed by HK-55: the name takes the size that fits its door (`kit/title.ts`).
+
+### 250-converter-the-name-documents-breaks-over-two-lin · converter: the name documents breaks over two lines on a phone when its door is open (S · closed 2026-12-30)
+
+Found by HK-51, and it was so before it: at 390 px the open door "documents" in converter.html shows "document" and "s" under it. The test "the homes fit the window" looks only at the door that is open first, "pictures". With one line for the name, the lines under it get 37 px back: at 390 by 700 px that door scrolls a little since its tools have lines there.
+
+Closed by HK-55: a title takes the size at which its longest word fits (`kit/title.ts`).
 
 ### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
 
