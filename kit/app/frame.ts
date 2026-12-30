@@ -6,18 +6,20 @@ const door = () => { const s = px('--door-time', document.documentElement); retu
 const copyOf = (c: HTMLCanvasElement) => { const n = c.cloneNode() as HTMLCanvasElement; n.width = c.width; n.height = c.height; if (c.width && c.height) n.getContext('2d')!.drawImage(c, 0, 0); return n; };
 
 /** What was chosen in each row when it was looked at last. */
-const chosen = new WeakMap<Element, Element>();
-/** The words of a row take less room when all of them then fit. When they do not, the arrows of the lane say that there is more, and one that was chosen now comes out from under them. `runs`: what scrolls. To be called when the words are in. */
-export function rooms(runs: Iterable<HTMLElement>): void {
+const chosen = new WeakMap<Element, { on: Element; wide: number }>();
+/** The words of a row take less room when all of them then fit. When they do not, the arrows of the lane say that there is more, and one that was chosen now comes out from under them. `runs`: what scrolls; `one`: how the app marks the chosen one. To be called when the words are in. */
+export function rooms(runs: Iterable<HTMLElement>, one = '[aria-checked="true"], [aria-selected="true"]'): void {
   for (const r of runs) {
     if (!r.clientWidth) continue;
     const x = r.scrollLeft; // a narrower row moves back by itself
     const at = (v: number) => r.style.setProperty('--room', `${v}px`);
     if (![16, 13, 11, 9].some(v => { at(v); return r.scrollWidth <= r.clientWidth; })) at(16);
     r.scrollLeft = x;
-    const on = r.querySelector('[aria-checked="true"], [aria-selected="true"]');
-    if (!on || chosen.get(r) === on) continue;
-    chosen.set(r, on);
+    const on = r.querySelector(one);
+    if (!on) continue;
+    const was = chosen.get(r), wide = r.scrollWidth; // other letters came in: the same one can stand elsewhere
+    if (was?.on === on && was.wide === wide) continue;
+    chosen.set(r, { on, wide });
     const a = on.getBoundingClientRect(), b = r.getBoundingClientRect(), key = 56; // an arrow, and a little of the next word
     if (a.left < b.left + key) r.scrollLeft += a.left - b.left - key; else if (a.right > b.right - key) r.scrollLeft += a.right - b.right + key;
   }

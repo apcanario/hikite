@@ -69,6 +69,30 @@ Paste: nothing.
 You see: a new poster slides over the old one, and the file is on the phone.
 Minutes: 3
 
+### 380-the-page-about-privacy-what-chords-keeps · The page about privacy: what chords keeps (S · needs Pedro)
+
+chords stands in hikite since HK-42.4, and its menu leads to the page about privacy of hikite. That page lists what the browser keeps. chords keeps the progressions that a person edits, on the device, and nothing of it is sent. The promise is true as it is; the list is not whole. It goes well with 301 and 340, the same for escape and poster.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps the chords that you change.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
+
+### 381-chords-on-a-real-phone · chords on a real phone (S · needs Pedro)
+
+Tested in Chromium alone, with the sizes of phones. Not seen: Safari, Firefox, a real phone, a screen reader, and nobody has listened to it here: the sound is the code of rdr, not changed. To look at: the sound after Start, also with the switch for silence; the lines behind the rings while it plays; four fingers on the pad; the word "done" on its side.
+
+#### For Pedro
+Device: your phone.
+App: the browser, https://hikite.org/chords/
+Button: Start, then Bloom, then Dice.
+Paste: nothing.
+You see: the rings light up with the notes, and the door slides away from the lines.
+Minutes: 3
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -545,6 +569,8 @@ HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB
 Pedro, 29 December 2026: "I update the app and both the standalone and hikite get the ui updated". The step is one line today, node tools/apps.mjs --take esc, and somebody must run it. A workflow of this repo runs it each hour or on a word from esc. HK-42.5 may not change .github.
 
 The same for rstr since HK-42.1: node tools/apps.mjs --take rstr. The build takes the fonts of poster from the site of rstr, so the pull request waits until that site is deployed.
+
+The same for rdr since HK-42.4: node tools/apps.mjs --take rdr. It waits for nothing else.
 
 ### 292-what-escape-costs-on-a-real-phone · What escape costs on a real phone (S)
 

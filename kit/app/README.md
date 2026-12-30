@@ -5,7 +5,7 @@ One app, two themes: the app stands in its own repo, and hikite puts a theme ove
 | File | What |
 |---|---|
 | `frame.css` | the places, the rows with their arrows, the slider, the foot, the doors; phone, phone on its side, desktop; notch, low window, less motion, high contrast |
-| `frame.ts` | what a sheet cannot say: `rooms` (words of a row, and the chosen one in sight), `slideOver` (a new picture), `slideAway` and `doors` (a door), `says` (the word at the right of a line), `called` (a button is called what stands on it), `edge` (the colour of the browser's bar), `keepUsed` (files for a time with no network) |
+| `frame.ts` | what a sheet cannot say: `rooms` (words of a row, and the chosen one in sight; an app says how it marks that one), `slideOver` (a new picture), `slideAway` and `doors` (a door), `says` (the word at the right of a line), `called` (a button is called what stands on it), `edge` (the colour of the browser's bar), `keepUsed` (files for a time with no network) |
 | `signs.ts` | the signs, and the way back to create |
 
 escape was built before it and has a frame of its own.
@@ -23,4 +23,5 @@ escape was built before it and has a frame of its own.
 - The parts `%foot` and what stands between the panel and its rows can be no box (`display: contents`). Group places with `:where()`: one place with a long selector makes the whole `:is()` strong.
 - `--line-row` on the app: a row that needs more height than one line.
 - A door with an end (`%finish`, as Save) goes down over the foot, so that its field lies where the main action was. The black square at its foot is a picture; `doors` hears the press.
+- An app with rows and arrows of its own gives them the names of the frame, `run` and `more` with `data-to`: `create/chords/theme.ts`. A place that an app has not is a selector that meets nothing.
 - The home of hikite has a shell for all below it. A page of an app is first under that one, then under its own: `keepUsed` counts only its own.

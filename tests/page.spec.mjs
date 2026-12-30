@@ -29,7 +29,7 @@ test.beforeAll(async ({ browser }) => {
 const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`), KEPT = ['pictures/heic-to-jpg/index.html', 'pdf-to-pictures/pdf-to-jpg/index.html'];
 const BUILT = existsSync('dist') ? readdirSync('dist', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html')).sort() : [];
 // An app of create in the look of hikite is a screen and no page of words: it goes through the whole pack too, in a test of its own below, which names what is meant there.
-const APPS = ['escape/index.html', 'poster/index.html'];
+const APPS = ['chords/index.html', 'escape/index.html', 'poster/index.html'];
 const PACK = BUILT.length ? BUILT.filter(f => !APPS.includes(f) && (!PAIRS.includes(f) || KEPT.includes(f))).map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1')) : undefined;
 test('the pack leaves out the pages of the pairs and no other page, but for one of each kind', () => {
   expect(BUILT.filter(f => PAIRS.includes(f)).length, 'each pair is built').toBe(PAIRS.length);
@@ -53,6 +53,15 @@ const MEANT_POSTER = [
   ['clipped', /^div#panel > .* > button\.tile > span\.words > span\.fit\.name: "[A-Z][a-z ]+" runs out of .* > div\.lane, which clips it/, 'the same row: what is not in sight, or only in part'],
   ['rhythm', /^div#app > div\.app > div\.locks > button\.lock > span\.top > span\.fit "\w+" and .* > span\.fit\.val .*: 0\.\d px apart/, 'the name of a part and what it is now are one label'],
 ];
+// The same for chords.
+const MEANT_CHORDS = [
+  ['overflow', /^div#panel > div\.lane > div\.names\.panel scrolls sideways/, 'the names of what a group holds stand in one row that scrolls on a phone, with an arrow at its end'],
+  ['clipped', /^div#panel > div\.lane > div\.names\.panel > button: "[A-Z][a-z ]+" runs out of div#panel > div\.lane, which clips it/, 'the same row: what is not in sight, or only in part'],
+  ['rhythm', /^(div#panel > div\.lane > div\.names\.panel > button|main\.places > div > h1|button#part-1|div#tabsL > button) "[\w ]+" and (button#part-1|div#tabsL > button) "\w+": (a rule 0\.0 px from a line of text|0\.0 px apart)/, 'fields that meet, with a line between them (DESIGN.md)'],
+  ['rhythm', /^button#play > span\.calm > span "Stop" and button#play > span\.full > span "Start"/, 'Start lies over Stop, as a door'],
+  ['targets', /^main\.places > div > button "Open Bloom" is 32 x 32 px/, 'on a desktop the pull is a sign: 46 px round it take the press, and Bloom has its own field'],
+  ['targets', /^main\.places > div > div\.front > div > button "Trigger point \d" is 24 x 24 px/, 'a mark for the keys alone: the picture under it takes the finger, and the nearest point', 0],
+];
 /** The pack looks at poster when the poster and the small ones in the moods are drawn, after the start, and for the rule that compares two pictures after each other width of the window too: that is work, and no movement. */
 const drawn = browser => {
   const settle = async p => {
@@ -68,12 +77,12 @@ const drawn = browser => {
   const from = (o, second = false) => new Proxy(o, { get: (t, k) => typeof t[k] !== 'function' ? t[k] : (...a) => { const r = t[k](...a), f = GIVES[k]; return f ? r instanceof Promise ? r.then(x => f(x, second)) : f(r, second) : r; } });
   return from(browser);
 };
-for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}, with what is meant there: ${theme}`, async ({ browser }) => {
+for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER], ['chords', MEANT_CHORDS]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}, with what is meant there: ${theme}`, async ({ browser }) => {
   const site = await serve('dist');
   try {
     const r = await checkTheme(app === 'poster' ? drawn(browser) : browser, site.origin, `/${app}/`, resolveConfig({ base: 'dist', rhythm: ['body'] }), theme);
     expect(r.examined.contrast + r.examined.overflow).toBeGreaterThan(20);
-    expect(r.findings.filter(f => !meant.some(([rule, says]) => f.rule === rule && says.test(f.detail) && (rule !== 'targets' || f.width >= 900)))).toEqual([]);
+    expect(r.findings.filter(f => !meant.some(([rule, says, , from = 900]) => f.rule === rule && says.test(f.detail) && (rule !== 'targets' || f.width >= from)))).toEqual([]);
   } finally { site.close(); }
 });
 // Behind an open pop-up some rules, contrast first, read nothing of the page. So the four homes go through the whole pack once more, as a person sees them after the first time.
@@ -254,16 +263,17 @@ test('words that are typed in the search before a tool has its list get their an
   } finally { come(); await context.close(); site.close(); }
 });
 
-test('hikiteOS: the three doors, the six apps of create, escape and poster in hikite and four at their addresses, and the rest is off and says so', async ({ browser }) => {
+test('hikiteOS: the three doors, the six apps of create, escape, poster and chords in hikite and three at their addresses, and the rest is off and says so', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 1440, height: 900 } })), tools = JSON.parse(readFileSync('dist/tools.json', 'utf8'));
   await page.goto(site.origin);
   const doors = page.locator('.door'), create = doors.nth(2);
   await expect(doors.getByRole('heading', { level: 2 })).toHaveText(['converter', 'editor', 'create']);
-  // four at an address of their own, two here
-  await expect(create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
+  // three at an address of their own, three here
+  await expect(create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"], a[href="chords/"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
   await expect(create.getByRole('link', { name: 'escape', exact: true })).toHaveAttribute('href', 'escape/');
   await expect(create.getByRole('link', { name: 'poster', exact: true })).toHaveAttribute('href', 'poster/');
-  expect((await create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
+  await expect(create.getByRole('link', { name: 'chords', exact: true })).toHaveAttribute('href', 'chords/');
+  expect((await create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"], a[href="chords/"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
   await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/heic-to-jpg/');
   await expect(page.getByRole('link', { name: 'Text later', exact: true, disabled: true })).toHaveCount(1);

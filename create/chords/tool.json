@@ -8,5 +8,6 @@
     "ambient",
     "generative"
   ],
-  "address": "https://apcanario.github.io/rdr/"
+  "address": "https://apcanario.github.io/rdr/",
+  "open": true
 }
