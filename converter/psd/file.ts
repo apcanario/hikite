@@ -5,14 +5,19 @@
 export const LIMIT = {
   /** The bytes of the file. */
   file: 1024 ** 3,
-  /** The dots of the picture: 10,000 by 10,000. */
-  picture: 100_000_000,
+  /** The bytes of the picture when it is unpacked: 10,000 by 10,000 dots of 8 bits, a quarter of that at 32 bits. */
+  picture: 400_000_000,
   /** One side. */
   side: 30_000,
+  /** Layers that have dots of their own. */
   layers: 500,
-  /** The dots of all layers together. */
-  all: 400_000_000,
+  /** All that the file lists: the layers, the groups, the hidden mark at the end of each group, and empty layers. */
+  records: 2000,
+  /** The bytes of all layers together when they are unpacked. */
+  all: 1_600_000_000,
 };
+/** The room for one dot: four values of 8, 16 or 32 bits. */
+export const dotBytes = (depth: number) => depth > 8 ? depth / 2 : 4;
 export type Mode = 'bitmap' | 'grey' | 'indexed' | 'rgb' | 'cmyk';
 const MODES: Record<number, Mode> = { 0: 'bitmap', 1: 'grey', 2: 'indexed', 3: 'rgb', 4: 'cmyk' };
 const OTHER: Record<number, string> = { 7: 'many channels of its own', 8: 'duotone', 9: 'Lab' };
@@ -50,7 +55,7 @@ export function read(b: Uint8Array): Head {
   skip(6);
   const channels = u16(), height = u32(), width = u32(), depth = u16(), number = u16(), mode = MODES[number];
   if (!width || !height || !channels || channels > 57 || ![1, 8, 16, 32].includes(depth)) throw new Refused('broken');
-  if (width > LIMIT.side || height > LIMIT.side || width * height > LIMIT.picture) throw new Refused('large', `${width.toLocaleString('en')} by ${height.toLocaleString('en')} dots`);
+  if (width > LIMIT.side || height > LIMIT.side || width * height * dotBytes(depth) > LIMIT.picture) throw new Refused('large', `${width.toLocaleString('en')} by ${height.toLocaleString('en')} dots${depth > 8 ? ` at ${depth} bits` : ''}`);
   if (!mode) { if (OTHER[number]) throw new Refused('mode', OTHER[number]); throw new Refused('broken'); }
   skip(u32()); // the list of colours
 
@@ -78,7 +83,7 @@ export function read(b: Uint8Array): Head {
     need(info);
     if (info >= 2) layers = Math.abs(v.getInt16(at));
   }
-  if (layers > LIMIT.layers) throw new Refused('layers', layers.toLocaleString('en'));
+  if (layers > LIMIT.records) throw new Refused('layers', 'records');
   at = after;
 
   let flat: Head['flat'] = 'none';

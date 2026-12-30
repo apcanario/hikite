@@ -14483,6 +14483,7 @@ function recoverMemory(reader, size) {
   }
 }
 export {
+  Inflate2 as Inflate,
   createReader,
   getCompositeImageData,
   getLayerImageData,

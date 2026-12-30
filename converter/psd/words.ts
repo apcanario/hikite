@@ -60,6 +60,7 @@ export function refusal(why: Refused['why'], says: string): string {
   if (why === 'other') return 'This is no PSD. This tool reads the files of Photoshop: PSD and PSB.';
   if (why === 'broken') return 'This PSD is broken, or a part of it is missing. Copy it again from where it came.';
   if (why === 'mode') return `The colours of this PSD are ${says}, and hikite does not read that yet. Change it to RGB in the program that made it.`;
+  if (why === 'layers' && says === 'records') return 'This PSD lists too many layers and groups for hikite. Merge some of them in the program that made it.';
   if (why === 'layers') return `This PSD has ${says} layers, and hikite takes 500. Merge some of them in the program that made it.`;
   if (says === 'file') return 'This file is larger than 1 GB. That is too much for a browser. Save a smaller copy in the program that made it.';
   if (says === 'layers') return 'The layers of this PSD are too large for a browser together. Merge some of them, or make it smaller.';

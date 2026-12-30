@@ -92,7 +92,7 @@ test('an empty file, another kind, a broken one, and one that says it is huge', 
 });
 test('too many layers are refused from the count in the head, before a layer is read', () => {
   const b = bytes(layers), { v, layer } = sections(b);
-  v.setInt16(layer + 8, -(LIMIT.layers + 1));
+  v.setInt16(layer + 8, -(LIMIT.records + 1));
   expect(() => read(b)).toThrow(expect.objectContaining({ why: 'layers' }));
 });
 test('a layer that says it is very large in a small file is not unpacked', () => {
@@ -100,6 +100,49 @@ test('a layer that says it is very large in a small file is not unpacked', () =>
   // the box of the first layer record: bottom and right
   v.setInt32(layer + 18, 29_000); v.setInt32(layer + 22, 29_000);
   expect(why(b)).toBe('large');
+});
+/** A PSD of 8 bits, RGB, made here: one record for each in `records`, the lowest first. `parts`: its channels, each with how it is packed. */
+type Rec = { name?: string; group?: 'open' | 'end'; parts?: [id: number, packed: number, data: number[]][] };
+function made(records: Rec[], width = 2, height = 2): Uint8Array<ArrayBuffer> {
+  const u16 = (n: number) => [n >> 8 & 255, n & 255], u32 = (n: number) => [...u16(n >>> 16), ...u16(n & 65535)], sign = (w: string) => [...w].map(c => c.charCodeAt(0));
+  const heads: number[] = [], datas: number[] = [];
+  for (const { name = 'a', group, parts = [] } of records) {
+    const extra = [...u32(0), ...u32(0), name.length, ...sign(name)];
+    if (group) extra.push(...sign('8BIMlsct'), ...u32(4), ...u32(group === 'open' ? 1 : 3));
+    heads.push(...u32(0), ...u32(0), ...u32(group ? 0 : height), ...u32(group ? 0 : width), ...u16(parts.length));
+    for (const [id, packed, data] of parts) { heads.push(...u16(id), ...u32(data.length + 2)); datas.push(...u16(packed), ...data); }
+    heads.push(...sign('8BIMnorm'), 255, 0, 0, 0, ...u32(extra.length), ...extra);
+  }
+  const info = [...u16(records.length), ...heads, ...datas];
+  if (info.length % 2) info.push(0);
+  return Uint8Array.from([...sign('8BPS'), ...u16(1), 0, 0, 0, 0, 0, 0, ...u16(3), ...u32(height), ...u32(width), ...u16(8), ...u16(3), ...u32(0), ...u32(0), ...u32(info.length + 8), ...u32(info.length), ...info, ...u32(0), ...u16(0), ...new Array(width * height * 3).fill(9)]);
+}
+const whole: Rec['parts'] = [0, 1, 2].map(id => [id, 0, [1, 2, 3, 4]]);
+test('groups and their end marks do not count as layers; records have a higher limit of their own', () => {
+  const groups = (n: number) => Array.from({ length: n }, (): Rec[] => [{ group: 'end' }, { parts: whole }, { group: 'open', name: 'g' }]).flat();
+  expect(open(ag, made(groups(200))).layers).toHaveLength(200);
+  expect(why(made(Array.from({ length: LIMIT.layers + 1 }, () => ({ parts: whole }))))).toBe('layers');
+  expect(why(made(groups(Math.ceil((LIMIT.records + 1) / 3))))).toBe('layers');
+});
+test('a damaged layer in a whole file is not given as black dots', () => {
+  const two = (third: [number, number, number[]]) => made([{ parts: [whole![0]!, whole![1]!, third] }]);
+  const good = open(ag, two([2, 1, [0, 3, 0, 3, 1, 7, 8, 1, 7, 8]])).layers[0]!;
+  expect(dot(good.dots(), 0, 0)).toEqual([1, 1, 7, 255]);
+  const bad: Record<string, Uint8Array<ArrayBuffer>> = {
+    'cut raw data': two([2, 0, [1, 2]]),
+    'row lengths that are too long': two([2, 1, [0, 50, 0, 50, 1, 7, 8, 1, 7, 8]]),
+    'a row that unpacks to too little': two([2, 1, [0, 2, 0, 2, 0, 7, 0, 7]]),
+    'a zip stream of too few bytes': two([2, 2, [120, 156, 99, 4, 0, 0, 2, 0, 2]]),
+    'a colour channel that is not there': made([{ parts: [whole![0]!, whole![1]!] }]),
+    'no channels': made([{}]),
+  };
+  for (const [what, file] of Object.entries(bad)) expect(() => open(ag, file).layers[0]!.dots(), what).toThrow();
+});
+test('the limit is in bytes: 16 and 32 bits take two and four times the room', () => {
+  const says = (depth: number, side: number) => { const b = bytes(layers), v = new DataView(b.buffer); v.setUint32(14, side); v.setUint32(18, side); v.setUint16(22, depth); return why(b); };
+  expect([says(32, 10_000), says(16, 10_000)]).toEqual(['large', 'large']);
+  // inside the limit: the head is taken, and the file is then found to be too short for that size
+  expect([says(32, 5_000), says(8, 10_000)]).toEqual(['broken', 'broken']);
 });
 test('the new file never has the name of the original', () => {
   expect([newName('a.psd', 'picture'), newName('a.psd', 'layers'), newName('a.png', 'picture')]).toEqual(['a.png', 'a-layers.zip', 'a-new.png']);

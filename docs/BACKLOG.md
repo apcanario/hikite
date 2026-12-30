@@ -362,6 +362,10 @@ HK-10, 30 December 2026: tests/page.spec.mjs, 'desk, dark: each file is in the b
 
 HK-10: the PSD tool fills the sixth line, and Word to PDF later is not seen any more in hikiteOS. kit/shown.ts, front(): what is off shows only while there is room. Say if it should stay.
 
+### 194-psd-a-colour-profile-after-a-resource-of-another · PSD: a colour profile after a resource of another signature is lost with no word (S)
+
+Review of HK-10: the loop over the resources in converter/psd/file.ts stops at a signature that is not 8BIM or MeSa, as PHUT. A profile that stands after it is not read, and the page does not say so.
+
 ## Done
 
 ### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · closed 2026-12-29)
