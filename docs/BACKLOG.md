@@ -294,15 +294,13 @@ Minutes: 2
 
 Found in HK-09. The bar gives more ways out of the page: the search and the recent files. `editor/fill-pdf/` has no question before that, and what was written is gone. Partly older: the first bar had links too.
 
-<<<<<<< HEAD
 ### 112-the-scenes-of-escape-on-a-wide-screen-fewer-pixe · the scenes of escape on a wide screen: fewer pixels or a second thread (S · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
 
 A scene fills four times the pixels on a desktop: about 100 to 150 ms a picture with the processor slowed four times, so 25 to 37 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/escape/README.md.
-=======
+
 ### 130-the-front-check-says-1-0-1-for-a-chosen-line-of · The front check says 1.0:1 for a chosen line of pick-in-levels (S)
 
 Found in HK-46, and it is on main before that row too: the option "Rua do Almada" (on) has the contrast 1.0:1, in the light, the dark or both. One run of all parts gave no fault, so it hangs on the moment when the check looks. Not known yet: is the line unreadable for a person for a moment, or does the check look too early? No page of hikite uses the part.
->>>>>>> origin/main
 
 ## Done
 
