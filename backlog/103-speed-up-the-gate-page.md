@@ -16,9 +16,9 @@ claim:
 
 Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
 
-**Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to about 4 min 40 s with 233, and nothing is stopped at 10 minutes any more.
+**Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to about 5 min with 233, and nothing is stopped at 10 minutes any more.
 
-**What is left:** the whole check takes 5 and a half to 6 minutes. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The tests need about 285 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
+**What is left:** the whole check takes about 6 minutes. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The tests need about 285 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
 
 In `.agent/gate.toml`, `parts` of `[smoke]` becomes the first line, and the rest goes to the end of the file:
 
