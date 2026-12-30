@@ -32,3 +32,10 @@ describe.each(Object.keys(SCENES))('%s', id => {
   });
   it('fills a strip, a wide window and one that is a pixel high', () => { for (const [w, h] of [[90, 640], [700, 220], [40, 1]]) { const px = draw(id, { w, h }); expect(px.every(p => p >>> 24 === 255)).toBe(true); } });
 });
+
+describe('a colour', () => {
+  // a canvas writes each colour back in one form
+  const own = c => ({ '#000': '#000000', 'rgb(0, 0, 0)': '#000000', 'oklch(0.9 0.05 200)': 'oklch(0.9 0.05 200)' })[c] ?? c, night = big => { const c = canvas(100, 100); let v = '#000000'; Object.defineProperty(c.g, 'fillStyle', { get: () => v, set: x => { v = own(x); } }); SCENES.wave(c.g, { w: 100, h: 100, t: STILL, big, T: ['#202020', '#404040', '#606060', '#e0e0e0'], sun: '#ff8800' }); return c.px; };
+  it('gives the same picture in each form', () => { expect(night('#000')).toEqual(night('#000000')); expect(night('rgb(0, 0, 0)')).toEqual(night('#000000')); });
+  it('that the sheet cannot take is said, and not drawn as black', () => expect(() => night('oklch(0.9 0.05 200)')).toThrow('opaque colours'));
+});

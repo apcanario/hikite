@@ -3,6 +3,7 @@
 // Two ways to draw, the same pixels under both:
 //   by lists: S.line(tone, width) gives a list for lines; S.ink() draws all lists, in the order in which they came
 //   by the words of a canvas: beginPath, moveTo, lineTo, quadraticCurveTo, arc, rect, closePath, fill, stroke, clip, save, restore, fillStyle, strokeStyle, lineWidth, lineJoin. So a drawing for the sheet can be tried on a canvas too
+// Not all that a canvas knows: an arc begins a line of its own and runs forward, clip takes one rectangle or one circle, and only one circle at a time.
 // Everything is opaque. Each edge is soft by the part of a pixel that it covers, as a canvas does it.
 // First all marks are written down; show() then draws them band by band, from the top to the foot. A band is so low that its pixels stay in the fast memory of the processor: that is most of the speed.
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -10,7 +11,7 @@ const BAND = 120000; // pixels in a band
 
 // ---- colours ----
 const tones = new Map();
-function toneOf(g, css) { let c = tones.get(css); if (c === undefined) { const was = g.fillStyle; g.fillStyle = css; const v = parseInt(g.fillStyle.slice(1), 16); g.fillStyle = was; c = (255 << 24 | (v & 255) << 16 | v & 0xff00 | v >> 16) | 0; if (tones.size > 200) tones.clear(); tones.set(css, c); } return c; }
+function toneOf(g, css) { let c = tones.get(css); if (c === undefined) { const was = g.fillStyle; g.fillStyle = css; const own = g.fillStyle, v = parseInt(own.slice(1), 16); g.fillStyle = was; if (!/^#[0-9a-f]{6}$/i.test(own)) throw new Error(`a scene takes opaque colours that a canvas writes back as six digits, not ${css}`); c = (255 << 24 | (v & 255) << 16 | v & 0xff00 | v >> 16) | 0; if (tones.size > 200) tones.clear(); tones.set(css, c); } return c; }
 // a pixel that is covered in part, a of 256
 const blend = (d, a, rb, gg) => { const q = 256 - a; return -16777216 | (Math.imul(d & 0xff00ff, q) + Math.imul(rb, a)) >>> 8 & 0xff00ff | (Math.imul(d & 0xff00, q) + Math.imul(gg, a)) >>> 8 & 0xff00; };
 
@@ -139,7 +140,7 @@ export function sheet(g, f) {
     const w = width * k, col = toneOf(g, tone), a = used, b = box, h = hole, on = last, corners = []; pieces(pts, from, to, w, W, H, hole, sharp, (...c) => corners.push(c)); const e = used; let top = 1e9, foot = -1; for (let u = a; u < e; u += LONG) { if (parts[u + 7] < top) top = parts[u + 7]; if (parts[u + 8] > foot) foot = parts[u + 8]; }
     if (a < e) mark(Math.max(top, b.y0), Math.min(foot, b.y1), (px, Y, y0, y1) => strokes(px, W, Y, a, e, col, on, b.x0, b.x1, Math.max(y0, b.y0), Math.min(y1, b.y1)));
     for (const c of corners) {
-      if (c.length === 2) { S.disc((c[0] + L) / k, (c[1] + O) / k, width / 2, tone); continue; }
+      if (c.length === 2) { discOf(c[0], c[1], w / 2, col, 0, b, [], h); continue; }
       const from = tips.n; tips.room(10); tips.v.set([NaN, 0, ...c], from); const n = tips.n += 10; mark(Math.max(b.y0, Math.min(c[1], c[3], c[5], c[7])), Math.min(b.y1, Math.max(c[1], c[3], c[5], c[7])), (px, Y, y0, y1) => shape(px, W, high, Y, tips, from, n, col, b.x0, b.x1, y0, y1, h));
     }
   };
@@ -183,7 +184,7 @@ export function sheet(g, f) {
     beginPath() { pen.from = pen.n; round = rect = null; discs.length = 0; },
     moveTo(x, y) { round = rect = null; pen.moveTo(x, y); }, lineTo(x, y) { round = null; pen.lineTo(x, y); }, closePath() { pen.closePath(); },
     quadraticCurveTo(a, b, x, y) { const x0 = (pen.v[pen.n - 2] - me) / k, y0 = (pen.v[pen.n - 1] - mf) / k; for (let i = 1; i <= 12; i++) { const q = i / 12, o = 1 - q; pen.lineTo(o * o * x0 + 2 * o * q * a + q * q * x, o * o * y0 + 2 * o * q * b + q * q * y); } },
-    arc(x, y, r, a, b) { const c = b - a < 6.28 ? null : { x: x * k - L, y: y * k - O, r: r * k, from: pen.n }; round = pen.n > pen.from ? null : c; pen.arc(x, y, r, a, b); if (c) { c.to = pen.n; discs.push(c); } },
+    arc(x, y, r, a, b) { const c = b - a < 6.28 ? null : { x: x * k - L, y: y * k - O, r: r * k, from: pen.n }; round = pen.n > pen.from ? null : c; rect = null; pen.arc(x, y, r, a, b); if (c) { c.to = pen.n; discs.push(c); } },
     rect(x, y, w, h) { rect = pen.n > pen.from ? null : { x0: Math.max(box.x0, Math.round(x * k) - L), y0: Math.max(box.y0, Math.round(y * k) - O), x1: Math.min(box.x1, Math.round((x + w) * k) - L), y1: Math.min(box.y1, Math.round((y + h) * k) - O) }; pen.moveTo(x, y); pen.lineTo(x + w, y); pen.lineTo(x + w, y + h); pen.lineTo(x, y + h); pen.closePath(); },
     fill() {
       const col = toneOf(g, S.fillStyle), b = box, h = hole; last = col;
@@ -193,7 +194,7 @@ export function sheet(g, f) {
     stroke() { lines(pen, pen.from, pen.n, S.lineWidth, S.strokeStyle, S.lineJoin === 'round' ? 2 : 1); },
     save() { was.push([box, hole]); }, restore() { [box, hole] = was.pop(); },
     // a path of one rectangle or of one circle
-    clip() { if (round) hole = round; else if (rect) box = rect; else throw new Error('only a rectangle or a circle can hold the sheet'); },
+    clip() { if (round && !hole) hole = round; else if (rect) box = rect; else throw new Error('only a rectangle or a circle can hold the sheet'); },
     // what stands still, as the first thing of a scene: drawn once for its name, then laid down again. A name that is asked for only once is not kept
     keep(name, draw) { const key = [name, L, O, W, H, k].join(); still = kept.get(key); if (still) return; draw(S); if (asked === key) { if (kept.size > 1) kept.clear(); keep = { px: new Int32Array(W * H), after: marks.length }; kept.set(key, keep.px); } asked = key; },
     show() {

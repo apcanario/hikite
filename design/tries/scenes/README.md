@@ -9,7 +9,7 @@ SCENES.wave(g, { w: 390, h: 844, t: STILL + seconds, big: '#0b3558', T: ['#14476
 ```
 - `g`: the 2d context of a canvas. It may be scaled, not turned.
 - `t`: the moment, in seconds. The same moment gives the same picture. For a picture that stands still, less motion too: draw once at `STILL`.
-- The look: `big` the ground, `T` four steps of tone from quiet to strong, `sun` the strong colour. All are opaque.
+- The look: `big` the ground, `T` four steps of tone from quiet to strong, `sun` the strong colour. All are opaque: `#rrggbb`, `#rgb`, `rgb()` or a name. Another form, as `oklch()`, throws.
 - When it is needed: `part`, the rectangle that is seen (a clip of the canvas does not hold the pixels, `part` does); `size`, the breath from 0 to 1, for the six; `notes`, for rings; `thick` and `dense`, 1 or more, for the five.
 - `NAMES`: the word for people, "Sun" for `mountain`.
 
@@ -23,7 +23,7 @@ SCENES.wave(g, { w: 390, h: 844, t: STILL + seconds, big: '#0b3558', T: ['#14476
 | `check/cost.mjs` | the time of a picture |
 | `pictures/` | before and after, and the five in escape |
 
-The five use only the words of a canvas (`moveTo`, `arc`, `fill`, `clip` ...). The sheet knows these words, so the drawings did not change; `tests/living-pictures.test.mjs` still tries them on a canvas that writes down each call.
+The five use only the words of a canvas (`moveTo`, `arc`, `fill`, `clip` ...). The sheet knows these words, so the drawings are the same code; only the sky of the wave ends at the sea now, where the sea covered it before; `tests/living-pictures.test.mjs` still tries them on a canvas that writes down each call.
 
 ## Why it is light
 1. **Lines as pixels.** A canvas needs a long time to stroke a frame full of lines. The sheet knows only what the scenes need.
