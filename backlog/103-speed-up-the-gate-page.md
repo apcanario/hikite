@@ -18,7 +18,7 @@ Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF
 
 **Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 50 s to 6 min 52 s with 239, by the machine, and nothing is stopped at 10 minutes any more.
 
-**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s.
+**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s. HK-56 too, at 16:39 UTC: 365 unit and 370 page tests green in 14 min 23 s, and red for the limit alone. Pedro let it go in like that and leaves the repair for later: #70 (HK-64) makes the step shorter.
 
 **Done in HK-64 (30 December 2026):** three workers and not two. With 362 tests the two cores wait for 13 to 34 percent of the time with two workers, and for 4 to 9 percent with three; four are slower than three. The whole list took 464 s and not 524 s, side by side on two processors of one machine, 11 percent less, and no test ran into its limit in three whole runs. On GitHub the gain is not shown: the machines differ by more than that. In HK-48 three workers were too many: the rule `rhythm` was slow then (150), and it is quick now.
 

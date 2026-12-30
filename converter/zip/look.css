@@ -587,7 +587,10 @@ div:where([data-cell]) :is(.press:disabled, .press[aria-disabled="true"]) { back
 /* busy: an edge goes over the field, and stands still in the middle for who asks for less motion */
 div:where([data-cell]) .press[aria-busy="true"] { cursor: progress; background: linear-gradient(var(--word) 0 0) 50% 0 / 2px 100% no-repeat var(--big); color: var(--word); animation: along 1.36s var(--door-way) infinite alternate; }
 @keyframes along { from { background-position: 0 0; } to { background-position: 100% 0; } }
-div:where([data-cell]) .go { width: 14px; height: 18px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); } div:where([data-cell]) .room:has(> .slide) { padding-inline: 8px; }
+div:where([data-cell]) .go { width: 14px; height: 18px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+/* Choice: one of many in one row of fields */
+div:where([data-cell]) .choices { gap: 12px; padding-inline: 8px; } div:where([data-cell]) .choices .press { min-width: 40px; padding: 4px 6px; } div:where([data-cell]) .room:has(> .slide) { padding-inline: 8px; }
 
 /* Sheet: a door that comes up from the foot, over the page. At a desk it comes from the side and is as high as the window */
 div:where([data-cell]) .leaf { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100% - 48px); margin: 0; padding: 0; border: 0; border-top: 1px solid var(--soft); background: var(--big); overflow-y: auto; }
@@ -601,7 +604,8 @@ div:where([data-cell]) .room:has(> .steps) { padding-inline: 8px; }
 
 /* Field: the hint and the error have one place, so nothing jumps */
 div:where([data-cell]) .ask { display: grid; gap: 6px; } div:where([data-cell]) .write { width: 100%; min-height: 52px; padding: 0 14px; font-size: 18px; border: 1px solid var(--soft); background: var(--big); } div:where([data-cell]) .write::placeholder { color: var(--soft); opacity: 1; font-weight: 300; }
-@media (hover: hover) { div:where([data-cell]) .write:hover { background: var(--field); }} div:where([data-cell]) .write:focus-visible { outline-offset: 1px; } div:where([data-cell]) .write[aria-invalid="true"] { border-color: var(--word); border-inline-start-width: 8px; } div:where([data-cell]) .write:disabled { border-style: dotted; background: none; color: color-mix(in srgb, var(--word) 50%, var(--around)); } div:where([data-cell]) .write:read-only:not(:disabled) { border-width: 0 0 1px; background: none; }
+@media (hover: hover) { div:where([data-cell]) .write:hover { background: var(--field); }} div:where([data-cell]) .write:focus-visible { outline-offset: 1px; } div:where([data-cell]) .write[aria-invalid="true"] { border-color: var(--word); border-inline-start-width: 8px; } div:where([data-cell]) .write:disabled { border-style: dotted; background: none; color: color-mix(in srgb, var(--word) 50%, var(--around)); } div:where([data-cell]) .write:read-only:not(:disabled) { border-width: 0 0 1px; background: none; } div:where([data-cell]) .item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 52px; padding: 4px 16px; background: var(--field); border-bottom: 1px solid var(--seam); }
+div:where([data-cell]) .item[aria-current="true"] { background: var(--big); box-shadow: inset 5px 0 var(--word); } div:where([data-cell]) .item[aria-current="true"]:dir(rtl) { box-shadow: inset -5px 0 var(--word); }
 
 @media (prefers-reduced-motion: reduce) { div:where([data-cell]) *, div:where([data-cell]) *::before, div:where([data-cell]) *::after { transition: none !important; animation: none !important; }}
 /* Forced colours: the high contrast of Windows. The system paints all grounds, lines and words in few colours, so what a theme says by a colour or a shadow alone is gone: what is on, chosen, off or wrong.
