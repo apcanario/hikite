@@ -43,6 +43,10 @@ Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the p
 You see: the look moves to design/approved/, and item 111 can begin.
 Minutes: 5
 
+### 210-7z-and-rar-open-them · 7z and RAR: open them (M · waits for Pedro: the licence (LGPL and the unRAR rule))
+
+Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR rule, and only MIT, BSD or Apache may come in now. RAR to ZIP was right in 40 of 40 samples. The converter shows both as later. Never make a RAR.
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -64,10 +68,6 @@ The same PDF writer as DOCX. HTML from a stranger is shown with no script.
 ### 16-epub-and-mobi · EPUB and MOBI (M · blocked by 15-markdown-html-and-txt)
 
 @prose-reader/mobi-to-epub (MIT), tested on 28 December with an old MOBI and an AZW3 made by calibre. A book with copy protection is refused in plain words. Nothing writes MOBI: say that Kindle takes EPUB.
-
-### 19-zip-7z-and-rar · ZIP, 7z and RAR (M · blocked by 07-the-result-page)
-
-fflate (MIT) for ZIP. 7z-wasm for the rest: LGPL and the unRAR rule, as a file of its own. RAR to ZIP was right in 40 of 40 samples. Never make a RAR. A limit on the size when an archive opens.
 
 ### 20-pass-a-file-to-hikite-poster · Pass a file to hikite poster (M · blocked by 07-the-result-page)
 
@@ -171,6 +171,14 @@ HK-47 could not open them: the museums are closed to the cloud machine. A sessio
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
 With the processor slowed four times and no graphics card one picture of the wave takes 42 to 44 ms at 390 px (it was 101 to 106), the whirl 30 to 35 (it was 82 to 84), all other scenes 12 to 27; 30 pictures a second allow 33. All eleven have one drawer of lines since HK-49; the table: design/tries/scenes/README.md. No real phone is measured. If the wave is slow there: fewer dots while it is slow, as the player of design/tries/living-pictures/ does, or the drawing in a second thread (item 112).
+
+### 211-zip-from-files-make-the-files-smaller · ZIP from files: make the files smaller (S)
+
+Found by HK-19. The writer in kit/zip.ts stores files as they are, and the page says so. It needs a way to pack (CompressionStream deflate-raw, no library) and, for more than 4 GB or 65,535 files, ZIP64.
+
+### 212-one-zip-reader-in-kit-for-zip-and-tables · One ZIP reader in kit for zip and tables (S)
+
+Found by HK-19. Three readers stand: kit/zip-read.ts (for documents: the whole file in memory, 20,000 files, no ZIP64, no sum), converter/tables/zip-read.ts, and converter/zip/read.ts (ZIP64, a Blob in pieces, sums, names in the old code of DOS). kit/ takes the pieces and the sums of the third one, and the two others go.
 
 ## Inbox
 
@@ -418,6 +426,10 @@ HK-10, 30 December 2026: tests/page.spec.mjs, 'desk, dark: each file is in the b
 
 Review of HK-10: the loop over the resources in converter/psd/file.ts stops at a signature that is not 8BIM or MeSa, as PHUT. A profile that stands after it is not read, and the page does not say so.
 
+### 213-a-home-sends-any-file-to-a-new-zip · A home sends any file to a new ZIP
+
+Found by HK-19. tool.json lists file types one by one, so a home cannot give any file to the ZIP tool to pack it; a person opens the tool and chooses the files there. A folder that is dropped is not taken either.
+
 ### 220-kit-give-the-text-of-a-pdf-and-a-page-strip-with · kit: give the text of a PDF, and a page strip with no turn buttons (S)
 
 Found in HK-17. `kit/pdf-read.ts` draws pages and gives no text, so `converter/pdf-to-text/read.ts` opens the file a second time with the same engine: twice the memory, and the loader of the maps of letters stands twice. `kit/pages.ts` has no way to leave out the two turn buttons, so the tool hides them in its own `app.css`.
@@ -584,6 +596,10 @@ Done in HK-23: `editor/fill-pdf/`. A form with fields, and one with lines only, 
 People look for the task and not for the suite. No page is written by hand.
 
 Built in HK-21: `pairs()` in `kit/shown.ts` says which pairs there are, `tools/pairs.mjs` writes `<tool>/<from>-to-<to>/index.html` from the built page of the tool, and `kit/pair.ts` gets the tool ready. How it works: `kit/README.md`, "A page for each pair".
+
+### 19-zip-7z-and-rar · ZIP (M · blocked by 07-the-result-page · closed 2026-12-30)
+
+HK-19 (30 December 2026): `converter/zip/`. The browser unpacks (DecompressionStream) and the writer is that of `kit/zip.ts`, so no library came in. 7z and RAR are item 210 and wait for Pedro. What is left of ZIP: 211 to 213.
 
 ### 18-xlsx-and-csv · XLSX and CSV (S · blocked by 07-the-result-page · closed 2026-12-30)
 

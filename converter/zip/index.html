@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="tdm-reservation" content="1">
+  <title>ZIP: open one, or make one · hikite converter</title>
+  <meta name="description" content="Open a ZIP and take files out of it, or make a ZIP from your files. The files stay on your device.">
+  <meta name="theme-color" content="#e6e5e1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#19191a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eb6255' stroke-width='2'%3E%3Cpath fill='%23eb6255' stroke='none' d='M6.500 15.500a5.500 5.500 0 0 1 11 0z'/%3E%3Cpath d='M3 3h18v18h-18zM3 15.500h18'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./look.css">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body data-section="convert">
+<!-- bar name="converter" as="p" root="../" back="../converter.html" to="converter" -->
+<main id="content" data-now="start">
+<p id="live" class="unseen" role="status"></p>
+<h1 class="unseen">Open a ZIP, or make one from your files</h1>
+<div data-part="upload" data-el="upload" id="tool">
+<div id="stage"><div data-el="area" id="area">
+<p id="nope" aria-hidden="true" hidden></p>
+<section id="have" class="panel" aria-labelledby="have-title">
+<div class="head"><svg data-own viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM12 3v2M10 7h2M12 9h2M10 11h2M12 13h2M10 15h4v3h-4z"/></svg><h2 id="have-title">archives</h2><p>I have</p></div>
+<div class="formats" style="--forms: 2">
+<button type="button" data-part="button" value="open"><b>ZIP</b> <span>see and take out</span><i aria-hidden="true"></i></button>
+<button type="button" data-part="button" value="make"><b>Files</b> <span>to one ZIP</span><i aria-hidden="true"></i></button>
+</div>
+</section>
+<section id="sheets" class="panel" aria-labelledby="what" hidden><h2 id="what" tabindex="-1"></h2><ul id="list" role="list"></ul><button type="button" data-part="button" id="rest" hidden></button></section>
+<section id="leaf" class="panel" aria-label="Why not" hidden></section>
+</div></div>
+<div data-part="progress" data-el="progress" id="way" hidden data-off><span data-el="label" class="unseen">The work</span><span data-el="value" aria-hidden="true"></span><progress data-el="bar" max="100" value="0"></progress><p data-el="said" role="status"><span data-el="start" hidden></span><span data-el="done" hidden>Ready</span><span data-el="failed" hidden></span></p></div>
+<div id="note"></div>
+<button type="button" data-part="button" id="more" data-off>Another ZIP</button><button type="button" data-part="button" id="stop" data-off>Stop</button>
+<button type="button" data-part="button" data-kind="main" data-wide id="main" data-plus>Choose a ZIP</button>
+</div>
+<input type="file" id="pick" aria-label="Choose a ZIP" accept="application/zip,application/x-zip-compressed,.zip" hidden>
+<input type="file" id="files" aria-label="Choose files for a ZIP" multiple hidden>
+</main>
+</body>
+</html>

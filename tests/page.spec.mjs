@@ -222,7 +222,7 @@ test('what is off takes no press and no key, and its words can be read', async (
       await page.goto(`${site.origin}/${home}.html`);
       await expect(page.locator('main .row').first()).toBeVisible();
       const off = page.locator(`main ${OFF}, main :disabled`), many = await off.count(), url = page.url();
-      expect(many, home).toBe({ index: 1, converter: 10, editor: 4, create: 1 }[home]);
+      expect(many, home).toBe({ index: 1, converter: 9, editor: 4, create: 1 }[home]);
       let opened = 0; page.on('filechooser', () => opened++);
       for (let i = 0; i < many; i++) {
         const one = off.nth(i);
