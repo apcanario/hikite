@@ -600,6 +600,10 @@ Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.
 
 The build of poster changes two texts in the built app (create/poster/build.js, words): the address of the page about privacy, and the address of Google Fonts, the reserve of rstr. It stops when one of them is not there. Better is a place for both in src/look.ts of rstr; then the two lines go out here. Small, in the same place: a lane brings the chosen one into sight when it is shown the first time (its words have no size yet, so kit/app/frame.ts does it now), and a second tap beside a door that opens does not shut it.
 
+### 382-the-test-of-a-bomb-in-books-is-at-its-limit · The test of a bomb in books is at its limit (S)
+
+Found in HK-42.4: "a broken file, an empty one, one that says it is huge, a bomb and a script" took 5.5 s in a cloud session, and vitest stops a test at 5 s. So `unit` is red there with no change in books, on the commit before HK-42.4 too. First look which of its files takes the time: a real person would wait for it as well. A longer limit alone hides that.
+
 ## Done
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
