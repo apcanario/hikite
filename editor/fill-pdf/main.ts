@@ -5,8 +5,10 @@ import '../../lib/field.js';
 import '../../lib/number-field.js';
 import '../../lib/progress.js';
 import '../../lib/select.js';
+import '../../lib/signature.js';
 import { mount, sync } from '../../lib/core.js';
 import { boxOf, put } from '../../lib/handles.js';
+import { picture as inkOf, put as sign, signatureOf } from '../../lib/signature.js';
 import { over, place as look, placeOf, show } from '../../lib/stage.js';
 import { clear as clearSteps, did } from '../../lib/undo.js';
 import { arrived, failed, went } from '../../lib/upload.js';
@@ -17,20 +19,23 @@ import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
 import faceAt from './face/LiberationSans-Regular.ttf?url&no-inline';
 import licenceAt from './face/OFL-liberation-sans.txt?url&no-inline';
+import { drop as unkeep, keep as keepInk, kept, KEEPS, type Kept } from './kept.ts';
 import { clean, face as readFace, lacks, LINE, type Face } from './face.ts';
 import { lay, SHAPES, type Laid } from './lay.ts';
 import { Closed, open as openPdf, plain, type Field, type Open, type Sheet, type Value } from './pdf.ts';
-import { facts, isPdf, lost, newName, notes, pagesOf, refusal, type About, type No } from './words.ts';
+import { dateFor, facts, isPdf, lost, newName, notes, pagesOf, refusal, type About, type No } from './words.ts';
 import type { Answer, Ask } from './work.ts';
 import type { Change, Mark, Plan } from './write.ts';
 
 type Now = 'start' | 'reading' | 'ready' | 'unread' | 'working' | 'result';
 interface Item { file: File; row: HTMLElement }
-/** A text or a mark that a person put on a page. Its place stands on its box, in points of the page. */
-interface Put { box: HTMLElement; page: number; kind: 'text' | 'mark'; text: string; size: number; shape: keyof typeof SHAPES; wide: boolean; fresh: boolean }
+/** The picture of a signature: its bytes go into the file, and the page shows it from its address. */
+interface Ink { bytes: Uint8Array<ArrayBuffer>; at: string; wide: number; high: number }
+/** A text, a mark or a signature that a person put on a page. Its place stands on its box, in points of the page. `date`: a text that began as the date of today. */
+interface Put { box: HTMLElement; page: number; kind: 'text' | 'mark' | 'sign'; text: string; size: number; shape: keyof typeof SHAPES; wide: boolean; fresh: boolean; date: boolean; ink: Ink | null }
 
 const at = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
-const content = at('content'), tool = at('tool'), desk = at('desk'), place = at('place'), sheet = at('sheet'), view = at('view'), paper = at<HTMLCanvasElement>('paper'), layer = at('over'), marks = at<SVGSVGElement>('marks'), file = at<HTMLInputElement>('file'), picker = at<HTMLInputElement>('pick'), live = at('live'), leaf = at('leaf'), panel = at('panel'), turn = at('turn'), tools = at('tools'), steps = at('steps'), main = at<HTMLButtonElement>('main'), more = at('more'), stop = at('stop'), way = at('way'), said = way.querySelector<HTMLElement>('[data-el="said"]')!;
+const content = at('content'), tool = at('tool'), desk = at('desk'), place = at('place'), sheet = at('sheet'), view = at('view'), paper = at<HTMLCanvasElement>('paper'), layer = at('over'), marks = at<SVGSVGElement>('marks'), file = at<HTMLInputElement>('file'), picker = at<HTMLInputElement>('pick'), live = at('live'), leaf = at('leaf'), panel = at('panel'), under = at('under'), row = at('row'), turn = at('turn'), pen = at('ink'), signature = at('name-ink'), steps = at('steps'), main = at<HTMLButtonElement>('main'), more = at('more'), stop = at('stop'), way = at('way'), said = way.querySelector<HTMLElement>('[data-el="said"]')!;
 const pageField = at<HTMLInputElement>('page'), letters = at<HTMLInputElement>('letters'), write = at('write');
 const still = matchMedia('(prefers-reduced-motion: reduce)'), TIME = 680, PLATE = 520;
 /** The curve of the door: front/design/tokens.json, as the look has it. */
@@ -42,8 +47,8 @@ let values = new Map<string, Value>(), first = new Map<string, Value>(), draws =
 let field: Field | null = null, held: Put | null = null;
 
 // ---- the movement: only edges move
-const SHOWS: Record<Now, HTMLElement[]> = { start: [at('note'), main], reading: [more, main], ready: [panel, turn, tools, main], unread: [main], working: [way, stop], result: [] };
-const result = resultPage(tool, { id: 'fill-pdf', another: f => f ? bring(f) : pick(), back: { words: 'Change it again', go: () => { go('ready'); (panel.querySelector<HTMLElement>('.keys:not([hidden]) button')!).focus({ preventScroll: true }); } } });
+const SHOWS: Record<Now, HTMLElement[]> = { start: [at('note'), main], reading: [more, main], ready: [under, main], unread: [main], working: [way, stop], result: [] };
+const result = resultPage(tool, { id: 'fill-pdf', another: f => f ? bring(f) : pick(), back: { words: 'Change it again', go: () => { go('ready'); [...under.querySelectorAll<HTMLElement>('.keys button')].find(b => b.checkVisibility())!.focus({ preventScroll: true }); } } });
 const slides = new Map<HTMLElement, Animation>();
 function slide(el: HTMLElement, from: string, goal: string, end?: () => void, time = TIME): void {
   slides.get(el)?.cancel();
@@ -67,7 +72,8 @@ function go(next: Now): void {
   content.dataset.now = next;
   if (next !== 'result') result.hide();
   for (const b of [...blocks, said]) { slides.get(b)?.cancel(); slides.delete(b); }
-  for (const b of blocks) b.toggleAttribute('data-off', !SHOWS[next].includes(b) || b === turn && (pdf?.pages ?? 1) < 2);
+  for (const b of blocks) b.toggleAttribute('data-off', !SHOWS[next].includes(b));
+  turn.toggleAttribute('data-off', (pdf?.pages ?? 1) < 2);
   if (next === 'result') return; // its page lies over all of this
   const foot = tool.getBoundingClientRect().bottom;
   // the edge over the page hangs on the progress, so only its words slide
@@ -100,7 +106,7 @@ async function typeface(): Promise<void> {
   document.fonts.add(await one.load());
   own = readFace(new Uint8Array(bytes)); ownBytes = bytes;
 }
-function shut(): void { rest(); stopWalk(); pdf?.close(); pdf = null; form = null; about = null; sharp = 0; paper.width = paper.height = 1; for (const p of puts) p.box.remove(); puts = []; field = null; held = null; delete desk.dataset.box; delete desk.dataset.fresh; clearSteps(steps); }
+function shut(): void { rest(); stopWalk(); pdf?.close(); pdf = null; form = null; about = null; sharp = 0; paper.width = paper.height = 1; for (const p of puts) p.box.remove(); puts = []; for (const one of inks) URL.revokeObjectURL(one); inks.length = 0; sign(signature, undefined); field = null; held = null; delete desk.dataset.box; delete desk.dataset.fresh; clearSteps(steps); }
 /** One line about what just happened, over what is good to know of the form. The next one takes its place. */
 function note(words: string): void {
   at('notes').querySelector('[data-news]')?.remove();
@@ -124,6 +130,7 @@ function refuse(why: No): void {
 function forget(): void { main.value = 'make'; main.textContent = 'Make the PDF'; ready(); }
 async function take(next: Item): Promise<void> {
   const mine = ++run, from = next.file, late = () => mine !== run;
+  if (shown === 'sign') close(false);
   settle(); rest(); stopWalk();
   item = next;
   way.removeAttribute('data-is');
@@ -194,6 +201,7 @@ async function turnTo(next: number, mine = run): Promise<void> {
   if (other) { paper.width = paper.height = 1; sharp = 0; }
   marks.setAttribute('viewBox', `0 0 ${one.wide} ${one.high}`);
   if (pageField.value !== String(next + 1)) { pageField.value = String(next + 1); }
+  at('page-now').textContent = String(next + 1);
   sync(turn);
   const name = `${form?.name ?? 'The PDF'}, page ${next + 1} of ${from.pages}`;
   view.ariaLabel = name; paper.ariaLabel = name;
@@ -266,17 +274,22 @@ function spotAt(e: { clientX: number; clientY: number }, far: number): Field | n
   }
   return best;
 }
-let down = { x: 0, y: 0 };
-view.addEventListener('pointerdown', e => { if (e.isPrimary) down = { x: e.clientX, y: e.clientY }; }, true);
+/** Where the finger came down, on the screen and on the page: two quick presses bring the page nearer before the click comes, and the place is that of the press. */
+let down = { x: 0, y: 0, on: { x: 0, y: 0 } };
+view.addEventListener('pointerdown', e => { if (e.isPrimary) down = { x: e.clientX, y: e.clientY, on: pointOf(e) }; }, true);
 view.addEventListener('click', e => {
   if (content.dataset.now !== 'ready' || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return;
   const under = document.elementsFromPoint(e.clientX, e.clientY).some(el => el.closest('[data-el="box"]') && el.closest('[data-el="box"]') === held?.box);
   if (held?.fresh) { // it was put in the middle: the press says where it goes, also on the box itself
-    const { x, y } = pointOf(e), was = boxOf(held.box);
+    const { x, y } = down.on, was = boxOf(held.box);
     if (x < 0 || y < 0 || x > size.wide || y > size.high) return;
-    put(held.box, held.kind === 'mark' ? { x: Math.round(x - was.wide / 2), y: Math.round(y - was.high / 2) } : { x: Math.round(x), y: Math.round(y - was.high / 2) });
+    const f = held.date ? spotAt(e, 0) : null, date = f?.kind === 'text' ? dateFor(held.text, f) : '';
+    if (f && date) return into(held, f, date);
+    // a signature stands on the line that one presses, a text begins there
+    put(held.box, { x: Math.round(held.kind === 'text' ? x : x - was.wide / 2), y: Math.round(y - was.high * (held.kind === 'sign' ? .7 : .5)) });
     const { x: left, y: top, wide, high } = boxOf(held.box);
-    settled(held); drawPut(held); closer(left, top, wide, high); hold(held);
+    settled(held); drawPut(held); closer(left, top, wide, high); hold(held, !held.date);
+    if (held.kind !== 'text' || held.date) held.box.focus({ preventScroll: true }); // the arrows and Delete are for what was just placed
     return;
   }
   if (under) { if (held?.kind === 'text' && shown === 'mark') entry?.focus({ preventScroll: true }); return; }
@@ -303,22 +316,32 @@ const short = (words: string) => words.length > 40 ? `${words.slice(0, 38).trimE
 const tail = (words: string) => words.length > 84 ? `…${words.slice(-80).replace(/^\S*/, '')}` : words;
 const press = (f: Field) => change(f, values.get(f.name) ?? '', isOn(f) ? '' : f.on);
 /** Something is filled in: then the main action can do something. */
-const changed = () => [...values].some(([name, v]) => !same(v, first.get(name))) || puts.some(p => p.kind === 'mark' || p.text.trim());
-function ready(): void { if (content.dataset.now === 'ready' || main.value === 'make') main.disabled = !changed(); }
+const changed = () => [...values].some(([name, v]) => !same(v, first.get(name))) || puts.some(p => p.kind !== 'text' || p.text.trim());
+function ready(): void { if (shown === 'sign') main.disabled = signatureOf(signature).is === 'empty'; else if (content.dataset.now === 'ready' || main.value === 'make') main.disabled = !changed(); }
 
 /** The fields one by one: radio buttons of one name are one after the other, each its own stop. */
 const order = () => about?.fields.filter(f => !f.locked) ?? [];
-type Shown = 'about' | 'field' | 'mark' | 'numbers';
+type Shown = 'about' | 'field' | 'mark' | 'numbers' | 'page' | 'sign';
 let shown: Shown = 'about';
-/** The words under the page: the file, a field, a text or a mark. New ones slide over the old ones. */
+/** What stands under the page: the file, a field, a text or a mark; or the number of the page with the keys of the view; or, while one signs, only the keys. Never more than one of them, and one row of keys. New words slide over the old ones. */
 function face(next: Shown): void {
-  const other = shown !== next;
+  const last = shown;
   shown = next;
   at('about').hidden = next !== 'about'; write.hidden = next !== 'field' && next !== 'mark'; at('numbers').hidden = next !== 'numbers';
-  at('keys-about').hidden = next !== 'about'; at('keys-field').hidden = next !== 'field'; at('keys-mark').hidden = next !== 'mark' && next !== 'numbers';
-  at('keys-mark').querySelector('[value="place"]')!.setAttribute('aria-pressed', String(next === 'numbers'));
-  panel.dataset.face = next;
-  if (other && content.dataset.now === 'ready') for (const el of panel.children as HTMLCollectionOf<HTMLElement>) if (!el.hidden && el.classList.contains('face')) slide(el, '0px 100%', '0px 0px', undefined, PLATE);
+  panel.hidden = next === 'page' || next === 'sign';
+  // which keys: app.css shows those of this face. On a desk the tools have room beside them
+  row.dataset.face = next === 'numbers' ? 'mark' : next;
+  for (const b of row.querySelectorAll<HTMLElement>('[data-for]')) b.toggleAttribute('data-here', b.dataset.for!.split(' ').includes(row.dataset.face));
+  at('close').textContent = next === 'sign' ? 'Cancel' : 'Done';
+  row.querySelector('[value="place"]')!.setAttribute('aria-pressed', String(next === 'numbers'));
+  desk.dataset.face = next;
+  if (last === next) return;
+  if (last === 'sign' || next === 'sign') {
+    sheet.inert = next === 'sign';
+    door(pen, next === 'sign', 1);
+    if (next === 'sign') { main.value = 'put'; main.textContent = 'Put it on the page'; ready(); } else forget();
+  }
+  if (content.dataset.now === 'ready') for (const el of panel.children as HTMLCollectionOf<HTMLElement>) if (!el.hidden && el.checkVisibility()) slide(el, '0px 100%', '0px 0px', undefined, PLATE);
 }
 const kinds = [...write.children] as HTMLElement[];
 function kind(name: string): HTMLElement { for (const k of kinds) k.hidden = k.dataset.kind !== name; return kinds.find(k => k.dataset.kind === name)!; }
@@ -328,6 +351,7 @@ let entry: Entry | null = null, before: Value = '';
 function fill(): void {
   if (held) {
     if (held.kind === 'mark') { kind('shape'); for (const b of at('shape').children) b.setAttribute('aria-checked', String((b as HTMLButtonElement).value === held!.shape)); sync(at('shape')); return; }
+    if (held.kind === 'sign') { kind('ink'); at('ink-says').textContent = held.fresh ? 'Press the place where it goes.' : 'Your signature. It is a picture, and no certified signature.'; return; }
     show1(kind('many'), 'Text', held.text, 0, false); letters.value = String(held.size); sync(letters.parentElement!);
     return;
   }
@@ -394,7 +418,7 @@ function choose(f: Field, byHand = false): void {
   field = f; before = values.get(f.name) ?? '';
   if (was && was.page === page) drawField(was);
   face('field'); fill();
-  const all = order(), i = all.indexOf(f), keys = at('keys-field');
+  const all = order(), i = all.indexOf(f), keys = row;
   for (const [value, off] of [['before', i <= 0], ['after', i < 0 || i === all.length - 1]] as const) keys.querySelector(`[value="${value}"]`)!.setAttribute('aria-disabled', String(off));
   if (f.kind === 'text' && (byHand || document.activeElement !== entry)) entry?.focus({ preventScroll: true });
   else if (f.kind === 'choice') write.querySelector('select')!.focus({ preventScroll: true });
@@ -423,17 +447,19 @@ function step(by: number): void { const all = order(), next = all[field ? all.in
 /** Nothing is on: the words of the file are back. */
 function close(focus = true): void {
   settle();
-  const was = field;
+  const was = field, came = shown === 'sign' ? 'sign' : shown === 'page' ? 'page' : !held ? 'first' : held.date ? 'date' : held.kind;
   field = null; held = null; entry = null; delete desk.dataset.box; delete desk.dataset.fresh;
   if (was && was.page === page) drawField(was);
   face('about');
-  if (focus) (at('keys-about').querySelector<HTMLElement>('[value="first"]:not([hidden])') ?? view).focus({ preventScroll: true });
+  // back to the key that one came from
+  if (focus) ([...under.querySelectorAll<HTMLElement>(`[value="${came}"]`)].find(b => b.checkVisibility()) ?? view).focus({ preventScroll: true });
 }
 
 // ---- a text or a mark beside the fields
 const START = 11;
 function drawPut(p: Put): void {
   const thing = p.box.querySelector<SVGSVGElement>('[data-el="thing"]')!, { wide } = boxOf(p.box);
+  if (p.ink) { thing.setAttribute('viewBox', `0 0 ${p.ink.wide} ${p.ink.high}`); thing.replaceChildren(svg('image', { href: p.ink.at, width: p.ink.wide, height: p.ink.high })); return; }
   if (p.kind === 'mark') { thing.setAttribute('viewBox', '0 0 1 1'); thing.replaceChildren(shapeOf(p.shape, 1)); return; }
   thing.replaceChildren(...linesOf(p, wide).map(l => { const t = svg('text', { x: l.x, y: l.y, 'font-size': p.size }); t.textContent = l.text; return t; }));
 }
@@ -445,7 +471,7 @@ function fit(p: Put): void {
     const wide = p.wide ? b.wide : Math.min(room, Math.max(p.text ? 12 : 90, Math.ceil(widest)));
     put(p.box, { wide, high: Math.min(size.high, linesOf(p, wide).length * p.size * LINE + 2) });
     p.box.ariaLabel = p.text.trim() ? short(p.text.trim()) : 'An empty text';
-  } else p.box.ariaLabel = p.shape === 'tick' ? 'A tick' : 'A cross';
+  } else p.box.ariaLabel = p.kind === 'sign' ? 'A signature' : p.shape === 'tick' ? 'A tick' : 'A cross';
   drawPut(p); ready();
 }
 /** This text or mark is on. */
@@ -459,31 +485,81 @@ function hold(p: Put, focus = true): void {
     if (p.box.isConnected && !p.box.hasAttribute('data-on')) { for (const o of puts) o.box.toggleAttribute('data-on', o === p); sync(desk); }
   };
   if (p.page === page) see(); else void turnTo(p.page).then(see);
-  at('letters-field').hidden = p.kind === 'mark';
+  at('letters-field').hidden = p.kind !== 'text';
   if (shown !== 'numbers') face('mark');
   fill();
   if (focus && p.kind === 'text' && shown === 'mark') entry?.focus({ preventScroll: true });
 }
 /** It was put in the middle, and waits for the press that says where it goes. Until then no other text or mark takes the press (app.css). */
 const settled = (p: Put) => { p.fresh = false; delete desk.dataset.fresh; };
-function add(kindOf: Put['kind']): void {
-  const box = make('div', ''), now = placeOf(sheet), last = puts.findLast(p => p.kind === kindOf), wide = last?.kind === 'mark' ? boxOf(last.box).wide : 14;
+const NAMES: Record<Put['kind'], string> = { text: 'A text', mark: 'A tick', sign: 'The signature' };
+function add(kindOf: Put['kind'], { text = '', ink = null }: { text?: string; ink?: Ink | null } = {}): void {
+  const box = make('div', ''), now = placeOf(sheet), last = puts.findLast(p => p.kind === kindOf), date = !!text, name = date ? 'The date' : NAMES[kindOf];
   settle();
   box.dataset.el = 'box'; box.dataset.mode = 'light'; box.dataset.section = 'edit'; box.setAttribute('role', 'group'); box.tabIndex = 0;
   box.dataset.least = kindOf === 'mark' ? '5' : '10';
-  if (kindOf === 'mark') box.dataset.keep = '';
+  if (kindOf !== 'text') box.dataset.keep = '';
   const thing = svg('svg', { 'data-el': 'thing' }), grips = make('div', '');
   grips.dataset.el = 'grips'; grips.setAttribute('aria-hidden', 'true');
-  for (const way of kindOf === 'mark' ? ['top left', 'top right', 'bottom right', 'bottom left'] : ['left', 'right']) { const g = make('span', ''); g.dataset.el = 'grip'; g.dataset.way = way; grips.append(g); }
+  for (const way of kindOf !== 'text' ? ['top left', 'top right', 'bottom right', 'bottom left'] : ['left', 'right']) { const g = make('span', ''); g.dataset.el = 'grip'; g.dataset.way = way; grips.append(g); }
   box.append(thing, grips);
-  const p: Put = { box, page, kind: kindOf, text: '', size: last?.size ?? START, shape: last?.shape ?? 'tick', wide: false, fresh: true }, high = kindOf === 'mark' ? wide : p.size * LINE + 2, w = kindOf === 'mark' ? wide : 90;
-  Object.assign(box.dataset, { x: String(Math.max(0, Math.round(now.x * size.wide - w / 2))), y: String(Math.max(0, Math.round(now.y * size.high - high / 2))), wide: String(w), high: String(high), turn: '0' });
-  const comes = () => { puts.push(p); if (p.page === page) view.append(box); for (const o of puts) o.box.toggleAttribute('data-on', o === p); sync(desk); fit(p); if (shown === 'numbers') face('mark'); hold(p); };
+  const p: Put = { box, page, kind: kindOf, text, size: last?.size ?? START, shape: last?.shape ?? 'tick', wide: false, fresh: true, date, ink };
+  const [w, high] = ink ? sizeOf(ink) : kindOf === 'mark' ? Array<number>(2).fill(last ? boxOf(last.box).wide : 14) : [90, p.size * LINE + 2];
+  Object.assign(box.dataset, { x: String(Math.max(0, Math.round(now.x * size.wide - w! / 2))), y: String(Math.max(0, Math.round(now.y * size.high - high! / 2))), wide: String(w), high: String(high), turn: '0' });
+  const comes = () => { puts.push(p); if (p.page === page) view.append(box); for (const o of puts) o.box.toggleAttribute('data-on', o === p); sync(desk); fit(p); if (shown !== 'mark') face('mark'); hold(p, kindOf === 'text' && !date); };
   comes();
-  live.textContent = `${kindOf === 'mark' ? 'A tick' : 'A text'} is in the middle of the page. Press the place where it goes, or move it with the arrows.`;
-  did(steps, { words: kindOf === 'mark' ? 'A tick' : 'A text', back: () => away(p), forward: comes });
+  // the date has its words already, so no keyboard comes up: the box itself takes the keys
+  if (ink || date) box.focus({ preventScroll: true });
+  live.textContent = `${name} is in the middle of the page. Press the place where it goes, or move it with the arrows.`;
+  did(steps, { words: name, back: () => away(p), forward: comes });
 }
-function away(p: Put): void { puts = puts.filter(o => o !== p); p.box.remove(); sync(desk); if (held === p) { held = null; entry = null; close(false); } ready(); }
+/** The date goes into the field that a person pressed, and no box stands over it. */
+function into(p: Put, f: Field, date: string): void {
+  const from = values.get(f.name) ?? '', goes = () => { away(p); set(f.name, date); choose(f); live.textContent = `The date is in the field ${short(f.label)}. Undo brings back what was there.`; };
+  goes();
+  did(steps, { words: 'The date', back: () => { set(f.name, from); puts.push(p); if (p.page === page) view.append(p.box); sync(desk); fit(p); hold(p, false); }, forward: goes });
+}
+
+// ---- the signature. It is drawn or typed on its own door over the page, and goes on the page as a picture
+const inks: string[] = [], WIDE = 150, HIGH = 60; // points: how large a signature is on a form at the most, when it comes
+const sizeOf = ({ wide, high }: Ink) => { const by = Math.min(WIDE / wide, HIGH / high, size.wide * .5 / wide); return [Math.round(wide * by), high / wide * Math.round(wide * by)]; };
+function openPen(): void { if (field || held || shown === 'page') close(false); face('sign'); listKept(); signature.querySelector<HTMLElement>('[data-el="way"]:checked')?.focus({ preventScroll: true }); }
+async function putInk(): Promise<void> {
+  const mine = run, blob = await inkOf(signature).catch(() => null);
+  if (mine !== run || shown !== 'sign') return;
+  if (!blob) { live.textContent = 'This browser made no picture of the signature. Try again.'; return; }
+  const bytes = new Uint8Array(await blob.arrayBuffer()), { width: wide, height: high } = await createImageBitmap(blob), src = URL.createObjectURL(blob);
+  if (mine !== run || shown !== 'sign') return URL.revokeObjectURL(src);
+  inks.push(src);
+  add('sign', { ink: { bytes, at: src, wide, high } });
+}
+/** Those that a person kept: a press takes one, the X takes it off the device. With KEEPS off nothing of this is there (kept.ts). */
+function listKept(says = ''): void {
+  if (!KEEPS) return;
+  at('kept').hidden = false; at('kept-says').textContent = says;
+  const { is } = signatureOf(signature);
+  at('kept').querySelector('[value="keep"]')!.setAttribute('aria-disabled', String(is === 'empty'));
+  at('kept-list').replaceChildren(...kept(localStorage).map((one, i) => {
+    const li = make('li', ''), use = make('button', '') as HTMLButtonElement, gone = make('button', '') as HTMLButtonElement, seen = svg('svg', { viewBox: '0 0 600 300', 'aria-hidden': 'true' });
+    for (const b of [use, gone]) { b.type = 'button'; b.dataset.part = 'button'; }
+    use.ariaLabel = one.is === 'typed' ? `Use the signature ${one.words}` : `Use the drawn signature ${i + 1}`;
+    if (one.is === 'typed') use.textContent = one.words; else { seen.append(svg('path', { d: one.path })); use.append(seen); }
+    use.addEventListener('click', () => { sign(signature, one); listKept(); ready(); main.focus({ preventScroll: true }); });
+    gone.dataset.sign = 'cross'; gone.ariaLabel = `Take ${one.is === 'typed' ? one.words : `signature ${i + 1}`} off this device`;
+    gone.addEventListener('click', () => { unkeep(localStorage, one); listKept('It is gone from this device.'); at('kept').querySelector<HTMLElement>('[value="keep"]')!.focus({ preventScroll: true }); });
+    li.append(use, gone);
+    return li;
+  }));
+}
+function keepIt(): void {
+  const now = signatureOf(signature);
+  if (now.is === 'empty') return;
+  listKept({ kept: 'It stays in this browser until you take it away.', full: 'There is room for four. Take one away first.', failed: 'This browser keeps nothing for hikite.' }[keepInk(localStorage, now as Kept)]);
+}
+// the keyboard of a phone comes up: the name that one types stays in sight
+new ResizeObserver(() => { const on = document.activeElement; if (on instanceof HTMLInputElement && on.type === 'text' && pen.contains(on)) on.scrollIntoView({ block: 'nearest' }); }).observe(pen);
+signature.addEventListener('partchange', () => { if (shown === 'sign') { ready(); listKept(); } });
+function away(p: Put): void { puts = puts.filter(o => o !== p); p.box.remove(); sync(desk); if (held === p) { held = null; entry = null; close(false); } if (pdf && p.page !== page) void turnTo(p.page); ready(); }
 desk.addEventListener('partchange', e => {
   if (e.target !== desk) return;
   const { box, from, x, y, wide, high } = (e as CustomEvent).detail, p = puts.find(o => o.box === box);
@@ -491,10 +567,14 @@ desk.addEventListener('partchange', e => {
   const sized = Math.abs(wide - from.wide) > .01, was = p.wide, to = { x, y, wide, high };
   settled(p);
   if (sized && p.kind === 'text') p.wide = true;
+  if (held === p) fill();
   queueMicrotask(() => { fit(p); });
   const goes = (b: object, w: boolean) => () => { p.wide = w; put(p.box, b); fit(p); hold(p, false); };
   did(steps, { words: sized ? 'The size' : 'The place', back: goes({ x: from.x, y: from.y, wide: from.wide, high: from.high }, was), forward: goes(to, p.wide) });
 });
+/** Today as this device writes it; a person can change it as any text. */
+const today = () => { const now = new Date(), words = clean(now.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' })); return lacks(own!, words).length ? now.toLocaleDateString('en-GB') : words; };
+addEventListener('keydown', e => { if (e.key === 'Escape' && shown === 'sign' && !e.defaultPrevented && pen.contains(document.activeElement)) { e.preventDefault(); close(); } });
 desk.addEventListener('focusin', e => { const box = (e.target as Element).closest<HTMLElement>('[data-el="box"]'), p = box && puts.find(o => o.box === box); if (p && held !== p) hold(p, false); });
 desk.addEventListener('keydown', e => { if ((e.key === 'Delete' || e.key === 'Backspace') && held && e.target === held.box) { e.preventDefault(); drop(held); } });
 // letters typed on the box of a text go into the text; the box can turn with R, and nothing turns here
@@ -573,11 +653,12 @@ function plan(): Plan {
     else changes.push({ kind: 'text', value: f.options.find(o => o.words === is)?.value ?? String(is), places });
   }
   const out: Mark[] = [];
-  for (const p of puts) { const b = boxOf(p.box); if (p.kind === 'mark') out.push({ page: p.page, x: b.x, y: b.y, wide: b.wide, shape: p.shape }); else if (p.text.trim()) out.push({ page: p.page, x: b.x, y: b.y, lines: linesOf(p, b.wide), size: p.size }); }
+  for (const p of puts) { const b = boxOf(p.box); if (p.ink) out.push({ page: p.page, x: b.x, y: b.y, wide: b.wide, high: b.high, picture: p.ink.bytes }); else if (p.kind === 'mark') out.push({ page: p.page, x: b.x, y: b.y, wide: b.wide, shape: p.shape }); else if (p.text.trim()) out.push({ page: p.page, x: b.x, y: b.y, lines: linesOf(p, b.wide), size: p.size }); }
   return { changes, marks: out, views: {} };
 }
 const cuts = () => new Set(about!.fields.filter(f => f.kind === 'text' && !f.locked && !same(values.get(f.name), first.get(f.name)) && laid(f).cut).map(f => f.name)).size;
 class Wrong extends Error {}
+class Covered extends Error {}
 /** Opens the new file as another reader does, and looks for all that a person wrote. */
 async function check(bytes: ArrayBuffer, made: Plan): Promise<Open> {
   const again = await openPdf(bytes).catch(() => { throw new Wrong(); });
@@ -591,6 +672,7 @@ async function check(bytes: ArrayBuffer, made: Plan): Promise<Open> {
       const words = await again.words(at);
       for (const m of made.marks) if (m.page === at && 'lines' in m) for (const l of m.lines) if (!words.includes(plain(l.text))) throw new Wrong();
     }
+    for (const m of made.marks) if ('picture' in m && !await again.shows(m.page, m, m.picture)) throw new Covered();
     return again;
   } catch (e) { again.close(); throw e; }
 }
@@ -635,11 +717,12 @@ async function start(): Promise<void> {
     if (late()) return;
     const loses = [...lost(about), ...end ? [end === 1 ? 'The end of a text that is longer than its place: one sees only the start' : `The end of ${end} texts that are longer than their place: one sees only the start`] : []];
     if (await result.show({ file, was, size: pagesOf(open.pages), lost: loses, seen: false, ...pictures && { pages: { pictures, names: ['filled in', 'original'] } } }) && !late()) { arrived(item); go('result'); }
-  } catch (e) { if (!late()) back(e instanceof Wrong ? 'The new PDF was not right when it was opened again, so it is not kept. The original is not changed.' : 'The new PDF could not be made. The original is not changed.'); }
+  } catch (e) { if (!late()) back(e instanceof Covered ? 'The signature is not seen whole in the new PDF, so it is not kept. Move the signature to a free place. The original is not changed.' : e instanceof Wrong ? 'The new PDF was not right when it was opened again, so it is not kept. The original is not changed.' : 'The new PDF could not be made. The original is not changed.'); }
 }
 
 // ---- what one presses
 mount(document);
+face('about');
 tool.addEventListener('partchange', e => {
   const { what, items, value } = (e as CustomEvent).detail;
   if (e.target === tool && what === 'add' && items[0]) queueMicrotask(() => void take(items[0]));
@@ -648,7 +731,8 @@ tool.addEventListener('partchange', e => {
 const ACTS: Record<string, () => void> = {
   choose: pick, make: () => void start(), stop: () => { ++run; back('Stopped. The original is not changed.'); },
   first: () => { const all = order(), next = all.find(f => f.page >= page) ?? all[0]; if (next) choose(next); }, before: () => step(-1), after: () => step(1), close: () => close(),
-  text: () => add('text'), mark: () => add('mark'), delete: () => { if (held) drop(held); },
+  text: () => add('text'), mark: () => add('mark'), date: () => add('text', { text: today() }), sign: openPen, put: () => void putInk(), keep: keepIt,
+  page: () => { close(false); face('page'); at('close').focus({ preventScroll: true }); }, delete: () => { if (held) drop(held); },
   place: () => { if (!held) return; settle(); face(shown === 'numbers' ? 'mark' : 'numbers'); if (shown === 'mark') fill(); else sync(desk); },
 };
 tool.addEventListener('click', e => {
@@ -658,7 +742,7 @@ tool.addEventListener('click', e => {
   ACTS[button.value]?.();
 });
 // a press on Before and Next leaves the focus where one writes, and with it the keyboard of a phone
-panel.addEventListener('mousedown', e => { if ((e.target as Element).closest('[value="before"], [value="after"]')) e.preventDefault(); });
+row.addEventListener('mousedown', e => { if ((e.target as Element).closest('[value="before"], [value="after"]')) e.preventDefault(); });
 document.head.append(Object.assign(document.createElement('link'), { rel: 'license', href: licenceAt }));
 offline();
 void toolsOf('../').catch(() => null).then(tools => bar(tools, '../'));

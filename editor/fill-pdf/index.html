@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="tdm-reservation" content="1">
   <title>Fill in a PDF · hikite editor</title>
-  <meta name="description" content="Write and tick in a PDF form, with fields or with lines only. The file stays on your device.">
+  <meta name="description" content="Write, tick, date and sign in a PDF form, with fields or with lines only. The file stays on your device.">
   <meta name="theme-color" content="#e6e5e1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#19191a" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2318aed6' stroke-width='2'%3E%3Cpath d='M4.5 3h15v18h-15zM8.300 12.300l2.700 2.700 4.700-5.700'/%3E%3C/svg%3E">
@@ -37,14 +37,16 @@
 <section id="leaf" class="panel" aria-label="Why not" hidden></section>
 </div>
 </div>
-<section id="panel" aria-label="What you fill in" data-off>
-<div id="about" class="face"><p id="name"></p><p id="facts"></p><ul id="notes" aria-label="Good to know"></ul></div>
+<section id="under" aria-label="What you fill in" data-off>
+<div id="panel">
+<div id="about" class="face"><div class="text"><p id="name"></p><p id="facts"></p><ul id="notes" aria-label="Good to know"></ul></div><div class="keys" id="keys-about"><button type="button" data-part="button" value="choose">Another file</button><button type="button" data-part="button" value="first">First field</button></div></div>
 <form id="write" class="face" hidden>
 <div data-part="field" data-el="field" data-kind="one"><label data-el="label" for="one">Text</label><input data-el="input" id="one" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="next"><datalist id="words"></datalist><p data-el="hint"></p><p data-el="error" hidden></p></div>
 <div data-part="field" data-el="field" data-kind="many"><label data-el="label" for="many">Text</label><textarea data-el="input" id="many" rows="2" autocomplete="off"></textarea><p data-el="hint"></p><p data-el="error" hidden></p></div>
 <div data-part="select" data-el="select" data-kind="pick"><label data-el="label" for="pick-one">Choose</label><select data-el="input" id="pick-one"></select><p data-el="hint"></p><p data-el="error" id="pick-odd" hidden></p></div>
 <div data-kind="tick"><p class="label" id="tick-label"></p><button type="button" data-part="button" id="tick" aria-pressed="false" aria-describedby="tick-label">Tick</button></div>
 <div data-kind="shape"><p class="label" id="shape-label">A mark for a box</p><div data-part="choice" data-el="choice" id="shape" aria-labelledby="shape-label"><button type="button" data-el="item" value="tick" aria-checked="true">Tick</button><button type="button" data-el="item" value="cross" aria-checked="false">Cross</button></div></div>
+<div data-kind="ink"><p class="label" id="ink-says"></p></div>
 </form>
 <div id="numbers" data-el="numbers" role="group" aria-label="Place and size" class="face" hidden>
 <div data-part="field" data-el="field"><label data-el="label" for="x">From the left</label><div data-part="number-field" data-el="number-field"><input data-el="input" id="x" type="number" step="any" data-by="2" data-number="x" inputmode="decimal"><button type="button" data-el="less" tabindex="-1" aria-label="To the left"></button><button type="button" data-el="more" tabindex="-1" aria-label="To the right"></button></div></div>
@@ -52,13 +54,25 @@
 <div data-part="field" data-el="field"><label data-el="label" for="wide">Width</label><div data-part="number-field" data-el="number-field"><input data-el="input" id="wide" type="number" step="any" data-by="2" data-number="wide" inputmode="decimal"><button type="button" data-el="less" tabindex="-1" aria-label="Less wide"></button><button type="button" data-el="more" tabindex="-1" aria-label="Wider"></button></div></div>
 <div data-part="field" data-el="field" id="letters-field"><label data-el="label" for="letters">Letters</label><div data-part="number-field" data-el="number-field"><input data-el="input" id="letters" type="number" min="5" max="72" step="1" inputmode="numeric"><button type="button" data-el="less" tabindex="-1" aria-label="Smaller letters"></button><button type="button" data-el="more" tabindex="-1" aria-label="Larger letters"></button></div></div>
 </div>
-<div class="keys" id="keys-about"><button type="button" data-part="button" value="choose">Another file</button><button type="button" data-part="button" value="first">First field</button></div>
-<div class="keys" id="keys-field" hidden><button type="button" data-part="button" value="before">Before</button><button type="button" data-part="button" value="after">Next</button><button type="button" data-part="button" value="close">Done</button></div>
-<div class="keys" id="keys-mark" hidden><button type="button" data-part="button" value="place" aria-pressed="false">Place</button><button type="button" data-part="button" value="delete">Delete</button><button type="button" data-part="button" value="close">Done</button></div>
+</div>
+<div id="row" class="keys" role="group" aria-label="Tools">
+<div data-part="field" data-el="field" id="turn"><label data-el="label" for="page">Page</label><div data-part="number-field" data-el="number-field"><input data-el="input" id="page" type="number" min="1" max="1" step="1" value="1" inputmode="numeric" autocomplete="off"><button type="button" data-el="less" tabindex="-1" aria-label="The page before"></button><button type="button" data-el="more" tabindex="-1" aria-label="The next page"></button></div><p data-el="hint" id="of"></p></div>
+<button type="button" data-part="button" value="before" data-for="field">Before</button><button type="button" data-part="button" value="after" data-for="field">Next</button><button type="button" data-part="button" value="place" data-for="mark" aria-pressed="false">Place</button><button type="button" data-part="button" value="delete" data-for="mark">Delete</button><button type="button" data-part="button" value="close" id="close" data-for="field mark page sign">Done</button>
+<button type="button" data-part="button" value="page" data-for="about" id="page-key"><span>Page</span> <span id="page-now">1</span></button><button type="button" data-part="button" value="text" data-for="about">Text</button><button type="button" data-part="button" value="mark" data-for="about">Tick</button><button type="button" data-part="button" value="date" data-for="about">Date</button><button type="button" data-part="button" value="sign" data-for="about">Sign</button>
+<div data-part="undo" data-el="undo" id="steps" aria-label="Steps"><button type="button" data-part="button" data-el="back" data-sign="back" aria-disabled="true"><span>Undo</span></button><button type="button" data-part="button" data-el="forward" data-sign="forward" aria-disabled="true"><span>Redo</span></button><output data-el="said" data-undone="Undone: {step}" data-redone="Redone: {step}" data-first="Nothing more to undo" data-last="Nothing more to redo" data-failed="That did not work: {step}"></output></div>
+</div>
 </section>
-<div data-part="field" data-el="field" id="turn" data-off><label data-el="label" for="page">Page</label><div data-part="number-field" data-el="number-field"><input data-el="input" id="page" type="number" min="1" max="1" step="1" value="1" inputmode="numeric" autocomplete="off"><button type="button" data-el="less" tabindex="-1" aria-label="The page before"></button><button type="button" data-el="more" tabindex="-1" aria-label="The next page"></button></div><p data-el="hint" id="of"></p></div>
-<div id="tools" role="group" aria-label="Tools" data-off><button type="button" data-part="button" value="text">Text</button><button type="button" data-part="button" value="mark">Tick</button><div data-part="undo" data-el="undo" id="steps" aria-label="Steps"><button type="button" data-part="button" data-el="back" aria-disabled="true">Undo</button><button type="button" data-part="button" data-el="forward" aria-disabled="true">Redo</button><output data-el="said" data-undone="Undone: {step}" data-redone="Redone: {step}" data-first="Nothing more to undo" data-last="Nothing more to redo" data-failed="That did not work: {step}"></output></div></div>
 <p data-el="told" data-text="{name}: {x} from the left, {y} from the top, {wide} wide"></p>
+<div id="cover"><section id="ink" class="panel" aria-label="Sign" hidden>
+<fieldset data-part="signature" data-el="signature" id="name-ink"><legend data-el="label">Your signature</legend>
+<div data-el="ways"><label><input data-el="way" type="radio" name="ink-way" value="draw" form="" checked><span>Draw</span></label><label><input data-el="way" type="radio" name="ink-way" value="type" form=""><span>Type</span></label></div>
+<svg data-el="paper" viewBox="0 0 600 300" role="img" data-empty="No signature yet" data-drawn="Your signature, drawn" data-typed="Your signature, typed: {words}"><path data-el="line"/><text data-el="words" x="300" y="195" text-anchor="middle"/></svg>
+<div data-el="foot"><p data-el="hint">Write your name with a finger, a pen or the mouse.</p><label data-el="name">Your name<input data-el="input" type="text" autocomplete="name" spellcheck="false"></label><button type="button" data-part="button" data-el="clear">Clear</button></div>
+<p data-el="told" role="status"></p>
+</fieldset>
+<p class="says">It is a picture of your name, and no certified signature.</p>
+<div id="kept" hidden><button type="button" data-part="button" value="keep">Keep on this device</button><p class="says" id="kept-says" role="status"></p><ul id="kept-list" aria-label="Kept on this device"></ul></div>
+</section></div>
 </div>
 <div data-part="progress" data-el="progress" id="way" hidden data-off><span data-el="label" class="unseen"></span><span data-el="value" aria-hidden="true"></span><progress data-el="bar" max="100" value="0" hidden></progress><p data-el="said" role="status"><span data-el="start" hidden><span data-el="of"></span> <span>Writing the new PDF. Then it is opened once, to check it. The original stays as it is.</span></span><span data-el="done" hidden><span data-el="of"></span> Ready</span><span data-el="failed" hidden><span data-el="of"></span> <span data-el="why"></span></span></p></div>
 <ul data-el="rows" aria-label="PDF" class="unseen" data-off><li data-el="row" data-progress="way" hidden><span data-el="size"></span></li></ul>

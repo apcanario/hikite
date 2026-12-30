@@ -12,12 +12,19 @@ export type Change =
   | { kind: 'choice'; value: string[]; at: number[]; places: Place[] }
   | { kind: 'tick'; on: string | null; places: string[] };
 /** What stands on a page beside the fields. x, y: its left upper corner, in points of the page as one sees it. */
-export type Mark = { page: number; x: number; y: number } & ({ lines: Line[]; size: number } | { shape: keyof typeof SHAPES; wide: number });
+export type Mark = { page: number; x: number; y: number } & ({ lines: Line[]; size: number } | { shape: keyof typeof SHAPES; wide: number } | { picture: Uint8Array; wide: number; high: number });
 /** views: of each page with marks, how its own points become those that one sees (viewport.transform of pdf.js). */
 export interface Plan { changes: Change[]; marks: Mark[]; views: Record<number, number[]> }
 /** What the engine says of a file before the work. */
 export interface Says { pages: number; locked: boolean; signed: boolean; second: boolean; draws: boolean }
 
+/** A name that nothing on this page has yet. A form that hikite filled in before has its names already, and what is drawn with them stays as it is. */
+function free(lib: Lib, node: PDFDict, list: string, name: string): string {
+  const all = node.lookup(lib.PDFName.of('Resources')), own = all instanceof lib.PDFDict ? all.lookup(lib.PDFName.of(list)) : null;
+  let i = 0, one = name;
+  while (own instanceof lib.PDFDict && own.has(lib.PDFName.of(one))) one = `${name}${++i}`;
+  return one;
+}
 const n = (v: number) => String(Math.round(v * 1000) / 1000 || 0);
 const refOf = (lib: Lib, id: string) => { const [, number, generation] = id.match(/^(\d+)R(\d*)$/) ?? []; if (!number) throw new Error(`no such place: ${id}`); return lib.PDFRef.of(+number, +(generation || 0)); };
 
@@ -77,7 +84,7 @@ export async function write(lib: Lib, bytes: Uint8Array, plan: Plan, face: Face)
     return `${ground.length ? `${colour(ground)} 0 0 ${n(wide)} ${n(high)} re f\n` : ''}${edge.length && w ? `${colour(edge, true)} ${n(w)} w ${n(w / 2)} ${n(w / 2)} ${n(wide - w)} ${n(high - w)} re S\n` : ''}`;
   }
   const picture = (content: string, wide: number, high: number, turn: number, more: Record<string, PDFDict> = {}) => context.register(context.flateStream(content, { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, wide, high], Matrix: TURNS[turn]?.(turn % 180 ? high : wide, turn % 180 ? wide : high) ?? [1, 0, 0, 1, 0, 0], Resources: more }));
-  const words = (lines: Line[], size: number, y: (line: Line) => number, flip = '1') => lines.filter(l => l.text).map(l => `1 0 0 ${flip} ${n(l.x)} ${n(y(l))} Tm ${letters.code(l.text)} Tj`).join('\n').replace(/^(?=.)/, `/${FONT} ${n(size)} Tf\n`);
+  const words = (lines: Line[], size: number, y: (line: Line) => number, flip = '1', font = FONT) => lines.filter(l => l.text).map(l => `1 0 0 ${flip} ${n(l.x)} ${n(y(l))} Tm ${letters.code(l.text)} Tj`).join('\n').replace(/^(?=.)/, `/${font} ${n(size)} Tf\n`);
 
   for (const change of plan.changes) {
     if (change.kind === 'tick') {
@@ -110,7 +117,8 @@ export async function write(lib: Lib, bytes: Uint8Array, plan: Plan, face: Face)
     }
   }
 
-  const pages = doc.getPages();
+  const pages = doc.getPages(), pictures = new Map<Uint8Array, PDFRef>();
+  for (const m of plan.marks) if ('picture' in m && !pictures.has(m.picture)) pictures.set(m.picture, (await doc.embedPng(m.picture)).ref);
   for (const [page, view] of Object.entries(plan.views)) {
     const mine = plan.marks.filter(m => m.page === +page), node = pages[+page]?.node;
     if (!node || !mine.length) continue;
@@ -119,9 +127,14 @@ export async function write(lib: Lib, bytes: Uint8Array, plan: Plan, face: Face)
     if (drawn instanceof PDFArray) node.set(key('Contents'), context.obj([...drawn.asArray()]));
     // the points that one sees, back into those of the page: then it stands right on a turned page too
     const [a = 1, b = 0, c = 0, d = 1, e = 0, f = 0] = view, det = a * d - b * c, back = [d / det, -b / det, -c / det, a / det, (c * f - d * e) / det, (b * e - a * f) / det];
-    const content = mine.map(m => 'lines' in m ? `BT 0 g\n${words(m.lines.map(l => ({ ...l, x: l.x + m.x })), m.size, l => l.y + m.y, '-1')}\nET` : `0 G ${n(m.wide * SHAPES[m.shape].thick)} w ${path(m.shape, m.x, m.y, m.wide, 1)} S`).join('\n');
+    node.normalizedEntries(); // from here on its lists of letters and pictures stand on the page itself, also those that it had from above
+    const font = free(lib, node, 'Font', FONT), names = new Map<Uint8Array, string>();
+    for (const m of mine) if ('picture' in m && !names.has(m.picture)) { const name = free(lib, node, 'XObject', 'HikiteSign'); names.set(m.picture, name); node.setXObject(key(name), pictures.get(m.picture)!); }
+    const content = mine.map(m => 'lines' in m ? `BT 0 g\n${words(m.lines.map(l => ({ ...l, x: l.x + m.x })), m.size, l => l.y + m.y, '-1', font)}\nET`
+      : 'picture' in m ? `q ${n(m.wide)} 0 0 ${n(-m.high)} ${n(m.x)} ${n(m.y + m.high)} cm /${names.get(m.picture)} Do Q`
+      : `0 G ${n(m.wide * SHAPES[m.shape].thick)} w ${path(m.shape, m.x, m.y, m.wide, 1)} S`).join('\n');
     node.addContentStream(context.register(context.flateStream(`q ${back.map(v => String(Math.round(v * 1e6) / 1e6)).join(' ')} cm\n${content}\nQ\n`)));
-    if (mine.some(m => 'lines' in m)) node.setFontDictionary(key(FONT), letters.ref);
+    if (mine.some(m => 'lines' in m)) node.setFontDictionary(key(font), letters.ref);
   }
   if (letters.any) letters.write();
 

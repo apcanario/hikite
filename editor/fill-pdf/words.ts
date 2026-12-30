@@ -32,12 +32,18 @@ export function notes(about: About): string[] {
   const free = about.fields.some(f => !f.locked);
   return [
     ...lost(about).map(l => `Lost: ${l[0]!.toLowerCase()}${l.slice(1)}.`),
-    ...free ? [] : ['Put a text or a tick where you want it.'],
+    ...free ? [] : ['Put a text, a tick, the date or your signature where you want it.'],
     ...about.sums && free ? ['What the form works out by itself, as a sum, you write here yourself.'] : [],
-    ...about.signs ? ['The place for a signature stays empty.'] : [],
+    ...about.signs ? ['The place for a certified signature stays empty. Sign puts a picture there.'] : [],
   ];
 }
 
 /** The name of the new file. It is never that of the original. */
 export const newName = (name: string) => `${name.replace(/\.pdf$/i, '') || 'form'}-filled.pdf`;
 export const pagesOf = (n: number) => many(n, 'page');
+
+/** The date as this field can hold it: whole, or with its numbers alone when it has a cell for each. '' when neither goes in. */
+export function dateFor(date: string, { most, cells, locked }: Pick<Field, 'most' | 'cells' | 'locked'>): string {
+  const room = cells || most || Infinity, short = date.replace(/\D/g, '');
+  return locked ? '' : cells && short.length === cells ? short : date.length <= room ? date : short.length <= room ? short : '';
+}

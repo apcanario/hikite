@@ -16,7 +16,7 @@ export interface PDFPage {
   view: number[]; rotate: number;
   /** What the drawing used, by its name. A picture that did not open is null. */
   objs: Iterable<[string, unknown]>; commonObjs: Iterable<[string, unknown]>;
-  getViewport(options: { scale: number; rotation?: number }): Viewport; getAnnotations(options?: { intent?: string }): Promise<Annotation[]>;
+  getViewport(options: { scale: number; rotation?: number; offsetX?: number; offsetY?: number }): Viewport; getAnnotations(options?: { intent?: string }): Promise<Annotation[]>;
   getTextContent(): Promise<{ items: ({ str: string } | { type: string })[] }>;
   render(options: { canvas: HTMLCanvasElement; viewport: Viewport; annotationMode?: number; background?: string }): RenderTask; cleanup(): boolean;
 }
