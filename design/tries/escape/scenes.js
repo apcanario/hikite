@@ -1,7 +1,7 @@
 // The six scenes of esc as line art, after Japanese patterns: overlapping waves, raked gravel, mist, woven cloth. Rings is the measure.
 // Close parallel lines fill flat shapes, one over the other, from edge to edge. No glow, no gradient, nothing see-through, no empty ground. One strong colour, in a few lines or one shape.
 // Nothing fades: a line goes under what lies before it. What is hidden is worked out and not drawn, so that a picture costs little.
-// Each scene is a function (g, f) with no memory. f = { w, h, t, size, T, sun, big, notes }: T are four steps of tone from quiet to strong, size is the breath (0 to 1), big the ground, which is painted before.
+// Each scene is a function (g, f) with no memory. f = { w, h, t, size, T, sun, big, notes }: T are four steps of tone from quiet to strong, size is the breath (0 to 1), big the ground, which the scene paints itself.
 const TAU = Math.PI * 2;
 export function hash(n, t, salt = 0) { const x = Math.sin(n * 12.9898 + t * 78.233 + salt * 37.719) * 43758.5453; return x - Math.floor(x); }
 function life(t, i, l0, l1, salt) { const L = l0 + l1 * hash(i, 0, salt), x = t / L + hash(i, 0, salt + 1), g = Math.floor(x); return { g, u: x - g }; }
@@ -62,6 +62,7 @@ function sheet(g, f) {
         }
       }
     },
+    under(from, to, top) { for (let i = Math.max(0, Math.round(from * k) - L), e = Math.min(W, Math.round(to * k) - L); i < e; i++) for (let j = clamp(Math.round(top((i + L + .5) / k) * k) - O, 0, H); j < H; j++) px[j * W + i] = ground; }, // the ground again under an edge
     clear(from) { px.fill(ground, clamp(Math.round(from * k) - O, 0, H) * W); }, // the ground again, from this height down
     // all that follows is turned round a point
     turn(a, x, y) { const c = Math.cos(a) * k, s = Math.sin(a) * k; ma = c; mb = s; mc = -s; md = c; me = x * k - L; mf = y * k - O; },
@@ -137,7 +138,7 @@ function rings(g, f) {
 }
 // Light (Happy): the sun goes down into the sea. The lines of the sky run round it as raked gravel runs round a stone, bands of mist cross it, and the lines of the sea come out of the horizon and part. The view goes nearer and away
 function light(g, f) {
-  const m = Math.min(f.w, f.h), zoom = 1 + .24 * Math.sin(f.t * TAU / 53 - .6) + .1 * Math.sin(f.t * TAU / 89), x0 = f.w / 2, r = m * (.215 + .012 * f.size) * zoom, y0 = f.h * .43, sea = y0 + r * .4, S = sheet(g, f), R = (r * .9) ** 2, step = 10, n = Math.ceil(f.w / step) + 2, X = k => (k - .5) * step;
+  const m = Math.min(f.w, f.h), zoom = 1 + .24 * Math.sin(f.t * TAU / 53 - .6) + .1 * Math.sin(f.t * TAU / 89), x0 = f.w / 2, r = m * (.215 + .012 * f.size) * zoom, y0 = f.h * .43, sea = y0 + r * .4, S = sheet(g, f), R = (r * .9) ** 2, step = 6, n = Math.ceil(f.w / step) + 2, X = k => (k - .5) * step;
   // the sky: c is the height of a line far away from the sun; near it the line gives way
   const pitch = 9 * zoom, up = Math.ceil((y0 + 40) / pitch), Y = new Float32Array(n);
   for (let c = -up; c * pitch < sea - y0 + 30; c++) {
@@ -154,12 +155,12 @@ function light(g, f) {
   }
   // the sea
   S.clear(sea);
-  const deep = f.h - sea, go = f.t / 7, cut = go % 1, many = 44, shine = [];
+  const deep = f.h - sea, go = f.t / 7, cut = go % 1, many = Math.round(clamp(f.h / 19, 14, 44)), k0 = many / 44, shine = []; // fewer lines on a low screen, so that they do not touch
   for (let i = 0; i < many; i++) {
-    const q = (i + cut) / (many - 1), d = q ** 1.4, id = i - Math.floor(go), rise = clamp(q * 9), a = rise + 5 * d, len = 90 + 210 * d, w = rise * r * (.62 + .5 * d) * (.62 + .5 * hash(id, 1, 5)) * (1 + .22 * Math.sin(f.t * .7 + id * 2.1)), mid = x0 + r * .16 * Math.sin(id * 1.9 + f.t * .23);
+    const q = (i + cut) / (many - 1), d = q ** 1.4, id = i - Math.floor(go), rise = clamp(q * 9), a = (rise + 5 * d) * k0, len = 90 + 210 * d, w = rise * r * (.62 + .5 * d) * (.62 + .5 * hash(id, 1, 5)) * (1 + .22 * Math.sin(f.t * .7 + id * 2.1)), mid = x0 + r * .16 * Math.sin(id * 1.9 + f.t * .23);
     const y = x => sea + deep * 1.03 * d + a * (Math.sin(TAU * x / len + id * .5 + f.t * .35) + .5 * Math.sin(TAU * x / (len * 1.7) - id * .31 - f.t * .21));
     trace(S.line(f.T[id % 3 === 0 ? 3 : 2], 1.5), n, X, k => y(X(k)), () => 1);
-    shine.push(() => { const l = S.line(f.sun, 2 + 3.4 * d); for (let k = 0; k <= 16; k++) { const x = mid - w + 2 * w * k / 16; l[k ? 'lineTo' : 'moveTo'](x, y(x)); } });
+    shine.push(() => { const l = S.line(f.sun, 2 + 3.4 * d * k0); for (let k = 0; k <= 16; k++) { const x = mid - w + 2 * w * k / 16; l[k ? 'lineTo' : 'moveTo'](x, y(x)); } });
   }
   const l = S.line(f.T[3], 2); l.moveTo(0, sea); l.lineTo(f.w, sea); S.ink(); for (const s of shine) s(); S.ink(); S.show();
 }
@@ -184,7 +185,7 @@ function ink(g, f) {
     const y = (k - .5) * step, o = k * N, now = [], bend = 40 * Math.sin(y / 260 - t * .23) + 16 * Math.sin(y / 131 - t * .37 + 1), a = y / 135 - t * .5 + .8 * Math.sin(y / 230 + t * .13), b = 2 - y / 205 - t * .31, c = y / 190 - t * .21, sa = Math.sin(a), ca = Math.cos(a), sb = Math.sin(b), cb = Math.cos(b), sc = Math.sin(c), cc = Math.cos(c);
     for (let i = 0; i < N; i++) X[o + i] = i * p - over + bend + (44 + 24 * w3(i, sc, cc) + 4 * f.size) * w1(i, sa, ca) + 26 * w2(i, sb, cb);
     for (let i = 0, most = -1e9; i < N; i++) { const x = X[o + i]; room[o + i] = x - most; if (x > most) { most = x; if (i && i < N - 1 && X[o + i + 1] <= x) now.push([i, x]); } }
-    for (const [i, x] of now) { const q = before.find(q => Math.abs(q[0] - i) < 5); if (q) folds.push([q[1], y - step, x, y]); } // the edge of a fold, where the cloth turns back
+    for (const [i, x] of now) { const q = before.find(q => Math.abs(q[0] - i) < 5); folds.push([q ? q[1] : k ? X[o - N + i] : x, y - step, x, y]); } // the edge of a fold, where the cloth turns back
     before = now;
   }
   for (let i = 0; i < N; i++) { const s = i % 26, own = s === 5 || s === 7, strong = s >= 13 && s < 22; trace(S.line(own ? f.sun : f.T[strong ? 3 : 1], own ? 2.5 : 1.5), M, k => X[k * N + i], k => (k - .5) * step, k => room[k * N + i]); }
@@ -198,7 +199,7 @@ function drift(g, f) {
   for (let i = 0; i <= n; i++) {
     const pitch = i ? 5 + .45 * i : 8, tone = f.T[i ? [1, 2, 1][i % 3] : 1], from = -4 * pitch;
     for (let c = 0; from + c * pitch < f.w + 4 * pitch; c++) { const u = from + c * pitch, x = u + 13 * Math.sin(u / 31 + f.t * .07 * (i % 2 ? 1 : -1) + i * 2) , top = i ? list[i - 1](x) : 0, end = low(i, x); if (end > top) { const l = S.line(tone, 1.5); l.moveTo(x, top); l.lineTo(x, end); } }
-    S.ink(); if (!i) S.disc(f.w * .66, f.h * .21, r, f.sun);
+    S.ink(); if (!i) { const x = f.w * .66, y = f.h * .21; S.disc(x, y, r, f.sun); if (low(1, x) < y + 3 * r) S.under(x - r - 2, x + r + 2, x => low(1, x)); } // the moon goes under the hill
   }
   for (let i = 1; i <= n; i++) trace(S.line(f.T[i % 3 === 1 ? 3 : 2], 2), M, k => (k - .5) * step, k => list[i - 1]((k - .5) * step), k => low(i, (k - .5) * step) - list[i - 1]((k - .5) * step));
   S.ink(); S.show();
