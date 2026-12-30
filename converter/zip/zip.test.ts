@@ -73,6 +73,12 @@ test('a safe name stays as it is when it is read back, also a long one', () => {
   }
 });
 
+test('a file never gets the path of a folder that was given another name, nor a folder that of another folder', () => {
+  const wanted: [string, boolean?][] = [['notes'], ['notes/a.txt'], ['notes (2)'], ['notes (2)/b.txt'], ['notes/c.txt'], ['Notes (2)', true]], one = namer(), first = wanted.map(([n, f]) => one(n, f)), two = namer();
+  expect(first).toEqual(['notes', 'notes (2)/a.txt', 'notes (2) (2)', 'notes (2) (3)/b.txt', 'notes (2)/c.txt', 'notes (2) (3)']);
+  expect(first.map((n, i) => two(n, wanted[i]![1]))).toEqual(first);
+});
+
 test('empty, cut, broken and no ZIP at all', async () => {
   expect((await list(await crafted([]))).entries).toEqual([]);
   const whole = bytes(plain);

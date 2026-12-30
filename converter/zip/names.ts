@@ -33,7 +33,8 @@ const key = (path: string) => path.normalize('NFC').toLowerCase();
 
 /** Gives each file and folder of one ZIP a safe path that no other one has. A folder keeps the letters of the first time. */
 export function namer(): (raw: string, folder?: boolean) => string {
-  const files = new Set<string>(), folders = new Map<string, string>(), next = new Map<string, number>();
+  // `folders`: by the name that was asked for. `given`: the paths that folders have, for one can have another name than it asked for
+  const files = new Set<string>(), given = new Set<string>(), folders = new Map<string, string>(), next = new Map<string, number>();
   const free = (above: string, name: string, taken: (path: string) => boolean) => {
     const join = (n: string) => above ? `${above}/${n}` : n;
     if (!taken(key(join(name)))) return join(name);
@@ -50,11 +51,11 @@ export function namer(): (raw: string, folder?: boolean) => string {
     let above = '';
     for (const one of all) {
       const wanted = above ? `${above}/${one}` : one, known = folders.get(key(wanted));
-      above = known ?? free(above, one, at => files.has(at));
-      folders.set(key(wanted), above);
+      above = known ?? free(above, one, at => files.has(at) || given.has(at));
+      folders.set(key(wanted), above); given.add(key(above));
     }
     if (folder) return above;
-    const path = free(above, name, at => files.has(at) || folders.has(at));
+    const path = free(above, name, at => files.has(at) || folders.has(at) || given.has(at));
     files.add(key(path));
     return path;
   };

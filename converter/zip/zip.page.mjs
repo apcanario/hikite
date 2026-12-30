@@ -282,6 +282,12 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
     await t.at('make');
     await expect(t.page.locator('#what')).toContainText('New 7Z · 1 file');
     await expect(t.page.locator('#become [value="7Z"]')).toHaveAttribute('aria-checked', 'true');
+    // a browser that keeps nothing: the tool opens with the kind chosen, and says that the file is not there
+    await page.goto(site.origin);
+    await page.evaluate(() => { StorageManager.prototype.getDirectory = () => Promise.reject(new DOMException('no', 'SecurityError')); });
+    await give('Open a file', 'a.fig', '');
+    await sheet.getByRole('button', { name: 'Pack it into a 7Z' }).click();
+    await expect(t.note).toContainText('The file did not come along. Choose it here.');
     await page.goto(`${site.origin}/converter.html#archives`);
     await give(/^Any file: choose a file/, 'b.zip', 'application/zip');
     await t.at('make');
