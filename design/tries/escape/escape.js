@@ -1,7 +1,8 @@
 // escape in hikite, a drawing to press. Nothing sounds, nothing is saved. The texts, the moods, the breath patterns and the choices are those of esc (apcanario/esc, version 0.29).
 // The state stands on .esc as attributes; the CSS moves the blocks. The words that change are plates (../motion/slide.js).
 import { move, plate, still } from '../motion/slide.js';
-import { SCENES, LANES } from './scenes.js';
+import { NAMES, SCENES, STILL } from '../scenes/index.js';
+import { LANES } from './lanes.js';
 
 const $ = s => document.querySelector(s), app = $('.esc'), root = document.documentElement, wide = matchMedia('(min-width: 900px)');
 const el = (tag, cls, html = '', more = {}) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; if (tag === 'button') e.type = 'button'; for (const [k, v] of Object.entries(more)) e.setAttribute(k, v); return e; };
@@ -26,13 +27,14 @@ const PALETTES = {
 };
 const AQUA = ['Panic', ['#1b6fa8', '#19a3b8', '#4fcbea'], '#083a52', '#8ff0ee']; // Panic has its own, whatever is chosen: aqua and blue, with no black, yellow or red
 const SETS = [
-  ['colour', 'colour', Object.fromEntries(Object.entries(PALETTES).map(([k, p]) => [k, p[0]]))], ['scene', 'scene', { mood: 'Mood', tide: 'Tide', rings: 'Rings', light: 'Light', wind: 'Wind', ink: 'Ink', drift: 'Drift' }], ['pad', 'pad', { circle: 'Tap', slide: 'Slide' }], ['haptics', 'haptics', { off: 'Off', light: 'Light', full: 'Full' }],
+  ['colour', 'colour', Object.fromEntries(Object.entries(PALETTES).map(([k, p]) => [k, p[0]]))], ['scene', 'scene', { mood: 'Mood', ...NAMES }], ['pad', 'pad', { circle: 'Tap', slide: 'Slide' }], ['haptics', 'haptics', { off: 'Off', light: 'Light', full: 'Full' }],
   ['end', 'stop after', { 0: 'Off', 10: '10 min', 20: '20 min', 30: '30 min', 60: '60 min' }], ['start', 'play starts', { sound: 'Sound', breathe: '+ Breathe', see: '+ See' }], ['motion', 'motion', { normal: 'Normal', low: 'Low' }], ['autohide', 'auto-hide in See', { on: 'On, 5 s', off: 'Off' }],
 ];
 const S = { mood: 'calm', mode: 'listen', playing: false, need: null, done: false, see: false, hush: false, side: null, bg: .7, rate: .3, amb: new Set(['rain', 'waves']), colour: 'mood', scene: 'mood', pad: 'circle', haptics: 'full', end: '0', start: 'sound', motion: 'normal', autohide: 'on' };
 const asked = new URLSearchParams(location.search).get('theme'); // ?theme=light or dark, to look at one of the two
 if (asked) root.dataset.theme = asked;
 const tint = new URLSearchParams(location.search).get('colour'); if (PALETTES[tint]) S.colour = tint; // ?colour=reef, for the pictures
+const seen = new URLSearchParams(location.search).get('scene'); if (SCENES[seen]) S.scene = seen; // ?scene=wave, the same
 
 // ---- the parts that are many ----
 const cells = (box, list, name) => { for (const [v, html, cls = ''] of list) box.append(el('button', `key cell ${cls}`, html, { role: 'radio', 'data-pick': name, value: v })); };
@@ -46,7 +48,7 @@ for (const k of Object.keys(LANES)) $('.lanes6').append(el('button', 'lane6', `<
 for (const [key, name, list] of SETS) {
   const s = el('div', 'set'), n = Object.keys(list).length, g = el('div', 'grid6'); s.dataset.set = key;
   s.append(el('button', 'key', `<span>${name}</span><output></output>`, { 'aria-expanded': 'false' })); const o = el('div', 'opts', '<div></div>'); o.firstChild.append(g); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', name);
-  const size = i => key === 'colour' ? (i === 0 ? 'w6' : i > n - 2 ? 'w6' : '') : n === 2 || n === 5 && i > 2 ? 'w3' : n === 7 && i === 0 ? 'w6' : '';
+  const size = i => key === 'colour' ? (i === 0 ? 'w6' : i > n - 2 ? 'w6' : '') : n === 2 || n === 5 && i > 2 ? 'w3' : key === 'scene' ? (i === 0 ? 'w6' : i > n - 3 ? 'w3' : '') : '';
   const strip = v => `<span class="swatch">${(v === 'hikite' ? ['var(--ink)', 'var(--soft)', 'var(--sun)'] : v === 'mood' ? Object.values(MOODS).map(m => PALETTES[m.colour][1][1]) : [PALETTES[v][2], ...PALETTES[v][1], PALETTES[v][3]]).map(x => `<i style="background:${x}"></i>`).join('')}</span>`;
   cells(g, Object.entries(list).sort(key === 'end' ? (a, b) => a[0] - b[0] : () => 0).map(([v, t], i) => [v, (key === 'colour' ? strip(v) : '') + t, size(i)]), key); s.append(o); $('.sets').append(s);
 }
@@ -89,7 +91,7 @@ const phases = () => S.mode === 'breathe' && S.need ? NEEDS[S.need].phases : NEE
 function breathAt(t) { const ps = phases(), whole = ps.reduce((a, p) => a + p[1], 0), ins = ps.filter(p => p[0] === 'in').reduce((a, p) => a + p[1], 0); let x = t % whole, at = 0; const size = x < ins ? x / ins : 1 - (x - ins) / (whole - ins); for (const p of ps) { if (x < at + p[1]) return { word: p[2], size }; at += p[1]; } return { word: ps[0][2], size }; }
 let taps = 0; const heard = []; // the last notes, for the scene
 function light(n, hand) {
-  taps++; if (!quiet()) heard.push({ n, t: 40 + sceneT }); if (heard.length > 10) heard.shift();
+  taps++; if (!quiet()) heard.push({ n, t: STILL + sceneT }); if (heard.length > 10) heard.shift();
   for (const box of [pan, bands]) { const i = box.querySelector(`[data-n="${n}"] .hit`); i.style.setProperty('--hitc', hand ? 'var(--sun)' : 'color-mix(in srgb, var(--rule) 58%, var(--field))'); i.toggleAttribute('data-hand', hand);
     i.getAnimations().forEach(a => a.cancel()); if (still.matches) { i.animate([{ clipPath: 'none' }, { clipPath: 'none' }], 500); continue; } i.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)', offset: .11, easing: 'linear' }, { clipPath: 'inset(0 0 0 0)', offset: .2 }, { clipPath: 'inset(100% 0 0 0)' }], { duration: n < 0 ? 1500 : 1150, easing: 'linear' }); }
 }
@@ -113,7 +115,7 @@ function draw(name, look, from = 0, to = canvas.clientHeight) {
   const w = canvas.clientWidth, h = canvas.clientHeight, k = canvas.width / w, part = { x: 0, y: from, w, h: to - from }; if (part.h <= 0) return;
   if (wide.matches && !S.hush && performance.now() - moved > 900) { const r = $('.see').getBoundingClientRect(); part.x = r.left - 1; part.w = r.width + 2; }
   const calm = quiet(), size = calm ? .5 : breathAt(clockT).size, key = [name, w, h, k, part.x, part.w, look.id, look.big, look.T, look.sun, sceneT, size, calm, calm ? 0 : taps].join(); if (!change && key === held) return; held = change ? '' : key; // a picture that stands still is drawn one time
-  g.save(); g.setTransform(k, 0, 0, k, 0, 0); g.beginPath(); g.rect(part.x, part.y, part.w, part.h); g.clip(); SCENES[name](g, { w, h, t: 40 + sceneT, size, notes: calm ? [] : heard, part, ...look }); g.restore();
+  g.save(); g.setTransform(k, 0, 0, k, 0, 0); g.beginPath(); g.rect(part.x, part.y, part.w, part.h); g.clip(); SCENES[name](g, { w, h, t: STILL + sceneT, size, notes: calm ? [] : heard, part, ...look }); g.restore();
 }
 const sceneNow = () => S.scene === 'mood' ? MOODS[S.mood].scene : S.scene;
 // another scene, or other colours, slide over the old picture, from the foot

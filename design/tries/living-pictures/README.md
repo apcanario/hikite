@@ -1,6 +1,6 @@
 # Living pictures: five drawings to press
 
-29 December 2026, on Pedro's order: "Yes yes yes for the hikite. Take inspiration from minimalist japanese line drawings and flowing animations, flat aurora borealis, the wave off okinawa as line art flowing like a river, stuff like that which we can recolor easily and add effects to". By the wave off Okinawa he means, as we read it, "The Great Wave off Kanagawa" of Hokusai, 1831. It is a try: no app changes.
+29 December 2026, on Pedro's order: "Yes yes yes for the hikite. Take inspiration from minimalist japanese line drawings and flowing animations, flat aurora borealis, the wave off okinawa as line art flowing like a river, stuff like that which we can recolor easily and add effects to". By the wave off Okinawa he means, as we read it, "The Great Wave off Kanagawa" of Hokusai, 1831. It is a try: no app changes. **Pedro, 30 December 2026, 00:54 UTC:** "All of the living pictures go into escape and eventually into video too, they're gorgeous." So the five drawings stand in `../scenes/` now, beside the six scenes of escape and with the same drawer. This folder keeps the page, the palettes, the effects and the player.
 
 **Open `living-pictures-one-file.html`:** the page in one file, on any device. A press on the picture takes the controls away, a second one brings them back. The address keeps what is chosen, as in `#aurora:indigo:dark:grain,accent`. It is made by `node design/tries/living-pictures/one-file.mjs`; run that after a change. For a phone: `pictures/sheet.jpg`, and `films/`.
 
@@ -37,19 +37,7 @@ Each is off or on: **faster** (twice), **thicker** (lines 1.8 times; the running
 Only edges move. Lines slide close to each other and apart; a swell on a line begins and ends in a point and has a length of its own, so there is no loop to see. What goes away goes under an edge: `make.mjs jumps` compares each picture of two minutes with the next one. A new picture or palette slides over the old one in 0.68 s, and a second press takes over in the middle. With less motion the first frame stands, and a change is there at once.
 
 ## What a frame costs
-Measured with `make.mjs time`: Chromium with no graphics card, CPU slowed four times, 390 by 844 px at twice the dots. A real phone is not measured.
-
-| Picture | One frame, ms | With all effects, ms | In the page, pictures a second |
-|---|---|---|---|
-| wave | 107 to 130 | 160 | 20, at 1 dots for a px |
-| aurora | 75.2 | 120.1 | 26, at 1 dots for a px |
-| sun | 41.9 | 66.6 | 26, at 2 dots for a px |
-| river | 28.2 | 43.0 | 38, at 2 dots for a px |
-| whirl | 91.0 | 147.2 | 20, at 1 dots for a px |
-
-The numbers are the middle of 60 frames; between two runs they differ by up to a third.
-
-The player gives a slow device fewer dots (2, then 1.5, then 1 for each px). The gravel stands still, so it is drawn once. **This is the weak point:** 30 pictures a second allow 33 ms, and on this slow machine only the river holds that. Item 142 has the way: the scenes of escape write their lines as pixels, and that costs a fraction.
+The table of all eleven scenes, before and now: `../scenes/README.md`. `make.mjs time` measures the five in this page too, with all effects. The player gives a slow device fewer dots (2, then 1.5, then 1 for each px).
 
 ## To take one into an app
 ```js
@@ -57,16 +45,15 @@ import { play } from './living.js';
 const picture = play(canvas, { picture: 'river', palette: 'stone', grain: true });
 picture.set({ palette: 'dusk' }); // and picture.stop()
 ```
-The canvas has the class `lp`, and the page links `colour.css` after the tokens of hikite. `PICTURES` holds plain functions of a frame, built as the scenes of escape are, so escape can take them too. For a still, draw once with `paint` at the moment `STILL`.
+The canvas has the class `lp`, and the page links `colour.css` after the tokens of hikite. For a still, draw once with `paint` at the moment `STILL`. An app that has its own colours and needs no effects takes `../scenes/` alone, as escape does.
 
-**Where they could stand, a proposal and not in this row:**
-1. **escape:** the wave, the aurora and the whirl as more scenes behind the door. The six scenes stay as they are.
+**Where they stand:** in escape, all five (HK-49). Video is next. **Where they could stand, a proposal:**
+1. **poster in create:** a picture as a ground with a palette.
 2. **The page after the work is done, or an empty state** (no file yet, no recent file): one still, in the colour of the section. No motion where one works.
-3. **poster and video in create:** the pictures as a ground with a palette, and as a film.
 Not in the homes: "No need to crowd the homepage with notices" is said of notices, but the reason holds here too.
 
 ## Files
-`pictures.js` the five drawings, `living.js` the player and the effects, `colour.css` the palettes, `index.html`, `page.css` and `page.js` the page, `one-file.mjs` the one file, `make.mjs` the sheet, the films, the times and the check of the page. If Playwright does not find its browser, name one: `CHROME=/path/to/chromium`.
+`../scenes/five.js` the five drawings, `living.js` the player and the effects, `colour.css` the palettes, `index.html`, `page.css` and `page.js` the page, `one-file.mjs` the one file, `make.mjs` the sheet, the films, the times and the check of the page. If Playwright does not find its browser, name one: `CHROME=/path/to/chromium`.
 
 The films: 10 s, 720 by 1560, 30 pictures a second, each drawn by the same code at its own moment and packed by ffmpeg as H.264, with no sound. The start of the film is the still frame; the end does not meet it.
 

@@ -1,34 +1,34 @@
-// Living pictures: five drawings in lines, made by code. Close parallel lines fill flat shapes, one laid over the other, from edge to edge, as in Rings of escape. No picture knows a colour: it knows five names (colour.css).
-// Built as the scenes of escape are (../escape/scenes.js): each picture is a function of the frame, and the same frame gives the same picture.
-//   frame: { w, h, t, C: { paper, plane, mass, line, loud }, thick, dense, keep }   thick and dense are 1, or more with the effect on
+// Living pictures: five drawings in lines, made by code. Close parallel lines fill flat shapes, one laid over the other, from edge to edge, as in Rings of escape. No picture knows a colour: it knows five names, and takes them from the look of the frame (sides).
+// Each picture is a function of the frame, and the same frame gives the same picture. g is the sheet (sheet.js), or a canvas: only the words of a canvas are used.
+//   frame: { w, h, t, big, T, sun, thick, dense, keep }   thick and dense are 1, or more
 //   keep(g, draw): what stands still is drawn once and laid down again. Without it, it is drawn each time
 // Nothing fades and nothing is see-through: a mark comes and goes by its edges, and what is in front covers what is behind.
-const TAU = Math.PI * 2;
-const hash = (n, t = 0, salt = 0) => { const x = Math.sin(n * 12.9898 + t * 78.233 + salt * 37.719) * 43758.5453; return x - Math.floor(x); };
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => x * x * (3 - 2 * x), mix = (a, b, k) => a + (b - a) * k;
+import { clamp, ease, hash, mix, TAU } from './hand.js';
 // the lighter and the darker one of paper and line: foam, snow and light are light in the dark too. No sixth colour
 const light = c => { const v = c.startsWith('#') ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number); return .3 * v[0] + .6 * v[1] + .1 * v[2]; };
-const sides = C => { const dark = light(C.paper) < light(C.line); return { ...C, dark, high: dark ? C.line : C.paper, low: dark ? C.paper : C.line }; };
+const sides = f => { const C = { paper: f.big, plane: f.T[0], mass: f.T[1], line: f.T[3], loud: f.sun }, dark = light(C.paper) < light(C.line); return { ...C, dark, high: dark ? C.line : C.paper, low: dark ? C.paper : C.line }; };
 const unit = f => clamp(Math.min(f.w, f.h) / 390, .55, 2);
 
 // ---- the shared hand: a smooth line through points, water that runs along it, a claw ----
+const long = (x, y) => Math.sqrt(x * x + y * y); // Math.hypot is many times slower
 const cat = (a, b, c, d, k) => .5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - a - 3 * c + d) * k ** 3);
 // points -> an even list of places, each with its normal and its way from the start
 function path(pts, step = 16) {
   const P = []; let len = 0;
   for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)], n = clamp(Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / step), 3, 40);
+    const a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)], n = clamp(Math.round(long(c[0] - b[0], c[1] - b[1]) / step), 3, 40);
     for (let j = 0, k = 0; j < n + (i === pts.length - 2 ? 1 : 0); k = ++j / n) P.push({ x: cat(a[0], b[0], c[0], d[0], k), y: cat(a[1], b[1], c[1], d[1], k) });
   }
-  for (let i = 0; i < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.y - a.y) || 1; P[i].nx = -(b.y - a.y) / d; P[i].ny = (b.x - a.x) / d; if (i) len += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y); P[i].s = len; }
+  for (let i = 0; i < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], d = long(b.x - a.x, b.y - a.y) || 1; P[i].nx = -(b.y - a.y) / d; P[i].ny = (b.x - a.x) / d; if (i) len += long(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y); P[i].s = len; }
   P.len = len; return P;
 }
-const at = (P, s) => { let i = 1; while (i < P.length - 1 && P[i].s < s) i++; const a = P[i - 1], b = P[i], k = clamp((s - a.s) / (b.s - a.s || 1)); return { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), nx: mix(a.nx, b.nx, k), ny: mix(a.ny, b.ny, k), s }; };
+const after = (P, s) => { let a = 1, b = P.length - 1; while (a < b) { const m = a + b >> 1; if (P[m].s < s) a = m + 1; else b = m; } return a; }; // the first place that is not before s
+const at = (P, s) => { const i = after(P, s), a = P[i - 1], b = P[i], k = clamp((s - a.s) / (b.s - a.s || 1)); return { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), nx: mix(a.nx, b.nx, k), ny: mix(a.ny, b.ny, k), s }; };
 const trace = (g, P) => { for (let i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](P[i].x, P[i].y); };
 // one stroke of a brush from a to b along P: it swells and ends in a point. wide: a number, or what the place gives
 function stroke(g, P, a, b, wide, tip) {
   a = Math.max(a, 0); b = Math.min(b, P.len); if (b - a < 2) return;
-  const Q = [at(P, a)]; for (const p of P) if (p.s > a && p.s < b) Q.push(p); Q.push(at(P, b));
+  const Q = [at(P, a)]; for (let i = after(P, a); i < P.length && P[i].s < b; i++) if (P[i].s > a) Q.push(P[i]); Q.push(at(P, b));
   const W = Q.map(p => (typeof wide === 'number' ? wide : wide(p.s / P.len)) / 2 * Math.sqrt(clamp(Math.min(p.s - a, b - p.s) / tip)));
   for (let i = 0; i < Q.length; i++) g[i ? 'lineTo' : 'moveTo'](Q[i].x + Q[i].nx * W[i], Q[i].y + Q[i].ny * W[i]);
   for (let i = Q.length - 1; i >= 0; i--) g.lineTo(Q[i].x - Q[i].nx * W[i], Q[i].y - Q[i].ny * W[i]);
@@ -73,19 +73,19 @@ const WAVE = [
 ];
 const LIP = [[.02, .80], [.17, .955], [.33, 1.045], [.51, 1.065], [.675, 1.0], [.79, .88], [.80, .755], [.715, .70], [.61, .765], [.54, .785]];
 function wave(g, f) {
-  const C = sides(f.C), t = f.t, u = unit(f), tall = f.h > f.w, S = tall ? Math.min(f.w * .93, f.h * .60) : Math.min(f.h * .62, f.w * .56), X = tall ? 0 : f.w * .13, Y = tall ? Math.max(f.h * .5 + S * .34, S * 1.28) : f.h * .83, lw = 1.25 * u * f.thick;
+  const C = sides(f), t = f.t, u = unit(f), tall = f.h > f.w, S = tall ? Math.min(f.w * .93, f.h * .60) : Math.min(f.h * .62, f.w * .56), X = tall ? 0 : f.w * .13, Y = tall ? Math.max(f.h * .5 + S * .34, S * 1.28) : f.h * .83, lw = 1.25 * u * f.thick;
   const go = (p, k = 0) => [X + S * (p[0] + .008 * Math.sin(t * .11 + p[1] * 3 + k)), Y - S * (p[1] + .010 * Math.sin(t * .083 + p[0] * 2.4 + k))];
   const end = (f.w - X) / S + .35, far0 = p => p[0] > 1.5 ? [Math.max(p[0], end), p[1] - .06] : p; // the sea goes on to the edge of a wide window
   const flow = v => { const z = v * 3, i = Math.min(2, Math.floor(z)), k = z - i; return path(WAVE[0].map((_, j) => go([0, 1].map(c => cat(...[Math.max(0, i - 1), i, i + 1, Math.min(3, i + 2)].map(w => far0(WAVE[w][j])[c]), k)))), 13 * u); };
   const face = flow(0), back = flow(1), mx = X + S * (tall ? .74 : 1.25), sea = Y + S * .03, mw = S * .23, mh = S * .165, far = Math.hypot(Math.max(mx, f.w - mx), sea) + 9;
   // the sky: rings go out from a small sun behind the mountain
-  const sunY = sea - mh * 1.02, sun = S * .085; line(g, C.mass, lw, () => rings(g, t * .06, mx, sunY, sun, far, Math.round(far / (13 * u) * f.dense), 1.12 + .1 * Math.sin(t * .05)));
+  const sunY = sea - mh * 1.02, sun = S * .085; g.save(); g.beginPath(); g.rect(0, 0, f.w, sea); g.clip(); line(g, C.mass, lw, () => rings(g, t * .06, mx, sunY, sun, far, Math.round(far / (13 * u) * f.dense), 1.12 + .1 * Math.sin(t * .05))); g.restore();
   disc(g, C, t * .045, mx, sunY, sun, Math.round(3 * f.dense), lw);
   // the mountain, small and far, filled with lines that fall from its top; and the far sea
   const slope = k => { g.moveTo(mx + mw * .07 * k, sea - mh); g.quadraticCurveTo(mx + mw * .3 * k, sea - mh * .55, mx + mw * k, sea); };
   fill(g, C.paper, () => { g.moveTo(mx - mw, sea); g.quadraticCurveTo(mx - mw * .3, sea - mh * .55, mx - mw * .07, sea - mh); g.lineTo(mx + mw * .07, sea - mh); g.quadraticCurveTo(mx + mw * .3, sea - mh * .55, mx + mw, sea); g.closePath(); });
   const M = Math.round(8 * f.dense); line(g, C.line, lw, () => { for (let i = 0; i <= M; i++) slope(2 * i / M - 1); g.moveTo(mx - mw * .07, sea - mh); g.lineTo(mx + mw * .07, sea - mh); });
-  fill(g, C.paper, () => g.rect(0, sea, f.w, f.h - sea)); line(g, C.line, lw, () => { for (let y = 0; y < S * .3; y += 6 * u / f.dense) { g.moveTo(0, sea + y); g.lineTo(f.w, sea + y); } });
+  line(g, C.line, lw, () => { for (let y = 0; y < S * .3; y += 6 * u / f.dense) { g.moveTo(0, sea + y); g.lineTo(f.w, sea + y); } });
   // the body
   fill(g, C.plane, () => { trace(g, back); for (let i = face.length - 1; i >= 0; i--) g.lineTo(face[i].x, face[i].y); g.lineTo(f.w + 40, f.h + 40); g.lineTo(-40, f.h + 40); g.closePath(); });
   const n = Math.round(28 * f.dense);
@@ -114,7 +114,7 @@ function wave(g, f) {
 
 // ---- 2. The aurora: one curtain that winds from the horizon to over our heads. Lines lie along it in flat bands, and upright lines stand on them as its rays ----
 function aurora(g, f) {
-  const C = sides(f.C), t = f.t, u = unit(f), lw = 1.25 * u * f.thick, sea = f.h * .87, N = Math.round(300 * clamp(f.w / 390, 1, 2.2) * f.dense), Q = [];
+  const C = sides(f), t = f.t, u = unit(f), lw = 1.25 * u * f.thick, sea = f.h * .87, N = Math.round(300 * clamp(f.w / 390, 1, 2.2) * f.dense), Q = [];
   // the night sky: upright lines, as raked. Over the curtain the same lines are strong: its rays
   const step = 9 * u / f.dense; line(g, C.mass, lw, () => { for (let x = step / 2; x < f.w; x += step) { g.moveTo(x, 0); g.lineTo(x, f.h); } });
   for (let i = 0; i <= N; i++) { const s = i / N, near = s ** 1.25, a = TAU * s;
@@ -144,7 +144,7 @@ function aurora(g, f) {
 
 // ---- 3. Mountain, sun and calm water ----
 function mountain(g, f) {
-  const C = sides(f.C), t = f.t, u = unit(f), tall = f.h > f.w, M = tall ? f.w : Math.min(f.h * 1.05, f.w * .7), X = (f.w - M) / 2, sea = f.h * .68, r = M * .25, sx = X + M * .30, lw = 1.25 * u * f.thick;
+  const C = sides(f), t = f.t, u = unit(f), tall = f.h > f.w, M = tall ? f.w : Math.min(f.h * 1.05, f.w * .7), X = (f.w - M) / 2, sea = f.h * .68, r = M * .25, sx = X + M * .30, lw = 1.25 * u * f.thick;
   const ax = X + M * .68, ay = sea - M * .507, half = [M * .18, M * .22];
   // rings go out from the sun and fill the sky, wider above it than below; the circles in the sun stand on the water
   const far = Math.hypot(Math.max(sx, f.w - sx), sea) * 1.25, K = Math.round(far / (11 * u) * f.dense), tight = 1.1 + .14 * Math.sin(t * .06);
@@ -167,7 +167,7 @@ function mountain(g, f) {
 
 // ---- 4. A river through raked gravel: the gravel is still, the water runs ----
 function river(g, f) {
-  const C = sides(f.C), t = f.t, u = unit(f), lw = 1.3 * u * f.thick, wide = Math.min(f.w * .34, 210 * u), mid = y => f.w * (.5 + (f.h > f.w ? .20 : .13) * Math.sin(y / f.h * TAU * .95 + .5) + .03 * Math.sin(y / f.h * TAU * 2.1));
+  const C = sides(f), t = f.t, u = unit(f), lw = 1.3 * u * f.thick, wide = Math.min(f.w * .34, 210 * u), mid = y => f.w * (.5 + (f.h > f.w ? .20 : .13) * Math.sin(y / f.h * TAU * .95 + .5) + .03 * Math.sin(y / f.h * TAU * 2.1));
   const gap = 11 * u / f.dense, N = Math.ceil(f.w / gap);
   const bank = d => { const pts = []; for (let i = -1; i <= 13; i++) { const y = f.h * i / 12, m = mid(y), far = Math.abs(d) - wide / 2, k = Math.exp(-far / (f.w * .5)); pts.push([mix(f.w / 2, m, d && far > 0 ? k : 1) + d, y]); } return path(pts, 9 * u); };
   const gravel = g => {
@@ -185,7 +185,7 @@ function river(g, f) {
 
 // ---- 5. The whirl: three whirlpools, one laid over the other, as in the strait of Naruto. The water runs along every line into the eye ----
 function whirl(g, f) {
-  const C = sides(f.C), t = f.t, u = unit(f), lw = 1.25 * u * f.thick, tall = f.h > f.w, m = Math.min(f.w, f.h), all = tall ? [[.44, .47, 0, 1], [.86, .13, .30, -1], [.10, .87, .34, -1]] : [[.46, .52, 0, 1], [.86, .20, .30, -1], [.10, .84, .34, -1]];
+  const C = sides(f), t = f.t, u = unit(f), lw = 1.25 * u * f.thick, tall = f.h > f.w, m = Math.min(f.w, f.h), all = tall ? [[.44, .47, 0, 1], [.86, .13, .30, -1], [.10, .87, .34, -1]] : [[.46, .52, 0, 1], [.86, .20, .30, -1], [.10, .84, .34, -1]];
   all.forEach(([px, py, size, way], k) => {
     const x = f.w * (px + .012 * Math.sin(t * .06 + k * 2)), y = f.h * (py + .010 * Math.sin(t * .05 + k)), far = size ? m * size : Math.hypot(Math.max(x, f.w - x), Math.max(y, f.h - y)) + 20, eye = m * (size ? .035 : .075);
     const n = 5 * Math.round((size ? 5 : 7) * f.dense), turns = Math.log(far / eye) / (size ? 1.9 : 1.75);
@@ -198,6 +198,4 @@ function whirl(g, f) {
     disc(g, C, t * .045, x, y, eye, Math.round((size ? 2 : 4) * f.dense), lw); line(g, C.line, lw * 1.6, () => g.arc(x, y, eye + lw, 0, TAU));
   });
 }
-export const PICTURES = { wave, aurora, mountain, river, whirl };
-// the moment that all show when they stand still, and where they begin to move
-export const STILL = 40;
+export const FIVE = { wave, aurora, mountain, river, whirl };

@@ -17,7 +17,7 @@ const base = `http://localhost:${server.address().port}/design/tries/living-pict
 const open = async (w, h, scale, hash = '', o = {}) => { const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale, ...o }); p.on('pageerror', e => { throw e; }); await p.goto(`${base}index.html${hash}`); await p.evaluate(() => document.fonts.ready); return p; };
 const IDS = ['time', 'jumps'].includes(process.argv[2]) && process.argv[3] ? [process.argv[3]] : ['wave', 'aurora', 'mountain', 'river', 'whirl'], NAME = { wave: 'wave', aurora: 'aurora', mountain: 'sun', river: 'river', whirl: 'whirl' };
 
-if (what === 'time') {
+if (what === 'time') { // ../scenes/check/cost.mjs measures all eleven scenes in one way
   const p = await open(390, 844, 2); await p.evaluate(() => window.living.stop()); const cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   console.log('milliseconds for one frame, 390 x 844 at twice the pixels, CPU slowed 4 times, no graphics card; the last dot is read back, so that the drawing is done');
   for (const id of IDS) for (const [name, fx] of [['plain', {}], ['all effects', { thick: true, dense: true, grain: true }]]) {

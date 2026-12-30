@@ -14,4 +14,4 @@ claim:
 
 # the scenes of escape on a wide screen: fewer pixels or a second thread
 
-A scene fills four times the pixels on a desktop: about 100 to 150 ms a picture with the processor slowed four times, so 25 to 37 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/escape/README.md.
+A scene fills four times the pixels on a desktop: 43 to 89 ms a picture with the processor slowed four times (73 to 213 before HK-49), so about 11 to 22 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/scenes/README.md.

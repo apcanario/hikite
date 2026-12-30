@@ -33,24 +33,14 @@ Minutes: 3
 
 He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. On a phone the moods stand in one row, the handpan has the whole width with the scene faintly behind it, and See is a black square beside Start; each mood has its own colours. He said of the scenes "the visualizers are perfect!" and of the colours "look absolutely gorgeous". The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
 
+On 30 December 2026 he said of the five living pictures: "All of the living pictures go into escape and eventually into video too, they're gorgeous." They stand in the drawing since HK-49, in "scene" of the settings, beside the six. What waits for his yes is the rest: the door, the handpan, the places of the functions.
+
 #### For Pedro
 Device: phone or computer.
 App: GitHub, the pull request of HK-45.
 Button: none, look at the pictures and the five short films (film-tide.mp4 and the others, in design/tries/escape/pictures/). The page can be pressed: design/tries/escape/escape-one-file.html.
 Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the planner.
 You see: the look moves to design/approved/, and item 111 can begin.
-Minutes: 5
-
-### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · needs Pedro)
-
-Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. What was taken from where and where they could stand: its README.
-
-#### For Pedro
-Device: phone or computer.
-App: GitHub, the pull request of HK-47.
-Button: none, look at the picture sheet and the films. The page can be pressed: design/tries/living-pictures/living-pictures-one-file.html.
-Paste: "Yes to the living pictures", or the name of a picture and what is wrong in it, in the conversation of the planner.
-You see: the pictures move to design/approved/, and item 143 can begin.
 Minutes: 5
 
 ## Ready
@@ -180,19 +170,19 @@ Minutes: 3
 
 ### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
 
-After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine.
+After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine. The eleven scenes stand in one folder with one small interface, design/tries/scenes/, and go over as they are.
 
-- The cost of the scenes is not measured on a real phone. With the processor slowed four times, at 390 px and twice the pixels, a picture takes 30 to 47 ms; the table is in design/tries/escape/README.md. esc allows 12 ms at half the pixels: measure on a phone first. A wide screen is item 112.
+- The cost of the scenes is not measured on a real phone. The table with the processor slowed four times is in design/tries/scenes/README.md: nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it. esc allows 12 ms at half the pixels: measure on a phone first. A wide screen is item 112.
 - Seen on a real phone, Safari and a screen reader.
 - First the lines MISSING of that table, in armory; then the lines SLOT, in esc; then the theme.
 
 ### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
 
-HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced.
+HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced. The drawing is `wave` in design/tries/scenes/five.js; escape shows it too.
 
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
-With the CPU slowed four times and no graphics card one frame of the wave takes 107 to 130 ms, of the whirl 90, of the aurora 75, and 30 pictures a second allow 33 (all numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (`sheet` in design/tries/escape/scenes.js, HK-45) and cost a fraction there. Give both sets one drawer of lines.
+With the processor slowed four times and no graphics card one picture of the wave takes 42 to 44 ms at 390 px (it was 101 to 106), the whirl 30 to 35 (it was 82 to 84), all other scenes 12 to 27; 30 pictures a second allow 33. All eleven have one drawer of lines since HK-49; the table: design/tries/scenes/README.md. No real phone is measured. If the wave is slow there: fewer dots while it is slow, as the player of design/tries/living-pictures/ does, or the drawing in a second thread (item 112).
 
 ## Inbox
 
@@ -325,7 +315,7 @@ Found in HK-09. The bar gives more ways out of the page: the search and the rece
 
 ### 112-the-scenes-of-escape-on-a-wide-screen-fewer-pixe · the scenes of escape on a wide screen: fewer pixels or a second thread (S · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
 
-A scene fills four times the pixels on a desktop: about 100 to 150 ms a picture with the processor slowed four times, so 25 to 37 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/escape/README.md.
+A scene fills four times the pixels on a desktop: 43 to 89 ms a picture with the processor slowed four times (73 to 213 before HK-49), so about 11 to 22 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/scenes/README.md.
 
 ### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S)
 
@@ -357,7 +347,9 @@ Found in HK-46, and it is on main before that row too: the option "Rua do Almada
 
 ### 143-living-pictures-in-the-apps · Living pictures in the apps
 
-A proposal of HK-47, on Pedro's word only: more scenes behind the door of escape; one still in the empty state of a tool, in the colour of its section; a ground and a film in poster and video. Not in the homes.
+Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder design/tries/scenes/ as it is.
+
+Left, a proposal of HK-47 and on his word only: one still in the empty state of a tool, in the colour of its section; a ground in poster. Not in the homes. And a question for him, when video or poster offers them: the palettes stone, indigo and dusk (design/tries/living-pictures/colour.css), which he has not named.
 
 ### 150-toolkit-the-rule-rhythm-is-slow-on-a-long-page · Toolkit: the rule rhythm is slow on a long page (S)
 
@@ -407,6 +399,12 @@ Found in HK-17. `kit/pdf-read.ts` draws pages and gives no text, so `converter/p
 Found in HK-17. Each line or paragraph is plain text: no heading, list or table is made. Text that runs from top to bottom (Japanese, Chinese) comes out letter by letter. A simple font with a wrong table of Unicode gives wrong letters that no code can see. Columns are found by a gap between prose; a page of narrow columns is read row by row.
 
 ## Done
+
+### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · closed 2026-12-30)
+
+Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. The drawings themselves stand in design/tries/scenes/ since HK-49.
+
+**Pedro said yes to all five** on 30 December 2026, 00:54 UTC: "All of the living pictures go into escape and eventually into video too, they're gorgeous." In escape they take the colours of the mood or of its palette. The three palettes of the page he did not name one by one: that question stands in 143. The pictures of the yes stand in design/tries/scenes/pictures/; the look moves to design/approved/ with the drawing of escape (110). What was taken from where and where they could stand: its README.
 
 ### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S · closed 2026-12-30)
 
