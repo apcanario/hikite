@@ -480,6 +480,10 @@ Points 8, 11 and 12 of the review.
 - "Slide 7 of ten" keeps its number when the field of the slide number stands among other words, while the list of what is lost says that slide numbers are lost.
 - In Markdown two lists side by side have only an empty line between them, so by the rules of Markdown they join into one list. Seen in the source, not rendered (`kit/doc-write.ts`).
 
+### 280-the-test-of-the-converter-door-grows-with-each-tool · The test of the converter door searches for each tool, so it grows with each one (S)
+
+Seen in HK-53: `tests/page.spec.mjs`, "the door of the converter in hikiteOS", types each tool of the converter into the search, and picks each format, in one test: 9.7 s of 30 on a machine of four cores with 11 converters. The tests of all tools run in groups of four since HK-53 (`inGroups`); this one does not yet.
+
 ## Done
 
 ### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
