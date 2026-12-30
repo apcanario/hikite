@@ -7,13 +7,15 @@
 
 Later, and only on Pedro's word. First groove, by its approved pictures (design/approved/groove-*). Then drawings of the other five, poster, video, fonts, chords and escape, for his yes. The planner holds it as its rows HK-40 to HK-42.5. The apps stand in their own repos (docs/plans/move-the-apps.md).
 
+30 December 2026: groove and escape are approved. A proposal of the main screens of poster, video, fonts and chords stands in `design/tries/apps/` (HK-41), one design for each. Its README says what is not drawn yet.
+
 #### For Pedro
 Device: phone or computer.
-App: Claude, the conversation of the planner.
-Button: none, it is a message.
-Paste: "Begin the look of the six create apps, with groove."
-You see: later, pictures of groove in the new look, and then drawings of the other five for your yes.
-Minutes: 2
+App: Claude, the conversation of the design agent (HK-41).
+Button: open proposal-one-file.html, the strip at the top goes from app to app.
+Paste: for each app "Yes to poster", or what is wrong in it.
+You see: the app that you say yes to, with all its screens.
+Minutes: 5
 
 ### 101-a-change-of-only-icons-does-not-publish-the-site · A change of only icons does not publish the site (S · needs Pedro)
 
@@ -334,6 +336,8 @@ Found in HK-46, and it is on main before that row too: the option "Rua do Almada
 Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder design/tries/scenes/ as it is.
 
 Left, a proposal of HK-47 and on his word only: one still in the empty state of a tool, in the colour of its section; a ground in poster. Not in the homes. And a question for him, when video or poster offers them: the palettes stone, indigo and dusk (design/tries/living-pictures/colour.css), which he has not named.
+
+What HK-50 needs to build them into vdo stands in `design/tries/apps/README.md`, under "What HK-50 needs" (HK-41).
 
 ### 151-toolkit-the-template-runs-page-tests-with-one-worker · Toolkit: the template runs page tests with one worker (S)
 

@@ -1,0 +1,14 @@
+// Looks at proposal-one-file.html in Chromium: node design/tries/apps/check/look.mjs <folder for the pictures> <app> [width height]
+// It presses each group and says what is cut, what is smaller than 44 px to press, and each error of the page.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const [, , out, app, w = 390, h = 844, scale = 1] = process.argv, b = await chromium.launch({ executablePath: process.env.VERIFY_CHROMIUM || undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), bad = new Set();
+const file = new URL('../proposal-one-file.html', import.meta.url).href;
+await Promise.all(['light', 'dark'].map(async mode => {
+  const p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: +scale }); p.setDefaultTimeout(6000); p.on('pageerror', e => bad.add(`error: ${e.message}`)); p.on('console', m => { if (m.type() === 'error') bad.add(`console: ${m.text()}`); });
+  await p.goto(`${file}?look&mode=${mode}#${app}`); await p.waitForTimeout(1600); if (app === 'chords') { await p.click('.app:not([data-off]) .main'); await p.waitForTimeout(3300); }
+  const cut = async at => { for (const t of await p.evaluate(() => { const l = [], a = document.querySelector('.app:not([data-off])'); for (const e of a.querySelectorAll('button:not(.main, .pull), .rule > label, .rule > output, .say, h2, p')) { if (!e.checkVisibility({ visibilityProperty: true })) continue; const r = e.getBoundingClientRect(), n = (e.getAttribute('aria-label') || e.textContent).slice(0, 30); if (e.scrollWidth > e.clientWidth + 1 && !e.querySelector('small') && e.clientWidth) l.push(`cut: ${n} ${e.scrollWidth}>${e.clientWidth}`); for (const s of e.querySelectorAll('small')) if (s.scrollWidth > s.clientWidth + 1) l.push(`shortened: ${s.textContent}`); if (e.tagName === 'BUTTON' && !e.matches('.pull') && (r.height < 43.5 || r.width < 43.5)) l.push(`small: ${n} ${Math.round(r.width)}x${Math.round(r.height)}`); } if (document.documentElement.scrollWidth > innerWidth) l.push('the page is wider than the window'); return l; })) bad.add(`${at}: ${t}`); };
+  await cut('start'); await p.screenshot({ path: `${out}/${app}-${w}-${mode}.png` });
+  if (mode === 'dark') { const n = await p.locator('.app:not([data-off]) .groups [data-el="item"]').count(); for (let i = 1; i < n; i++) { await p.locator('.app:not([data-off]) .groups [data-el="item"]').nth(i).click(); await p.waitForTimeout(650); await cut(`group ${i}`); await p.screenshot({ path: `${out}/${app}-${w}-g${i}.png` }); } await p.locator('.app:not([data-off]) .bar button').last().click(); await p.waitForTimeout(800); await cut('menu'); await p.screenshot({ path: `${out}/${app}-${w}-menu.png` }); }
+  await p.close();
+})); await b.close(); console.log(`${app} ${w}x${h}: ${bad.size ? [...bad].join('\n  ') : 'nothing cut, no error'}`);

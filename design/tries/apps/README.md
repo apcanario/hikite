@@ -1,0 +1,98 @@
+# poster, video, fonts and chords in hikite: a proposal to press
+
+30 December 2026, row HK-41, on Pedro's order of about 10:17 UTC: "Open an agent for me that takes what we learned from escape and gives me a proposal for the others. For video i want to keep the visualizers we have and add the new ones we created for escape in hikite. The rest of the work there will only be UI, not changing the visualizers".
+
+**Open `proposal-one-file.html`:** all four apps in one file, with a strip at the top to go from app to app and from light to dark. The strip is no part of the design. `#video` opens one app, `?mode=dark` holds a mode. It is a proposal of the main screens: he has not said yes to any of them, and the other screens wait for his words.
+
+One app, two themes: poster is `rstr`, video is `vdo`, fonts is `fnt`, chords is `rdr` (`create/<id>/tool.json`). Nothing was changed in those repos.
+
+## The idea of each
+| App | The work in the middle | The filled field | The black square |
+|---|---|---|---|
+| poster | The sheet, whole. A new one slides over the old one as a door. Hold a part, and Shuffle keeps it | Shuffle | Export |
+| video | The picture has all of the place. Escape stands beside the four themes, with its eleven scenes | Export | See: the rows leave |
+| fonts | Your letters are the page, as large as the place takes. Each test shows its own a | Save TTF | As a page: a door with the letters in a text, on light and on dark |
+| chords | The rings stand on the door, and the chords run behind it at 10 percent. Bloom slides the door away | Start, then a quiet Stop | Dice |
+
+The same rows in all four, from the foot up: main action, groups, what the group holds, the finer choice, the row of the app, the work. On a desktop the groups stand at the left, what the group holds at the right, all of it open.
+
+## Each function has its place
+| App | Today | Here |
+|---|---|---|
+| poster | Shuffle; Back, Keep, Kept; Export | The filled field; the bar; the black square. Export opens a door with format, size and file, and the filled field becomes "Save 1 file" |
+| | 1:1, 3:4, 9:16, A | In Export. Today they are always in sight |
+| | Holds of layout, colour, graphic, type | The row under the sheet, with the name of each |
+| | Mood and energy; text; photo; colour; look | Five groups with the words of today |
+| | Advanced, seed, new layout, graphic, type, own fonts and palettes | The menu. The seven groups of Advanced are not drawn yet |
+| | A layer: More, its level, add, move | Not drawn yet: only the words of four layers |
+| | The full-size view | Export, last line |
+| video | Theme, Scene | The first group: themes in a row, scenes over it |
+| | Evolve, Speed; Density, Size, Echo; Colour, Ground; Effect, Strength; Sound | Film, Form, Colour, Effects, Sound |
+| | Stop, Next, Hold; Undo, Keep | The row under the picture; the bar. A tap on the picture holds it, as today |
+| | Play | The bar. Its own screen is not drawn yet |
+| | Kept, next scenes, another film, start again, strip on a tablet | The menu |
+| | Inks, new colours, colour drift, React, Bass, Middle, High, Trigger, file format | Not drawn yet: they belong to Colour, Sound, Effects and Export |
+| fonts | Test 1 to 6, rename, copy link, delete | The row under the letters; the bar; the menu |
+| | Ten sliders, Intensity, form of a and g; eleven more | Sliders, More |
+| | Ten families, mix; 35 letters with their forms | Decorative, Letter by letter |
+| | As a page | The black square |
+| | Which letters are wrong, copy your result | Wrong? |
+| | Settings of one's own beside the tests | Not drawn yet |
+| chords | Play, Dice, Reset | The filled field; the black square; the bar |
+| | Radar, Pad, Bloom: one button that goes round | Three fields |
+| | Melody, Harmony or Bloom, Sound, FX, Drum, with all their sliders and lists | Five groups, the same |
+| | Eight trigger points | On the rim, as today. A press turns one on |
+| | The strip of held voices; the drum's three own effects; editing a stage with a finger | Not drawn yet |
+
+"Not drawn yet" is the work of the next step, not a cut.
+
+## Theme, slot or missing
+An estimate from reading; nothing is built. **THEME:** values give it. **SLOT:** the layout of the app needs a named place. **MISSING:** armory has no part or form for it.
+
+| Where | Part | |
+|---|---|---|
+| All | Colours, letters, lines, fields, light and dark. rstr and rdr have one mode, dark | THEME |
+| All | Choices in a row that scrolls, cut by the edge | SLOT `tiles`, `line`, `groups` |
+| All | The filled field and the square beside it | SLOT `main`, `second` |
+| All | One slider in a row: name, line, word | THEME, part slider |
+| All, desktop | Three columns | SLOT `columns` |
+| All | The door from the right for menu and Export | THEME, part sheet |
+| All | The movement of a plate and of a screen | MISSING, as in escape |
+| poster | Poster, holds | SLOT `sheet`, `holds` |
+| video | Picture; Escape as a fifth theme | SLOT `picture`; the build is HK-50 |
+| video | Rows that leave for See | THEME, part hidden-controls |
+| fonts | The page behind the eye | SLOT `page` |
+| chords | Rings and chords in flat lines, with no glow, no tail of light and no cloud of colour | MISSING: the drawing of part radar and part bloom is in the app; it needs a flat form by theme |
+| chords | The door over a living picture | MISSING, the same as in escape |
+
+## Video: every visualizer stays
+The drawing runs the engine of vdo itself (`engines/vdo.js`), not changed. The source holds 48 scenes; the README of vdo says 47.
+
+| Theme | Scenes |
+|---|---|
+| Swiss, 17 | Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves, Swarm |
+| Phosphor, 13 | Hoops, Hills, Ribbon, Sound bars, Star flight, Sign rain, Sphere, Galaxy, Knot, Tunnel, Smoke, Constellations, Swarm |
+| Brutalist, 10 | Slabs, Blocks, Letters, Rubble, Hall, Towers, Dominoes, Cut disc, Sound bars, Waves |
+| Liquid, 8 | Contour lines, Ink drops, Combed ink, Stream, Tunnel, Waves, Smoke, Cells |
+| Escape, 11, new | Tide, Rings, Light, Wind, Ink, Drift, Wave, Aurora, Sun, River, Whirl, from `../scenes/`, with no copy |
+
+Pixel, a fifth theme, lies in the source of vdo and is switched off there. It stays so.
+
+**What HK-50 needs.** The scenes of escape draw on a 2d canvas; a theme of vdo is a shader. So vdo needs a third kind of glass beside `Glass` and `Light` (`src/engine/stream.ts`) that takes `SCENES`. It must answer five things: the doors from scene to scene, for these have none; a loop that closes for Export, for they never repeat; the effects, which now read a WebGL picture; how a sound moves them (`size` for six, nothing for five); and the light test for flashes (`calm.ts`).
+
+## Files
+| File | What |
+|---|---|
+| `apps.js`, `kit.js`, `apps.css` | the frame, the rows, the places |
+| `poster.js`, `video.js`, `fonts.js`, `chords.js` | what each app puts in |
+| `look.css` | the theme of `front/` for button, choice and slider: `python3 design/tries/apps/look.py` |
+| `engines/` | the drawing code of vdo, fnt and rdr, bundled from their `main` by `make.mjs`. In `fnt.js` lies paper (MIT, `LICENSE-paper.txt`), as in fnt |
+| `posters/` | 54 sheets that the live rstr made, and `list.json` |
+| `one-file.mjs` | makes the one file. Run it after each change |
+| `check/` | the scripts that looked at it |
+| `pictures/` | `phone.jpg`, `desk.jpg`, `more.jpg` |
+
+## What is played, and what was looked at
+Nothing sounds, nothing is saved, no file is made. The posters are ready sheets: a mood, a format, a colour and Shuffle choose among them, and a held part stays because only sheets that share it come. Words, photo, energy, look and marks do not change the sheet. The effects of video work on its own scenes, not on those of Escape.
+
+In Chromium at 360 x 560, 390 x 664, 390 x 844, 1024 x 700 and 1440 x 900, light and dark: no word cut but long names of a colour or a font in the holds, each field 44 px or more, no error; each of the 48 scenes draws a picture. Not seen: a real phone, Safari, Firefox, a screen reader.
