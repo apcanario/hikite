@@ -8,8 +8,8 @@ import { find } from '../kit/tools.mjs';
 const pagesIn = dir => readdirSync(dir, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html')).sort();
 /** The pages of the pairs (item 21): each a folder in the folder of its tool, with the code and the offline shell of the tool. */
 const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`);
-// escape stands in hikite itself since Pedro's yes of 30 December 2026
-const APPS = ['fnt', 'groovebox', 'rdr', 'rstr', 'vdo'], APPS_AT = 'https://apcanario.github.io/';
+// escape and poster stand in hikite itself since Pedro's yes of 30 December 2026
+const APPS = ['fnt', 'groovebox', 'rdr', 'vdo'], APPS_AT = 'https://apcanario.github.io/';
 
 export default ({ test, expect, serve, planted, inGroups }) => { for (const folder of ['/', '/hikite/']) test.describe(`the address ${folder}`, () => {
   let box, site, home;
@@ -36,6 +36,8 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
   // All pages of the site, the tools in groups of a fixed size: a new tool makes no test longer than a full group takes.
   const ALL = pagesIn('dist').filter(p => !PAIRS.includes(p)), HOME = ALL.filter(p => !p.includes('/'));
   const FOLDERS = [...new Set(ALL.filter(p => p.includes('/')).map(p => p.slice(0, p.indexOf('/') + 1)))];
+  // poster begins with a poster of its own on each device: with no network this device shows the one that it showed before
+  const OWN = 'poster/';
   const bare = p => p.replace(/(^|\/)index\.html$/, '$1');
 
   test('each page of the site is in one of the tests that follow, but for the pages of the pairs', () => {
@@ -45,12 +47,12 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
 
   // The tool after a group is visited after it: a tool that takes away what another one has kept is found, also over the edge of a group. The pages of the home are read with each group: a tool that breaks them is found.
   for (const [i, group] of inGroups(FOLDERS).entries()) test(`all pages of the home and of ${group.join(' ')} open, all that they ask for is in the folder, and after the first visit they open with no network`, async ({ browser }) => {
-    const pages = [...HOME, ...ALL.filter(p => group.some(f => p.startsWith(f)))], words = {};
+    const pages = [...HOME, ...ALL.filter(p => group.some(f => p.startsWith(f)))], words = {}, own = {};
     const visits = [...new Set(['', ...group, FOLDERS[(4 * i + group.length) % FOLDERS.length]])];
     // a new device, and one visit of each. That is enough for the pages
     const first = await person(browser);
     await Promise.all([
-      (async () => { for (const p of visits) { await first.page.goto(home + p, { waitUntil: 'networkidle' }); await first.page.evaluate(() => navigator.serviceWorker.ready); await expect.poll(() => first.page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(`${home}${p}sw.js`); } })(),
+      (async () => { for (const p of visits) { await first.page.goto(home + p, { waitUntil: 'networkidle' }); await first.page.evaluate(() => navigator.serviceWorker.ready); await expect.poll(() => first.page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(`${home}${p}sw.js`); if (p === OWN) own[`${p}index.html`] = await first.page.locator('body').innerText(); } })(),
       // meanwhile other devices read the words of each page with the network
       ...[HOME, ...group.map(f => ALL.filter(p => p.startsWith(f)))].map(async some => {
         const t = await person(browser);
@@ -61,7 +63,7 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
       }),
     ]);
     await first.offline();
-    for (const p of pages) { await first.page.goto(home + bare(p)); await expect.poll(() => first.page.locator('body').innerText(), `${p} with no network`).toBe(words[p]); }
+    for (const p of pages) { await first.page.goto(home + bare(p)); await expect.poll(() => first.page.locator('body').innerText(), `${p} with no network`).toBe(own[p] ?? words[p]); }
     expect(first.bad).toEqual([]);
     await first.context.close();
   });
@@ -174,21 +176,21 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     await t.context.close();
   });
 
-  test('escape opens in hikite, from the homes, the search and the menu, and leads back to create', async ({ browser }) => {
-    const t = await person(browser), { page } = t, there = async from => { await page.waitForURL(`${home}escape/`); await expect(page.getByRole('button', { name: 'Start' }), from).toBeVisible(); await expect(page).toHaveTitle('escape'); };
-    for (const p of ['', 'create.html']) { await page.goto(home + p, { waitUntil: 'networkidle' }); if (!p) await page.getByRole('button', { name: 'create' }).click(); await page.locator('main a.row').filter({ hasText: /^\s*escape/ }).click(); await there(p); }
+  for (const [app, word, main, menu] of [['escape', 'handpan', 'Start', '#menu'], ['poster', 'flyer', 'Shuffle', '[data-testid=menu]']]) test(`${app} opens in hikite, from the homes, the search and the menu, and leads back to create`, async ({ browser }) => {
+    const t = await person(browser), { page } = t, there = async from => { await page.waitForURL(`${home}${app}/`); await expect(page.getByRole('button', { name: main }), from).toBeVisible(); await expect(page).toHaveTitle(app); };
+    for (const p of ['', 'create.html']) { await page.goto(home + p, { waitUntil: 'networkidle' }); if (!p) await page.getByRole('button', { name: 'create' }).click(); await page.locator('main a.row').filter({ hasText: new RegExp(`^\\s*${app}`) }).click(); await there(p); }
     await page.getByRole('link', { name: 'Back to create' }).click(); await page.waitForURL(`${home}create.html`);
     for (const p of ['', 'pictures/']) {
-      await page.goto(home + p, { waitUntil: 'networkidle' }); await page.getByRole('combobox', { name: 'What do you need?' }).fill('handpan'); await page.getByRole('option').first().click(); await there(`the search of ${p}`);
-      await page.goto(home + p, { waitUntil: 'networkidle' }); await page.evaluate(() => localStorage.setItem('hikite.last', JSON.stringify([{ tool: 'escape', name: 'a pause', at: 1 }])));
+      await page.goto(home + p, { waitUntil: 'networkidle' }); await page.getByRole('combobox', { name: 'What do you need?' }).fill(word); await page.getByRole('option').first().click(); await there(`the search of ${p}`);
+      await page.goto(home + p, { waitUntil: 'networkidle' }); await page.evaluate(tool => localStorage.setItem('hikite.last', JSON.stringify([{ tool, name: 'a pause', at: 1 }])), app);
       await page.locator('#menu-open').click(); await page.locator('#last a').click(); await there(`the menu of ${p}`);
     }
-    await page.locator('#menu').click(); expect(await page.locator('#privacy').evaluate(a => a.href)).toBe(`${home}privacy.html`);
+    await page.locator(menu).click(); expect(await page.locator('a[href$="privacy.html"]').last().evaluate(a => a.href)).toBe(`${home}privacy.html`);
     expect([t.bad, t.asked.filter(([, url]) => !url.startsWith(site.origin))]).toEqual([[], []]);
     await t.context.close();
   });
 
-  test('the five apps of create that stand elsewhere open at their own address, from the homes, the search and the menu', async ({ browser }) => {
+  test('the four apps of create that stand elsewhere open at their own address, from the homes, the search and the menu', async ({ browser }) => {
     const t = await person(browser), { page } = t, tools = find('.').filter(x => x.part === 'create' && x.address.includes('://')), body = page.locator('p');
     // no test asks the real network: the apps are played here, and no other page of that address is there
     await t.context.route(`${APPS_AT}**`, r => { const app = APPS.find(a => r.request().url() === `${APPS_AT}${a}/`); return r.fulfill(app ? { contentType: 'text/html', body: `<!doctype html><title>${app}</title><link rel="icon" href="data:,"><p>the app ${app}</p>` } : { status: 404 }); });

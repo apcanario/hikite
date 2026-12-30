@@ -24,25 +24,26 @@ function enginesOf(dir, tool, kit, load) {
     return [name, files];
   }));
 }
-/** The offline shell of one page: it keeps the files of its own folder, and `more`: a tool reads the list of tools for its search and its menu. The files of an engine come later. `mark`: what is put behind the name of such a file when the name has no hash. The pictures of a link are for the machines of other sites, and no page shows them: a visitor does not load them. */
-function shell(dir, engines = {}, more = [], mark = () => '') {
-  const files = walk(dir).filter(f => !PICTURE.test(relative(dir, f))), hash = createHash('sha256');
+/** The offline shell of one page: it keeps the files of its own folder, and `more`: a tool reads the list of tools for its search and its menu. The files of an engine come later. `mark`: what is put behind the name of such a file when the name has no hash. The pictures of a link are for the machines of other sites, and no page shows them: a visitor does not load them. `used`: folders with so many files that each one is kept by itself, from its first use on; the list of them comes with the first visit. */
+function shell(dir, engines = {}, more = [], mark = () => '', used = []) {
+  const at = f => './' + relative(dir, f).split(sep).join('/');
+  const files = walk(dir).filter(f => (!used.some(u => at(f).startsWith(`./${u}`)) || f.endsWith('manifest.json')) && !PICTURE.test(relative(dir, f))), hash = createHash('sha256');
   for (const f of files) hash.update(relative(dir, f)).update(readFileSync(f));
-  const at = f => './' + relative(dir, f).split(sep).join('/'), late = Object.values(engines).flat(), list = ['./', ...files.filter(f => !late.includes(f)).map(at), ...more];
+  const late = Object.values(engines).flat(), list = ['./', ...files.filter(f => !late.includes(f)).map(at), ...more];
   writeFileSync(join(dir, 'sw.js'), readFileSync(join(here, 'tools', 'sw.js'), 'utf8')
-    .replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(list)).replace('__ENGINES__', JSON.stringify(Object.fromEntries(Object.entries(engines).map(([name, all]) => [name, all.map(f => at(f) + mark(f))])))).replace('__FIRST__', 'network'));
+    .replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(list)).replace('__ENGINES__', JSON.stringify(Object.fromEntries(Object.entries(engines).map(([name, all]) => [name, all.map(f => at(f) + mark(f))])))).replace('__USED__', JSON.stringify(used)).replace('__FIRST__', 'network'));
 }
 
 /** An app of create/ in the look of hikite, with its offline shell. Its recordings are large, so they are kept from their first use on, as an engine is: `first` when it plays, `more` when the sounds open (create/escape/theme.ts). */
 async function openApp(app, dir, root) {
-  await buildApp(app, dir, root);
+  const { used } = await buildApp(app, dir, root);
   // what no page asks for: a mark for the host of esc, and the words about its parts. One file that a host does not give would keep the whole shell from standing
   for (const f of walk(dir)) if (/(^|[\\/])(\.[^\\/]+|README\.md|lock\.json|[^\\/]+\.guide\.json)$/.test(relative(dir, f))) rmSync(f);
   // The recordings that the app plays. Their names say nothing of what is in them, so the shell knows each by the hash of its bytes: a changed one is fetched again
   const list = join(dir, 'audio', 'files.json'), all = existsSync(list) ? Object.values(JSON.parse(readFileSync(list, 'utf8'))) : [], first = all.filter(f => /(rain|waves)\.mp3$/.test(f));
   if (all.length) for (const f of walk(join(dir, 'audio'))) if (f.endsWith('.mp3') && !all.includes(relative(join(dir, 'audio'), f).split(sep).join('/'))) rmSync(f); // one that the app does not play
   const files = names => names.map(f => join(dir, 'audio', f)), hash = f => `?h=${createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 12)}`;
-  shell(dir, all.length ? { first: files(first), more: files(all.filter(f => !first.includes(f))) } : {}, [], hash);
+  shell(dir, all.length ? { first: files(first), more: files(all.filter(f => !first.includes(f))) } : {}, [], hash, used);
 }
 
 /** The list of tools: tools.json for the tools, and tools.js for the homes. A script holds back the load of a page, so a home is never empty when it says that it is loaded. */

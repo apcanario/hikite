@@ -4,6 +4,8 @@ const SCOPE = self.registration.scope, APP = `shell ${new URL(SCOPE).pathname} `
 const FILES = __FILES__;
 // Engine -> its files (`load` of tool.json). A first visit does not fetch them; the page says when one was used (kit/offline.ts), and then they are kept.
 const ENGINES = __ENGINES__;
+// Folders where each file is kept by itself, when it was used the first time.
+const USED = __USED__.map(f => new URL(f, SCOPE).href);
 const CACHE_FIRST = '__FIRST__' === 'cache'; // "shell": "cache" in package.json: the start waits for no network, and a new build comes with the start after it
 
 // `reload`: a file from the network, not an older one from the browser's own cache
@@ -11,7 +13,7 @@ self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c
 self.addEventListener('activate', e => e.waitUntil(take().then(clean).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => { if (e.request.method === 'GET') e.respondWith(answer(e.request)); });
 
-self.addEventListener('message', e => { const files = ENGINES[e.data?.keep]; if (files) e.waitUntil(keep(files)); });
+self.addEventListener('message', e => { const files = ENGINES[e.data?.keep] ?? e.data?.used?.filter(f => USED.some(u => f.startsWith(u))); if (files) e.waitUntil(keep(files)); });
 
 /** Puts the files of an engine into the store. The browser has just loaded them, so most often they come from its own cache. With no network, or no room, the next use tries it again. */
 async function keep(files) {
@@ -24,6 +26,8 @@ async function take() {
   for (const key of await caches.keys()) if (key.startsWith(APP) && key !== CACHE) {
     const old = await caches.open(key);
     for (const f of Object.values(ENGINES).flat()) { const hit = await old.match(f); if (hit) await store.put(f, hit); }
+    // these names say nothing of what is in the file: with a network the newest one takes the place of this one at its next use (answer)
+    if (USED.length) for (const r of await old.keys()) if (USED.some(u => r.url.startsWith(u))) await store.put(r.url, await old.match(r));
   }
 }
 
@@ -42,7 +46,7 @@ async function answer(request) {
   try {
     const fresh = await fetch(request);
     // the list of tools is made new with each tool, and this shell is not: so the newest one is kept
-    if (fresh.ok && FILES.some(f => f.startsWith('../') && new URL(f, SCOPE).href === url)) await store.put(url, fresh.clone()).catch(() => {});
+    if (fresh.ok && (USED.some(u => url.startsWith(u)) || FILES.some(f => f.startsWith('../') && new URL(f, SCOPE).href === url))) await store.put(url, fresh.clone()).catch(() => {});
     return fresh;
   } catch {
     const hit = await kept(url);

@@ -1,0 +1,79 @@
+/* The frame of the apps of create in the look of hikite, one time for all: the places, the rows, the doors. The approved drawing: design/tries/apps/. Colours and letters are names (tokens.css, from front/design/tokens.json).
+   %name is a place of an app: create/<id>/places.js says which part of its page that is, and tools/apps.mjs puts it in (kit/app/README.md).
+   Phone: bar | work | own | line | tiles | groups | the square and the main action. On its side: the work at the left, the rows at the right. Desktop: groups | work, own under it | all of what the group holds. */
+:root { color-scheme: light dark; --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
+  --lh: 56px; --lo: 58px; --ll: 50px; --lt: 48px; --lg: 80px; --strip: max(44px, calc((100vw - var(--sl) - var(--sr)) / 8)); --from: var(--sl); --wide: calc(100vw - var(--sl) - var(--sr)); --high: calc(100dvh - var(--st) - var(--sb) - var(--lh) - var(--lg)); }
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { overflow: hidden; background: var(--around); color: var(--word); font: 400 17px/1.15 var(--face); letter-spacing: -.01em; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+:where(button, input, textarea, a) { font: inherit; color: inherit; letter-spacing: inherit; border: 0; border-radius: 0; padding: 0; background: none; text-decoration: none; }
+
+%app { position: fixed; inset: var(--st) var(--sr) var(--sb) var(--sl); display: grid; overflow: hidden; background: var(--big); grid-template: "bar" var(--lh) "work" minmax(0, 1fr) "own" var(--lo) "line" var(--line-row, var(--ll)) "tiles" var(--lt) "groups" var(--lt) "foot" var(--lg) / minmax(0, 1fr); }
+%bar { grid-area: bar; } %work { grid-area: work; } %own { grid-area: own; } %line { grid-area: line; } %tiles { grid-area: tiles; } %groups { grid-area: groups; } %foot { grid-area: foot; }
+:where(%bar, %work, %own, %line, %tiles, %groups, %foot) { min-width: 0; min-height: 0; } :where(%own, %line, %tiles, %groups, %foot) { border-top: 1px solid var(--seam); background: var(--around); overflow: hidden; } %tiles { background: var(--field); }
+
+/* what one presses: a field with a line at its end. Its place gives its size */
+:where(button, a[href]) { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 0 6px; border-right: 1px solid var(--seam); background: var(--field); white-space: nowrap; overflow: hidden; cursor: pointer; }
+:where(button, a[href]):active { background: var(--seam); } body :is(button, a[href], input, textarea, [tabindex]):focus-visible { outline: 2px solid var(--word); outline-offset: -4px; }
+body button:is(:disabled, [aria-disabled="true"]) { background: none; color: var(--soft); cursor: default; }
+/* what is on: a line at its foot in the colour of create, that comes in from the side */
+body button::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--sun); translate: -101% 0; transition: translate .5s var(--door-way); } body button:is([aria-checked="true"], [aria-selected="true"], [aria-pressed="true"])::after { translate: 0 0; }
+.sign { display: grid; flex: none; } .sign svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+%bar { display: grid; grid-template-columns: minmax(44px, 1fr) minmax(0, 2fr) minmax(44px, 1fr) minmax(44px, 1fr) minmax(0, 2fr) minmax(44px, 1fr); border-bottom: 1px solid var(--seam); background: var(--around); } %bar > * { min-width: 0; } %bar > :last-child { border-right: 0; } [data-slot="bar-start"] { display: grid; }
+%title { display: grid; place-items: center; font-weight: 500; font-size: 20px; letter-spacing: -.02em; border-right: 1px solid var(--seam); background: var(--around); }
+%work { position: relative; overflow: hidden; background: var(--big); }
+%own { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } %own > button { flex-direction: column; gap: 1px; } %own > :last-child { border-right: 0; }
+
+/* a row that scrolls to the side: each tile as wide as its word, and an arrow at the end where there is more. The arrow slides in and out at its edge */
+.lane { height: 100%; min-width: 0; overflow: hidden; } .lane > .run { height: 100%; } .lane > .run::-webkit-scrollbar { display: none; } .lane > .run > * { flex: 1 0 auto; height: 100%; }
+.lane %item { flex: 1 0 auto; height: 100%; min-width: 48px; padding: 0 var(--room, 16px); } %line .lane %item, %groups %item { background: var(--around); } .lane %item:active { background: var(--seam); }
+body .lane > .more { display: grid; place-items: center; width: 46px; z-index: 3; border: 0; background: var(--big); translate: 0 0; visibility: visible; transition: translate .34s var(--door-way), visibility 0s; } .more[data-to="right"] { box-shadow: -1px 0 var(--seam); } .more[data-to="left"] { box-shadow: 1px 0 var(--seam); } .more[data-to="left"] .sign { rotate: 180deg; } .more .sign svg { width: 22px; height: 22px; } .more::after { display: none; }
+body .lane:not([data-left]) > .more[data-to="left"], body .lane:not([data-right]) > .more[data-to="right"] { translate: -101% 0; visibility: hidden; transition: translate .34s var(--door-way), visibility 0s .34s; } body .lane:not([data-right]) > .more[data-to="right"] { translate: 101% 0; }
+
+/* one slider in one row: the name, the line, what it says, and Auto */
+.rule, %rule { flex: 1 0 auto; height: 100%; display: grid; grid-template-columns: auto minmax(60px, 1fr) minmax(54px, auto) 62px; gap: 14px; align-items: center; padding-left: 16px; } %rule > button { height: 100%; border: 0; border-left: 1px solid var(--seam); background: var(--around); }
+%rule input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: 44px; cursor: ew-resize; background: linear-gradient(var(--sun) 0 0) 0 50% / calc(var(--at) * 100%) 3px no-repeat, linear-gradient(var(--seam) 0 0) 50% / 100% 1px no-repeat; } input[type="range"]::-webkit-slider-runnable-track { height: 44px; background: none; } input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; margin-top: 13.5px; border: 0; border-radius: 0; background: var(--sun); } input[type="range"]::-moz-range-thumb { width: 17px; height: 17px; border: 0; border-radius: 0; background: var(--sun); }
+
+/* --line-row, set on the app: a row that needs more height than a line, as a picture to press */
+
+/* the foot: one black square, and the one filled field */
+%foot { display: grid; grid-template-columns: var(--lg) minmax(0, 1fr); } body %second { background: light-dark(#191918, #000000); color: #ebe9e4; } body %second:active { background: light-dark(#53524e, #242425); } %second .sign svg { width: 34px; height: 34px; } body %second:disabled { color: #aaa8a3; }
+body :is(%main, %finish) { flex-direction: row-reverse; justify-content: space-between; padding: 0 calc(6.25vw - 14px) 0 16px; border: 0; font-size: 27px; letter-spacing: -.025em; background: var(--sun); color: var(--letter); } :is(%main, %finish) .sign svg { width: 30px; height: 30px; } body :is(%main, %finish):active { background: color-mix(in srgb, var(--sun) 82%, var(--letter)); }
+/* the work is on its way: the filled field comes in as a door, as far as the work is */
+body %finish:disabled { color: var(--word); background: linear-gradient(var(--sun) 0 0) 0 0 / calc(var(--at, 0) * 100%) 100% no-repeat var(--field); }
+
+/* a door: from the right, under the bar and over the rows, with "done" at its left. It is a modal dialog of the app. One with an end (%finish) goes down over the foot, and its strip shows the black square there, for a press on it shuts the door */
+%scrim { display: none; }
+%door { position: fixed; inset: calc(var(--st) + var(--lh)) var(--sr) calc(var(--sb) + var(--lg)) var(--from); width: auto; height: auto; max-height: none; padding: 0; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; background: var(--big); color: var(--word); box-shadow: -1px 0 var(--seam); outline: 0; animation: door var(--door-time) var(--door-way); } %door.gone { animation: none; } @keyframes door { from { transform: translateX(101%); } }
+%door > * { flex: none; margin-left: var(--strip); } %door-head { display: contents; }
+body %done { order: -1; position: sticky; z-index: 2; top: 0; flex: none; width: var(--strip); height: var(--high); margin: 0 0 calc(-1 * var(--high)); padding: 0 0 18px; align-items: end; overflow: visible; font-size: 26px; font-weight: 300; border-right: 1px solid var(--seam); } %done::after { display: none; } %done .sign { writing-mode: vertical-rl; } @supports (writing-mode: sideways-lr) { %done .sign { writing-mode: sideways-lr; } }
+%door:has(%finish) { bottom: var(--sb); } %door:has(%finish)::after { content: ""; flex: none; position: sticky; bottom: 0; order: 99; width: var(--lg); height: var(--lg); margin: calc(-1 * var(--lg)) 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ebe9e4' stroke-width='1.5'%3E%3Cpath d='M12 3v12M7 10.5l5 5 5-5M4 20h16'/%3E%3C/svg%3E") center / 34px no-repeat light-dark(#191918, #000000); border-right: 1px solid var(--seam); border-top: 1px solid var(--seam); pointer-events: none; }
+body %finish { flex: none; order: 98; position: sticky; z-index: 1; bottom: 0; height: calc(var(--lg) - 1px); margin: auto 0 0 var(--lg); box-shadow: 0 -1px var(--seam); }
+%door-title { flex: none; margin-left: var(--strip); padding: 14px 16px 10px; font-weight: 300; font-size: 30px; line-height: 1.1; letter-spacing: -.035em; }
+/* a line of a door: its name, at the right what it says, and under it the choice */
+%door-row { position: relative; display: block; border-top: 1px solid var(--seam); } %door-row > %cap { display: block; padding: 10px 16px 11px; } %door-row[data-says]::after { content: attr(data-says); position: absolute; top: 10px; right: 16px; color: var(--soft); }
+%door-row :is(%choice) { display: flex; height: 46px; border-top: 1px solid var(--seam); } %door-row :is(%choice) > button { flex: 1 1 auto; } %door-row :is(%choice) > :last-child { border-right: 0; } %door-row .lane { height: 46px; } %door .hint { padding: 8px 16px; color: var(--soft); font-size: 15px; line-height: 1.3; }
+[data-num] { font-family: var(--mono); font-size: 15px; letter-spacing: -.03em; }
+
+/* a low window: the rows get lower, then the small words go. The main action stays */
+@media (max-height: 760px) { :root { --lh: 48px; --lo: 48px; --ll: 46px; --lt: 45px; --lg: 66px; } } @media (max-height: 640px) { :root { --lo: 45px; --ll: 45px; --lg: 60px; } %own small { display: none; } }
+@media (max-width: 359px) { body { font-size: 15px; } }
+/* a phone on its side, and a wide low window: the work at the left, the rows at the right */
+@media (orientation: landscape) and (max-height: 599px) { :root { --half: calc((100vw - var(--sl) - var(--sr)) / 2); --from: calc(var(--sl) + var(--half)); --strip: 48px; }
+  %app { grid-template: "bar bar" var(--lh) "work own" minmax(44px, 1fr) "work line" var(--line-row, minmax(44px, 1fr)) "work tiles" minmax(44px, 1fr) "work groups" minmax(44px, 1fr) "work foot" var(--lg) / var(--half) minmax(0, 1fr); } :where(%own, %line, %tiles, %groups, %foot) { border-left: 1px solid var(--seam); } %app > %own { border-top: 0; } body :is(%main, %finish) { padding-right: 20px; } }
+
+@media (min-width: 900px) and (min-height: 600px) {
+  :root { --lh: 64px; --lg: 80px; --left: 208px; --side: 360px; --strip: 44px; --from: auto; }
+  %app { grid-template: "bar bar bar" var(--lh) "groups work tiles" minmax(0, 1fr) "square own main" var(--lg) / var(--left) minmax(0, 1fr) var(--side); }
+  %bar { grid-template-columns: 104px 104px minmax(0, 130px) minmax(0, 130px) minmax(0, 260px) 1fr; } %bar > :last-child { justify-self: end; width: 64px; border-left: 1px solid var(--seam); }
+  %groups { border-top: 0; border-right: 1px solid var(--seam); } %groups :is(.run, .run > *) { height: 100%; display: flex; flex-direction: column; } %groups .run { overflow: hidden auto; } %groups %item { flex: 1 1 0; height: auto; min-height: 44px; max-height: 126px; justify-content: start; padding: 0 22px; font-size: 25px; font-weight: 300; letter-spacing: -.03em; border-right: 0; border-bottom: 1px solid var(--seam); background: var(--field); } %groups %item::after { inset: 0 auto 0 0; width: 4px; height: auto; translate: 0 -101%; } %groups %item[aria-selected="true"]::after { translate: 0 0; } %groups .more { display: none; }
+  %all { grid-area: tiles; min-height: 0; border-left: 1px solid var(--seam); background: var(--big); overflow: hidden auto; }
+  %foot { display: contents; overflow: visible; } body %second { grid-area: square; justify-content: space-between; flex-direction: row-reverse; padding: 0 22px; font-size: 22px; font-weight: 300; background: var(--field); color: var(--word); border-top: 1px solid var(--seam); } body %second:active { background: var(--seam); } %second .sign svg { width: 26px; height: 26px; }
+  body %main { grid-area: main; border-top: 1px solid var(--seam); border-left: 1px solid var(--seam); } body :is(%main, %finish) { padding: 0 20px 0 20px; }
+  %own > button { font-size: 17px; }
+  %door { width: var(--side); left: auto; } %door:has(%finish)::after { display: none; } body %finish { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* high contrast: the browser takes the fields away, so what is on and what is filled say it by a line */
+@media (forced-colors: active) { body button::after { forced-color-adjust: none; background: Highlight; } body :is(%main, %finish, %second) { border: 2px solid ButtonText; } %rule input[type="range"] { -webkit-appearance: auto; appearance: auto; } }
