@@ -37,6 +37,10 @@ export function about(f: Facts, to: Goal): { good: string; lost: string[] } {
   if (f.links) lost.push(`${some(f.links, 'link')} that ${f.links === 1 ? 'is' : 'are'} no full address of the web: the words stay`);
   if (md && f.inner) lost.push('Links to a place in the same text: the words stay');
   if (f.front) lost.push(text || md || to === DOCX ? 'The lines between --- at the top (front matter)' : 'The lines between --- at the top (front matter): only a title in them stays');
+  if (f.numbers) lost.push(`The numbering of ${some(f.numbers, 'list')}: letters, Roman numbers or a count down become 1, 2, 3`);
+  if (f.aligned) lost.push('The alignment of the columns of a table: their words stand at the start');
+  if (f.inCode) lost.push(`${some(f.inCode, 'picture or link', 'pictures or links')} inside code: only words stay`);
+  if (f.unused) lost.push(`${some(f.unused, 'footnote')} that no words point to`);
   if (f.formulas) lost.push(`The form of ${some(f.formulas, 'formula')}: ${f.formulas === 1 ? 'it stands' : 'they stand'} in one line`);
   if (pdf && f.code) lost.push('The even width of the letters in code: signs under each other can move apart');
   if (pdf && f.missing.length) lost.push(`Letters that this device cannot draw: ${list(f.missing)}. A box stands in their place`);

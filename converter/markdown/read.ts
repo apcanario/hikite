@@ -21,12 +21,14 @@ export interface Facts {
   front: boolean; code: boolean; joined: boolean; tables: number; under: boolean; boxed: boolean;
   /** Letters that the file has in a form that could not be read. */
   letters: number;
+  /** Lists whose numbers do not stay; a column that is not at the start; pictures and links in code; footnotes that nothing points to. */
+  numbers: number; aligned: boolean; inCode: number; unused: number;
   drawn: string[]; missing: string[];
 }
 export interface Read { doc: Doc; facts: Facts }
 
 // ---- the bytes become text
-export function decode(bytes: Uint8Array, from: From): string {
+export function decode(bytes: Uint8Array, from: From, name = ''): string {
   const as = (label: string, fatal = false) => new TextDecoder(label, { fatal }).decode(bytes);
   if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return as('utf-8');
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return as('utf-16le');
@@ -35,11 +37,18 @@ export function decode(bytes: Uint8Array, from: From): string {
   const start = bytes.subarray(0, 400), zeros = [0, 1].map(side => start.filter((b, i) => i % 2 === side && !b).length);
   if (start.length > 3 && Math.max(...zeros) > start.length / 5 && Math.min(...zeros) === 0) return as(zeros[1]! > zeros[0]! ? 'utf-16le' : 'utf-16be');
   if (from === 'html') {
-    const head = new TextDecoder('latin1').decode(bytes.subarray(0, 4096)), said = /<meta\s[^<>]{0,200}?charset\s*=\s*["']?\s*([\w.:-]{2,40})/i.exec(head)?.[1];
+    // what stands in a note or in a script says nothing about the file
+    const head = new TextDecoder('latin1').decode(bytes.subarray(0, 65_536)).replace(/<!--[\s\S]*?(?:-->|$)|<(script|style)\b[\s\S]*?(?:<\/\1|$)/gi, ' ');
+    const meta = /<meta\s[^<>]{0,200}?charset\s*=\s*["']?\s*([\w.:-]{2,40})/i.exec(head)?.[1], xml = /^<\?xml\s[^<>]{0,200}?encoding\s*=\s*["']([\w.:-]{2,40})/i.exec(head)?.[1];
     // a page that says UTF-16 and has no zeros is none
-    if (said && !/^utf-?16/i.test(said)) try { return as(said); } catch { /* a name that no browser knows */ }
+    for (const said of /\.xht(ml)?$/i.test(name) ? [xml, meta] : [meta, xml]) if (said && !/^utf-?16/i.test(said)) try { return as(said); } catch { /* a name that no browser knows */ }
   }
-  try { return as('utf-8', true); } catch { return as('windows-1252'); }
+  try { return as('utf-8', true); } catch { /* not all of it is UTF-8 */ }
+  // UTF-8 with a few bad bytes: in another encoding, letters outside ASCII that are right UTF-8 come almost never
+  const loose = as('utf-8');
+  let good = 0, bad = 0;
+  for (const c of loose) if (c === '\ufffd') bad++; else if (c > '\x7f') good++;
+  return good >= 2 * bad ? loose : as('windows-1252');
 }
 /** By the end of the name, and by the first bytes when the name says nothing or says Markdown of a whole page. */
 export function fromOf(name: string, start: string): From {
@@ -48,30 +57,58 @@ export function fromOf(name: string, start: string): From {
 }
 
 // ---- Markdown becomes HTML
-const RAW = ['script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes'];
-const INLINE = new RegExp(`^</?(${RAW.join('|')}|plaintext)\\b`, 'i');
-/** A tag that takes all that follows as its own (`<script>` with no end) would swallow the rest of the text: it stands there as words. */
+// tags whose words are no words of the page when the tag has its end: raw ones, which also read no tags inside, and the others
+const RAW = ['script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript'];
+const HIDING = ['template', 'select', 'dialog', 'video', 'audio', 'canvas', 'svg', 'object', 'applet', 'frameset', 'math'];
+const INLINE = new RegExp(`^</?(${[...RAW, ...HIDING].join('|')}|plaintext)(?![\\w-])`, 'i');
+const KNOWN = new Set(('a abbr acronym address applet area article aside audio b base basefont bdi bdo bgsound big blink blockquote body br button canvas caption center cite code col colgroup data datalist dd del details dfn dialog dir div dl dt em embed ' +
+  'fieldset figcaption figure font footer form frame frameset h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe image img input ins isindex kbd keygen label legend li link listing main map mark marquee math menu menuitem meta meter nav nobr noembed noframes noscript ' +
+  'object ol optgroup option output p param picture plaintext pre progress q rb rp rt rtc ruby s samp script search section select slot small source spacer span strike strong style sub summary sup svg table tbody td template textarea tfoot th thead time title tr track tt u ul var video wbr xmp').split(' '));
+/** A tag that takes all that follows as its own (`<video>` with no end) would swallow the rest of the text: it stands there as words, and so does a word in `< >` that is no tag of HTML (`List<String>`). */
 function closed(html: string): string {
-  let out = html.replace(/<(?=\/?plaintext\b)/gi, '&lt;');
-  for (const tag of RAW) {
-    const open = out.match(new RegExp(`<${tag}(?=[\\s/>])`, 'gi'))?.length ?? 0, shut = out.match(new RegExp(`</${tag}(?=[\\s/>])`, 'gi'))?.length ?? 0;
-    if (open > shut) out = out.replace(new RegExp(`<(?=/?${tag}(?=[\\s/>]))`, 'gi'), '&lt;');
+  const words = new Set<number>(), open = new Map<string, number[]>(), ends = new Map<string, RegExp>(), none = new Set<string>();
+  const tags = /<!--|<(\/?)([a-zA-Z][^\s/<>]*)/g;
+  let inside = 0; // in a drawing or a formula stand tags of their own
+  for (let found; (found = tags.exec(html));) {
+    const at = found.index, [all, slash, name = ''] = found, tag = name.toLowerCase();
+    if (all === '<!--') {
+      const end = none.has(all) ? -1 : html.indexOf('-->', at + 2);
+      // a note with no end: all that follows would be hidden in it
+      if (end < 0) { none.add(all); words.add(at); } else tags.lastIndex = end + 3;
+    } else if (tag === 'plaintext') words.add(at);
+    else if (RAW.includes(tag)) {
+      if (slash) continue;
+      const end = ends.get(tag) ?? new RegExp(`</${tag}(?=[\\s/>])`, 'gi');
+      ends.set(tag, end); end.lastIndex = tags.lastIndex;
+      if (!none.has(tag) && end.exec(html)) tags.lastIndex = end.lastIndex; else { none.add(tag); words.add(at); }
+    } else if (HIDING.includes(tag)) {
+      const drawn = tag === 'svg' || tag === 'math';
+      if (slash) { if (open.get(tag)?.pop() !== undefined && drawn) inside--; continue; }
+      if (drawn) { const close = html.indexOf('>', at); if (html[close - 1] === '/') continue; inside++; }
+      open.set(tag, [...open.get(tag) ?? [], at]);
+    } else if (!inside && !KNOWN.has(tag) && !tag.includes('-')) words.add(at);
   }
-  // the same for a note with no end: all that follows would be hidden in it
-  const note = out.lastIndexOf('<!--');
-  return note > out.lastIndexOf('-->') ? `${out.slice(0, note)}&lt;${out.slice(note + 1)}` : out;
+  for (const all of open.values()) for (const at of all) words.add(at);
+  let out = '', from = 0;
+  for (const at of [...words].sort((a, b) => a - b)) { out += `${html.slice(from, at)}&lt;`; from = at + 1; }
+  return out + html.slice(from);
 }
-export function markdownHtml(text: string, { markdownit, footnote }: Pick<Parsers, 'markdownit' | 'footnote'>): string {
-  const md: MarkdownIt = markdownit('default', { html: true }).use(footnote), rules = md.renderer.rules, env = {};
-  // in a line such a tag stands there as words, as GitHub shows it
-  rules.html_inline = (t, i) => INLINE.test(t[i]!.content) && !/^<script><\/script>$/.test(t[i]!.content) ? t[i]!.content.replace(/</g, '&lt;') : t[i]!.content;
-  rules.html_block = (t, i) => closed(t[i]!.content);
+export function markdownHtml(text: string, { markdownit, footnote }: Pick<Parsers, 'markdownit' | 'footnote'>): { html: string; unused: number } {
+  const md: MarkdownIt = markdownit('default', { html: true, linkify: true }).use(footnote), rules = md.renderer.rules, env: { footnotes?: { refs?: Record<string, number> } } = {};
+  // a bare address is a link as GitHub has it: with https://, www. or a mail. Not a name like README.md
+  const match = md.linkify.match.bind(md.linkify);
+  md.linkify.set({ fuzzyLink: true });
+  md.linkify.match = words => (match(words) ?? []).filter(m => m.schema || /^www\./i.test(m.raw) || m.url.startsWith('mailto:'));
+  /** Tags of a line that have their end in it. */
+  const paired = new Set<object>();
+  // in a line such a tag with no end stands there as words, as GitHub shows it
+  rules.html_inline = (t, i) => INLINE.test(t[i]!.content) && !paired.has(t[i]!) && !/^<script><\/script>$|^<(svg|math)\b[^>]*\/>$/i.test(t[i]!.content) ? t[i]!.content.replace(/</g, '&lt;') : t[i]!.content;
   rules.footnote_ref = (t, i) => `<x-note n="${t[i]!.meta.id}"></x-note>`;
   rules.footnote_block_open = () => '<x-notes>'; rules.footnote_block_close = () => '</x-notes>';
   rules.footnote_open = (t, i) => `<x-body n="${t[i]!.meta.id}">`; rules.footnote_close = () => '</x-body>';
   rules.footnote_anchor = () => '';
   const tokens = md.parse(text, env);
-  // a tag of this kind with its end in the same line is no word of the text: it goes with what stands between them, as in a block
+  // a raw tag with its end in the same line is no word of the text: it goes with what stands between them, as in a block
   for (const { children } of tokens) if (children) {
     const name = (at: number) => children[at]!.type === 'html_inline' ? INLINE.exec(children[at]!.content) : null;
     const ends = new Map<string, number[]>();
@@ -83,14 +120,18 @@ export function markdownHtml(text: string, { markdownit, footnote }: Pick<Parser
       while (own?.length && own.at(-1)! < i) own.pop();
       const end = own?.pop();
       if (end === undefined) continue;
-      children[i]!.content = tag[1]!.toLowerCase() === 'script' ? '<script></script>' : '<x-part></x-part>';
+      const is = tag[1]!.toLowerCase();
+      // the others keep their tags: the reader of HTML knows what each one is
+      if (is === 'noscript' || !RAW.includes(is)) { paired.add(children[i]!); paired.add(children[end]!); continue; }
+      children[i]!.content = is === 'script' ? '<script></script>' : '<x-part></x-part>';
       for (let k = i + 1; k <= end; k++) { children[k]!.type = 'html_inline'; children[k]!.content = '<!---->'; }
       i = end;
     }
   }
   // at 100 the reader leaves words out with no sign of it
   if (tokens.some(t => t.level >= 90)) throw new NoText('deep');
-  return md.renderer.render(tokens, md.options, env);
+  const html = closed(md.renderer.render(tokens, md.options, env));
+  return { html, unused: Object.values(env.footnotes?.refs ?? {}).filter(id => id < 0).length };
 }
 /** The lines between --- at the top, as many programs for notes and pages write them. */
 export function frontMatter(text: string): { rest: string; title: string } | null {
@@ -111,7 +152,8 @@ export function tree(html: string, { parse, defaultTreeAdapter }: Pick<Parsers, 
     onItemPush: () => { if (++open > LIMITS.deep) throw new NoText('deep'); },
     onItemPop: () => { open--; },
   };
-  return parse(html, { treeAdapter, scriptingEnabled: false });
+  // as a browser that runs scripts reads it: what <noscript> holds ends at its end tag, whatever stands inside
+  return parse(html, { treeAdapter, scriptingEnabled: true });
 }
 
 // ---- the tree becomes a text
@@ -120,7 +162,16 @@ const BLOCKS = new Set('address article aside body center details dialog div fie
 const LOOKS: Record<string, Look> = { strong: { bold: true }, b: { bold: true }, em: { italic: true }, i: { italic: true }, cite: { italic: true }, var: { italic: true }, u: { under: true }, ins: { under: true }, s: { strike: true }, strike: { strike: true }, del: { strike: true }, sup: { sup: true }, sub: { sub: true }, code: { code: true }, kbd: { code: true }, samp: { code: true }, tt: { code: true } };
 const attr = (n: Node, name: string) => n.attrs?.find(a => a.name === name)?.value;
 const kids = (n: Node) => (n.content ?? n).childNodes ?? [];
-const textOf = (n: Node): string => n.nodeName === '#text' ? n.value! : n.tagName === 'br' ? '\n' : ['script', 'style', 'template'].includes(n.tagName ?? '') ? '' : kids(n).map(textOf).join('');
+const textOf = (n: Node): string => n.nodeName === '#text' ? n.value! : n.tagName === 'br' ? '\n' : ['script', 'style'].includes(n.tagName ?? '') ? '' : n.tagName === 'noscript' ? said(n) : kids(n).map(textOf).join('');
+/** A part of Markdown that was taken out before (markdownHtml), with what it held. */
+const taken = (n: Node): boolean => n.tagName === 'x-part' || kids(n).some(taken);
+/** Whether a part that is left out had words. What <noscript> holds comes as one text, with its tags in it. */
+function said(n: Node): string {
+  const all = kids(n).map(textOf).join('');
+  return (taken(n) ? '…' : n.tagName === 'noscript' ? all.replace(/<!--[\s\S]*?(?:-->|$)|<(script|style)\b[\s\S]*?(?:<\/\1\s*>|$)|<[^<>]*>/gi, ' ') : all).trim();
+}
+/** The file itself hides this: `hidden`, a style of its own, or a dialog that is not open. */
+const isHidden = (n: Node) => attr(n, 'hidden') !== undefined || /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(attr(n, 'style') ?? '') || n.tagName === 'dialog' && attr(n, 'open') === undefined;
 const slug = (words: string) => words.trim().toLowerCase().replace(/[^\p{L}\p{N}\p{M} _-]/gu, '').replace(/ /g, '-');
 /** The name at the end of an address, for a person to know the picture by. */
 const short = (address: string) => { const name = address.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop() || address; return name.length > 40 ? `${name.slice(0, 39)}…` : name; };
@@ -175,6 +226,35 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt): Promis
     to.line = [];
     if (line.length) to.out.push({ is: 'text', text: line });
   };
+  /** True when the file hides it: then it is left out, and counted if it had words. */
+  const gone = (n: Node) => {
+    if (!isHidden(n)) return false;
+    if (said(n)) facts.hidden++;
+    return true;
+  };
+  /** The words of a block of code, with its lines. What cannot stand in code is counted. */
+  const codeOf = (n: Node): string => {
+    let out = '';
+    const line = () => { if (out && !out.endsWith('\n')) out += '\n'; };
+    (function read(n: Node): void {
+      if (n.nodeName === '#text') { out += n.value!; return; }
+      const tag = n.tagName;
+      if (!tag) return;
+      if (tag === 'script') { facts.scripts++; return; }
+      if (tag === 'x-part') { facts.frames++; return; }
+      if (tag === 'template' || tag === 'noscript') { if (said(n)) facts.hidden++; return; }
+      if (tag === 'style' || gone(n)) return;
+      if (n.attrs?.some(a => /^on/i.test(a.name))) facts.scripts++;
+      if (tag === 'br') { out += '\n'; return; }
+      if (tag === 'img') { const alt = (attr(n, 'alt') ?? '').trim(); facts.inCode++; out += alt ? `[Picture: ${alt}]` : ''; return; }
+      if (tag === 'a' && attr(n, 'href')) facts.inCode++;
+      const block = BLOCKS.has(tag) || /^(li|tr|h[1-6]|pre|table|ul|ol|blockquote|dt|dd)$/.test(tag);
+      if (block) line();
+      for (const k of kids(n)) read(k);
+      if (block) line();
+    })(n);
+    return out;
+  };
   const inside = (n: Node, look: Look, more?: More): Block[] => {
     const to: To = { out: [], line: [] };
     for (const k of kids(n)) visit(k, to, look, more);
@@ -202,16 +282,17 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt): Promis
     if (tag === 'script') { facts.scripts++; return; }
     if (['head', 'style', 'template', 'title', 'link', 'meta', 'base', 'noscript', 'colgroup', 'source', 'track', 'param'].includes(tag)) {
       // the head holds nothing that is seen, but a script stands there too
-      if (tag === 'head') for (const k of kids(n)) if (k.tagName === 'script') facts.scripts++;
+      if (tag === 'head') for (const k of kids(n)) { if (k.tagName === 'script') facts.scripts++; else if ((k.tagName === 'noscript' || k.tagName === 'template') && said(k)) facts.hidden++; }
+      // a title in the head is the name of the file; one in the text is hidden there
+      else if (['template', 'title', 'noscript'].includes(tag) && said(n)) facts.hidden++;
       return;
     }
     if (n.attrs?.some(a => /^on/i.test(a.name))) facts.scripts++;
-    const style = attr(n, 'style') ?? '';
-    if (attr(n, 'hidden') !== undefined || /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(style) || tag === 'dialog' && attr(n, 'open') === undefined) { if (textOf(n).trim()) facts.hidden++; return; }
+    if (gone(n)) return;
     if (['iframe', 'frame', 'object', 'embed', 'applet', 'video', 'audio', 'canvas', 'noembed', 'noframes'].includes(tag)) { facts.frames++; return; }
     if (tag === 'svg') { facts.drawings++; return; }
     if (tag === 'x-part') { facts.frames++; return; }
-    if (tag === 'math') { facts.formulas++; return words(to, textOf(n).replace(SPACES, ' ').trim(), look); }
+    if (tag === 'math') { facts.formulas++; return words(to, codeOf(n).replace(SPACES, ' ').trim(), look); }
     if (tag === 'select' || tag === 'textarea') { facts.fields++; return; }
     if (tag === 'input') {
       const type = attr(n, 'type')?.toLowerCase();
@@ -231,7 +312,7 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt): Promis
     if (tag === 'img') {
       const src = (attr(n, 'src') ?? '').trim(), alt = (attr(n, 'alt') ?? '').replace(SPACES, ' ').trim(), wide = /^\d{1,4}$/.test(attr(n, 'width') ?? '') ? +attr(n, 'width')! * .75 : undefined;
       // a picture of one dot counts the people who read a page
-      if (attr(n, 'width') === '1' && attr(n, 'height') === '1') return;
+      if (attr(n, 'width') === '1' && attr(n, 'height') === '1') { if (alt) facts.hidden++; return; }
       const hold: Inline = { is: 'picture', at: -1, alt };
       to.line.push(hold);
       wanted.push({ src, hold, alt, look, wide });
@@ -255,13 +336,21 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt): Promis
       // what stands on the line before this heading in the same tag
       inner.line.push(...to.line.splice(0));
       for (const k of kids(n)) visit(k, inner, look, more);
-      const text = tidy([...inner.line, ...inner.out.flatMap(b => b.is === 'text' ? b.text : [])]);
-      if (text.length) to.out.push({ is: 'heading', level: +tag[1]!, text });
+      flush(inner);
+      // a heading is one line. A list, a quote or a table that stands in one keeps its own shape, after the words before it
+      let run: Inline[] = [];
+      const head = () => {
+        const text = tidy(run);
+        run = [];
+        if (text.length) to.out.push(text.some(i => i.is !== 'anchor') ? { is: 'heading', level: +tag[1]!, text } : { is: 'text', text });
+      };
+      for (const b of inner.out) if (b.is === 'heading' || b.is === 'text' && !b.pre) run.push(...run.length ? [{ is: 'text', text: ' ' } as const] : [], ...b.text); else { head(); to.out.push(b); }
+      head();
       return;
     }
     if (tag === 'pre' || tag === 'listing' || tag === 'xmp' || tag === 'plaintext') {
       flush(to);
-      const code = textOf(n).replace(/\r\n?/g, '\n').replace(/\n+$/, ''), own = [n, ...kids(n)].map(k => /(?:^|\s)lang(?:uage)?-([\w+#.-]{1,30})/.exec(attr(k, 'class') ?? '')?.[1]).find(Boolean);
+      const code = codeOf(n).replace(/\r\n?/g, '\n').replace(/\n+$/, ''), own = [n, ...kids(n)].map(k => /(?:^|\s)lang(?:uage)?-([\w+#.-]{1,30})/.exec(attr(k, 'class') ?? '')?.[1]).find(Boolean);
       const text = code.split('\n').flatMap((l, i): Inline[] => [...i ? [{ is: 'break' } as const] : [], ...l ? [{ is: 'text', text: l, code: true } as const] : []]);
       if (code.trim()) { facts.code = true; to.out.push({ is: 'text', text, pre: true, ...own && { lang: own } }); }
       return;
@@ -272,10 +361,23 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt): Promis
     if (tag === 'dt') { flush(to); to.out.push(...inside(n, { ...look, bold: true })); return; }
     if (tag === 'ul' || tag === 'ol') {
       flush(to);
-      const items: Block[][] = [], start = /^-?\d{1,6}$/.test(attr(n, 'start') ?? '') ? Math.max(0, +attr(n, 'start')!) : undefined;
+      const start = /^-?\d{1,6}$/.test(attr(n, 'start') ?? '') ? Math.max(0, +attr(n, 'start')!) : undefined, ordered = tag === 'ol';
+      // letters, Roman numbers and a count down have no place in the other types
+      let other = ordered && (attr(n, 'reversed') !== undefined || (attr(n, 'type') ?? '1') !== '1' || +(attr(n, 'start') ?? 0) < 0);
+      let items: Block[][] = [], from = start, next = start ?? 1;
+      const end = () => { if (items.length) to.out.push({ is: 'list', ordered, ...ordered && from !== undefined && { start: from }, items }); items = []; };
       for (const k of kids(n)) {
         if (k.nodeName === '#text' && !k.value!.trim()) continue;
-        if (k.tagName === 'li') { const own: To = { out: [], line: [] }; anchor(own, attr(k, 'id')); const task: More = { li: true, task: facts.from === 'md' }; if (attr(k, 'hidden') !== undefined) { facts.hidden++; continue; } for (const c of kids(k)) visit(c, own, look, task); flush(own); items.push(own.out); } else {
+        if (k.tagName === 'li') {
+          if (gone(k)) continue;
+          const value = attr(k, 'value');
+          // an item with a number of its own begins a list that starts there
+          if (ordered && value !== undefined && /^-?\d{1,6}$/.test(value)) { if (+value < 0) other = true; else if (+value !== next) { end(); from = next = +value; } }
+          const own: To = { out: [], line: [] }; anchor(own, attr(k, 'id'));
+          const task: More = { li: true, task: facts.from === 'md' };
+          for (const c of kids(k)) visit(c, own, look, task);
+          flush(own); items.push(own.out); next++;
+        } else {
           // a list that stands in a list with no line of its own belongs to the line before
           const own: To = { out: [], line: [] };
           visit(k, own, look, more); flush(own);
@@ -283,7 +385,8 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt): Promis
           if (items.length) items.at(-1)!.push(...own.out); else items.push(own.out);
         }
       }
-      if (items.length) to.out.push({ is: 'list', ordered: tag === 'ol', ...tag === 'ol' && start !== undefined && { start }, items });
+      end();
+      if (other) facts.numbers++;
       return;
     }
     if (tag === 'table') { flush(to); table(n, to, look); return; }
@@ -296,18 +399,24 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt): Promis
     if (++tableDeep > LIMITS.tables) throw new NoText('deep');
     const head: Node[] = [], body: Node[] = [], foot: Node[] = [];
     let heads = 0;
+    // what is hidden takes no place, as in a browser
+    // what else stands between the rows and the cells (a template, a script) is counted as anywhere
+    const aside = (k: Node) => { if (k.tagName) visit(k, to, look); };
+    const rowsOf = (all: Node[]) => all.filter(r => { if (r.tagName !== 'tr') aside(r); return r.tagName === 'tr' && !gone(r); });
     for (const k of kids(n)) {
-      if (k.tagName === 'caption') to.out.push(...inside(k, look));
-      else if (k.tagName === 'tr') body.push(k);
-      else if (k.tagName === 'thead' || k.tagName === 'tbody' || k.tagName === 'tfoot') (k.tagName === 'thead' ? head : k.tagName === 'tfoot' ? foot : body).push(...kids(k).filter(r => r.tagName === 'tr'));
+      if (k.tagName === 'caption') { if (!gone(k)) to.out.push(...inside(k, look)); }
+      else if (k.tagName === 'tr') body.push(...rowsOf([k]));
+      else if (k.tagName === 'thead' || k.tagName === 'tbody' || k.tagName === 'tfoot') { if (!gone(k)) (k.tagName === 'thead' ? head : k.tagName === 'tfoot' ? foot : body).push(...rowsOf(kids(k))); }
+      else aside(k);
     }
-    const all = [...head, ...body, ...foot].filter(r => attr(r, 'hidden') === undefined);
+    const all = [...head, ...body, ...foot];
     /** For each column, the row from which it is free again. So the size is known before the cells are read. */
     const busy: number[] = [];
     let wide = 0;
     const spans = all.map((row, y) => {
       let x = 0;
-      return kids(row).filter(c => c.tagName === 'td' || c.tagName === 'th').map(cell => {
+      return kids(row).filter(c => { if (c.tagName === 'td' || c.tagName === 'th') return !gone(c); aside(c); return false; }).map(cell => {
+        if (/^(center|right|end|justify)$/i.test(attr(cell, 'align') ?? '') || /(?:^|;)\s*text-align\s*:\s*(?:center|right|end|justify)/i.test(attr(cell, 'style') ?? '')) facts.aligned = true;
         const cols = Math.min(100, Math.max(1, parseInt(attr(cell, 'colspan') ?? '', 10) || 1)), said = parseInt(attr(cell, 'rowspan') ?? '', 10);
         const rows = Math.min(all.length - y, said === 0 ? all.length : Math.max(1, said || 1));
         while ((busy[x] ?? 0) > y) x++;
@@ -382,14 +491,14 @@ export async function readText(bytes: Uint8Array, name: string, parsers: Parsers
   if (bytes.length > LIMITS.html) throw new NoText('large');
   const from = fromOf(name, new TextDecoder().decode(bytes.subarray(0, 2000)));
   if (from === 'md' && bytes.length > LIMITS.md) throw new NoText('large');
-  let text = decode(bytes, from).replace(/^\ufeff/, '');
+  let text = decode(bytes, from, name).replace(/^\ufeff/, '');
   if (text.includes('\0')) throw new NoText('binary');
-  const facts: Facts = { from, words: 0, pictures: 0, outside: [], away: 0, kinds: {}, broken: 0, links: 0, inner: 0, scripts: 0, hidden: 0, frames: 0, drawings: 0, fields: 0, formulas: 0, front: false, code: false, joined: false, tables: 0, under: false, boxed: false, letters: text.match(/\ufffd/g)?.length ?? 0, drawn: [], missing: [] };
+  const facts: Facts = { from, words: 0, pictures: 0, outside: [], away: 0, kinds: {}, broken: 0, links: 0, inner: 0, scripts: 0, hidden: 0, frames: 0, drawings: 0, fields: 0, formulas: 0, front: false, code: false, joined: false, tables: 0, under: false, boxed: false, letters: text.match(/\ufffd/g)?.length ?? 0, drawn: [], missing: [], numbers: 0, aligned: false, inCode: 0, unused: 0 };
   let title = '';
   if (from === 'md') {
     const front = frontMatter(text);
     if (front) { facts.front = true; ({ rest: text, title } = front); }
-    text = markdownHtml(text, parsers);
+    ({ html: text, unused: facts.unused } = markdownHtml(text, parsers));
   }
   const doc = await fromTree(tree(text, parsers), facts, lookAt);
   const first = doc.blocks.find(b => b.is === 'heading');

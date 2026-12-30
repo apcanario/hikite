@@ -35,7 +35,7 @@ export function body(doc: Doc, src: (at: number) => string, heads?: Map<Block, s
     if (b.is === 'text') return `<p dir="auto">${line(b.text)}</p>`;
     if (b.is === 'heading') return `<h${b.level}${heads?.has(b) ? ` id="${heads.get(b)}"` : ''} dir="auto">${line(b.text)}</h${b.level}>`;
     if (b.is === 'quote') return `<blockquote>${all(b.blocks)}</blockquote>`;
-    if (b.is === 'list') { const tag = b.ordered ? 'ol' : 'ul'; return `<${tag}${b.ordered && b.start && b.start !== 1 ? ` start="${b.start}"` : ''}>${b.items.map(i => `<li>${all(i)}</li>`).join('')}</${tag}>`; }
+    if (b.is === 'list') { const tag = b.ordered ? 'ol' : 'ul'; return `<${tag}${b.ordered && b.start !== undefined && b.start !== 1 ? ` start="${b.start}"` : ''}>${b.items.map(i => `<li>${all(i)}</li>`).join('')}</${tag}>`; }
     const rows = b.rows.map((r, y) => `<tr>${r.map(c => { const tag = y < b.head ? 'th' : 'td'; return `<${tag}${c.cols > 1 ? ` colspan="${c.cols}"` : ''}${c.rows > 1 ? ` rowspan="${c.rows}"` : ''}>${all(c.blocks)}</${tag}>`; }).join('')}</tr>`);
     return `<table>${b.head ? `<thead>${rows.slice(0, b.head).join('')}</thead>` : ''}${rows.length > b.head ? `<tbody>${rows.slice(b.head).join('')}</tbody>` : ''}</table>`;
   }).join('\n');
@@ -67,43 +67,101 @@ export async function epub(doc: Doc, name: string, at = new Date()): Promise<Blo
 const NUMBER = /^(\s*)(\d+)([.)])(?=\s)/;
 /** A sign that Markdown reads as its own gets a \ before it. */
 const quiet = (text: string) => text.replace(/[\\`*_[\]<>|~#&!]/g, '\\$&');
-export function markdown(doc: Doc): string {
-  const line = (all0: Inline[], cell: boolean) => joinCode(all0).map((i, n, all0) => {
-    if (i.is === 'break') return cell ? '<br>' : '\\\n';
-    if (i.is === 'anchor') return '';
-    if (i.is === 'note') return `[^${i.at + 1}]`;
-    let one: string;
-    if (i.is === 'text' && i.code) {
-      // nothing is read as a sign between backticks: only the | of a table
-      const raw = i.text.replace(/[\n\t]/g, ' '), mark = ticks(raw, 1), pad = /^`|`$|^ .*[^ ].* $/.test(raw) ? ' ' : '';
-      one = `${mark}${pad}${cell ? raw.replaceAll('|', '\\|') : raw}${pad}${mark}`;
-      for (const [on, mark] of [[i.strike, '~~'], [i.italic, '*'], [i.bold, '**']] as const) if (on) one = mark + one + mark;
-      if (i.link && i.link[0] !== '#') one = `[${one}](<${i.link.replace(/[<>|\\]/g, c => encodeURIComponent(c))}>)`;
-      return one;
-    } else if (i.is === 'picture') one = `![${quiet(i.alt.replace(/\s+/g, ' '))}](pictures/${pictureName(doc, i.at)})`; else {
-      // a mark stands at a word, never at a space
-      const all = i.text.replace(/[\n\t]/g, ' '), words = all.trim(), before = all.slice(0, all.length - all.trimStart().length), after = all.slice(before.length + words.length);
-      if (!words) return before;
-      one = quiet(words);
-      if (i.sup) one = `<sup>${one}</sup>`; if (i.sub) one = `<sub>${one}</sub>`;
-      // a star between a point and a letter is only a star to a reader of Markdown: there a tag does it
-      const side = (other: Inline | undefined, at: number) => other?.is === 'text' ? other.text.at(at) ?? ' ' : ' ', isWord = (c: string) => /[^\s\p{P}\p{S}]/u.test(c), tag = /^[\p{P}\p{S}]/u.test(words) && !before && isWord(side(all0[n - 1], -1)) || /[\p{P}\p{S}]$/u.test(words) && !after && isWord(side(all0[n + 1], 0));
-      for (const [on, mark, name] of [[i.strike, '~~', 's'], [i.italic, '*', 'em'], [i.bold, '**', 'strong']] as const) if (on) one = tag ? `<${name}>${one}</${name}>` : mark + one + mark;
-      if (i.link && i.link[0] !== '#') one = `[${one}](<${i.link.replace(/[<>|]/g, c => encodeURIComponent(c))}>)`;
-      return before + one + after;
+// The looks of a line of Markdown are set as nests: a mark stands around all the pieces that have the look, never around each piece by itself.
+type MarkName = 'link' | 'strike' | 'italic' | 'bold' | 'sup' | 'sub';
+/** A piece of a line that cannot be cut: its text as it stands in Markdown, and the looks that it has. `open`: it has no look of its own and takes that of its neighbours. */
+interface Atom { text: string; marks: Partial<Record<MarkName, string>>; open?: boolean }
+const ORDER: MarkName[] = ['link', 'strike', 'italic', 'bold', 'sup', 'sub'];
+const address = (to: string) => to.replace(/[<>|\\]/g, c => encodeURIComponent(c));
+const WORD = /[^\s\p{P}\p{S}]/u;
+function atoms(doc: Doc, all: Inline[], cell: boolean, brk: string): Atom[] {
+  const out: Atom[] = [];
+  const marksOf = (i: Inline): Atom['marks'] => {
+    const m: Atom['marks'] = {};
+    if ((i.is === 'text' || i.is === 'picture') && i.link && i.link[0] !== '#') m.link = i.link;
+    if (i.is === 'text') for (const k of ['strike', 'italic', 'bold', 'sup', 'sub'] as const) if (i[k]) m[k] = '';
+    return m;
+  };
+  const same = (a: Atom['marks'], b: Atom['marks']) => ORDER.every(k => a[k] === b[k]);
+  let code: { text: string; marks: Atom['marks'] } | null = null, words: { text: string; marks: Atom['marks'] } | null = null;
+  const flush = () => {
+    // nothing is read as a sign between backticks: only the | of a table
+    if (code) { const raw = code.text.replace(/[\n\t]/g, ' '), mark = ticks(raw, 1), pad = /^`|`$|^ .*[^ ].* $/.test(raw) ? ' ' : ''; out.push({ text: `${mark}${pad}${cell ? raw.replaceAll('|', '\\|') : raw}${pad}${mark}`, marks: code.marks }); }
+    // a mark stands at a word, never at a space
+    if (words) for (const [part] of words.text.replace(/[\n\t]/g, ' ').matchAll(/ +|[^ ]+/g)) out.push(part[0] === ' ' ? { text: part, marks: {}, open: true } : { text: quiet(part), marks: words.marks });
+    code = words = null;
+  };
+  for (const i of all) {
+    if (i.is === 'anchor') continue;
+    if (i.is === 'text') {
+      // two pieces of code beside each other are one: ``a``b`` would be read as something else. The same for the words of two pieces with one look
+      const marks = marksOf(i), was: { text: string; marks: Atom['marks'] } | null = i.code ? code : words;
+      if (was && same(was.marks, marks)) { was.text += i.text; continue; }
+      flush();
+      if (i.code) code = { text: i.text, marks }; else words = { text: i.text, marks };
+      continue;
     }
-    return i.link && i.link[0] !== '#' ? `[${one}](<${i.link.replace(/[<>|]/g, c => encodeURIComponent(c))}>)` : one;
-  }).join('').replace(/(\*\*\*\*|~~~~)(?=\S)/g, ''); // two bold pieces beside each other are one
-  /** Two pieces of code beside each other are one: ``a``b`` would be read as something else. */
-  function joinCode(all: Inline[]): Inline[] {
-    const out: Inline[] = [];
-    for (const i of all) {
-      const last = out.at(-1);
-      if (i.is === 'text' && i.code && last?.is === 'text' && last.code && i.link === last.link && i.bold === last.bold && i.italic === last.italic && i.strike === last.strike) out[out.length - 1] = { ...last, text: last.text + i.text };
-      else out.push(i);
-    }
-    return out;
+    flush();
+    if (i.is === 'break') out.push({ text: brk, marks: {}, open: true });
+    else if (i.is === 'note') out.push({ text: `[^${i.at + 1}]`, marks: {}, open: true });
+    else out.push({ text: `![${quiet(i.alt.replace(/\s+/g, ' '))}](pictures/${pictureName(doc, i.at)})`, marks: marksOf(i) });
   }
+  flush();
+  // a space or a break between two pieces of one look stands inside the mark, any other one outside
+  for (let i = 0; i < out.length; i++) {
+    if (!out[i]!.open) continue;
+    let end = i;
+    while (out[end + 1]?.open) end++;
+    const left = out[i - 1]?.marks ?? {}, right = out[end + 1]?.marks ?? {}, both: Atom['marks'] = {};
+    for (const k of ORDER) if (left[k] !== undefined && left[k] === right[k]) both[k] = left[k];
+    for (let k = i; k <= end; k++) out[k]!.marks = both;
+    i = end;
+  }
+  return out;
+}
+/** `before`, `after`: the signs beside this run in the finished line. `starred`: it stands inside a mark of stars. */
+function marked(all: Atom[], from: number, to: number, done: Set<MarkName>, before: string, after: string, starred: boolean): string {
+  let out = '';
+  for (let i = from; i < to;) {
+    const prev = out ? [...out].at(-1)! : before;
+    // of the looks of this piece, the one that goes on the longest stands outside; a link goes outside of all
+    let name: MarkName | undefined, end = i + 1;
+    for (const k of ORDER) {
+      const value = all[i]!.marks[k];
+      if (value === undefined || done.has(k)) continue;
+      let at = i + 1;
+      while (at < to && all[at]!.marks[k] === value) at++;
+      if (!name || at > end) { name = k; end = at; }
+      if (k === 'link') break;
+    }
+    const nextOf = (at: number) => at >= to ? after : ORDER.some(k => !done.has(k) && all[at]!.marks[k] !== undefined) ? '>' : [...all[at]!.text][0] ?? '';
+    if (!name) { out += all[i]!.text; i++; continue; }
+    const value = all[i]!.marks[name]!, next = nextOf(end), inner = new Set([...done, name]);
+    if (name === 'link') out += `[${marked(all, i, end, inner, '[', ']', starred)}](<${address(value)}>)`;
+    else if (name === 'sup' || name === 'sub') out += `<${name}>${marked(all, i, end, inner, '>', '<', starred)}</${name}>`;
+    else {
+      // bold and italic of the same pieces are three stars
+      const twin: MarkName | null = name === 'italic' || name === 'bold' ? name === 'italic' ? 'bold' : 'italic' : null;
+      let both = !!twin && !done.has(twin);
+      if (both) { for (let k = i; k < end; k++) if (all[k]!.marks[twin!] === undefined) both = false; if (all[end] && end < to && all[end]!.marks[twin!] !== undefined) both = false; }
+      if (both) inner.add(twin!);
+      const sign = name === 'strike' ? '~~' : both ? '***' : name === 'bold' ? '**' : '*', star = sign[0] === '*';
+      const body = marked(all, i, end, inner, sign.at(-1)!, sign[0]!, starred || star), head = [...body][0] ?? ' ', tail = [...body].at(-1) ?? ' ';
+      // Markdown reads a mark only at certain places (CommonMark, "flanking"); anywhere else a tag does the same, and every reader knows it
+      const open = !/\s/.test(head) && (WORD.test(head) || !WORD.test(prev || ' ')), close = !/\s/.test(tail) && (WORD.test(tail) || !WORD.test(next || ' '));
+      const meets = prev === sign[0] || next === sign[0] || head === sign[0] || tail === sign[0], inWord = star && starred && (WORD.test(prev || ' ') || WORD.test(next || ' '));
+      if (open && close && !meets && !inWord) out += `${sign}${body}${sign}`;
+      else {
+        const tags = name === 'strike' ? ['s'] : both ? ['em', 'strong'] : name === 'bold' ? ['strong'] : ['em'];
+        out += `${tags.map(t => `<${t}>`).join('')}${marked(all, i, end, inner, '>', '<', starred)}${tags.reverse().map(t => `</${t}>`).join('')}`;
+      }
+    }
+    i = end;
+  }
+  return out;
+}
+export function markdown(doc: Doc): string {
+  const line = (all: Inline[], cell: boolean, brk = cell ? '<br>' : '\\\n') => { const parts = atoms(doc, all, cell, brk); return marked(parts, 0, parts.length, new Set(), '', '', false); };
   // a line that would begin a list, a rule or a heading by chance
   const first = (text: string) => text.replace(/^\s+/, '').replace(NUMBER, '$1$2\\$3').replace(/^([-+=])/, '\\$1');
   const flat = (blocks: Block[]): string => blocks.map(b => {
@@ -113,18 +171,24 @@ export function markdown(doc: Doc): string {
     if (b.is === 'list') return b.items.map((i, n) => `${b.ordered ? `${(b.start ?? 1) + n}.` : '•'} ${flat(i)}`).join('<br>');
     return b.rows.map(r => r.map(c => flat(c.blocks)).join(' / ')).join('<br>');
   }).filter(Boolean).join('<br>');
-  const all = (blocks: Block[]): string => blocks.map(b => {
+  const all = (blocks: Block[]): string => {
+    // two lists beside each other are one for Markdown, when both use the same mark: the second one takes another
+    let before: { ordered: boolean; other: boolean } | null = null;
+    return blocks.map(b => {
+    const other: boolean = b.is === 'list' && before?.ordered === b.ordered && !before.other;
+    before = b.is === 'list' ? { ordered: b.ordered, other } : null;
     if (b.is === 'rule') return '---';
     if (b.is === 'text' && b.pre) { const code = codeOf(b.text), fence = ticks(code, 3); return `${fence}${(b.lang ?? '').replace(/[^\w+#.-]/g, '')}\n${code}\n${fence}`; }
     if (b.is === 'text') return line(b.text, false).split('\\\n').map(first).join('\\\n');
-    if (b.is === 'heading') return `${'#'.repeat(b.level)} ${line(b.text, true).replaceAll('<br>', ' ').trim()}`;
+    if (b.is === 'heading') return `${'#'.repeat(b.level)} ${line(b.text, true, ' ').trim()}`;
     if (b.is === 'quote') return all(b.blocks).split('\n').map(l => `> ${l}`).join('\n');
-    if (b.is === 'list') return b.items.map((item, n) => { const mark = b.ordered ? `${(b.start ?? 1) + n}. ` : '- '; return mark + (all(item).split('\n').map((l, i) => i && l ? ' '.repeat(mark.length) + l : l).join('\n') || ''); }).join('\n');
+    if (b.is === 'list') return b.items.map((item, n) => { const mark = b.ordered ? `${(b.start ?? 1) + n}${other ? ')' : '.'} ` : other ? '+ ' : '- '; return mark + (all(item).split('\n').map((l, i) => i && l ? ' '.repeat(mark.length) + l : l).join('\n') || ''); }).join('\n');
     const rows = grid(b.rows).map(r => `| ${r.map(c => c?.first ? flat(c.cell.blocks) : '').join(' | ')} |`), wide = grid(b.rows)[0]?.length ?? 0;
     if (!wide) return '';
     if (!b.head) rows.unshift(`|${'  |'.repeat(wide)}`); // a table of Markdown always has a head: here it is empty
     return [rows[0], `|${' --- |'.repeat(wide)}`, ...rows.slice(1)].join('\n');
   }).filter(Boolean).join('\n\n');
+  };
   return [all(doc.blocks), ...doc.notes.map((n, i) => `[^${i + 1}]: ${all(n).split('\n').map((l, i) => i && l ? `    ${l}` : l).join('\n')}`)].join('\n\n') + '\n';
 }
 /** With pictures it is a ZIP: a Markdown file only points to them. */

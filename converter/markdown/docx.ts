@@ -22,6 +22,7 @@ interface Where { /** Levels of lists, and twentieths from the left for quotes. 
 export async function docx(doc: Doc): Promise<Blob> {
   const rels: string[] = [], links = new Map<string, string>(), media = new Map<number, string>(), nums: string[] = ['<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'];
   let drawings = 0, marks = 0;
+  const used = new Set<number>();
   const rel = (type: string, target: string, out = false) => { const id = `rId${rels.length + 1}`; rels.push(`<Relationship Id="${id}" Type="${R}/${type}" Target="${safe(target)}"${out ? ' TargetMode="External"' : ''}/>`); return id; };
   rel('styles', 'styles.xml'); rel('numbering', 'numbering.xml');
   if (doc.notes.length) rel('footnotes', 'footnotes.xml');
@@ -52,7 +53,8 @@ export async function docx(doc: Doc): Promise<Blob> {
       let xml = '', link: string | undefined;
       if (i.is === 'break') xml = '<w:r><w:br/></w:r>';
       else if (i.is === 'anchor') { const id = ++marks; xml = `<w:bookmarkStart w:id="${id}" w:name="${safe(i.id)}"/><w:bookmarkEnd w:id="${id}"/>`; }
-      else if (i.is === 'note') xml = `<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr>${inNotes ? `<w:t>[${i.at + 1}]</w:t>` : `<w:footnoteReference w:id="${i.at + 1}"/>`}</w:r>`;
+      // a footnote of Word has one place: a second sign for it is its number, as words
+      else if (i.is === 'note') { xml = `<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr>${inNotes ? `<w:t>[${i.at + 1}]</w:t>` : used.has(i.at) ? `<w:t>${i.at + 1}</w:t>` : `<w:footnoteReference w:id="${i.at + 1}"/>`}</w:r>`; used.add(i.at); }
       else if (i.is === 'picture') { xml = picture(i, where.wide); link = i.link; }
       else {
         link = i.link;
