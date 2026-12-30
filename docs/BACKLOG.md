@@ -638,7 +638,7 @@ The build of poster changes three texts in the built app (create/poster/build.js
 
 ### 351-vdo-says-by-its-theme-what-video-changes-now · vdo: a theme can say the words of the pads, the Mix, and where privacy stands (S)
 
-What a theme of vdo cannot say today, create/video/theme.ts does after vdo has drawn: the name of the key of the pads (vdo calls it Play, as the main action), "Second window", "tap in time", None for the sound of the pads; the control Mix, made of the seven effects; the names Shape and Source; a switch as a choice of two; the words of a slider. create/video/build.js changes the address of the page about privacy. The name of the file begins with "vdo", and the size in Export is not written again when the window changes. Each is a word or a control in src/look.ts of vdo; then the lines go out here. Three more: when the pads open and the film has not played yet, their picture is black until the first one is drawn, where the resting picture could stay; the pads begin to play when they open, also when the film stood still; and with the film at rest a new size of the picture (See) shows the old one stretched until the next one is drawn.
+What a theme of vdo cannot say today, create/video/theme.ts does after vdo has drawn: the name of the key of the pads (vdo calls it Play, as the main action), "Second window", "tap in time", None for the sound of the pads; the control Mix, made of the seven effects; the name Source; the row with the shapes of the film (`formats()`), for a theme can put no control with a choice into a place of its own; a switch as a choice of two; the words of a slider. create/video/build.js changes the address of the page about privacy. The name of the file begins with "vdo", and the size in Export is not written again when the window changes. Each is a word or a control in src/look.ts of vdo; then the lines go out here. Three more: when the pads open and the film has not played yet, their picture is black until the first one is drawn, where the resting picture could stay; the pads begin to play when they open, also when the film stood still; and with the film at rest a new size of the picture (See) shows the old one stretched until the next one is drawn.
 
 ### 353-vdo-the-page-waits-for-each-picture-of-a-film · vdo: with no graphics chip the page waits for each picture of a film (S)
 
@@ -648,11 +648,11 @@ Found by HK-42.2. While a film is made, vdo draws each picture at full size (888
 
 Found by the review of HK-67. fonts keeps the text that one writes in the memory of its tab (history.state, `src/main.ts` of fnt), not in the storage of the site. The page about privacy ends with "To delete all of this, clear the data of the site." With the tab of fonts still open that is not whole: after the clearing, a reload of that same tab brings the text back and writes the font again. In a new tab all of it is gone. Its place is fnt.
 
-### 382-video-the-shape-of-a-film-in-sight-as-in-poster · video: the shape of a film in sight, as in poster (S)
-
-Found in HK-69. Pedro, 30 December 2026, on poster: "In poster there is no way to choose image format. Should be square, 3:4, A size and 9:16". video hides the same thing: the shape of the film stands in the group Form, behind the tile Shape on a phone, and Export only says it. His approved drawing has it so. No change before his word.
-
 ## Done
+
+### 382-video-the-shape-of-a-film-in-sight-as-in-poster · video: the shape of a film in sight, as in poster (S · closed 2026-12-30)
+
+Found in HK-69. Pedro, 30 December 2026, on poster: "In poster there is no way to choose image format. Should be square, 3:4, A size and 9:16". video hides the same thing: the shape of the film stands in the group Form, behind the tile Shape on a phone, and Export only says it. His approved drawing has it so. He said yes the same day: a film is often shown on another screen than the one in the hand. Built in HK-72.
 
 ### 380-the-page-about-privacy-what-chords-keeps · The page about privacy: what chords keeps (S · closed 2026-12-30)
 
