@@ -95,14 +95,17 @@ function wave(g, f) {
   const lip = path(LIP.map(p => go(p)), 9 * u);
   const band = (slots, pace, salt) => { const o = t * pace + salt * .37, list = []; for (let k = 0; k < slots; k++) { const q = (k + o % 1) / slots, id = k - Math.floor(o); list.push({ q, h: s => hash(id, salt, s), p: at(lip, lip.len * q), grow: ease(clamp(q / .45)) * ease(clamp((1 - q) / .14)) }); } return list; };
   const REACH = [[0, -1.2], [.28, -.75], [.46, -.15], [.6, .55], [.74, 1.15], [1, 1.45]], reach = q => { let i = 0; while (i < 4 && REACH[i + 1][0] < q) i++; const [a, b] = [REACH[i], REACH[i + 1]]; return mix(a[1], b[1], (q - a[0]) / (b[0] - a[0])); };
-  const hands = (list, big, cut, part = 1) => { for (const { p, q, h, grow } of list) {
+  const hands = (list, big, main, cut, part = 1) => { for (const { p, q, h, grow } of list) {
     const len = S * big * (.75 + .5 * h(2)) * grow * mix(1, .62, clamp((q - .62) / .25)), dir = reach(q) + .24 * (h(3) - .5), curl = .95 + .45 * h(4); if (len < 2) continue;
-    if (part === 1) { g.moveTo(p.x + len * .24, p.y); g.arc(p.x, p.y, len * .24, 0, TAU); } talon(g, p.x, p.y, dir, len, curl, len * .24 * part);
+    if (main && part === 1) { g.moveTo(p.x + len * .24, p.y); g.arc(p.x, p.y, len * .24, 0, TAU); }
+    if (main) talon(g, p.x, p.y, dir, len, curl, len * .24 * part); else
     for (const [k, l] of [[.30, .66], [.62, .50]]) { const e = dir + curl * k ** 1.4, a = dir + curl * .35 * k; talon(g, p.x + Math.cos(a) * len * k * .97, p.y + Math.sin(a) * len * k * .97, e - .95, len * l, 1.5, len * l * .27 * part); }
     cut();
   } };
   g.lineJoin = 'round';
-  for (const [list, big, c, fine] of [[band(7, .049, 1), .42, C.plane, C.line], [band(7, .049, 2), .38, C.high, C.dark ? C.mass : C.line]]) { line(g, C.line, lw * 2, cut => hands(list, big, cut)); fill(g, c, cut => hands(list, big, cut)); line(g, fine, lw * .8, cut => { hands(list, big, cut, .62); hands(list, big, cut, .22); }); } // lines inside each claw run to its point
+  for (const [list, big, c, fine] of [[band(7, .049, 1), .42, C.plane, C.line], [band(7, .049, 2), .38, C.high, C.dark ? C.mass : C.line]]) for (const main of [false, true]) { // first the side hooks, then the claw over their roots
+    line(g, C.line, lw * 2, cut => hands(list, big, main, cut)); fill(g, c, cut => hands(list, big, main, cut)); line(g, fine, lw * .8, cut => { hands(list, big, main, cut, .62); hands(list, big, main, cut, .22); }); // lines inside run to the point
+  }
   // the foam itself: discs with rings, one laid over the other as scales, from the claws back to the water
   const scale = (x, y, r) => { if (r < 1) return; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = C.high; g.fill(); g.strokeStyle = C.dark ? C.mass : C.line; g.lineWidth = lw; g.stroke(); g.beginPath(); const gap = 7.5 * u * (S / u / 363) / f.dense; for (let q = r - gap; q > 1.5; q -= gap) { g.moveTo(x + q, y); g.arc(x, y, q, 0, TAU); } g.stroke(); };
   const heart = go([.625, .86]);

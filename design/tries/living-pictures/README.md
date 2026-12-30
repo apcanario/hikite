@@ -41,7 +41,7 @@ Measured with `make.mjs time`: Chromium with no graphics card, CPU slowed four t
 
 | Picture | One frame, ms | With all effects, ms | In the page, pictures a second |
 |---|---|---|---|
-| wave | 110.2 | 157.0 | 20, at 1 dots for a px |
+| wave | 107 to 130 | 160 | 20, at 1 dots for a px |
 | aurora | 75.2 | 120.1 | 26, at 1 dots for a px |
 | sun | 41.9 | 66.6 | 26, at 2 dots for a px |
 | river | 28.2 | 43.0 | 38, at 2 dots for a px |
