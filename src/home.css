@@ -52,8 +52,8 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 .apps .word { flex: none; max-width: 100%; font: 300 30px/1.1 var(--a-font); letter-spacing: -.04em; } .apps .word small { margin-top: 4px; font-weight: 400; } .apps .icon { width: 56px; height: 56px; stroke-width: 1.4; } .apps .sign { display: none; }
 @media (hover: hover) { .apps .row:not([aria-disabled="true"], :active):hover { background: var(--a-control); } }
 
-/* The pop-up of the first opening and a message. The menu, and what the pop-up has from it: kit/bar.css */
-.house .hello { padding-bottom: env(safe-area-inset-bottom); } .house .hello > .name { padding-block: 20px; line-height: 1.12; } .house .hello > [data-el="body"] { border: 0; }
+/* The sheet that asks what a file becomes, and a message. The menu, and what the sheet has from it: kit/bar.css */
+.house .offer { padding-bottom: env(safe-area-inset-bottom); } .house .offer > .name { padding-block: 20px; line-height: 1.12; } .house .offer > [data-el="body"] { border: 0; }
 .house .plate { --foot: calc(var(--act) + env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
 :root:root .house .main { display: flex; align-items: center; gap: 16px; width: 100%; min-height: var(--act); background: var(--a-accent); color: var(--a-on-accent); text-align: start; letter-spacing: -.02em; line-height: 1.1; padding: 8px 18px 8px 16px; border: 0; font-size: 28px; overflow-wrap: anywhere; } .main > span:first-child { flex: 1; min-width: 0; text-align: start; } .main .sign { width: 32px; height: 32px; stroke: currentColor; } .main:enabled .later { display: none; } .main[data-long] > span:first-child { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } /* the name of a file can be of any length; a screen reader has all of it */
 :root:root .house .main:enabled:active { background: var(--a-full); color: var(--a-on-full); } .main:focus-visible { outline-color: currentColor; }
@@ -77,8 +77,8 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 @media (max-width: 359px) { @container (max-height: 690px) { .format { min-height: 52px; padding-block: 4px 8px; } .format .word { font-size: 11px; line-height: 12px; } .format b { font-size: 18px; line-height: 20px; } button.format .sign { top: 5px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] { gap: 8px; padding-block: 10px 12px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="true"] > .icon { width: 32px; height: 32px; } .doors [data-el="body"] > p { padding-bottom: 6px; } } }
 @media (max-width: 359px) { :root:root[data-home="converter"] .doors { --door-strip: 44px; } }
 
-/* where the part makes a column at the side of it, the pop-up stays as low as its words */
-@media (min-width: 640px) { .house .hello { inset: auto 0 0 auto; height: auto; border-top: 1px solid var(--soft); } }
+/* where the part makes a column at the side of it, the sheet stays as low as its words */
+@media (min-width: 640px) { .house .offer { inset: auto 0 0 auto; height: auto; border-top: 1px solid var(--soft); } }
 
 /* A desk: all doors are open beside each other, and the row with the filled field is as high as the bar */
 @media (min-width: 900px) {
@@ -109,9 +109,77 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 @media (prefers-reduced-motion: no-preference) {
   @media (min-width: 900px) { :root:root .house .doors > .door { transition: flex-grow var(--slide); } }
   @view-transition { navigation: auto; }
-  :root:root .house .hello { --out: 0 100%; }
+  :root:root .house .offer { --out: 0 100%; }
 }
 ::view-transition-group(root) { animation: none; } ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 :root:not([data-home="os"])::view-transition-new(root) { animation: come var(--slide-time, .68s) var(--a-ease) both; }
 [data-home="os"]::view-transition-old(root) { z-index: 1; animation: go var(--slide-time, .68s) var(--a-ease) both; }
 @keyframes come { from { transform: translateX(100%); } } @keyframes go { to { transform: translateX(100%); } }
+
+/* hikiteOS: all doors can be closed, and beside them is the room of the logo. The drawing: design/tries/closed/. --strip a closed door, --wide an open one, --logo the room of the logo. Only edges move. */
+:root:root[data-home="os"] .house .doors { --strip: 64px; --rest: calc(100cqi - 3 * var(--strip)); --wide: calc(100cqi - 2 * var(--strip)); --logo: 0px; --door-strip: var(--strip); --pull-line: 42%; }
+:root:root[data-home="os"] .house .doors[data-open="0"] { --logo: var(--rest); }
+:root:root[data-home="os"] .house .doors > .door { flex: 0 0 var(--strip); background: var(--a-control); --door-wide: var(--wide); --pull-at: 0px; --pull-turn: 0deg; --pull-top: var(--pull-line); }
+:root:root[data-home="os"] .house .doors > .door[data-now] { flex-basis: var(--wide); background: var(--a-over); }
+:root:root[data-home="os"] .house .doors > .door[data-back] { --pull-at: calc(100% - var(--pull) + 1px); --pull-turn: 180deg; }
+:root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [data-el="name"] { cursor: pointer; }
+:root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [data-el="name"]:focus-visible { outline: 2px solid var(--a-focus); outline-offset: -4px; }
+/* the open door has its pull too, now that it can close: at the line of its right side, level with its sign, out of the way of words and lines */
+:root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="true"] { position: relative; }
+:root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::before, :root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::after { content: ""; position: absolute; box-sizing: border-box; clip-path: none; margin: 0; top: 20px; left: calc(100% - var(--pull) + 1px); width: var(--pull); height: var(--pull); pointer-events: none; }
+:root:root[data-home="os"] .house .doors > .door:last-child > [data-el="head"] > [aria-expanded="true"]::before, :root:root[data-home="os"] .house .doors > .door:last-child > [data-el="head"] > [aria-expanded="true"]::after { left: calc(100% - var(--pull)); }
+:root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::before { border: 1px solid var(--a-line); background: var(--a-ground); }
+:root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::after { color: var(--a-ink); background: var(--pull-one); rotate: 180deg; }
+/* where the sign and the name stand in one line, the name ends before the pull */
+@media (max-width: 899px) { @container (max-height: 540px) { :root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="true"] > .word { max-inline-size: calc(var(--wide) - 68px - var(--pull)); } } }
+@media (min-width: 900px) { @container (max-height: 760px) { :root:root[data-home="os"] .house .doors > .door { --aside: calc(92px + var(--pull)); } } }
+
+/* The room of the logo: Half, the name, one sentence, at the top left as in a door, on the ground of the page (Pedro, 30 December 2026: logo at 70 %, top left, dark in dark mode, white in light mode). The doors slide over it. */
+.logo { position: relative; flex: 0 0 var(--logo); min-width: 0; overflow: clip; background: var(--a-over); }
+.logo::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 1px; background: var(--a-line); }
+.logo > div { display: flex; flex-direction: column; width: var(--rest); height: 100%; overflow: hidden auto; } .logo[inert] > div { visibility: hidden; }
+.logo .sky { flex: none; padding: 20px var(--side) 0; }
+.logo .sky svg { display: block; width: min((100cqi - 3 * var(--strip) - 32px) * .7, 28vh, max(40px, 100cqh - 290px)); height: auto; } /* a low window: first the sign gets smaller, then the air, then the sign stands beside the words */
+.logo .words { display: block; flex: none; max-width: none; padding: 16px var(--side) 18px; }
+.logo .name { font-weight: 300; font-size: min(132px, 20cqh, (100cqi - 3 * var(--strip) - 32px) / 3.46); line-height: 1.1; letter-spacing: -.045em; white-space: nowrap; padding-bottom: calc(.101em - 3.5px); } /* the box of the letters is higher than the line: so 6 px of air stay between the name and the sentence, as the rule pack wants */
+.logo .line { max-width: none; margin-top: 10px; color: var(--a-quiet); line-height: 1.4; text-wrap: pretty; overflow-wrap: break-word; }
+@media (max-width: 899px) {
+  @container (max-height: 420px) { .logo .sky { padding-top: 12px; } .logo .words { padding-block: 8px 10px; } .logo .line { margin-top: 6px; font-size: 15px; line-height: 1.35; } }
+  @container (max-height: 340px) { @media (min-width: 600px) { .logo > div { flex-direction: row; } .logo .sky { padding-right: 0; } .logo .sky svg { width: 88px; } .logo .words { flex: 1; min-width: 0; } .logo .name { font-size: 40px; } } }
+}
+
+/* The foot: the filled field, and at the first visit the note in its place. The doors end at its top, so it covers and dims nothing. */
+.foot { position: relative; display: grid; min-height: var(--act); overflow: clip; }
+.foot > * { grid-area: 1 / 1; }
+.note { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; background: var(--a-over); }
+.note > h2 { align-self: center; padding: 20px 16px; font-weight: 300; font-size: 25px; line-height: 1.12; letter-spacing: -.045em; }
+.note > button { width: 52px; border: 0; border-left: 1px solid var(--a-line); background: var(--a-control); display: grid; place-items: center; cursor: pointer; }
+.note > .row { grid-column: 1 / -1; justify-content: space-between; }
+.foot .main { height: 100%; } .foot .main[inert] { visibility: hidden; }
+
+@media (min-width: 900px) {
+  :root:root[data-home="os"] .house .doors { --strip: 96px; --pull-line: 44%; }
+  /* one open: as wide as today, and the logo keeps its room. Two: they share it. Three: the desktop of today */
+  :root:root[data-home="os"] .house .doors[data-open="1"] { --wide: calc(100cqi / 3); --logo: calc(100cqi * 2 / 3 - 2 * var(--strip)); }
+  :root:root[data-home="os"] .house .doors[data-open="2"] { --wide: calc((100cqi - var(--strip)) / 2); }
+  :root:root[data-home="os"] .house .doors[data-open="3"] { --wide: calc(100cqi / 3); }
+  :root:root[data-home="os"] .house .doors > .door > [data-el="body"] { width: var(--wide); }
+  :root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="true"] { width: var(--wide); }
+  :root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { display: flex; align-items: center; gap: calc(var(--pull) + 48px); width: var(--strip); padding: 18px 0 20px !important; font-size: clamp(32px, 3.4vw, 52px); }
+  :root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="false"] > .word { max-inline-size: none; line-height: 1.32; }
+  :root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="false"] > .icon { width: 44px; height: 44px; stroke-width: 1.75; }
+  :root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="false"]::before, :root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="false"]::after { content: ""; }
+  :root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::before, :root:root[data-home="os"] .house .doors > .door > [data-el="head"] > [aria-expanded="true"]::after { top: 24px; }
+  .logo .sky { padding: 24px 24px 0; } .logo .sky svg { width: min(271px, 34vh, max(48px, 100cqh - 335px)); }
+  .logo .words { width: calc(100cqi * 2 / 3 - 2 * var(--strip)); padding: 18px 24px 26px; }
+  .logo .name { font-size: clamp(64px, 9vw, 132px); line-height: 1.05; margin-left: -.04em; padding-bottom: calc(.126em - 3.5px); }
+  .logo .line { font-weight: 300; font-size: 25px; line-height: 1.3; letter-spacing: -.02em; text-wrap: balance; }
+  .note { grid-template-columns: minmax(0, 1fr) auto auto; } .note > h2 { padding: 16px 24px; }
+  .note > .row { grid-area: 1 / 2; width: 200px; border-top: 0; border-left: 1px solid var(--a-line); } .note > button { grid-area: 1 / 3; width: 64px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:root[data-home="os"] .house .doors.slides > .door { transition: flex-basis var(--slide); transition-delay: 0s; }
+  .doors.slides > .logo { transition: flex-basis var(--slide); } .doors.slides > .logo > div { transition: visibility var(--slide); }
+  .note.goes { position: absolute; inset: 0 0 auto; translate: 0 100%; transition: translate var(--slide-time, .68s) var(--a-ease); }
+  .foot.goes { transition: height var(--slide-time, .68s) var(--a-ease); }
+}

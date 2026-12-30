@@ -78,6 +78,52 @@ function doorsOf(box: HTMLElement, list: Door[], rows: (d: Door) => Node[]): voi
   document.fonts?.ready.then(() => { fit(box); room(); });
 }
 
+/** hikiteOS: all doors are closed at the start, and beside them is the room of the logo. A press opens a door, a press on the open one closes it. A phone has room for one, a desk for all three.
+    The app draws the state itself (data-controlled), for in the part of armory one door is always open. Each width stands in home.css. */
+function closable(box: HTMLElement, list: Door[], rows: (d: Door) => Node[]): void {
+  const logo = at('logo'), wide = matchMedia('(min-width: 900px)');
+  box.dataset.part = 'doors'; box.dataset.el = 'doors'; box.toggleAttribute('data-controlled', true);
+  box.dataset.least = '-Infinity'; // always beside each other: the part would read the strip from the first door, which can be open
+  box.style.setProperty('--n', String(list.length));
+  box.replaceChildren(logo, ...list.map(d => door(d, false, rows(d))));
+  const all = [...box.querySelectorAll<HTMLElement>('.door')], isOpen = (one: HTMLElement) => one.hasAttribute('data-now');
+  const nameOf = (one: HTMLElement) => one.querySelector<HTMLElement>('[data-el="name"]')!, bodyOf = (one: HTMLElement) => one.querySelector<HTMLElement>('[data-el="body"]')!;
+  for (const one of all) {
+    const name = nameOf(one), body = bodyOf(one), id = `door-${one.dataset.value}`;
+    name.id = `${id}-name`; body.id = id; name.setAttribute('aria-controls', id); body.setAttribute('role', 'region'); body.setAttribute('aria-labelledby', name.id);
+  }
+  const draw = () => {
+    const many = all.filter(isOpen).length, seen = !many || wide.matches && many === 1; // is there any of the logo to see
+    box.dataset.open = String(many); logo.inert = !seen;
+    let before = false;
+    for (const one of all) {
+      const on = isOpen(one);
+      nameOf(one).setAttribute('aria-expanded', String(on)); bodyOf(one).inert = !on;
+      one.toggleAttribute('data-back', !on && !seen && !before); // the chevron points the way that the line goes
+      before ||= on;
+    }
+  };
+  const press = (one: HTMLElement) => {
+    const on = !isOpen(one);
+    if (on && !wide.matches) for (const other of all) other.removeAttribute('data-now');
+    one.toggleAttribute('data-now', on); draw();
+  };
+  /** Only a press slides: the class is there as long as the slide, so not the first drawing, not an address and not another window. */
+  let last = 0;
+  const slide = (one: HTMLElement) => {
+    const now = ++last;
+    box.classList.add('slides'); void box.offsetWidth; press(one);
+    void Promise.allSettled([logo, ...all].flatMap(x => x.getAnimations()).map(a => a.finished)).then(() => { if (now === last) box.classList.remove('slides'); });
+  };
+  for (const one of all) nameOf(one).addEventListener('click', () => slide(one));
+  /** The way back from a tool: /#create has that door open. */
+  const asked = () => { const one = all.find(d => `#${d.dataset.value}` === location.hash); if (one && !isOpen(one)) press(one); };
+  draw(); asked(); addEventListener('hashchange', asked);
+  let width = innerWidth;
+  addEventListener('resize', () => { if (width !== innerWidth) { width = innerWidth; box.classList.remove('slides'); } });
+  wide.addEventListener('change', () => { if (!wide.matches) for (const one of all.filter(isOpen).slice(1)) one.removeAttribute('data-now'); draw(); });
+}
+
 /** The filled field: on when there is something that it can do. */
 const main = at('main') as HTMLButtonElement;
 function files(tools: Tool[]): (only?: Way) => void {
@@ -107,31 +153,41 @@ function files(tools: Tool[]): (only?: Way) => void {
 
 /** What a tool does with this file, in the words of a next step: "Turn it into JPEG, PNG or another". */
 const wordsFor = (tool: Tool, file: File): string => steps([tool], { type: tool.takes?.includes(file.type) ? file.type : typeByEnd(file.name), was: '', from: '' })[0]?.words ?? `Open it in ${tool.name}`;
-/** What a file can become: a sheet as that of the first opening, with one line for each way. */
+/** What a file can become: a sheet from the foot, with one line for each way. */
 function offer(name: string, all: { words: string; go(): void }[]): void {
-  const sheet = hello.cloneNode(true) as HTMLDialogElement, body = sheet.querySelector('[data-el="body"]')!;
-  sheet.id = 'offer';
-  const title = sheet.querySelector('h2')!;
-  title.textContent = name; title.id = 'offer-name'; sheet.setAttribute('aria-labelledby', title.id);
-  sheet.querySelector('.close')!.setAttribute('aria-label', 'Close, and choose no way');
-  body.replaceChildren(...all.map(({ words, go }) => { const b = make('button', { class: 'row' }, make('span', { class: 'word', text: words })); b.type = 'button'; b.append(drawing('sign', 'go')); b.addEventListener('click', () => { sheet.close(); go(); }); return b; }));
-  hello.after(sheet); // the library sees a new part by itself
-  sheet.addEventListener('close', () => sheet.remove());
+  const title = make('h2', { class: 'name', text: name }), shut = make('button', { class: 'close' }, drawing('sign', 'off')), body = make('div'), sheet = make('dialog', { class: 'leaf offer' }, title, shut, body), cell = make('div', {}, sheet);
+  cell.dataset.cell = 'sheet'; sheet.dataset.part = sheet.dataset.el = 'sheet'; sheet.id = 'offer'; title.dataset.el = 'heading'; title.id = 'offer-name'; sheet.setAttribute('aria-labelledby', title.id);
+  shut.type = 'button'; shut.dataset.el = 'close'; shut.setAttribute('aria-label', 'Close, and choose no way'); body.dataset.el = 'body';
+  body.append(...all.map(({ words, go }) => { const b = make('button', { class: 'row' }, make('span', { class: 'word', text: words })); b.type = 'button'; b.append(drawing('sign', 'go')); b.addEventListener('click', () => { sheet.close(); go(); }); return b; }));
+  document.body.append(cell); // the library sees a new part by itself
+  sheet.addEventListener('close', () => cell.remove());
   sheet.showModal();
 }
 
 /** Words about what just happened: a plate over the panels, until a person closes it. */
 function say(text: string): void { toast(at('said'), text, main); }
 
-/** The line about hikite comes one time on a device. Closed in any way, or left by its link, it never comes again: `free` in `hikite.closed`. */
-const CLOSED = 'hikite.closed', hello = at('hello') as HTMLDialogElement;
+/** The note of the first visit stands in the place of the filled field, one time on a device; it covers and dims nothing else. Closed, or left by its link, it never comes again: `free` in `hikite.closed`. */
+const CLOSED = 'hikite.closed';
 function greet(): void {
-  const known = () => { try { return !!JSON.parse(localStorage.getItem(CLOSED) ?? '{}')?.free; } catch { return false; } };
+  const note = at('note'), foot = note.parentElement!, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  try { if (JSON.parse(localStorage.getItem(CLOSED) ?? '{}')?.free) return; } catch { /* no storage, or not ours: the note comes */ }
   const never = () => { try { localStorage.setItem(CLOSED, '{"free":true}'); } catch { /* no storage: it is closed until the next load */ } };
-  if (known()) return;
-  hello.addEventListener('close', never);
-  hello.querySelector('a')!.addEventListener('click', () => { never(); hello.close(); });
-  hello.showModal();
+  const close = () => {
+    if (note.inert) return;
+    const high = foot.offsetHeight;
+    never(); main.inert = false; note.inert = true;
+    (main.disabled ? document.querySelector<HTMLElement>('main .row[href]') : main)?.focus({ preventScroll: true });
+    const end = () => { note.hidden = true; note.classList.remove('goes'); foot.classList.remove('goes'); foot.style.height = ''; };
+    if (calm.matches) return end();
+    // the note slides out at the foot, and the doors come down with its edge
+    foot.style.height = `${high}px`; void foot.offsetHeight; foot.classList.add('goes'); note.classList.add('goes'); foot.style.height = getComputedStyle(foot).minHeight;
+    void Promise.allSettled([...foot.getAnimations(), ...note.getAnimations()].map(a => a.finished)).then(end);
+  };
+  main.inert = true; note.hidden = false; // what lies under it is out of reach
+  note.querySelector('.shut')!.addEventListener('click', close);
+  note.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  note.querySelector('a')!.addEventListener('click', never);
 }
 
 /** In create the filled field goes on with the newest work of its own. */
@@ -148,7 +204,7 @@ const choose = files(tools);
 /** The last line of a door of hikiteOS leads to all that the part has, and its words are bold: the lines above it are only a few of them. */
 const whole = (line: HTMLLIElement) => { line.firstElementChild!.classList.add('all'); return line; };
 const inDoor = (list: Shown[], id: string) => list.filter(l => l.door === id).map(l => row(l.name, l.address));
-if (home === 'os') doorsOf(at('doors'), PARTS, p => [...front(p.id, tools).map(l => row(l.name, l.address, p.id === 'converter' ? undefined : l.icon ?? p.icon)), whole(row(PARTS.find(x => x.id === p.id)!.all, `${p.id}.html`))]);
+if (home === 'os') closable(at('doors'), PARTS, p => [...front(p.id, tools).map(l => row(l.name, l.address, p.id === 'converter' ? undefined : l.icon ?? p.icon)), whole(row(PARTS.find(x => x.id === p.id)!.all, `${p.id}.html`))]);
 else if (home === 'converter') { const all = ways(tools), more = others(tools); doorsOf(at('doors'), DOORS.converter, d => [...all.filter(w => w.door === d.id).map(w => format(w, choose)), ...inDoor(more, d.id)]); }
 else if (home === 'editor') { const all = shown('editor', tools); doorsOf(at('doors'), DOORS.editor, d => inDoor(all, d.id)); }
 else at('rows').replaceWith(Object.assign(make('ul', { class: 'apps' }, ...shown('create', tools).map(l => row(l.name, l.address, l.icon ?? 'create', l.does)))));
