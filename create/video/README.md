@@ -6,7 +6,7 @@ One app, two themes. The app is `apcanario/vdo`: its films, its sound, its contr
 |---|---|
 | `tool.json` | the address of the app, and `open` |
 | `places.js` | which part of the page of vdo is which place of the frame |
-| `theme.ts` | the groups, the signs, the words, the lines of the doors, Mix |
+| `theme.ts` | the groups, the signs, the words, the lines of the doors, Mix, the row of the shapes |
 | `style.css` | what is only of video |
 | `build.js` | what the build needs beside that: the file of vdo that builds it, the page about privacy |
 | `video.page.mjs` | the tests of the built page |
@@ -25,6 +25,7 @@ With no network it opens after the first visit.
 - Mix is made of the seven effects of vdo. Each one that is on has its own strength beside it.
 
 ## What is not as in the drawing
+- The shape of the film is always in sight, in a row at the foot of the picture: Screen, 9:16, 4:5, Square, 16:9. The drawing has it in Form. Pedro, 30 December 2026: "Yes, because some people will want to broadcast to external screens of different format than the controller". vdo has no place for a choice there, so `formats()` in `theme.ts` makes the row; what a press does is the control of vdo. The second window of the pads needs no choice: it takes the size of its own screen.
 - Escape, the fifth theme with its eleven scenes, is the row HK-50 in vdo. With it video gets it by itself.
 - The pads begin to play when they open; in the drawing the film stood still there until Play.
 - Evolve says the time ("4½ min"), Shape in Export also the size of the film in px. Share makes the film and shares it, so "when it is saved" is not there.

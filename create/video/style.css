@@ -11,10 +11,10 @@
 .pin, .play-banks em { display: none; }
 
 /* the shapes of the film: one row of equal cells at the foot of the picture, always in sight. The grids are those of kit/app/frame.css with the place "format" more, as in create/poster/style.css; the pads and See have none */
-#app { grid-template: "bar" var(--lh) "work" minmax(0, 1fr) "format" var(--lt) "own" var(--lo) "line" var(--line-row, var(--ll)) "tiles" var(--lt) "groups" var(--lt) "foot" var(--lg) / minmax(0, 1fr); }
+#app:not([data-play]) { grid-template: "bar" var(--lh) "work" minmax(0, 1fr) "format" var(--lt) "own" var(--lo) "line" var(--line-row, var(--ll)) "tiles" var(--lt) "groups" var(--lt) "foot" var(--lg) / minmax(0, 1fr); }
 [data-slot="format"] { grid-area: format; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-width: 0; min-height: 0; border-top: 1px solid var(--seam); font-size: 16px; } #app > [data-slot="format"] > button { padding: 0 2px; } [data-slot="format"] > :last-child { border-right: 0; } [data-format*=":"]:not([data-format="1:1"]) { font-family: var(--mono); font-size: 15px; letter-spacing: -.03em; }
-@media (orientation: landscape) and (max-height: 599px) { #app { grid-template: "bar bar" var(--lh) "work own" minmax(44px, 1fr) "work line" var(--line-row, minmax(44px, 1fr)) "work tiles" minmax(44px, 1fr) "work groups" minmax(44px, 1fr) "format foot" var(--lg) / var(--half) minmax(0, 1fr); } [data-slot="format"] { font-size: 15px; } }
-@media (min-width: 900px) and (min-height: 600px) { #app { grid-template: "bar bar bar" var(--lh) "groups work tiles" minmax(0, 1fr) "groups format tiles" 52px "square own main" var(--lg) / var(--left) minmax(0, 1fr) var(--side); } }
+@media (orientation: landscape) and (max-height: 599px) { #app:not([data-play]) { grid-template: "bar bar" var(--lh) "work own" minmax(44px, 1fr) "work line" var(--line-row, minmax(44px, 1fr)) "work tiles" minmax(44px, 1fr) "work groups" minmax(44px, 1fr) "format foot" var(--lg) / var(--half) minmax(0, 1fr); } [data-slot="format"] { font-size: 15px; } }
+@media (min-width: 900px) and (min-height: 600px) { #app:not([data-play]) { grid-template: "bar bar bar" var(--lh) "groups work tiles" minmax(0, 1fr) "groups format tiles" 52px "square own main" var(--lg) / var(--left) minmax(0, 1fr) var(--side); } }
 
 /* the row under the picture: a sign beside its word */
 [data-slot="own"] > button { flex-direction: row !important; gap: 9px !important; } [data-slot="own"] .sign svg { stroke-width: 1.75; }
