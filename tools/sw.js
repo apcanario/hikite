@@ -27,7 +27,7 @@ async function take() {
     const old = await caches.open(key);
     for (const f of Object.values(ENGINES).flat()) { const hit = await old.match(f); if (hit) await store.put(f, hit); }
     // these names say nothing of what is in the file: with a network the newest one takes the place of this one at its next use (answer)
-    if (USED.length) for (const r of await old.keys()) if (USED.some(u => r.url.startsWith(u))) await store.put(r.url, await old.match(r));
+    if (USED.length) for (const r of await old.keys()) if (USED.some(u => r.url.startsWith(u)) && !await store.match(r)) await store.put(r.url, await old.match(r));
   }
 }
 

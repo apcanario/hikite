@@ -93,6 +93,9 @@ export function doors(shut: () => void): () => void {
 /** The quiet word at the right of a line of a door: kit/app/frame.css shows it. */
 export const says = (row: Element | null | undefined, word: string | number | undefined): void => { if (row) { const w = String(word ?? ''); if (row.getAttribute('data-says') !== w) row.setAttribute('data-says', w); } };
 
+/** What the eye reads on a button is its name too, for a voice that says "press done". */
+export const called = (buttons: Iterable<Element>, name: string): void => { for (const b of buttons) if (b.getAttribute('aria-label') !== name) b.setAttribute('aria-label', name); };
+
 /** The browser colours its own bar as ours. */
 export function edge(): void {
   const m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(document.body).backgroundColor;

@@ -1,5 +1,7 @@
 // The built page of poster (.apps/poster/, npm run apps): the app of rstr with the theme of hikite. What the app itself does is tested in rstr; here is what the theme changes, and that nothing of rstr is lost on the way.
-import { readFileSync, readdirSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 export default ({ test, expect, serve }) => test.describe('create/poster', () => {
   const PHONE = { width: 390, height: 844 }, DESK = { width: 1440, height: 900 }, KEY = 'hikite.poster';
@@ -48,6 +50,7 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
     const look = async what => { bad.push(...await page.evaluate(([what, wide]) => { const out = [], all = [...document.querySelectorAll('.panel :is(button, input:not([type=file]), textarea)')].filter(b => !b.matches('.more') && !b.closest('.swatch, .focuspad'));
       if (!all.length) out.push(`${what}: nothing to press`);
       for (const b of all) { const r = b.getBoundingClientRect(); if (r.width < 43.5 || r.height < 43.5) out.push(`${what}: ${b.dataset.ctl ?? b.textContent} ${Math.round(r.width)}x${Math.round(r.height)}`); if (wide && (r.left < innerWidth - 361 || r.right > innerWidth + 1)) out.push(`${what}: ${b.textContent} leaves its column`); }
+      for (const f of document.querySelectorAll('.panel .fit')) if (f.dataset.fit && /^\W*$/.test(f.textContent) && /\w/.test(f.dataset.fit)) out.push(`${what}: nothing is left of "${f.dataset.fit}"`);
       return out; }, [what, size === DESK])); };
     const walk = async group => { await tab(page, group); await look(group); for (const n of await page.locator('.names [data-name]').evaluateAll(l => l.map(b => b.dataset.name))) { await page.locator(`.names [data-name="${n}"]`).click(); await look(`${group}, ${n}`); } };
     for (const g of ['mood', 'text', 'photo', 'colour', 'look']) await walk(g);
@@ -89,6 +92,15 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
     await t.end();
   });
 
+  test('Export: what it says never lies on another word, and the keyboard shows where it is', async ({ browser }) => {
+    for (const size of [PHONE, DESK]) { const t = await open(browser, size, { saved: { spec: design(5, { format: 'A' }) } }), { page } = t;
+      for (let i = 0; i < 40 && !await id(page, 'export').evaluate(e => e === document.activeElement); i++) await page.keyboard.press('Tab');
+      expect(await id(page, 'export').evaluate(e => { const s = getComputedStyle(e); return [s.outlineStyle, s.outlineColor === s.backgroundColor]; })).toEqual(['solid', false]);
+      await page.keyboard.press('Enter'); await page.locator('[data-size="print"]').click(); await page.locator('[data-bleed="3mm"]').click(); await expect(page.locator('[data-row="size"]')).toHaveAttribute('data-says', /3 mm bleed/);
+      expect(await page.locator('[data-row="size"]').evaluate(r => { const [name, says] = getComputedStyle(r).gridTemplateColumns.split(' ').map(parseFloat), c = r.querySelector('.cap').getBoundingClientRect(), s = r.querySelector('.seg').getBoundingClientRect(); return [getComputedStyle(r, '::after').position, c.width <= name + 1, says > 60, s.top >= c.top + 30]; })).toEqual(['static', true, true, true]);
+      await page.getByRole('button', { name: 'Done' }).click(); await expect(page.locator('dialog')).toHaveCount(0); await t.end(); }
+  });
+
   test('the menu: from it to Kept, the whole view, the seed, the fonts and the page about privacy of hikite', async ({ browser }) => {
     const t = await open(browser, PHONE, { saved: { spec: design(5), kept: [design(1), design(2)] } }), { page } = t, menu = () => id(page, 'menu').click();
     await menu(); await expect(page.locator('.sheet .link[href]')).toHaveAttribute('href', '../privacy.html'); await expect(page.locator('[data-row="menu-kept"]')).toHaveAttribute('data-says', '2');
@@ -119,6 +131,18 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
     await expect.poll(kept).toBeGreaterThan(0); const was = await stage(page); await page.waitForTimeout(400);
     await context.setOffline(true); await page.reload(); await settled(page); expect(await stage(page)).toBe(was); await expect(page.locator('.note')).toHaveCount(0);
     expect(away).toEqual([]); await context.close(); site.close();
+  });
+
+  test('a new build brings a new list of the fonts, and the fonts that were used stay', async ({ browser }) => {
+    const box = mkdtempSync(join(tmpdir(), 'hikite-poster-')), list = join(box, 'poster/fonts/gf/manifest.json'), sw = join(box, 'poster/sw.js'); cpSync('dist/poster', join(box, 'poster'), { recursive: true });
+    const site = await serve(box), context = await browser.newContext({ viewport: PHONE, reducedMotion: 'reduce' }), page = await context.newPage();
+    const kept = () => page.evaluate(async () => { const names = await caches.keys(), c = await caches.open(names.at(-1)), all = (await c.keys()).map(r => r.url), l = await c.match('./fonts/gf/manifest.json'); return { stores: names.length, fonts: all.filter(u => /\/gf\/.*woff2/.test(u)).length, edition: l && (await l.json()).edition }; });
+    try {
+      await page.goto(`${site.origin}/poster/`); await settled(page); await page.evaluate(d => window.__rstr.app.load(d), design(7, { style: 'vapor' })); await settled(page); await expect.poll(async () => (await kept()).fonts).toBeGreaterThan(0); const { fonts } = await kept();
+      writeFileSync(list, JSON.stringify({ ...JSON.parse(readFileSync(list, 'utf8')), edition: 2 })); writeFileSync(sw, readFileSync(sw, 'utf8').replace(/'([0-9a-f]{12})'/, "'ba9876543210'"));
+      await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); }); await expect.poll(async () => { const k = await kept(); return k.stores === 1 && k.edition; }).toBe(2);
+      expect((await kept()).fonts).toBeGreaterThanOrEqual(fonts);
+    } finally { await context.close(); site.close(); rmSync(box, { recursive: true, force: true }); }
   });
 
   test('phone: a double tap on a door, on "done" and on Shuffle does one thing', async ({ browser }) => {
@@ -161,7 +185,7 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
 
   test('it fits the window from 320 to 1920 px: nothing is cut, and what one presses is 44 px', async ({ browser }) => {
     const t = await open(browser), { page } = t, low = [];
-    for (const [width, height] of [[320, 640], [320, 480], [360, 560], [390, 664], [768, 1024], [844, 390], [932, 370], [932, 430], [1024, 540], [1024, 768], [1440, 900], [1920, 1080]]) {
+    for (const [width, height] of [[320, 640], [320, 480], [360, 560], [390, 664], [768, 1024], [568, 320], [844, 390], [932, 370], [932, 430], [1024, 540], [1024, 768], [1440, 900], [1920, 1080]]) {
       await page.setViewportSize({ width, height }); await page.waitForTimeout(80);
       const look = what => page.evaluate(([w, h, what]) => { const bad = [], at = `${w}x${h} ${what}`, door = document.querySelector('dialog');
         for (const b of (door ?? document).querySelectorAll('button, a[href]')) { if (b.matches('.more') || !b.checkVisibility({ visibilityProperty: true })) continue; const r = b.getBoundingClientRect(), name = b.getAttribute('aria-label') || b.textContent;

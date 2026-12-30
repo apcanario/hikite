@@ -14,7 +14,7 @@ body { overflow: hidden; background: var(--around); color: var(--word); font: 40
 
 /* what one presses: a field with a line at its end. Its place gives its size */
 :where(button, a[href]) { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 0 6px; border-right: 1px solid var(--seam); background: var(--field); white-space: nowrap; overflow: hidden; cursor: pointer; }
-:where(button, a[href]):active { background: var(--seam); } body :is(button, a[href], input, textarea, [tabindex]):focus-visible { outline: 2px solid var(--word); outline-offset: -4px; }
+:where(button, a[href]):active { background: var(--seam); } :where(button, a[href], input, textarea, [tabindex]):focus-visible { outline: 2px solid var(--word); outline-offset: -4px; }
 body button:is(:disabled, [aria-disabled="true"]) { background: none; color: var(--soft); cursor: default; }
 /* what is on: a line at its foot in the colour of create, that comes in from the side */
 body button::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--sun); translate: -101% 0; transition: translate .5s var(--door-way); } body button:is([aria-checked="true"], [aria-selected="true"], [aria-pressed="true"])::after { translate: 0 0; }
@@ -38,7 +38,7 @@ body .lane:not([data-left]) > .more[data-to="left"], body .lane:not([data-right]
 /* --line-row, set on the app: a row that needs more height than a line, as a picture to press */
 
 /* the foot: one black square, and the one filled field */
-%foot { display: grid; grid-template-columns: var(--lg) minmax(0, 1fr); } body %second { background: light-dark(#191918, #000000); color: #ebe9e4; } body %second:active { background: light-dark(#53524e, #242425); } %second .sign svg { width: 34px; height: 34px; } body %second:disabled { color: #aaa8a3; }
+%foot { display: grid; grid-template-columns: var(--lg) minmax(0, 1fr); } body %second { background: light-dark(#191918, #000000); color: #ebe9e4; } body %second:active { background: light-dark(#53524e, #242425); } %second .sign svg { width: 34px; height: 34px; } body %second:disabled { color: #aaa8a3; } body %second:focus-visible { outline-color: #ebe9e4; }
 body :is(%main, %finish) { flex-direction: row-reverse; justify-content: space-between; padding: 0 calc(6.25vw - 14px) 0 16px; border: 0; font-size: 27px; letter-spacing: -.025em; background: var(--sun); color: var(--letter); } :is(%main, %finish) .sign svg { width: 30px; height: 30px; } body :is(%main, %finish):active { background: color-mix(in srgb, var(--sun) 82%, var(--letter)); }
 /* the work is on its way: the filled field comes in as a door, as far as the work is */
 body %finish:disabled { color: var(--word); background: linear-gradient(var(--sun) 0 0) 0 0 / calc(var(--at, 0) * 100%) 100% no-repeat var(--field); }
@@ -52,8 +52,8 @@ body %done { order: -1; position: sticky; z-index: 2; top: 0; flex: none; width:
 body %finish { flex: none; order: 98; position: sticky; z-index: 1; bottom: 0; height: calc(var(--lg) - 1px); margin: auto 0 0 var(--lg); box-shadow: 0 -1px var(--seam); }
 %door-title { flex: none; margin-left: var(--strip); padding: 14px 16px 10px; font-weight: 300; font-size: 30px; line-height: 1.1; letter-spacing: -.035em; }
 /* a line of a door: its name, at the right what it says, and under it the choice */
-%door-row { position: relative; display: block; border-top: 1px solid var(--seam); } %door-row > %cap { display: block; padding: 10px 16px 11px; } %door-row[data-says]::after { content: attr(data-says); position: absolute; top: 10px; right: 16px; color: var(--soft); }
-%door-row :is(%choice) { display: flex; height: 46px; border-top: 1px solid var(--seam); } %door-row :is(%choice) > button { flex: 1 1 auto; } %door-row :is(%choice) > :last-child { border-right: 0; } %door-row .lane { height: 46px; } %door .hint { padding: 8px 16px; color: var(--soft); font-size: 15px; line-height: 1.3; }
+%door-row { position: relative; display: block; border-top: 1px solid var(--seam); } %door-row > %cap { display: block; padding: 10px 16px 11px; } %door-row[data-says] { display: grid; grid-template-columns: auto minmax(0, 1fr); } %door-row[data-says] > * { grid-column: 1 / -1; } %door-row[data-says] > %cap { grid-area: 1 / 1; } %door-row[data-says]::after { content: attr(data-says); grid-area: 1 / 2; padding: 10px 16px 11px 0; text-align: right; color: var(--soft); }
+%door-row :is(%choice) { display: flex; height: 46px; border-top: 1px solid var(--seam); } %door-row :is(%choice) > button { flex: 1 1 auto; min-width: 44px; } %door-row :is(%choice) > :last-child { border-right: 0; } %door-row .lane { height: 46px; } %door .hint { margin: 8px 16px; color: var(--soft); font-size: 15px; line-height: 1.3; }
 [data-num] { font-family: var(--mono); font-size: 15px; letter-spacing: -.03em; }
 
 /* a low window: the rows get lower, then the small words go. The main action stays */
@@ -69,7 +69,7 @@ body %finish { flex: none; order: 98; position: sticky; z-index: 1; bottom: 0; h
   %bar { grid-template-columns: 104px 104px minmax(0, 130px) minmax(0, 130px) minmax(0, 260px) 1fr; } %bar > :last-child { justify-self: end; width: 64px; border-left: 1px solid var(--seam); }
   %groups { border-top: 0; border-right: 1px solid var(--seam); } %groups :is(.run, .run > *) { height: 100%; display: flex; flex-direction: column; } %groups .run { overflow: hidden auto; } %groups %item { flex: 1 1 0; height: auto; min-height: 44px; max-height: 126px; justify-content: start; padding: 0 22px; font-size: 25px; font-weight: 300; letter-spacing: -.03em; border-right: 0; border-bottom: 1px solid var(--seam); background: var(--field); } %groups %item::after { inset: 0 auto 0 0; width: 4px; height: auto; translate: 0 -101%; } %groups %item[aria-selected="true"]::after { translate: 0 0; } %groups .more { display: none; }
   %all { grid-area: tiles; min-height: 0; border-left: 1px solid var(--seam); background: var(--big); overflow: hidden auto; }
-  %foot { display: contents; overflow: visible; } body %second { grid-area: square; justify-content: space-between; flex-direction: row-reverse; padding: 0 22px; font-size: 22px; font-weight: 300; background: var(--field); color: var(--word); border-top: 1px solid var(--seam); } body %second:active { background: var(--seam); } %second .sign svg { width: 26px; height: 26px; }
+  %foot { display: contents; overflow: visible; } body %second { grid-area: square; justify-content: space-between; flex-direction: row-reverse; padding: 0 22px; font-size: 22px; font-weight: 300; background: var(--field); color: var(--word); border-top: 1px solid var(--seam); } body %second:active { background: var(--seam); } body %second:focus-visible { outline-color: var(--word); } %second .sign svg { width: 26px; height: 26px; }
   body %main { grid-area: main; border-top: 1px solid var(--seam); border-left: 1px solid var(--seam); } body :is(%main, %finish) { padding: 0 20px 0 20px; }
   %own > button { font-size: 17px; }
   %door { width: var(--side); left: auto; } %door:has(%finish)::after { display: none; } body %finish { margin-left: 0; }
