@@ -190,10 +190,14 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
       await page.locator('.sheet .stop').click(); await expect(main(page)).toHaveAccessibleName('Save the film'); await expect(square).toBeEnabled(); await square.click(); await expect(says).toHaveAttribute('data-says', 'square, 1080 x 1080'); await t.end(); }
   });
 
-  test('the row of the shapes leaves with the others for See and for the pads, and it fits each window', async ({ browser }) => {
+  test('the row of the shapes leaves with the others for See and for the pads', async ({ browser }) => {
     const t = await open(browser), { page } = t, row = page.locator('[data-slot="format"]'); await page.locator('[data-format="16:9"]').click();
     await key(page, 'see').click(); await expect(row).not.toBeVisible(); await page.mouse.click(200, 400); await expect(row).toBeVisible();
-    await key(page, 'play').click(); await expect(row).not.toBeVisible(); await page.getByRole('button', { name: 'Pads' }).click(); await expect(row).toBeVisible();
+    await key(page, 'play').click(); await expect(row).not.toBeVisible(); await page.getByRole('button', { name: 'Pads' }).click(); await expect(row).toBeVisible(); await t.end();
+  });
+
+  test('the row of the shapes fits each window', async ({ browser }) => {
+    const t = await open(browser), { page } = t; await page.locator('[data-format="16:9"]').click(); // a page of its own: after See and the pads the browser can still be full screen, and such a window takes no other size
     for (const [width, height] of [[320, 480], [320, 640], [360, 560], [390, 664], [568, 320], [844, 390], [932, 430], [932, 520], [768, 1024], [1024, 768], [1440, 900]]) { await page.setViewportSize({ width, height });
       await expect.poll(() => page.evaluate(() => { const box = e => e.getBoundingClientRect(), work = box(document.querySelector('#app > [data-slot="picture"]')), main = box(document.querySelector('#app [data-slot="main"]')), out = [];
         for (const b of document.querySelectorAll('[data-slot="format"] > button')) { const r = box(b); if (r.width < 43.5 || r.height < 43.5) out.push(`${b.textContent} is ${Math.round(r.width)} by ${Math.round(r.height)}`); if (b.scrollWidth > b.clientWidth) out.push(`${b.textContent} is cut`); if (Math.abs(r.top - work.bottom) > 2 || r.left < work.left - 1 || r.right > work.right + 1) out.push(`${b.textContent} is not at the foot of the picture`); }
