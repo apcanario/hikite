@@ -8,6 +8,16 @@ import { build } from 'vite';
 import { find } from '../kit/tools.mjs';
 import { buildTools } from '../tools/site.mjs';
 
+// A new size of the window is there when it is drawn, two frames later. The rule `motion` of the pack takes its first picture at once after the last size, and in about 1 of 50 looks the pop-up
+// was open and in its place, but not painted yet: "the screen changed". The pack compares the same two pictures as before. Out again when the pack waits itself (item 152).
+test.beforeAll(async ({ browser }) => {
+  const page = await browser.newPage(), all = Object.getPrototypeOf(page), own = all.setViewportSize;
+  await page.close();
+  if (own.drawn) return;
+  all.setViewportSize = async function (size) { await own.call(this, size); await this.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok())))); };
+  all.setViewportSize.drawn = true;
+});
+
 // The rule pack, five widths in both themes. A rule that finds nothing to read is red, unless `allowEmpty` names it: put it in
 // when the page has no such thing, take it out when it has. verify-report.json says which rule was red, and where.
 // `rhythm`: the pack opens each home on a fresh device, where the pop-up lies over the page. With the body as one box the rule reads the words of the pop-up
@@ -97,7 +107,7 @@ const shorter = page => page.evaluate(() => { for (const [n, data] of window.wor
 const visit = async (page, url) => {
   await (url ? page.goto(url) : page.reload());
   await page.waitForFunction(() => globalThis.hikiteTools || !document.getElementById('menu') || performance.getEntriesByType('resource').some(r => /\/tools\.json$/.test(r.name) && r.responseEnd));
-  await page.evaluate(() => document.fonts.ready.then(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) a.finish(); ok(); })))));
+  await page.evaluate(() => document.fonts.ready.then(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) try { a.finish(); } catch { a.cancel(); } ok(); })))));
 };
 
 const HOMES = ['index', 'converter', 'editor', 'create'];

@@ -159,9 +159,9 @@ HK-08 (29 December 2026): JPEG, PNG and WebP go to a second tool now, `pictures-
 
 Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
 
-**Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 48 s with 228, and nothing is stopped at 10 minutes any more.
+**Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to about 4 min 40 s with 233, and nothing is stopped at 10 minutes any more.
 
-**What is left:** the whole check takes about 6 minutes. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The tests need about 285 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
+**What is left:** the whole check takes 5 and a half to 6 minutes. The machine of GitHub has 2 cores and both are busy all the time, so more workers make it slower (3 and 4 were tried: tests ran into their own limits). The tests need about 285 s there, and one machine has 215 s for them. The step must go over more machines. The parts are ready in `package.json`: `page-rules`, `page-site`, `page-converter`, `page-editor`; together they are the list of `page`. A new tool falls into its part by its folder.
 
 In `.agent/gate.toml`, `parts` of `[smoke]` becomes the first line, and the rest goes to the end of the file:
 
@@ -378,6 +378,10 @@ Found in HK-48. `rhythm` compares each line of text with each other line. On `in
 ### 151-toolkit-the-template-runs-page-tests-with-one-worker · Toolkit: the template runs page tests with one worker (S)
 
 Found in HK-48. Playwright takes half of the cores, so one worker on a machine of GitHub with 2 cores, and each app from the template has that. The script `page` of hikite shows the way: `--workers=2 --grep-invert @alone`, then `--workers=1 --grep @alone` for tests that read a movement or a very large picture. An app with no such test needs `--pass-with-no-tests` there. The config file stays as it is.
+
+### 152-toolkit-the-rule-motion-looks-before-the-page-is-drawn · Toolkit: the rule motion looks before the page is drawn (S)
+
+Found in HK-48, and red by chance before it too (103 says so). `motion` sets the last width and takes its first picture at once. In 6 of 280 looks the pop-up of a home was open, in its place and with no movement, but not painted yet; 600 ms later it was there, and the rule said "the screen changed". With two frames of wait after each width: 0 of 785. Until the toolkit does that, `tests/page.spec.mjs` waits for these two frames at each change of the window size.
 
 ## Done
 
