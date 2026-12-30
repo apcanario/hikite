@@ -35,10 +35,6 @@ Minutes: 3
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
 
-### 08-pdf-pages-in-and-out · PDF: pages in and out (M · blocked by 07-the-result-page)
-
-pdf-lib (MIT) and pdf.js (Apache-2.0). Two or three folders in converter/, by the rule "every pair must work".
-
 ### 10-psd-the-flat-picture-and-each-layer · PSD: the flat picture and each layer (S · blocked by 07-the-result-page)
 
 ag-psd (MIT), tested on 28 December with a made file. A PSD without its flat picture says so.
@@ -131,6 +127,14 @@ Minutes: about 10
 
 Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. A tool with the result page (item 07) has compare from `kit/result.ts`, so no comment is needed there any more; a page with buttons alone still has the fault. If armory draws the button from names first (AR-22, item 38), this is over.
 
+### 50-two-tools-for-one-file-ask-what-it-becomes · Two tools for one file: ask what it becomes (S)
+
+Found in HK-28. The homes pass a file to the first tool that takes it, converters before editors. With one tool for a format that is right. With two (JPEG to PNG, JPEG to PDF), or a PDF that one can convert or sign, the second is found only by the search. The approved answer is the screen "can become" of `design/tries/file-first/`. Together with item 07, before the second tool for one format.
+
+HK-09 (29 December 2026): HEIC, TIFF, BMP and PDF of one page went into `converter/pictures/`, as the approved page shows them, so each format still has one tool.
+
+HK-08 (29 December 2026): JPEG, PNG and WebP go to a second tool now, `pictures-to-pdf`, for many pictures in one PDF; the home opens `pictures`, which makes a PDF of one. A PDF goes to `pdf-to-pictures` in the converter; `join-pdf` takes it too. The others are found by the search, by the list in hikiteOS, in the editor ("Join and split") and as the next step after a result.
+
 ### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S)
 
 Found by HK-44: "a door slides as DESIGN.md says" (tests/page.spec.mjs) was red one time in the whole suite, with 676.67 ms and not 680, and green in 8 runs alone and in 40 on the commit before.
@@ -185,12 +189,6 @@ Found on 29 December 2026, when the look became a theme (item 31). Each has a ru
 
 public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
 
-### 50-two-tools-for-one-file-ask-what-it-becomes · Two tools for one file: ask what it becomes (S)
-
-Found in HK-28. The homes pass a file to the first tool that takes it, converters before editors. With one tool for a format that is right. With two (JPEG to PNG, JPEG to PDF), or a PDF that one can convert or sign, the second is found only by the search. The approved answer is the screen "can become" of `design/tries/file-first/`. Together with item 07, before the second tool for one format.
-
-HK-09 (29 December 2026): HEIC, TIFF, BMP and PDF of one page went into `converter/pictures/`, as the approved page shows them, so each format still has one tool.
-
 ### 51-each-tool-takes-the-file-of-the-home-and-writes · Each tool takes the file of the home and writes to the last list (S)
 
 Found in HK-28. The homes give the chosen file to the tool (`kit/pass.ts`) and show what a tool writes (`kit/last.ts`). A tool that takes nothing works, but the person chooses the file two times; a file that is opened in the tool itself is then not in the list. The page about privacy says today "this is a list of tools, and it opens no file": that sentence is his, and it changes with the first tool. The create apps can write to the same list from their own repos.
@@ -204,6 +202,8 @@ Found in HK-28. 1: the part `doors` keeps one open and closes the rest. The appr
 ### 60-the-words-of-the-page-info · The words of the page info (S · needs Pedro)
 
 Found in HK-43. The page info stands with approved lines only: those of the homes, the copyright and the licences. Proposed words stand in the pull request of HK-43, under The words.
+
+HK-08 (29 December 2026): the proposed words are not in the page. **Pedro has not read this**, and each merge publishes. With his yes they go in by a row of their own.
 
 #### For Pedro
 Device: phone or computer.
@@ -224,6 +224,27 @@ Found in HK-09. Today only the first one goes, and the page says so before the w
 ### 82-a-real-photo-of-an-iphone-through-the-converter · A real photo of an iPhone through the converter (S)
 
 Found in HK-09. The sample `tiles.heic` has the tiles, the turn and the words of such a photo, and is made by a script. Never put a private photo into the repo. Fits with 22.
+
+### 90-a-pdf-with-a-password-ask-for-it · A PDF with a password: ask for it (S)
+
+Found in HK-08. The page says that the PDF is locked and names a way on. pdf.js opens it with the password; pdf-lib does not, so joining needs another way.
+
+### 91-one-reader-of-pictures-and-one-libwebp-in-kit · One reader of pictures and one libwebp in kit (S)
+
+Found in HK-08. converter/pictures/file.ts and converter/pictures-to-pdf/picture.ts read the same bytes for other questions, and libwebp lies in converter/pictures/libwebp/ and in kit/libwebp/. A tool may not change another one, so they stand beside each other.
+
+### 92-from-the-result-back-to-the-pages · From the result back to the pages (S)
+
+Found in HK-08. The pages are still there under the result, but no line leads back. HK-23 builds such a line in kit/result.ts (back); the three PDF tools can use it.
+
+### 93-a-crafted-heic-can-leave-the-page-at-opening-the · A crafted HEIC can leave the page at 'Opening the file' with no answer (S)
+
+Found by a reviewer of HK-09, at 9f451ea. The page stays usable in both cases. Seen:
+- converter/pictures/heic.ts:86-88: about 30,000 XMP items that each point at the whole file (4.7 MB). Read the first Exif and the first XMP item only, or cap their number.
+- converter/pictures/heic.ts:47-50: a property list that names the main picture about 60,000 times (31 MB), with `own.includes` in a loop.
+- converter/pictures/main.ts: `ask()` has no time limit.
+
+Read in the code, and not seen: `turn()` in converter/pictures/work.ts still says "could not open the picture" for a file that became unreadable after it was shown.
 
 ### 95-fill-in-a-pdf-that-is-locked-against-changes · Fill in a PDF that is locked against changes (M · blocked by 23-hikite-editor-fill-in-a-pdf-form)
 
@@ -371,6 +392,12 @@ Done in HK-23: `editor/fill-pdf/`. A form with fields, and one with lines only, 
 ### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page · closed 2026-12-29)
 
 HEIC: libheif, LGPL, as a file of its own that can be replaced. A real iPhone photo is a sample: it has tiles. TIFF and BMP: a small reader before a large engine.
+
+### 08-pdf-pages-in-and-out · PDF: pages in and out (M · blocked by 07-the-result-page · closed 2026-12-29)
+
+pdf-lib (MIT) and pdf.js (Apache-2.0). Two or three folders in converter/, by the rule "every pair must work".
+
+HK-08 (29 December 2026): three folders on one shared page, `kit/pages.ts`: `converter/pictures-to-pdf/`, `converter/pdf-to-pictures/` and `converter/join-pdf/`. What is left: 90, 91 and 92.
 
 ### 07-the-result-page · The result page (M · blocked by 06-first-converter-pictures · closed 2026-12-29)
 
