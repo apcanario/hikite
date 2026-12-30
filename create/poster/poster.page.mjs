@@ -72,6 +72,7 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
 
   test('the words: a layer, its door, and what the door says', async ({ browser }) => {
     const t = await open(browser), { page } = t; await tab(page, 'text');
+    const field = page.locator('.field'); await field.press('End'); await field.press('Enter'); await field.pressSequentially('and stone'); await expect.poll(() => field.evaluate(f => [f.scrollTop > 0, f.scrollTop % f.clientHeight]), 'the second line is whole').toEqual([true, 0]);
     await page.locator('.names [data-add]').click(); await page.locator('.field').fill('New words'); await page.locator('[data-more]').click();
     const row = name => page.locator(`.sheet [data-row="${name}"]`);
     await expect(row('layer-level')).toHaveAttribute('data-says', 'Body'); await expect(row('layer-order')).toHaveAttribute('data-says', '4 of 4');
@@ -103,7 +104,7 @@ export default ({ test, expect, serve }) => test.describe('create/poster', () =>
 
   test('the menu: from it to Kept, the whole view, the seed, the fonts and the page about privacy of hikite', async ({ browser }) => {
     const t = await open(browser, PHONE, { saved: { spec: design(5), kept: [design(1), design(2)] } }), { page } = t, menu = () => id(page, 'menu').click();
-    await menu(); await expect(page.locator('.sheet .link[href]')).toHaveAttribute('href', '../privacy.html'); await expect(page.locator('[data-row="menu-kept"]')).toHaveAttribute('data-says', '2');
+    await menu(); await expect(page.locator('.sheet .link[href]')).toHaveAttribute('href', '../privacy.html'); await expect(page.getByRole('link', { name: 'Privacy policy' })).toBeVisible(); await expect(page.locator('[data-row="menu-kept"]')).toHaveAttribute('data-says', '2');
     await page.locator('.sheet').getByTestId('kept').click(); await expect(page.locator('dialog[open]')).toHaveCount(1); await page.getByRole('button', { name: 'Delete', exact: true }).click(); await page.locator('[data-kept="0"]').click(); await expect(id(page, 'kept')).toHaveText('kept1');
     await page.getByRole('button', { name: 'Delete', exact: true }).click(); await page.locator('[data-kept="0"]').click(); await expect(page.locator('dialog')).toHaveCount(0); await settled(page);
     await menu(); await page.locator('.sheet').getByTestId('full').click(); await expect(id(page, 'preview')).toBeVisible(); await id(page, 'preview-close').click(); await expect(id(page, 'preview')).toHaveCount(0);
