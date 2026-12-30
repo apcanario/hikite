@@ -205,3 +205,44 @@ test('signs by a style, equal signs, lines of equations, a break before a headin
   const n = (text: string, id: number, step: number) => p(text, '', `<w:numPr><w:ilvl w:val="${step}"/><w:numId w:val="${id}"/></w:numPr>`);
   expect((await textOf(n('A', 2, 0) + n('point', 1, 1) + n('B', 2, 0))).lost).not.toContain('numbers of lists');
 });
+
+// ---- what the second review found
+const REF = (kind: string, type: string, id: string) => `<w:${kind}Reference w:type="${type}" r:id="${id}"/>`;
+const HEADS = { rels: Object.fromEntries(['d', 'f', 'e'].map(id => [id, ['header', `header-${id}.xml`]])), parts: Object.fromEntries([['d', 'Usual head'], ['f', 'Old first head'], ['e', 'Old even head']].map(([id, text]) => [`header-${id}.xml`, `<w:hdr NS>${p(text!)}</w:hdr>`])) };
+const refs = REF('header', 'default', 'd') + REF('header', 'first', 'f') + REF('header', 'even', 'e');
+const settings = (inside: string) => ({ rels: { ...HEADS.rels, s: ['settings', 'settings.xml'] }, parts: { ...HEADS.parts, 'settings.xml': `<w:settings NS>${inside}</w:settings>` } });
+test('a header that Word does not show stays out, and it is said', async () => {
+  const none = await textOf(p('Body'), { ...HEADS, end: refs });
+  expect(none.txt).toContain('Usual head'); expect(none.txt).not.toMatch(/Old/); expect(none.lost).toContain('Word does not show');
+  const first = await textOf(p('Body'), { ...HEADS, end: `${refs}<w:titlePg/>` });
+  expect(first.txt).toContain('Old first head'); expect(first.txt).not.toContain('Old even head');
+  const off = await textOf(p('Body'), { ...settings('<w:evenAndOddHeaders w:val="0"/>'), end: refs });
+  expect(off.txt).not.toContain('Old even head');
+  const both = await textOf(p('Body'), { ...settings('<w:evenAndOddHeaders/>'), end: `${refs}<w:titlePg/>` });
+  expect(both.txt).toContain('Old first head'); expect(both.txt).toContain('Old even head'); expect(both.lost).not.toContain('Word does not show');
+});
+test('a section with no header of its own takes that of the section before it', async () => {
+  const body = p('One', '', `<w:sectPr>${refs}</w:sectPr>`) + p('Two'), { txt, lost } = await textOf(body, { ...HEADS, end: '<w:titlePg/>' });
+  expect(txt).toContain('Old first head'); expect(txt).not.toContain('Old even head'); expect(lost).toContain('Word does not show');
+});
+const cellOf = (text: string) => `<w:tc>${p(text)}</w:tc>`, rowOf = (texts: string[], more = '') => `<w:tr>${more && `<w:trPr>${more}</w:trPr>`}${texts.map(cellOf).join('')}</w:tr>`;
+test('a table row that starts or ends some columns in keeps its place', async () => {
+  const { doc } = await textOf(`<w:tbl>${rowOf(['Item', 'Paid', 'Owed'])}${rowOf(['50 EUR', '70 EUR'], '<w:gridBefore w:val="1"/>')}${rowOf(['Sum'], '<w:gridAfter w:val="2"/>')}</w:tbl>`);
+  const table = doc.blocks.find(b => b.is === 'table')!;
+  expect(table.rows.map(r => r.map(c => [c.blocks.map(b => b.is === 'text' ? wordsOf(b.text) : '').join(''), c.cols]))).toEqual([[['Item', 1], ['Paid', 1], ['Owed', 1]], [['', 1], ['50 EUR', 1], ['70 EUR', 1]], [['Sum', 1], ['', 2]]]);
+});
+const LIST = (levels: [string, string][]) => ({ parts: { 'numbering.xml': `<w:numbering NS>${levels.map(([fmt, text], n) => `<w:abstractNum w:abstractNumId="${n}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="${fmt}"/><w:lvlText w:val="${text}"/></w:lvl></w:abstractNum><w:num w:numId="${n + 1}"><w:abstractNumId w:val="${n}"/></w:num>`).join('')}</w:numbering>` } });
+const item = (text: string, id: number) => p(text, '', `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${id}"/></w:numPr>`);
+test('the words of the labels of a list do not go away with no word', async () => {
+  const article = await textOf(item('Rent', 1), LIST([['decimal', 'Article %1.']]));
+  expect(article.lost).toContain('labels of lists');
+  const whereas = await textOf(item('the rent is due', 1), LIST([['none', 'Whereas']]));
+  expect(whereas.txt).toBe('Whereas the rent is due'); expect(whereas.lost).not.toContain('labels of lists');
+  // a list that no paragraph uses, and the letter o as a point, say nothing
+  expect((await textOf(item('A', 1), LIST([['bullet', 'o'], ['decimal', 'Article %1.']]))).lost).not.toContain('labels of lists');
+});
+test('a table from right to left says that its columns are turned', async () => {
+  const table = (mark: string) => textOf(`<w:tbl><w:tblPr>${mark}</w:tblPr>${rowOf(['a', 'b'])}</w:tbl>`);
+  expect((await table('<w:bidiVisual/>')).lost).toContain('from right to left');
+  for (const mark of ['', '<w:bidiVisual w:val="0"/>']) expect((await table(mark)).lost).not.toContain('from right to left');
+});

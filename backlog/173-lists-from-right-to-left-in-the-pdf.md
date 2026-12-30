@@ -14,4 +14,4 @@ claim:
 
 # Lists from right to left in the PDF
 
-Found in HK-13. A table from right to left (w:bidiVisual) keeps its columns from left to right, in all five; the page does not say it. pdfmake puts it left of the words, or left of their column for long lines.
+Found in HK-13. A table from right to left (w:bidiVisual) keeps its columns from left to right, in all five; the list of what is lost says so. pdfmake puts it left of the words, or left of their column for long lines.

@@ -360,11 +360,15 @@ Found in HK-13. They stand one time, before the text and after it, and the page 
 
 ### 173-lists-from-right-to-left-in-the-pdf · Lists from right to left in the PDF (S)
 
-Found in HK-13. A table from right to left (w:bidiVisual) keeps its columns from left to right, in all five; the page does not say it. pdfmake puts it left of the words, or left of their column for long lines.
+Found in HK-13. A table from right to left (w:bidiVisual) keeps its columns from left to right, in all five; the list of what is lost says so. pdfmake puts it left of the words, or left of their column for long lines.
 
 ### 174-one-liberation-sans-in-kit · One Liberation Sans in kit (S)
 
 Found in HK-13. The same 411 kB stand in editor/fill-pdf/face/ and kit/pdfmake/. A tool that changes no other one could not move it.
+
+### 175-a-docx-of-only-a-chart-or-a-linked-picture-says · A DOCX of only a chart or a linked picture says that it is empty (S)
+
+Found in HK-13. A file with only a chart or a linked picture is refused with "There is nothing in this file. Copy it again" (converter/docx/read.ts, the last check). The file is not empty: it should say what is in it.
 
 ## Done
 

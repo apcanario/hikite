@@ -38,11 +38,14 @@ export function about(f: Facts, to: Goal): { good: string; lost: string[] } {
   if (f.files) lost.push(`${some(f.files, 'file')} inside the document: only ${f.files === 1 ? 'its picture stays' : 'their pictures stay'}`);
   if (f.links) lost.push(`${some(f.links, 'link')} that ${f.links === 1 ? 'is' : 'are'} no address of the web: the words stay`);
   if (f.edge) lost.push('The header and the footer of each page: they stand one time, before the text and after it');
+  if (f.unshown) lost.push('A header or a footer that is in the file and that Word does not show: it stays out');
   if (f.formulas) lost.push(`The form of ${some(f.formulas, 'formula')}: ${f.formulas === 1 ? 'it stands' : 'they stand'} in one line`);
   if (pdf && f.drawn.length > f.missing.length) lost.push(`Some letters are drawn as small pictures, for the typeface does not have them: ${list(f.drawn.filter(c => !f.missing.includes(c)))}`);
   if (f.joined && (md || text)) lost.push('Joined cells of a table: they come apart');
   if (text && f.tables) lost.push('The lines of tables: a tab stands between the cells');
   if (f.numbers) lost.push('The numbers of lists and headings: each list counts 1, 2, 3');
+  if (f.labels) lost.push('Words in the labels of lists, as “Article” before a number');
+  if (f.turned) lost.push('A table from right to left: its columns stand from left to right');
   if (f.macros) lost.push('The small programs (macros) in the file');
   lost.push(text ? 'The whole look: only words stay' : 'The look: typefaces, colours, columns and where each page ends');
   return { good: md && f.pictures ? `${GOOD[to]} With its pictures it comes as a ZIP.` : GOOD[to], lost };

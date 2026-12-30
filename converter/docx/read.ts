@@ -15,7 +15,7 @@ export interface Facts {
   /** Pictures that stay out: linked and not in the file, of a kind that no browser draws (its name), broken, too large. */
   away: number; kinds: Record<string, number>; broken: number;
   comments: number; /** Signs of a typeface of signs that nobody can name. */ signs: number; /** Drawn shapes with no words and no picture. */ shapes: number; struck: number; hidden: number; charts: number; diagrams: number; files: number; parts: number; macros: boolean;
-  links: number; edge: boolean; formulas: number; numbers: boolean; boxes: number; notes: number; joined: boolean; tables: number;
+  links: number; edge: boolean; /** A header or a footer that Word does not show has something of its own. */ unshown: boolean; formulas: number; numbers: boolean; /** Words in the label of a list that are not kept. */ labels: boolean; /** A table from right to left. */ turned: boolean; boxes: number; notes: number; joined: boolean; tables: number;
   /** Letters that did not come through, beside all of the above. */
   letters: number;
   /** Letters that Liberation Sans does not have, and those of them that this device does not have too. Filled in by work.ts. */
@@ -57,7 +57,7 @@ export async function readDocx(file: Blob, mammoth: Mammoth, look: LookAt, step:
 }
 
 async function read(pack: OpenZip, mammoth: Mammoth, look: LookAt, step: (done: number) => void): Promise<Read> {
-  const facts: Facts = { words: 0, pictures: 0, away: 0, kinds: {}, broken: 0, comments: 0, signs: 0, shapes: 0, struck: 0, hidden: 0, charts: 0, diagrams: 0, files: 0, parts: 0, macros: false, links: 0, edge: false, formulas: 0, numbers: false, boxes: 0, notes: 0, joined: false, tables: 0, letters: 0, drawn: [], missing: [] };
+  const facts: Facts = { words: 0, pictures: 0, away: 0, kinds: {}, broken: 0, comments: 0, signs: 0, shapes: 0, struck: 0, hidden: 0, charts: 0, diagrams: 0, files: 0, parts: 0, macros: false, links: 0, edge: false, unshown: false, formulas: 0, numbers: false, labels: false, turned: false, boxes: 0, notes: 0, joined: false, tables: 0, letters: 0, drawn: [], missing: [] };
   const part = async (name: string) => { const b = await pack.read(name, XML); return b && parse(decode(b)); };
   interface Rel { to: string; type: string; out: boolean }
   const rels = async (name: string) => new Map((await part(relsOf(name)))?.kids.filter(isEl).map(r => [r.attrs.Id ?? '', { to: r.attrs.TargetMode === 'External' ? r.attrs.Target ?? '' : join(name, r.attrs.Target ?? ''), type: (r.attrs.Type ?? '').split('/').pop()!, out: r.attrs.TargetMode === 'External' } satisfies Rel]) ?? []);
@@ -78,6 +78,14 @@ async function read(pack: OpenZip, mammoth: Mammoth, look: LookAt, step: (done: 
   const fontOf = (looks: El | undefined, style: string) => { const name = (l: El | undefined) => { const f = child(l, 'w:rFonts')?.attrs; return f?.['w:ascii'] ?? f?.['w:hAnsi']; }; return name(looks) ?? ofStyle(child(looks, style)?.attrs['w:val'], s => name(child(s, 'w:rPr'))); };
   /** How often each sign stands in the text: mammoth names one that it does not know one time only. */
   const signsIn = new Map<string, number>(), sign = (font: string, char: string): El => { const key = `char ${char} in font ${font}`; signsIn.set(key, (signsIn.get(key) ?? 0) + 1); return el('w:sym', { 'w:font': font, 'w:char': char }); };
+
+  /** The step of a list, by the numPr of a paragraph or of its style: what stands before the words. */
+  const byNum = (name: string, id: string) => new Map([...all(numbering ?? el(''), [name])].map(x => [x.attrs[id] ?? '', x]));
+  const abstracts = byNum('w:abstractNum', 'w:abstractNumId'), nums = byNum('w:num', 'w:numId'), linked = new Set([...all(numbering ?? el(''), ['w:lvl'])].map(l => child(l, 'w:pStyle')?.attrs['w:val']).filter(Boolean));
+  function levelOf(number: El | undefined): El | undefined {
+    const num = nums.get(child(number, 'w:numId')?.attrs['w:val'] ?? ''), step = child(number, 'w:ilvl')?.attrs['w:val'] ?? '0', at = (one: El | undefined, name: string) => one?.kids.filter(isEl).find(k => k.name === name && k.attrs['w:ilvl'] === step);
+    return child(at(num, 'w:lvlOverride'), 'w:lvl') ?? at(abstracts.get(child(num, 'w:abstractNumId')?.attrs['w:val'] ?? ''), 'w:lvl');
+  }
 
   /** The pictures in the order in which they stand. The same one is kept one time. */
   const places: { part: string; wide?: number; alt: string }[] = [], source = { words: '' };
@@ -112,9 +120,25 @@ async function read(pack: OpenZip, mammoth: Mammoth, look: LookAt, step: (done: 
       if (name === 'w:p') {
         const looks = child(kid, 'w:pPr'), was = { hidden, signs };
         hidden = !!hides(looks, 'w:pStyle'); signs = ofStyle(child(looks, 'w:pStyle')?.attrs['w:val'], s => fontOf(child(s, 'w:rPr'), '')) ?? '';
+        const style = child(looks, 'w:pStyle')?.attrs['w:val'], direct = child(looks, 'w:numPr'), level = levelOf(direct ?? ofStyle(style, s => child(child(s, 'w:pPr'), 'w:numPr')));
+        const format = child(level, 'w:numFmt')?.attrs['w:val'], label = child(level, 'w:lvlText')?.attrs['w:val'] ?? '';
+        // a step with no number: its label is only words, and they go before the paragraph. mammoth would count it 1, 2, 3
+        const keep = !!direct && format === 'none' && !label.includes('%') && !linked.has(style ?? '');
+        if (!keep && !hidden && (format === 'none' || format && format !== 'bullet' && /\p{L}/u.test(label.replace(/%\d/g, '')))) facts.labels = true;
         const made = el(name, attrs, ...inside());
+        if (keep && looks) {
+          const at = made.kids.findIndex(k => isEl(k) && k.name === 'w:pPr');
+          made.kids[at] = el('w:pPr', looks.attrs, ...looks.kids.filter(k => !isEl(k) || k.name !== 'w:numPr'));
+          if (label && !hidden) made.kids.splice(at + 1, 0, el('w:r', {}, words(`${label} `)));
+        }
         ({ hidden, signs } = was);
         return [made];
+      }
+      if (name === 'w:tbl' && isOn(child(child(kid, 'w:tblPr'), 'w:bidiVisual'))) facts.turned = true;
+      if (name === 'w:tr') {
+        // a row can start or end some columns in: mammoth does not know it, and the cells would move under other heads
+        const gap = (which: string): El[] => { const n = Math.min(200, +(child(child(kid, 'w:trPr'), which)?.attrs['w:val'] ?? 0)); return n > 0 ? [el('w:tc', {}, el('w:tcPr', {}, el('w:gridSpan', { 'w:val': String(n) })), el('w:p'))] : []; };
+        return [el(name, attrs, ...gap('w:gridBefore'), ...inside(), ...gap('w:gridAfter'))];
       }
       if (name === 'w:sym') { const code = parseInt(attrs['w:char'] ?? '', 16); return code >= 0x20 && (code < 0xe000 || code > 0xf8ff) && !SIGNS.test(attrs['w:font'] ?? '') ? [words(String.fromCodePoint(code))] : [sign(attrs['w:font'] ?? '', attrs['w:char'] ?? '')]; }
       if (name === 'w:ptab') return [el('w:tab')];
@@ -170,18 +194,34 @@ async function read(pack: OpenZip, mammoth: Mammoth, look: LookAt, step: (done: 
   // ---- what stands over and under the pages comes one time, before the text and after it
   const links = new Map<string, Rel>(), rule = () => el('w:p', {}, el('w:r', {}, el('w:t', {}, RULE)));
   const take = (own: Map<string, Rel>, mark: string) => { for (const [id, r] of own) if (r.type === 'hyperlink' && r.out) links.set(mark + id, r); };
+  const bothSides = !!isOn(child(await part([...mainRels.values()].find(r => r.type === 'settings')?.to ?? '') ?? undefined, 'w:evenAndOddHeaders'));
+  const OLD = ['w:sectPrChange', 'w:pPrChange', 'w:txbxContent'];
+  /** The headers or footers that Word shows. A section with none of its own takes that of the section before it. */
+  function shownRefs(kind: string): Set<El> {
+    const now = new Map<string, El>(), shown = new Set<El>();
+    for (const section of all(body!, ['w:sectPr'], OLD)) {
+      for (const ref of section.kids.filter(isEl)) if (ref.name === `w:${kind}Reference`) now.set(ref.attrs['w:type'] ?? 'default', ref);
+      for (const [type, ref] of now) if (type === 'first' ? isOn(child(section, 'w:titlePg')) : type !== 'even' || bothSides) shown.add(ref);
+    }
+    return shown;
+  }
+  /** The words and the pictures of one header or footer: to see whether one that stays out holds more than those that come in. */
+  const holds = async (at: string) => { const root = await part(at); return root ? [...all(root, ['w:t'])].map(textOf).join('').trim() + [...(await rels(at)).values()].filter(r => r.type === 'image').map(r => r.to).sort().join() : ''; };
   const edge = async (kind: string): Promise<Kid[]> => {
-    const out: Kid[] = [], seen = new Set<string>(), parts = new Set<string>();
-    for (const [n, ref] of [...all(body, [`w:${kind}Reference`])].entries()) {
+    const out: Kid[] = [], seen = new Set<string>(), parts = new Set<string>(), shown = shownRefs(kind), there = new Set<string>(), old: string[] = [];
+    for (const [n, ref] of [...all(body, [`w:${kind}Reference`], OLD)].entries()) {
       const at = mainRels.get(ref.attrs['r:id'] ?? '')?.to;
-      if (!at || parts.has(at) || !pack.names.includes(at)) continue;
-      parts.add(at);
+      if (!at || !pack.names.includes(at)) continue;
+      if (!shown.has(ref)) { old.push(at); continue; }
+      if (parts.has(at)) continue;
+      parts.add(at); there.add(await holds(at));
       const root = await part(at), own = await rels(at), mark = `${kind}${n}-`, was = { words: source.words, places: places.length, facts: { ...facts } };
       const kids = root ? ready(root, own, mark) : [], key = source.words.slice(was.words.length).trim() + places.slice(was.places).map(p => p.part).join();
       // the same words on the left and on the right pages stand one time
       if (!key || seen.has(key)) { source.words = was.words; places.length = was.places; Object.assign(facts, was.facts); continue; }
       seen.add(key); take(own, mark); out.push(...kids);
     }
+    for (const at of old) { if (parts.has(at)) continue; const has = await holds(at); if (has && !there.has(has)) facts.unshown = true; }
     if (out.length) facts.edge = true;
     return out;
   };
