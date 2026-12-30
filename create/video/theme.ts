@@ -20,7 +20,8 @@ const low = (t: string) => t.slice(0, 1).toLowerCase() + t.slice(1);
 /** Mix: several effects at once. Each one that is on has its own strength beside it, and one that is off has none. The effects themselves are those of vdo. */
 function mix(l: Control[]) {
   const overs = l.filter(c => c.id.startsWith('over-'));
-  for (const c of overs) c.there = s => c.get!(s) > 0;
+  // at 0 it would be off, and its slider would go from under the finger: off is a press in Mix
+  for (const c of overs) { c.there = s => c.get!(s) > 0; c.min = 1; }
   const own: Control = { id: 'mix', name: 'Mix', rows: ['Mix'], kind: 'mix', steps: () => overs.map(c => ({ id: c.id, name: c.name })), on: (s: State, i: number) => overs[i].get!(s) > 0, flip: (s: State, i: number) => overs[i].set!(s, overs[i].get!(s) > 0 ? 0 : 50) };
   l.push({ id: 'more', name: '', rows: [], kind: 'group', of: () => [own] });
   // with no sound there is nothing that they could follow
@@ -28,13 +29,13 @@ function mix(l: Control[]) {
   for (const c of l) if (c.id === 'file') c.there = s => s.work.source === 'file';
 }
 
-/** A switch as a choice of two: its button has both words, and a press on the one that is on changes nothing. */
+/** A switch as a choice of two: its button has both words, and a press on the one that is on changes nothing. A press in the very middle is that of a voice, which knows one switch: it goes on to the app. */
 function two(box: HTMLElement) {
   const b = box.querySelector<HTMLElement>('.switch'), words = TWO[box.dataset.control!];
   if (!b || !words || b.dataset.one) return;
   b.dataset.one = words[0]; b.querySelector<HTMLElement>('i')!.dataset.two = words[1];
   const first = () => (b.getAttribute('aria-checked') === 'true') !== (box.dataset.control === 'wander');
-  b.addEventListener('click', e => { if (!e.detail) return; const r = b.getBoundingClientRect(); if ((e.clientX < r.left + r.width / 2) === first()) e.stopImmediatePropagation(); }, true);
+  b.addEventListener('click', e => { if (!e.detail) return; const r = b.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2; if (Math.abs(x) > 4 && x < 0 === first()) e.stopImmediatePropagation(); }, true);
 }
 /** What a control says at the right of its name, in the words of the drawing. */
 function said(box: HTMLElement) {
@@ -88,6 +89,14 @@ function look({ root, run }: Shell) {
   for (const r of runs) if (!r.matches('.sheet .acts')) { const box = r.parentElement!; for (const m of box.querySelectorAll(':scope > .more')) if (box.lastElementChild !== m && m.nextElementSibling === r) box.append(m); arrows(box, r); }
 }
 
+/** What lies under a door: on a phone the picture and the rows, on a desktop what the group holds. It cannot be reached with the keyboard while the door is open. The bar and the main action stay. */
+function cover(root: HTMLElement) {
+  const door = !!root.querySelector(':scope > .sheet:not(.gone)'), desk = matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
+  for (const e of root.querySelectorAll<HTMLElement>('[data-slot="picture"], [data-slot="own"], [data-slot="line"], [data-slot="tiles"], [data-slot="groups"]')) { const v = door && (!desk || ['line', 'tiles'].includes(e.dataset.slot!)); if (e.inert !== v) e.inert = v; }
+}
+/** vdo writes some words again with each picture of the film, the same ones: that is no change. */
+const real = (m: MutationRecord) => m.type === 'attributes' ? m.oldValue !== (m.target as Element).getAttribute(m.attributeName!) : m.type === 'characterData' ? m.oldValue !== m.target.textContent : !(m.removedNodes.length === 1 && m.addedNodes.length === 1 && m.removedNodes[0].nodeType === 3 && m.addedNodes[0].nodeType === 3 && m.removedNodes[0].textContent === m.addedNodes[0].textContent);
+
 /** A door of vdo comes and goes at once: it slides away, and no tap that was meant for what stood there before hears it. */
 function hear(shell: Shell) {
   const { root } = shell;
@@ -97,12 +106,15 @@ function hear(shell: Shell) {
     const all = (of: 'addedNodes' | 'removedNodes') => l.filter(m => m.target === root).flatMap(m => [...m[of]]).filter(isDoor), came = all('addedNodes').at(-1), went = all('removedNodes').at(-1);
     if (came || went) since = performance.now();
     if (went && !came) slideAway(went, root); else if (went && came) came.classList.add('here');
-    if (came) look(shell); else later();
-  }).observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-checked', 'aria-pressed', 'aria-label', 'hidden', 'data-wide'] });
+    if (came || went) cover(root);
+    // the key of Export lay under the door when vdo gave it the focus
+    if (went && !came && went.dataset.is === 'export' && document.activeElement === document.body) root.querySelector<HTMLElement>('[data-slot="own"] > [data-name="out"]')?.focus({ preventScroll: true });
+    if (came) look(shell); else if (l.some(real)) later();
+  }).observe(root, { childList: true, subtree: true, characterData: true, characterDataOldValue: true, attributes: true, attributeOldValue: true, attributeFilter: ['aria-checked', 'aria-pressed', 'aria-label', 'hidden', 'data-wide'] });
   for (const type of ['pointerdown', 'click'] as const) addEventListener(type, e => { if (performance.now() - since < 350 && (type === 'pointerdown' || (e as MouseEvent).detail) && (e.target as Element).closest?.('.sheet, [data-slot="own"], [data-slot="line"], [data-slot="tiles"], [data-slot="groups"], [data-slot="picture"]')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   // another scene comes from the foot of the picture. Not in the pads: there it waits for the bar, and the film itself goes over to it
   root.addEventListener('click', e => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-control="theme"] button, [data-control="scene"] button, [data-control="walk"] button, [data-name="next"], [data-name="undo"], .kept .pic'), film = root.querySelector<HTMLCanvasElement>(':scope > [data-slot="picture"] .stage > canvas:not(.was)'); if (b && !b.disabled && film && b.getAttribute('aria-checked') !== 'true' && !b.closest('.more')) rise(film); }, true);
-  addEventListener('resize', later); void document.fonts.ready.then(later); later();
+  addEventListener('resize', () => { cover(root); later(); }); void document.fonts.ready.then(later); later();
 }
 
 export default {

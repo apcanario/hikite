@@ -30,4 +30,5 @@ With no network it opens after the first visit.
 - Evolve says the time ("4½ min"), Shape in Export also the size of the film in px. Share makes the film and shares it, so "when it is saved" is not there.
 - "Middle" stands in Sound only for a theme that hears it. A sound file has its own tile when File is on.
 - "Strip on a tablet" is not in the menu: this frame has no strip.
+- The file is called as in vdo, `vdo-swiss-889-8s.mp4` (item 351). The size at Shape is that of the moment when Export was opened or last changed.
 - How far a film is made, and the name of the file, stand in a line over the main action. The door stays open after it.

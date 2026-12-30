@@ -57,8 +57,13 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     const t = await open(browser), { page } = t; await group(page, 'Colour'); await tile(page, 'wander');
     const two = page.locator('[data-control="wander"] .switch'), box = await two.boundingBox(), half = i => page.mouse.click(box.x + box.width * (i ? .75 : .25), box.y + box.height / 2);
     await half(0); expect((await state(page)).work.wander, 'a press on the one that is on changes nothing').toBe(false); await half(1); expect((await state(page)).work.wander).toBe(true); await half(1); expect((await state(page)).work.wander).toBe(true); await two.press('Enter'); expect((await state(page)).work.wander).toBe(false);
+    // a voice presses in the middle: there it is a switch, both ways
+    for (const now of [true, false]) { await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); expect((await state(page)).work.wander).toBe(now); }
     await group(page, 'Effects'); await tile(page, 'mix'); await choice(page, 'mix', 0).click(); await choice(page, 'mix', 5).click(); expect((await state(page)).work.over).toMatchObject({ grain: 50, print: 50 });
     await tile(page, 'over-print'); await page.locator('[data-control="over-print"] input').fill('90'); expect((await state(page)).work.over.print).toBe(90); await expect(page.locator('[data-control="over-print"] output')).toHaveAttribute('data-says', 'very high');
+    // at its lowest the effect is still on, so the slider stays under the finger; Mix takes it away
+    const strong = page.locator('[data-control="over-print"] input'), line = await strong.boundingBox(); await strong.press('Home'); await expect(strong).toBeFocused(); expect((await state(page)).work.over.print).toBe(1);
+    await page.mouse.move(line.x + line.width / 2, line.y + 20); await page.mouse.down(); await page.mouse.move(line.x - 20, line.y + 20, { steps: 4 }); await page.mouse.move(line.x + line.width / 2, line.y + 20, { steps: 4 }); await page.mouse.up(); expect((await state(page)).work.over.print).toBeGreaterThan(30);
     await tile(page, 'mix'); await choice(page, 'mix', 5).click(); await expect(page.locator('[data-slot="tiles"] [data-name="over-print"]')).toHaveCount(0);
     await group(page, 'Sound'); await expect(page.locator('.say')).toHaveText('The film goes by its own tempo'); await choice(page, 'source', 1).click(); await expect(page.locator('[data-slot="tiles"] [data-name="react"]')).toBeVisible();
     await t.end();
@@ -83,6 +88,23 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     await page.getByRole('button', { name: 'Delete', exact: true }).click(); const one = await page.locator('.kept .one').first().boundingBox(); await page.mouse.click(one.x + 20, one.y + 40); await expect(page.locator('.kept .one')).toHaveCount(1);
     await page.getByRole('button', { name: 'Press the ones to delete' }).click(); await page.locator('.kept .pic').click(); await expect(page.locator('.sheet')).toHaveCount(0); expect((await state(page)).work.theme).toBe('swiss'); await page.waitForTimeout(400);
     await key(page, 'menu').click(); await shut(page); await t.end();
+  });
+
+  test('a door holds the keyboard: Tab goes to no row that lies under it, and "done" gives the focus back', async ({ browser }) => {
+    const t = await open(browser), { page } = t;
+    for (const name of ['out', 'menu']) {
+      await key(page, name).focus(); await page.keyboard.press('Enter'); await expect(page.locator('.sheet')).toHaveCount(1); const under = [];
+      for (let i = 0; i < 24; i++) { await page.keyboard.press('Tab'); under.push(await page.evaluate(() => { const e = document.activeElement; return e.closest('[data-slot="picture"], [data-slot="own"], [data-slot="line"], [data-slot="tiles"], [data-slot="groups"]') ? e.dataset.name ?? e.textContent : null; })); }
+      expect(under.filter(Boolean)).toEqual([]); await page.getByRole('button', { name: 'done' }).press('Enter'); await expect(page.locator('.sheet')).toHaveCount(0); await expect(key(page, name)).toBeFocused();
+    }
+    await t.end();
+  });
+
+  test('while the film plays the theme does nothing that nobody asked for', async ({ browser }) => {
+    const t = await open(browser), { page } = t; await main(page).click(); await page.waitForTimeout(500);
+    // the theme sets --room of a row each time it measures one; the film writes its words again with each picture
+    const measured = await page.evaluate(async () => { let n = 0; const see = new MutationObserver(l => { n += l.length; }); see.observe(document.querySelector('#app > [data-slot="groups"] > .names'), { attributes: true, attributeFilter: ['style'] }); await new Promise(ok => setTimeout(ok, 1200)); see.disconnect(); return n; });
+    expect(measured).toBe(0); await t.end();
   });
 
   test('See: the rows leave and a touch brings them back; the pads play, and Loop says its state', async ({ browser }) => {
