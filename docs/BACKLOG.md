@@ -29,6 +29,30 @@ Paste: "Change pages.yml as item 101 says. I put the label guard-change on it."
 You see: a pull request that changes that one line.
 Minutes: 3
 
+### 110-escape-in-hikite-yes-or-no-to-the-drawing · escape in hikite: yes or no to the drawing (S · needs Pedro)
+
+He has seen it and likes it, with two changes: the pan in the middle, and a small square with a line chevron for the tall slot. Both are drawn. Then he asked for all scenes as line art like the circles, and for Ink as a cloth that fills the frame: five scenes are drawn again. On a phone the moods stand in one row, the handpan has the whole width with the scene faintly behind it, and See is a black square beside Start; each mood has its own colours. He said of the scenes "the visualizers are perfect!" and of the colours "look absolutely gorgeous". The drawing stands in design/tries/escape/ (HK-45), with a list of each function of esc and the choices that follow from his verdicts.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of HK-45.
+Button: none, look at the pictures and the five short films (film-tide.mp4 and the others, in design/tries/escape/pictures/). The page can be pressed: design/tries/escape/escape-one-file.html.
+Paste: "Yes to escape in hikite", or what is wrong, in the conversation of the planner.
+You see: the look moves to design/approved/, and item 111 can begin.
+Minutes: 5
+
+### 140-living-pictures-yes-or-no · Living pictures: yes or no (S · needs Pedro)
+
+Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. What was taken from where and where they could stand: its README.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of HK-47.
+Button: none, look at the picture sheet and the films. The page can be pressed: design/tries/living-pictures/living-pictures-one-file.html.
+Paste: "Yes to the living pictures", or the name of a picture and what is wrong in it, in the conversation of the planner.
+You see: the pictures move to design/approved/, and item 143 can begin.
+Minutes: 5
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -86,10 +110,6 @@ People look for the task and not for the suite. No page is written by hand.
 ### 22-by-hand-a-phone-safari-and-firefox · By hand: a phone, Safari and Firefox (M · blocked by 24-hikite-editor-date-and-sign-a-pdf)
 
 Never done for any test up to now. Memory of large files too.
-
-### 24-hikite-editor-date-and-sign-a-pdf · hikite editor: date and sign a PDF (S · blocked by 23-hikite-editor-fill-in-a-pdf-form)
-
-The signature is a picture and no certified one, and the page says so. Tested in the research.
 
 ### 25-one-person-who-is-not-pedro-signs-a-form · One person who is not Pedro signs a form (S · needs Pedro · blocked by 24-hikite-editor-date-and-sign-a-pdf)
 
@@ -169,6 +189,22 @@ Button: none, it is a message.
 Paste: "Put the gate of hikite on more machines, as item 103 says. I put the label guard-change on it."
 You see: a pull request with these lines, and its check in under 5 minutes.
 Minutes: 3
+
+### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
+
+After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine.
+
+- The cost of the scenes is not measured on a real phone. With the processor slowed four times, at 390 px and twice the pixels, a picture takes 30 to 47 ms; the table is in design/tries/escape/README.md. esc allows 12 ms at half the pixels: measure on a phone first. A wide screen is item 112.
+- Seen on a real phone, Safari and a screen reader.
+- First the lines MISSING of that table, in armory; then the lines SLOT, in esc; then the theme.
+
+### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
+
+HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced.
+
+### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
+
+With the CPU slowed four times and no graphics card one frame of the wave takes 107 to 130 ms, of the whirl 90, of the aurora 75, and 30 pictures a second allow 33 (all numbers: design/tries/living-pictures/README.md). The scenes of escape write lines as pixels (`sheet` in design/tries/escape/scenes.js, HK-45) and cost a fraction there. Give both sets one drawer of lines.
 
 ## Inbox
 
@@ -299,9 +335,41 @@ Minutes: 2
 
 Found in HK-09. The bar gives more ways out of the page: the search and the recent files. `editor/fill-pdf/` has no question before that, and what was written is gone. Partly older: the first bar had links too.
 
+### 112-the-scenes-of-escape-on-a-wide-screen-fewer-pixe · the scenes of escape on a wide screen: fewer pixels or a second thread (S · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
+
+A scene fills four times the pixels on a desktop: about 100 to 150 ms a picture with the processor slowed four times, so 25 to 37 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/escape/README.md.
+
+### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S)
+
+Found in HK-24. The editor home shows "Sign a PDF" as off, with the word "later", and the search does too. The tool `fill-pdf` signs now, but a line goes on only with a tool of its own id (`sign-pdf`). Either the line goes out, or a tool.json can say that it does a second line too.
+
+### 121-keep-a-signature-on-the-device-the-sentence-of-t · Keep a signature on the device: the sentence of the page about privacy, then the switch (S · needs Pedro)
+
+Built and tested in HK-24, and switched off with one line, `KEEPS` in `editor/fill-pdf/kept.ts`: `tests/privacy.test.mjs` is red when it is on and the page does not say it. The sentence that is missing in "What stays on your device", after the one about the last twelve files: "It keeps a signature only when you ask for it, and you can take it away with one press."
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "Yes to the sentence about the signature", or your own words.
+You see: "Keep on this device" where one signs, and the sentence in the page about privacy.
+Minutes: 2
+
+### 122-a-test-of-the-converter-misses-a-short-state-whe · A test of the converter misses a short state when the machine is busy (S)
+
+Found in HK-24. "while a new file is read nothing can be done with the old one, and Stop does not bring it back" was red one time while four parts of the suite ran beside each other: the state "working" was over before the test looked. Alone it passes 6 of 6. One more time on 30 December, with HK-08 in main, again beside three other parts.
+
+### 123-a-home-changed-on-the-screen-one-time-under-redu · A home changed on the screen one time under reduced motion (S)
+
+Found in HK-24. In one run of the check gate (29 December 2026, commit d548863) the rule pack said for /create.html, light: "the screen changed between two screenshots 600 ms apart under reduced motion". HK-24 changes nothing in that page. Here it did not come again: 12 of 12 runs of the test, and 27 of 27 pairs of pictures, also with the processor 15 times slower. The page draws itself from `tools.js` since HK-09. Keep the two pictures when it is red, for without them nobody sees what moved.
+
 ### 130-the-front-check-says-1-0-1-for-a-chosen-line-of · The front check says 1.0:1 for a chosen line of pick-in-levels (S)
 
 Found in HK-46, and it is on main before that row too: the option "Rua do Almada" (on) has the contrast 1.0:1, in the light, the dark or both. One run of all parts gave no fault, so it hangs on the moment when the check looks. Not known yet: is the line unreadable for a person for a moment, or does the check look too early? No page of hikite uses the part.
+
+### 143-living-pictures-in-the-apps · Living pictures in the apps
+
+A proposal of HK-47, on Pedro's word only: more scenes behind the door of escape; one still in the empty state of a tool, in the colour of its section; a ground and a film in poster and video. Not in the homes.
 
 ### 150-toolkit-the-rule-rhythm-is-slow-on-a-long-page · Toolkit: the rule rhythm is slow on a long page (S)
 
@@ -425,6 +493,10 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 24-hikite-editor-date-and-sign-a-pdf · hikite editor: date and sign a PDF (S · blocked by 23-hikite-editor-fill-in-a-pdf-form · closed 2026-12-29)
+
+The signature is a picture and no certified one, and the page says so. Tested in the research.
 
 ### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 33-armory-stage-box-with-handles-page-strip-signatu · closed 2026-12-29)
 

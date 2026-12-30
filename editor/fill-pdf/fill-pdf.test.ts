@@ -9,7 +9,8 @@ import * as lib from '../../kit/pdf-lib/pdf-lib.esm.min.js';
 import { clean, face, lacks } from './face.ts';
 import { lay, lines } from './lay.ts';
 import { labelOf } from './pdf.ts';
-import { facts, isPdf, lost, newName, notes } from './words.ts';
+import { drop, keep, kept } from './kept.ts';
+import { dateFor, facts, isPdf, lost, newName, notes } from './words.ts';
 import { open, says, write, type Plan } from './write.ts';
 
 const file = (inline: string) => Uint8Array.from(atob(inline.split(',')[1]!), c => c.charCodeAt(0));
@@ -53,7 +54,7 @@ test('the names and the words', () => {
   const about = { pages: 1, fields: [], signed: true, second: false, sums: true, signs: 1, unseen: 0 };
   expect(facts(about)).toBe('1 page, no fields');
   expect(lost(about).length).toBe(1);
-  expect(notes(about).join(' ')).toMatch(/^Lost: the digital signature.*Put a text or a tick.*signature stays empty\.$/);
+  expect(notes(about).join(' ')).toMatch(/^Lost: the digital signature.*Put a text, a tick, the date or your signature.*certified signature stays empty\. Sign puts a picture there\.$/);
 });
 test('what the engine says before the work', async () => {
   const of = async (name: string) => says(lib, await open(lib, file(name)));
@@ -68,4 +69,25 @@ test('a mark beside the fields: only its page changes, no name of a program come
   expect(drawn).toEqual([false, true]);
   expect(new TextDecoder('latin1').decode(out)).not.toMatch(/pdf-lib|hikite\.|Perms/);
   expect(before, 'the bytes of the original stay').toEqual(file(linesOnly));
+});
+
+test('a second time: the letters of the first one keep their own typeface, or its words are gone', async () => {
+  const plan = (text: string): Plan => ({ changes: [], marks: [{ page: 0, x: 60, y: 300, size: 11, lines: [{ text, x: 0, y: 11 }] }], views: { 0: [1, 0, 0, -1, 0, 842] } }), key = lib.PDFName.of;
+  const doc = await lib.PDFDocument.load(await write(lib, await write(lib, file(linesOnly), plan('Quartz'), own), plan('Bim'), own));
+  const fonts = (doc.getPages()[0]!.node.lookup(key('Resources')) as lib.PDFDict).lookup(key('Font')) as lib.PDFDict, ours = fonts.keys().filter(k => String(k).includes('Hikite'));
+  expect(new Set(ours.map(k => String(fonts.get(k)))).size).toBe(2);
+});
+test('the date fits its field: whole, or its numbers alone in the cells, or not at all', () => {
+  const f = { most: 0, cells: 0, locked: false }, date = '29/12/2026';
+  expect([dateFor(date, f), dateFor(date, { ...f, most: 10 }), dateFor(date, { ...f, most: 8, cells: 8 }), dateFor(date, { ...f, most: 2, cells: 2 }), dateFor(date, { ...f, locked: true })]).toEqual([date, date, '29122026', '', '']);
+});
+test('kept signatures: under hikite.fill-pdf, four at the most, each can go; with the switch off nothing is read or written', () => {
+  const all = new Map<string, string>(), box = { getItem: (k: string) => all.get(k) ?? null, setItem: (k: string, v: string) => void all.set(k, v), removeItem: (k: string) => void all.delete(k) }, one = (n: number) => ({ is: 'drawn' as const, words: 'not kept', path: `M${n} 2L3 4` });
+  expect([keep(box, one(1), false), all.size, kept(box, false)]).toEqual(['failed', 0, []]);
+  expect([1, 2, 2, 3, 4, 5].map(n => keep(box, one(n), true))).toEqual(['kept', 'kept', 'kept', 'kept', 'kept', 'full']);
+  expect([[...all.keys()], kept(box, true).map(k => k.path[1]), kept(box, true)[0]!.words]).toEqual([['hikite.fill-pdf'], ['4', '3', '2', '1'], '']);
+  for (const k of kept(box, true)) drop(box, k, true);
+  expect(all.size).toBe(0);
+  all.set('hikite.fill-pdf', '{"signatures":[{"is":"drawn","words":"","path":"<b>"},null,7]}'); expect(kept(box, true)).toEqual([]);
+  all.set('hikite.fill-pdf', 'x'); expect(kept(box, true)).toEqual([]);
 });

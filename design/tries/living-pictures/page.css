@@ -1,0 +1,19 @@
+/* The page to press. Fields meet, a line parts them; what is chosen lies on the large area and has a line in colour at its top. No colour stands here. */
+@font-face { font-family: "DM Sans"; font-weight: 100 1000; src: url(../../directions/B/fonts/dm-sans-latin-wght-normal.woff2); }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; } html { color-scheme: light dark; } html[data-mode="light"] { color-scheme: light; } html[data-mode="dark"] { color-scheme: dark; }
+body { background: var(--ground); color: var(--ink); font: 400 15px/1.2 "DM Sans", sans-serif; -webkit-tap-highlight-color: transparent; }
+main { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
+button { font: inherit; color: inherit; border: 0; border-radius: 0; margin: 0; padding: 0; cursor: pointer; background: none; } button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.whole { position: relative; display: block; min-height: 0; overflow: hidden; } .whole canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hand { display: grid; grid-template-columns: 3fr 2fr; padding-bottom: env(safe-area-inset-bottom); } fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--rule); } legend { position: absolute; clip-path: inset(50%); }
+fieldset button { height: 52px; background: var(--field); box-shadow: inset 1px 0 var(--rule); color: var(--soft); } fieldset button:first-of-type { box-shadow: none; } [data-of="mode"] button:first-of-type { box-shadow: inset 1px 0 var(--rule); }
+fieldset button[aria-pressed="true"] { background: linear-gradient(var(--sun) 0 3px, var(--big) 3px); color: var(--ink); } :is([data-of="picture"], [data-of="effects"]) { grid-column: 1 / -1; }
+main.alone { grid-template-rows: minmax(0, 1fr); } .alone .hand { display: none; }
+@media (min-width: 900px) {
+  main { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 280px; } main.alone { grid-template-columns: minmax(0, 1fr); } .hand { display: flex; flex-direction: column; border-left: 1px solid var(--rule); overflow: auto; }
+  fieldset, [data-of="mode"] { grid-auto-flow: row; grid-auto-rows: auto; grid-auto-columns: auto; flex: none; } fieldset:first-child { border-top: 0; } fieldset + fieldset { margin-top: -1px; border-top: 0; }
+  legend { position: static; clip-path: none; padding: 14px 24px 8px; font-size: 13px; color: var(--soft); } fieldset button, [data-of="mode"] button:first-of-type { height: 44px; padding: 0 24px; text-align: left; box-shadow: none; border-top: 1px solid var(--rule); } fieldset button:last-child { border-bottom: 1px solid var(--rule); }
+  fieldset button[aria-pressed="true"] { background: linear-gradient(90deg, var(--sun) 0 3px, var(--big) 3px); }
+}
+@media (min-width: 900px) and (max-height: 860px) { .hand fieldset button { height: 36px; } legend { padding-block: 8px 5px; } }
+@media (max-height: 560px) and (max-width: 899px) { fieldset button { height: 44px; } }
