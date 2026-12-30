@@ -153,6 +153,7 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 .foot > * { grid-area: 1 / 1; }
 .note { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; background: var(--a-over); }
 .note > h2 { align-self: center; padding: 20px 16px; font-weight: 300; font-size: 25px; line-height: 1.12; letter-spacing: -.045em; }
+@media (max-width: 340px) { .note > h2 { padding-block: 12px; } } /* 320 px: the last line of the converter stays whole above the note */
 .note > button { width: 52px; border: 0; border-left: 1px solid var(--a-line); background: var(--a-control); display: grid; place-items: center; cursor: pointer; }
 .note > .row { grid-column: 1 / -1; justify-content: space-between; }
 .foot .main { height: 100%; } .foot .main[inert] { visibility: hidden; }
