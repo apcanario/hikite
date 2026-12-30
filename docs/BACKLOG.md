@@ -146,6 +146,8 @@ Paste: "Put the gate of hikite on more machines, as item 103 says. I put the lab
 You see: a pull request with these lines, and its check in under 5 minutes.
 Minutes: 3
 
+Measured by HK-56 (30 December 2026): the step `page` has a limit of 10 minutes in `.agent/gate.toml`, and it took 7.4 to 9.3 minutes on six green runs of that day. On a slow machine of GitHub (the same tests 1.27 times slower) two pull requests went over 10 minutes and were red for that alone, #63 and #64, also when each test is right. So the next tools bring the limit nearer with each merge.
+
 ### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing)
 
 After the yes of item 110. Pedro, 29 December 2026, 22:19 UTC: "I update the app and both the standalone and hikite get the ui updated". So escape is one app with two themes: one repo, one engine, one markup on the base of armory. What the theme gives, which places the layout of esc needs and what armory lacks: the table in design/tries/escape/README.md. No copy of the engine. The eleven scenes stand in one folder with one small interface, design/tries/scenes/, and go over as they are.
