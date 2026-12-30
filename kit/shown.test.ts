@@ -26,6 +26,15 @@ test('a tool takes the place of the line with its id, or of the pair that it doe
   expect(shown('converter', [join])[0].address).toBe('join-pdf/');
 });
 
+test('a tool that does a second line turns it on and keeps its own; a tool with the id of the line comes first', () => {
+  const fill = tool('editor', 'fill-pdf', { takes: ['application/pdf'], gives: ['application/pdf'], lines: ['sign-pdf'] });
+  expect(shown('editor', [fill]).filter(l => l.address).map(l => [l.id, l.name, l.door, l.address])).toEqual([['fill-pdf', 'fill-pdf', 'pdf', 'fill-pdf/'], ['sign-pdf', 'Sign a PDF', 'pdf', 'fill-pdf/']]);
+  expect(search([fill], 'sign a pdf')).toEqual([{ name: 'Sign a PDF', does: 'does fill-pdf', address: 'fill-pdf/' }]);
+  const sign = tool('editor', 'sign-pdf', { name: 'Sign a PDF' });
+  expect(shown('editor', [fill, sign]).find(l => l.id === 'sign-pdf')?.address).toBe('sign-pdf/');
+  expect(search([fill, sign], 'sign a pdf').map(f => f.address), 'one time').toEqual(['sign-pdf/']);
+});
+
 test('the door of the converter in hikiteOS: only the lines of its list that have a tool, at most seven with "All formats"; the other doors as before', () => {
   const heic = tool('converter', 'heic', { takes: ['image/heic'], gives: ['image/jpeg'] }), many = Array.from({ length: 12 }, (_, i) => tool('converter', `t${i}`, { takes: ['image/bmp'], gives: ['image/png'] }));
   expect(LINES.converter.length).toBeLessThan(7);
