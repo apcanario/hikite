@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInThisContext } from 'node:vm';
 import { deflateRawSync } from 'node:zlib';
 import { beforeAll, expect, test } from 'vitest';
-import { inlines, wordsOf } from '../../kit/doc.ts';
+import { grid, inlines, wordsOf } from '../../kit/doc.ts';
 import { writePdf, type Engine, type Pen } from '../../kit/pdf-write.ts';
 import { openZip } from '../../kit/zip-read.ts';
 import { zip } from '../../kit/zip.ts';
@@ -135,4 +135,92 @@ test('what the other files do not have, each said by its name: a kind that no br
   const more = await Promise.all(inside.names.map(async n => ({ name: n, data: new Blob([await inside.read(n)]) })));
   const drawn = await read(new Uint8Array(await (await zip([...more, { name: rels, data: new Blob([images]) }])).arrayBuffer()));
   expect(about(drawn.facts, 'application/pdf').lost.join('|')).toContain('1 picture inside a diagram');
+});
+
+// ---- the findings of the review
+const FRAME = (xml: string) => (s: string) => s.replace('</p:spTree>', `${xml}</p:spTree>`);
+/** A box of words at a place, in inches. `about`: what stands in its cNvPr. */
+const box = (words: string, x: number, y: number, w = 1, h = .5, about = '') => `<p:sp><p:nvSpPr><p:cNvPr id="9" name="b">${about}</p:cNvPr><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${Math.round(x * 914400)}" y="${Math.round(y * 914400)}"/><a:ext cx="${Math.round(w * 914400)}" cy="${Math.round(h * 914400)}"/></a:xfrm></p:spPr><p:txBody><a:p><a:r><a:t>${words}</a:t></a:r></a:p></p:txBody></p:sp>`;
+/** The words of the boxes that were put on the slide of the chart, in the order in which they come out. */
+const inOrder = async (...boxes: string[]) => [...plain((await read(await changed('chart', { [SLIDE]: s => FRAME(boxes.join(''))(s.replace(/<p:graphicFrame>[^]*<\/p:graphicFrame>/, '')) }))).doc).matchAll(/box-\w+/g)].map(m => m[0].slice(4));
+const CHART = 'ppt/charts/chart1.xml';
+type Points = Record<number, string | number>;
+const cache = (tag: string, points: Points, format = '') => `<c:${tag}><c:numRef><c:numCache>${format ? `<c:formatCode>${format}</c:formatCode>` : ''}${Object.entries(points).map(([i, v]) => `<c:pt idx="${i}"><c:v>${v}</c:v></c:pt>`).join('')}</c:numCache></c:numRef></c:${tag}>`;
+const series = (keys: Points | null, values: Points, xy = false, format = '') => `<c:ser>${keys ? cache(xy ? 'xVal' : 'cat', keys, format) : ''}${cache(xy ? 'yVal' : 'val', values)}</c:ser>`;
+/** The sample with a chart of its own. */
+const chartOf = async (all: string[], { kind = 'barChart', more = '', root = '' } = {}) => read(await changed('chart', { [CHART]: () => `<c:chartSpace>${root}<c:chart><c:plotArea><c:${kind}>${all.join('')}${more}</c:${kind}></c:plotArea></c:chart></c:chartSpace>` }));
+const tables = (r: Read) => r.doc.blocks.filter(b => b.is === 'table').map(t => t.rows.slice(1).map(row => row.map(c => wordsOf([...inlines(c.blocks)])).join(' ')));
+
+test('review 1: the left column of a chart comes from the series that has a key, and two different X never share a row', async () => {
+  const xy = (all: string[]) => chartOf(all, { kind: 'scatterChart' });
+  expect(tables(await xy([series({ 0: 1.5, 1: 2.5 }, { 0: 10, 1: 11 }, true), series({ 0: 1.5, 1: 2.5, 2: 7.5, 3: 9.5 }, { 0: 20, 1: 21, 2: 22, 3: 23 }, true)]))).toEqual([['1.5 10 20', '2.5 11 21', '7.5  22', '9.5  23']]);
+  expect(tables(await chartOf([series(null, { 0: 1, 1: 2 }), series({ 0: 5, 1: 6 }, { 0: 3, 1: 4 })]))).toEqual([['5 1 3', '6 2 4']]);
+  expect(tables(await chartOf([series({ 0: 5, 2: 7 }, { 0: 1, 1: 2, 2: 3 })]))).toEqual([['5 1', ' 2', '7 3']]);
+  expect(tables(await xy([series({ 1: 2 }, { 1: 11 }, true), series({ 0: 1, 1: 2 }, { 0: 20, 1: 21 }, true)]))).toEqual([['1  20', '2 11 21']]);
+  expect(tables(await xy([series({ 0: 1, 1: 2 }, { 0: 10, 1: 11 }, true), series({ 0: 3, 1: 4 }, { 0: 20, 1: 21 }, true)]))).toEqual([['1 10', '2 11'], ['3 20', '4 21']]);
+  expect(tables(await xy([series({ 0: 1.5, 1: 2.5 }, { 0: 10, 1: 11 }, true), series(null, { 0: 20, 1: 21 }, true)]))).toEqual([['1.5 10', '2.5 11'], ['1 20', '2 21']]);
+  expect(tables(await xy([series({ 0: 1.5 }, { 0: 10, 1: 11 }, true), series({ 0: 1.5, 1: 2.5 }, { 0: 20, 1: 21 }, true)]))).toEqual([['1.5 10', ' 11'], ['1.5 20', '2.5 21']]);
+});
+test('review 2: dates and times of a chart, the 1904 count, and signs of a format that are no date', async () => {
+  const first = async (format: string, value: number, root = '') => tables(await chartOf([series({ 0: value }, { 0: 1 }, false, format)], { root }))[0]![0];
+  expect(await first('mmm', 46053)).toBe('2026-01-31 1');
+  expect(await first('h:mm', 0.5)).toBe('12:00 1');
+  expect(await first('m/d/yyyy h:mm', 46053.25)).toBe('2026-01-31 06:00 1');
+  expect(await first('[h]:mm', 1.5)).toBe('36:00 1');
+  expect(await first('yyyy\\-mm\\-dd', 44591, '<c:date1904 val="1"/>')).toBe('2026-01-31 1');
+  expect(await first('yyyy', 46053, '<c:date1904 val="0"/>')).toBe('2026-01-31 1');
+  for (const format of ['#,##0_d', '#,##0_);[Red]\\(#,##0\\)', '0 "days"', '0*s', '[$-409]#,##0', 'General']) expect(await first(format, 1234), format).toBe('1234 1');
+});
+test('review 3 and 4: two clear columns are read one after the other, and a row is what stands side by side', async () => {
+  const two = [box('box-lh', 1, 1, 3), box('box-rh', 5, 1, 3), box('box-lb', 1, 2, 3, 3), box('box-rb', 5, 2, 3, 3)];
+  expect(await inOrder(...two)).toEqual(['lh', 'lb', 'rh', 'rb']);
+  expect(await inOrder(box('box-top', 1, .3, 7), ...two, box('box-end', 1, 6, 7))).toEqual(['top', 'lh', 'lb', 'rh', 'rb', 'end']);
+  const cards = [1, 4, 7].flatMap((x, i) => [box(`box-h${i}`, x, 1, 2), box(`box-b${i}`, x, 2, 2)]);
+  expect(await inOrder(box('box-top', 1, .3, 8), ...cards)).toEqual(['top', 'h0', 'h1', 'h2', 'b0', 'b1', 'b2']);
+  expect(await inOrder(box('box-one', 3, 3, .8), box('box-two', 1, 3.2, .8), box('box-three', 2, 3.4, .8))).toEqual(['two', 'three', 'one']);
+  expect(await inOrder(box('box-low', 1, 1.45, 3), box('box-high', 1.5, 1, 3))).toEqual(['high', 'low']);
+});
+test('review 5: a web link on a box is kept on its words, and another one is counted', async () => {
+  const rels = (s: string) => s.replace('</Relationships>', '<Relationship Id="rWeb" Type="x/hyperlink" Target="https://example.org/a" TargetMode="External"/><Relationship Id="rBad" Type="x/hyperlink" Target="javascript:alert(1)" TargetMode="External"/></Relationships>');
+  const is = await read(await changed('chart', { [RELS]: rels, [SLIDE]: FRAME(box('press me', 1, 6, 2, .5, '<a:hlinkClick r:id="rWeb"/>') + box('not me', 1, 7, 2, .5, '<a:hlinkClick r:id="rBad"/>') + box('next', 1, 8, 2, .5, '<a:hlinkClick r:id="" action="ppaction://hlinkshowjump?jump=nextslide"/>')) }));
+  expect(plain(is.doc)).toContain('press me (https://example.org/a)');
+  expect(plain(is.doc)).not.toContain('javascript');
+  expect(is.facts.links).toBe(2);
+});
+test('review 6: a web link inside a diagram is kept', async () => {
+  const data = (xml: string) => xml.replace(/<a:rPr [^>]*\/><a:t>abc</, '<a:rPr><a:hlinkClick r:id="rWeb"/></a:rPr><a:t>abc<');
+  const rels = () => '<Relationships><Relationship Id="rWeb" Type="x/hyperlink" Target="https://example.org/d" TargetMode="External"/></Relationships>';
+  const is = await read(await changed('diagram', { 'ppt/diagrams/data1.xml': data, 'ppt/diagrams/_rels/data1.xml.rels': rels }));
+  expect(plain(is.doc)).toContain('abc (https://example.org/d)');
+  expect(is.facts.links).toBe(0);
+});
+test('review 7: what a limit cuts and a label typed by hand are said', async () => {
+  const lost = (r: Read) => about(r.facts, 'text/plain').lost.join('|');
+  const many = Object.fromEntries(Array.from({ length: 6000 }, (_, i) => [i, i]));
+  expect(lost(await chartOf([series(many, many)]))).toContain('1 chart that is very large: only its first 5,000 points and 250 series come');
+  expect(lost(await chartOf(Array.from({ length: 251 }, () => series({ 0: 1 }, { 0: 2 }))))).toContain('1 chart that is very large');
+  const label = '<c:dLbls><c:dLbl><c:idx val="0"/><c:tx><c:rich><a:p><a:r><a:t>Best year</a:t></a:r></a:p></c:rich></c:tx></c:dLbl></c:dLbls>';
+  expect(lost(await chartOf([series({ 0: 1 }, { 0: 2 }).replace('<c:ser>', `<c:ser>${label}`)]))).toContain('1 label that was typed on a chart');
+  expect(lost(await chartOf([series({ 0: 1 }, { 0: 2 })]))).not.toMatch(/very large|label/);
+  const more = (xml: string) => xml.replace('</dgm:ptLst>', `${Array.from({ length: 5001 }, (_, i) => `<dgm:pt modelId="m${i}"/>`).join('')}</dgm:ptLst>`);
+  expect(lost(await read(await changed('diagram', { 'ppt/diagrams/data1.xml': more })))).toContain('1 diagram that is very large: only its first 5,000 parts come');
+});
+test('review 9: a table that claims to be huge ends soon, with the reason', async () => {
+  const cell = { blocks: [], cols: 200, rows: 90_000 };
+  expect(() => grid(Array.from({ length: 50_000 }, () => [cell]))).toThrow(RangeError);
+  expect(() => grid([[{ blocks: [], cols: 200, rows: 1 }], ...Array.from({ length: 50_000 }, () => [{ blocks: [], cols: 1, rows: 1 }])])).toThrow(RangeError);
+  expect(grid(Array.from({ length: 5000 }, () => Array.from({ length: 30 }, () => ({ blocks: [], cols: 1, rows: 1 })))).length).toBe(5000);
+  const table = `<p:graphicFrame><a:graphic><a:graphicData><a:tbl><a:tblGrid>${'<a:gridCol w="1"/>'.repeat(200)}</a:tblGrid>${'<a:tr><a:tc gridSpan="200" rowSpan="90000"><a:txBody><a:p><a:r><a:t>x</a:t></a:r></a:p></a:txBody></a:tc></a:tr>'.repeat(50_000)}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+  expect(await why(await changed('chart', { [SLIDE]: FRAME(table) }))).toBe('large');
+}, 20_000);
+test('review 10: no sample keeps the name of a person, also not in a file inside a file', async () => {
+  const names = async (bytes: Uint8Array, at: string): Promise<string[]> => {
+    const pack = await openZip(new Blob([bytes])), found: string[] = [];
+    for (const n of pack.names) {
+      if (/\.(xlsx|docx|pptx)$/i.test(n)) found.push(...await names(await pack.read(n), `${at}/${n}`));
+      if (n === 'docProps/core.xml') for (const m of new TextDecoder().decode(await pack.read(n)).matchAll(/<(dc:creator|cp:lastModifiedBy)>([^<]+)</g)) found.push(`${at}: ${m[2]}`);
+    }
+    return found;
+  };
+  for (const name of NAMES) expect(await names(own(`samples/${name}.pptx`), name)).toEqual([]);
 });

@@ -121,7 +121,7 @@ function refuse(is: string, why: string): void {
 const LONG = 120_000;
 async function take(next: Item): Promise<void> {
   const mine = ++turn, working = content.dataset.now === 'working';
-  stopWalk(); rest();
+  stopWalk(); rest(); clearTimeout(limit);
   // from here nothing goes with what is known of the file before
   item = next; facts = null;
   way.toggleAttribute('data-off', true);
@@ -197,10 +197,12 @@ const WHY = {
   slow: 'This presentation does not open in two minutes, so hikite stopped. Make it smaller in the program that made it.', large: REFUSED.large,
   failed: 'hikite cannot write this presentation as this type. Choose another one.', wrong: 'The new file was not right when it was opened again: a word or a picture was not there. So it is not kept. Choose another type.',
 };
-function back(why: string): void { stopWalk(); off.abort(); off = new AbortController(); failed(item, why); go('ready'); way.removeAttribute('data-off'); }
+function back(why: string): void { clearTimeout(limit); stopWalk(); off.abort(); off = new AbortController(); failed(item, why); go('ready'); way.removeAttribute('data-off'); }
 /** Stop ends the worker, and with it the document that it keeps: the file is read again, which takes a moment. */
 function stopWork(): void { const next = item; if (!next) return; rest(); back('Stopped. The original is not changed.'); again = true; }
 let again = false;
+/** A writing that never ends is stopped as a reading is. */
+let limit: ReturnType<typeof setTimeout> | undefined;
 function start(): void {
   if (!item || !facts) return;
   const { file: from } = item, name = NAME[to], goal = to, mine = turn;
@@ -210,6 +212,8 @@ function start(): void {
   went(item, 0);
   go('working');
   const no = (why: string) => { if (mine === turn && content.dataset.now === 'working') back(`${why} The original is not changed.`); };
+  clearTimeout(limit);
+  limit = setTimeout(() => { if (mine === turn && content.dataset.now === 'working') { rest(); again = true; no(WHY.slow); } }, LONG);
   const work = () => ask({ do: 'make', to: goal, name: base(from.name) }, answer => {
     if ('step' in answer) return walk(answer.step / 4);
     if ('bad' in answer) return no(answer.bad in WHY ? WHY[answer.bad as keyof typeof WHY] : WHY.failed);
@@ -222,6 +226,7 @@ function start(): void {
     if (signal.aborted || mine !== turn) return;
     if (goal === 'application/pdf' && is) keep('pdfjs');
     if (!is) return no(WHY.wrong);
+    clearTimeout(limit);
     walk(1, () => {
       if (!facts) return;
       const type = made.type, end = type === 'application/zip' ? 'zip' : END[goal];

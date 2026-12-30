@@ -12,9 +12,15 @@ CORE = b'<?xml version="1.0" encoding="UTF-8"?><cp:coreProperties xmlns:cp="http
 
 
 def clean(source, target):
+    """Also in the files inside the file, as the sheet behind a chart."""
     with zipfile.ZipFile(source) as a, zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as b:
         for i in a.infolist():
-            b.writestr(i.filename, CORE if i.filename == 'docProps/core.xml' else a.read(i.filename), zipfile.ZIP_DEFLATED)
+            data = CORE if i.filename == 'docProps/core.xml' else a.read(i.filename)
+            if i.filename.endswith(('.xlsx', '.docx', '.pptx')):
+                inner = io.BytesIO()
+                clean(io.BytesIO(data), inner)
+                data = inner.getvalue()
+            b.writestr(i.filename, data, zipfile.ZIP_DEFLATED)
 
 
 def png(width, height, colours):

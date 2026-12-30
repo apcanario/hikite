@@ -30,6 +30,9 @@ export function about(f: Facts, to: Goal): { good: string; lost: string[] } {
   if (f.charts) lost.push(`The drawing of ${some(f.charts, 'chart')}: ${f.charts === 1 ? 'its numbers come' : 'their numbers come'} as a table`);
   if (f.bare) lost.push(`${some(f.bare, 'chart')} with no numbers in the file`);
   if (f.diagrams) lost.push(`The drawing of ${some(f.diagrams, 'diagram')}: ${f.diagrams === 1 ? 'its words come' : 'their words come'} as a list`);
+  if (f.cut) lost.push(`${some(f.cut, 'chart')} that ${f.cut === 1 ? 'is very large: only its' : 'are very large: only their'} first 5,000 points and 250 series come`);
+  if (f.labels) lost.push(`${some(f.labels, 'label')} that ${f.labels === 1 ? 'was' : 'were'} typed on a chart`);
+  if (f.cutDiagrams) lost.push(`${some(f.cutDiagrams, 'diagram')} that ${f.cutDiagrams === 1 ? 'is very large: only its' : 'are very large: only their'} first 5,000 parts come`);
   if (f.inside) lost.push(`${some(f.inside, 'picture')} inside a diagram`);
   if (f.media) lost.push(some(f.media, 'video or sound', 'videos or sounds'));
   if (f.files) lost.push(`${some(f.files, 'file')} inside the presentation, as a sheet: only ${f.files === 1 ? 'its picture can stay' : 'their pictures can stay'}`);

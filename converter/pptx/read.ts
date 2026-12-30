@@ -15,7 +15,7 @@ export interface Facts {
   charts: number; /** Charts with no numbers in the file. */ bare: number; diagrams: number; /** Pictures that a diagram holds: they stay out. */ inside: number; /** A list counts in letters or Roman numbers. */ numbers: boolean; tables: number; joined: boolean;
   /** Pictures that stay out: not in the file, of a kind that no browser draws (its name), broken, too large. */
   away: number; kinds: Record<string, number>; broken: number;
-  media: number; files: number; shapes: number; links: number; signs: number; formulas: number; macros: boolean; /** Words that stand in the design and not on a slide. */ design: boolean;
+  /** Charts and diagrams that a limit cuts. */ cut: number; cutDiagrams: number; /** Labels that were typed on a chart by hand. */ labels: number; media: number; files: number; shapes: number; links: number; signs: number; formulas: number; macros: boolean; /** Words that stand in the design and not on a slide. */ design: boolean;
   /** Letters that did not come through, beside all of the above. */ letters: number;
   /** Letters that Liberation Sans does not have, and those of them that this device does not have too. Filled in by work.ts. */
   drawn: string[]; missing: string[];
@@ -27,8 +27,8 @@ export interface Crop { left: number; top: number; right: number; bottom: number
 export type LookAt = (data: Uint8Array<ArrayBuffer>, crop?: Crop) => Promise<Picture | { not: string }>;
 
 /** The most bytes of one part, of all parts of text, and the most of what comes out. */
-export const MOST = { part: 32 * 2 ** 20, text: 96 * 2 ** 20, slides: 2000, pictures: 2000, cells: 100_000, points: 5000 };
-const EMU = 12_700, ROW = 228_600; // a quarter of an inch: what begins so near to each other is one row
+export const MOST = { part: 32 * 2 ** 20, text: 96 * 2 ** 20, slides: 2000, pictures: 2000, cells: 100_000, points: 5000, series: 250 };
+const EMU = 12_700, ROW = 228_600; // a quarter of an inch: as high as a box is taken to be when the file does not say it
 
 const decode = (bytes: Uint8Array) => new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8').decode(bytes);
 const join = (from: string, to: string) => { const at: string[] = to.startsWith('/') ? [] : from.split('/').slice(0, -1); for (const p of to.split('/')) if (p === '..') at.pop(); else if (p && p !== '.') at.push(p); return at.join('/'); };
@@ -56,7 +56,7 @@ export async function readPptx(file: Blob, look: LookAt, step: (done: number) =>
 
 interface Rel { to: string; type: string; out: boolean }
 /** One thing on a slide: where it starts, and what it says. */
-interface Item { x?: number; y?: number; title?: boolean; back?: boolean; blocks: Block[] }
+interface Item { x?: number; y?: number; w?: number; h?: number; title?: boolean; back?: boolean; blocks: Block[] }
 /** A shape of the design that a slide can fill: where it stands and how its lists look. */
 interface Holder { type: string; idx: string; at?: El; list?: El }
 interface Design { holders: Holder[]; styles?: El; words: boolean }
@@ -75,7 +75,7 @@ const isPassing = (p: El) => kids(p, 'a:fld').some(passing) && !kids(p).some(k =
 const SIGN = /\p{Co}/gu;
 
 async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): Promise<Read> {
-  const facts: Facts = { slides: 0, words: 0, pictures: 0, hidden: 0, notes: 0, comments: 0, charts: 0, bare: 0, diagrams: 0, inside: 0, numbers: false, tables: 0, joined: false, away: 0, kinds: {}, broken: 0, media: 0, files: 0, shapes: 0, links: 0, signs: 0, formulas: 0, macros: false, design: false, letters: 0, drawn: [], missing: [] };
+  const facts: Facts = { slides: 0, words: 0, pictures: 0, hidden: 0, notes: 0, comments: 0, charts: 0, bare: 0, diagrams: 0, inside: 0, numbers: false, tables: 0, joined: false, away: 0, kinds: {}, broken: 0, cut: 0, cutDiagrams: 0, labels: 0, media: 0, files: 0, shapes: 0, links: 0, signs: 0, formulas: 0, macros: false, design: false, letters: 0, drawn: [], missing: [] };
   let read = 0, cells = 0;
   const parts = new Map<string, Promise<El | null>>();
   const part = (name: string) => {
@@ -102,7 +102,7 @@ async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): 
       let words = false;
       for (const shape of root ? all(root, ['p:sp', 'p:pic', 'p:graphicFrame']) : []) {
         const ph = phOf(shape);
-        if (ph) holders.push({ type: kindOf(ph.type), idx: ph.idx ?? '', at: path(shape, 'p:spPr', 'a:xfrm', 'a:off') ?? path(shape, 'p:xfrm', 'a:off'), list: path(shape, 'p:txBody', 'a:lstStyle') });
+        if (ph) holders.push({ type: kindOf(ph.type), idx: ph.idx ?? '', at: path(shape, 'p:spPr', 'a:xfrm') ?? child(shape, 'p:xfrm'), list: path(shape, 'p:txBody', 'a:lstStyle') });
         else words ||= [...all(shape, ['a:r'])].some(r => /[\p{L}\p{N}]/u.test(textOf(r)));
       }
       return { holders, styles: root ? child(root, 'p:txStyles') : undefined, words };
@@ -200,9 +200,9 @@ async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): 
   const textCell = (text: string, bold?: boolean): Cell => cellOf(text ? [{ is: 'text', text: [{ is: 'text', text, ...bold && { bold } }] }] : []);
   function table(tbl: El, slide: Slide): Block[] {
     const lines = kids(tbl, 'a:tr'), wide = Math.min(200, Math.max(1, kids(child(tbl, 'a:tblGrid'), 'a:gridCol').length));
+    room(lines.length * wide);
     const rows = lines.map((tr, y) => kids(tr, 'a:tc').flatMap((tc, x): Cell[] => {
       if (x >= wide || isOn(tc.attrs.hMerge) || isOn(tc.attrs.vMerge)) return [];
-      room(1);
       const cols = Math.min(wide - x, Math.max(1, num(tc.attrs.gridSpan))), high = Math.min(lines.length - y, Math.max(1, num(tc.attrs.rowSpan)));
       facts.joined ||= cols > 1 || high > 1;
       return [{ blocks: blocksOf(parasOf(child(tc, 'a:txBody'), slide, [])), cols, rows: high }];
@@ -213,18 +213,26 @@ async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): 
   }
 
   // ---- a chart: its numbers as a table. The file keeps a copy of them beside the drawing
-  interface Series { name: string; keys: Map<number, string>; values: Map<number, string> }
+  interface Series { name: string; keys: Map<number, string>; values: Map<number, string>; /** Its points stand by their own X. */ apart?: boolean }
   /** A number as a person reads it: without the tail of the computer, a part of hundred as %, a day as a day. */
-  function shown(value: string, format: string): string {
+  /** `late`: the chart counts its days from 1904, as old files of a Mac do. */
+  function shown(value: string, format: string, late = false): string {
     const n = value.trim() === '' ? NaN : +value;
     if (!Number.isFinite(n)) return value;
-    const bare = format.replace(/"[^"]*"|\\.|\[[^\]]*\]/g, '');
-    if (/[yd]/i.test(bare) && n > 0 && n < 2_958_466) return new Date(Math.round((n - 25_569) * 86_400) * 1000).toISOString().slice(0, 10);
+    // what a format only writes beside the number says nothing of its kind: words in quotes, a signed letter, a space as wide as a letter (_d), a letter that fills (*s)
+    const plain = format.split(';')[0]!.replace(/"[^"]*"|\\.|_.|\*./g, ''), bare = plain.replace(/\[[^\]]*\]/g, ''), past = /\[(h+|m+|s+)\]/i.test(plain);
+    const day = /[yd]|mmm/i.test(bare), time = past || /[hs]/i.test(bare);
+    if ((day || time || /^[^0#?]*m[^0#?]*$/i.test(bare)) && n >= 0 && n < 2_958_466) {
+      const [date, clock] = new Date(Math.round((n + (late ? 1462 : 0) - 25_569) * 86_400) * 1000).toISOString().split('T') as [string, string];
+      // hours that go on past a day, as a length of time
+      const length = () => `${Math.floor(Math.round(n * 1440) / 60)}:${String(Math.round(n * 1440) % 60).padStart(2, '0')}`;
+      return past ? length() : !time ? date : day ? `${date} ${clock.slice(0, 5)}` : clock.slice(0, 5);
+    }
     if (bare.includes('%')) return `${+(n * 100).toFixed((/\.(0+)/.exec(bare)?.[1]!.length) ?? 0)}%`;
     return String(+n.toPrecision(12));
   }
   /** The points of one list of a chart, by their place. */
-  function points(one: El | undefined): Map<number, string> {
+  function points(one: El | undefined, late = false, cut?: () => void): Map<number, string> {
     const out = new Map<number, string>();
     if (!one) return out;
     const cache = [...all(one, ['c:strCache', 'c:numCache', 'c:strLit', 'c:numLit', 'c:multiLvlStrCache'])][0];
@@ -232,7 +240,10 @@ async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): 
     const format = textOf(child(cache, 'c:formatCode') ?? el('')), levels = cache.name === 'c:multiLvlStrCache' ? kids(cache, 'c:lvl') : [cache];
     // names in steps, as a year over its months: the outer one stands first, and goes on until the next one
     for (const [depth, level] of levels.entries()) {
-      const own = new Map(kids(level, 'c:pt').slice(0, MOST.points).map(p => [num(p.attrs.idx), shown(textOf(child(p, 'c:v') ?? el('')), textOf(child(p, 'c:formatCode') ?? el('')) || format)]));
+      const list = kids(level, 'c:pt');
+      if (list.length > MOST.points) cut?.();
+      // a point with nothing in it is as one that is not there
+      const own = new Map(list.slice(0, MOST.points).map((p): [number, string] => [num(p.attrs.idx), shown(textOf(child(p, 'c:v') ?? el('')), textOf(child(p, 'c:formatCode') ?? el('')) || format, late)]).filter(([, v]) => v !== '' && v !== 'NaN'));
       if (!depth) for (const [at, v] of own) out.set(at, v);
       else { let last = ''; for (const at of [...out.keys()].sort((a, b) => a - b)) { last = own.get(at) ?? last; out.set(at, `${last} ${out.get(at)}`.trim()); } }
     }
@@ -240,56 +251,83 @@ async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): 
   }
   const titleOf = (one: El | undefined) => one ? [...all(one, ['a:p'])].map(p => [...all(p, ['a:t'])].map(textOf).join('')).join(' ').trim() || [...points(path(one, 'c:tx')).values()].join(' ').trim() : '';
   /** A table of names at the left and one column for each row of numbers. */
-  function sheet(corner: string, series: Series[]): Block {
-    const places = [...new Set(series.flatMap(s => [...s.values.keys(), ...s.keys.keys()]))].sort((a, b) => a - b).slice(0, MOST.points);
+  function sheet(corner: string, series: Series[], cut?: () => void): Block {
+    const every = [...new Set(series.flatMap(s => [...s.values.keys(), ...s.keys.keys()]))].sort((a, b) => a - b), places = every.slice(0, MOST.points);
+    if (every.length > places.length) cut?.();
     room((places.length + 1) * (series.length + 1));
-    const names = series[0]!.keys;
-    return { is: 'table', head: 1, rows: [[textCell(corner, true), ...series.map(s => textCell(s.name, true))], ...places.map(at => [textCell(names.get(at) ?? String(at + 1)), ...series.map(s => textCell(s.values.get(at) ?? ''))])] };
+    const names = new Map(series.flatMap(s => [...s.keys]));
+    return { is: 'table', head: 1, rows: [[textCell(corner, true), ...series.map(s => textCell(s.name, true))], ...places.map(at => [textCell(names.get(at) ?? (names.size ? '' : String(at + 1))), ...series.map(s => textCell(s.values.get(at) ?? ''))])] };
   }
   function chart(root: El): Block[] {
     const whole = child(root, 'c:chart'), area = child(whole, 'c:plotArea'), series: Series[] = [];
-    for (const plot of kids(area).filter(k => /Chart$/.test(k.name))) for (const ser of kids(plot, 'c:ser').slice(0, 250)) {
-      const name = [...points(child(ser, 'c:tx')).values()].join(' '), size = child(ser, 'c:bubbleSize');
-      const keys = points(child(ser, 'c:cat') ?? child(ser, 'c:xVal'));
-      series.push({ name, keys, values: points(child(ser, 'c:val') ?? child(ser, 'c:yVal')) });
-      if (size) series.push({ name: `${name} (size)`.trim(), keys, values: points(size) });
+    const since = child(root, 'c:date1904'), late = !!since && !/^(0|false)$/.test(since.attrs.val ?? '1');
+    let cut = false;
+    const over = () => { cut = true; }, of = (one: El | undefined) => points(one, late, over);
+    const plots = kids(area).filter(k => /Chart$/.test(k.name)).flatMap(plot => kids(plot, 'c:ser').map(ser => ({ ser, apart: plot.name === 'c:scatterChart' || plot.name === 'c:bubbleChart' })));
+    if (plots.length > MOST.series) over();
+    for (const { ser, apart } of plots.slice(0, MOST.series)) {
+      const name = [...of(child(ser, 'c:tx')).values()].join(' '), size = child(ser, 'c:bubbleSize');
+      const values = of(child(ser, 'c:val') ?? child(ser, 'c:yVal')), at = child(ser, 'c:cat') ?? child(ser, 'c:xVal');
+      // points by X with no X at all are counted 1, 2, 3, as the program does
+      const keys = apart && !at ? new Map([...values.keys()].map(i => [i, String(i + 1)])) : of(at);
+      series.push({ name, keys, values, apart });
+      if (size) series.push({ name: `${name} (size)`.trim(), keys, values: of(size), apart });
     }
+    facts.labels += [...all(area ?? el(''), ['c:dLbl'])].filter(l => [...all(child(l, 'c:tx') ?? el(''), ['a:r'])].some(r => textOf(child(r, 'a:t') ?? el('')).trim())).length;
     if (!series.some(s => s.values.size)) return [];
     const axis = (names: string[]) => kids(area).filter(k => names.includes(k.name)).map(k => titleOf(child(k, 'c:title'))).filter(Boolean);
     const title = titleOf(child(whole, 'c:title')), under = axis(['c:catAx', 'c:dateAx']), values = axis(['c:valAx']);
     const head = [title, ...under, ...values].filter(Boolean).join(' · ');
     // rows of numbers that have other names at their side get a table of their own
-    const groups: Series[][] = [];
+    // names of categories agree where both have one. Points by X agree only where both have the same X, or both have nothing
+    const groups: { own: Series[]; keys: Map<number, string>; used: Set<number> }[] = [];
     for (const s of series) {
-      const fits = groups.find(g => g.length < 60 && [...s.keys].every(([at, k]) => (g[0]!.keys.get(at) ?? k) === k));
-      if (fits) fits.push(s); else groups.push([s]);
+      const used = new Set([...s.keys.keys(), ...s.values.keys()]);
+      let fits = groups.find(g => g.own.length < 60 && g.own[0]!.apart === s.apart && (s.apart ? [...used].every(at => !g.used.has(at) || g.keys.get(at) === s.keys.get(at)) : [...s.keys].every(([at, k]) => (g.keys.get(at) ?? k) === k)));
+      if (!fits) groups.push(fits = { own: [], keys: new Map(), used: new Set() });
+      fits.own.push(s);
+      for (const [at, k] of s.keys) fits.keys.set(at, k);
+      for (const at of used) fits.used.add(at);
     }
-    return [{ is: 'text', text: [{ is: 'text', text: head ? `Chart: ${head}` : 'Chart', bold: true }] }, ...groups.map(g => sheet('', g))];
+    const tables = groups.map(g => sheet('', g.own, over));
+    if (cut) facts.cut++;
+    return [{ is: 'text', text: [{ is: 'text', text: head ? `Chart: ${head}` : 'Chart', bold: true }] }, ...tables];
   }
   /** The newer kinds of charts, as a waterfall or a funnel. */
   function newChart(root: El): Block[] {
     const data = new Map(kids(path(root, 'cx:chartData'), 'cx:data').map(d => [d.attrs.id, d])), space = child(root, 'cx:chart'), tables: Block[] = [];
-    const level = (dim: El | undefined, format = '') => new Map(kids(kids(dim, 'cx:lvl')[0], 'cx:pt').slice(0, MOST.points).map(p => [num(p.attrs.idx), shown(textOf(p), format || (kids(dim, 'cx:lvl')[0]?.attrs.formatCode ?? ''))]));
-    for (const ser of [...all(space ?? el(''), ['cx:series'])].slice(0, 250)) {
+    let cut = false;
+    const level = (dim: El | undefined) => {
+      const list = kids(kids(dim, 'cx:lvl')[0], 'cx:pt');
+      cut ||= list.length > MOST.points;
+      return new Map(list.slice(0, MOST.points).map(p => [num(p.attrs.idx), shown(textOf(p), kids(dim, 'cx:lvl')[0]?.attrs.formatCode ?? '')]));
+    };
+    const every = [...all(space ?? el(''), ['cx:series'])];
+    cut ||= every.length > MOST.series;
+    for (const ser of every.slice(0, MOST.series)) {
       const d = data.get(child(ser, 'cx:dataId')?.attrs.val ?? '');
       if (!d) continue;
       const keys = level(kids(d, 'cx:strDim')[0]), values = level(kids(d, 'cx:numDim')[0]);
       if (values.size) tables.push(sheet('', [{ name: [...all(child(ser, 'cx:tx') ?? el(''), ['cx:v', 'a:t'])].map(textOf).join(' ').trim(), keys, values }]));
     }
     if (!tables.length) return [];
+    if (cut) facts.cut++;
     const title = [...all(child(space, 'cx:title') ?? el(''), ['a:t'])].map(textOf).join('').trim();
     return [{ is: 'text', text: [{ is: 'text', text: title ? `Chart: ${title}` : 'Chart', bold: true }] }, ...tables];
   }
 
   // ---- a diagram (SmartArt): its words as lists, one in the other as the diagram holds them
-  function diagram(root: El): Block[] {
-    const nodes = new Map<string, { type: string; line: Inline[] }>(), under = new Map<string, { to: string; at: number; by: string[] }[]>(), seen = new Set<string>(), none: Slide = { rels: new Map(), layout: { holders: [], words: false }, master: { holders: [], words: false } };
-    for (const pt of kids(path(root, 'dgm:ptLst'), 'dgm:pt').slice(0, MOST.points)) {
+  function diagram(root: El, rels: Map<string, Rel>): Block[] {
+    let cut = false;
+    const nodes = new Map<string, { type: string; line: Inline[] }>(), under = new Map<string, { to: string; at: number; by: string[] }[]>(), seen = new Set<string>(), none: Slide = { rels, layout: { holders: [], words: false }, master: { holders: [], words: false } };
+    const boxes = kids(path(root, 'dgm:ptLst'), 'dgm:pt'), lines = kids(path(root, 'dgm:cxnLst'), 'dgm:cxn');
+    cut ||= boxes.length > MOST.points || lines.length > MOST.points * 4;
+    for (const pt of boxes.slice(0, MOST.points)) {
       const line: Inline[] = [];
       for (const p of kids(child(pt, 'dgm:t'), 'a:p')) { const own = paragraph(p, none, []).line; if (own.length && line.length) line.push({ is: 'break' }); line.push(...own); }
       nodes.set(pt.attrs.modelId ?? '', { type: pt.attrs.type ?? 'node', line: line.some(i => i.is === 'text' && i.text.trim()) ? line : [] });
     }
-    for (const c of kids(path(root, 'dgm:cxnLst'), 'dgm:cxn').slice(0, MOST.points * 4)) {
+    for (const c of lines.slice(0, MOST.points * 4)) {
       if ((c.attrs.type ?? 'parOf') !== 'parOf') continue;
       const list = under.get(c.attrs.srcId ?? '') ?? [];
       list.push({ to: c.attrs.destId ?? '', at: num(c.attrs.srcOrd), by: [c.attrs.parTransId ?? '', c.attrs.sibTransId ?? ''] });
@@ -298,6 +336,7 @@ async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): 
     const item = (line: Inline[]): Block[] => [{ is: 'text', text: line }];
     /** `deep`: a ring of nodes, or a chain without end, stops here. */
     function walk(id: string, deep: number): Block[][] {
+      // what is deeper than this stays for the end, so no words are lost
       if (seen.has(id) || deep > 40) return [];
       seen.add(id);
       return (under.get(id) ?? []).sort((a, b) => a.at - b.at).flatMap(c => {
@@ -312,6 +351,7 @@ async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): 
     const items = [...nodes].filter(([, n]) => n.type === 'doc').flatMap(([id]) => walk(id, 0));
     // words that no line leads to stand at the end: nothing of the diagram is left out
     for (const [id, n] of nodes) if (!seen.has(id) && n.type !== 'pres' && n.line.length) items.push(item(n.line));
+    if (cut) facts.cutDiagrams++;
     return items.length ? [{ is: 'list', ordered: false, items }] : [];
   }
 
@@ -331,8 +371,8 @@ async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): 
       const ph = phOf(shape), own = shape.kids.filter(isEl).find(k => /^p:nv\w+Pr$/.test(k.name)), about = child(own, 'p:cNvPr');
       if (ph?.type && LEFT_OUT.has(ph.type) || isOn(about?.attrs.hidden)) continue;
       const layout = ph && holder(slide.layout, ph), master = ph && holder(slide.master, ph);
-      const xfrm = path(shape, 'p:spPr', 'a:xfrm') ?? path(shape, 'p:grpSpPr', 'a:xfrm') ?? child(shape, 'p:xfrm'), off = child(xfrm, 'a:off') ?? layout?.at ?? master?.at;
-      const item: Item = { x: off && num(off.attrs.x), y: off && num(off.attrs.y), title: !!ph && kindOf(ph.type) === 'title', blocks: [] };
+      const xfrm = path(shape, 'p:spPr', 'a:xfrm') ?? path(shape, 'p:grpSpPr', 'a:xfrm') ?? child(shape, 'p:xfrm'), off = child(xfrm, 'a:off') ?? child(layout?.at, 'a:off') ?? child(master?.at, 'a:off'), ext = child(xfrm, 'a:ext') ?? child(layout?.at, 'a:ext') ?? child(master?.at, 'a:ext');
+      const item: Item = { x: off && num(off.attrs.x), y: off && num(off.attrs.y), w: num(ext?.attrs.cx), h: num(ext?.attrs.cy), title: !!ph && kindOf(ph.type) === 'title', blocks: [] };
       const wide = num(child(xfrm, 'a:ext')?.attrs.cx) / EMU, alt = about?.attrs.descr ?? '';
       if (shape.name === 'p:grpSp') {
         // one group is one thing: its parts stand among each other as they stand in it
@@ -346,8 +386,9 @@ async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): 
           const line = paras.filter(p => p.line.length).flatMap((p, i) => [...i ? [{ is: 'text', text: ' ' } as Inline] : [], ...p.line]).map(i => i.is === 'break' ? { is: 'text', text: ' ' } as Inline : i);
           item.blocks = line.some(i => i.is === 'text' && i.text.trim()) ? [{ is: 'heading', level: ph!.type === 'ctrTitle' ? 1 : 2, text: line }] : [];
         } else item.blocks = blocksOf(paras);
-        const fill = picture(path(shape, 'p:spPr', 'a:blipFill'), slide.rels, wide, alt, linkOf(press, slide));
+        const link = linkOf(press, slide), fill = picture(path(shape, 'p:spPr', 'a:blipFill'), slide.rels, wide, alt, link);
         if (!item.blocks.length && !fill.length && !ph) facts.shapes++;
+        if (link) linked(item.blocks, link);
         item.blocks = [...fill, ...item.blocks];
       } else if (shape.name === 'p:pic') {
         const media = [...all(own ?? el(''), ['a:videoFile', 'a:audioFile', 'a:wavAudioFile', 'a:quickTimeFile', 'a:audioCd'])].length;
@@ -366,8 +407,9 @@ async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): 
             const rel = slide.rels.get(one.attrs['r:dm'] ?? ''), root = rel && !rel.out ? await part(rel.to) : null;
             if (!root) throw new NoPptx('broken');
             facts.diagrams++;
-            facts.inside += [...(await relsFor(rel!.to)).values()].filter(r => r.type === 'image').length;
-            item.blocks.push(...diagram(root));
+            const own = await relsFor(rel!.to);
+            facts.inside += [...own.values()].filter(r => r.type === 'image').length;
+            item.blocks.push(...diagram(root, own));
           }
         }
         // a file in the file, as a sheet: its picture stays
@@ -384,18 +426,51 @@ async function read(pack: OpenZip, look: LookAt, step: (done: number) => void): 
   }
   const linkOf = (press: El | undefined, slide: Slide) => {
     const rel = slide.rels.get(press?.attrs['r:id'] ?? ''), link = rel?.out ? safeLink(rel.to) : undefined;
-    if (press?.attrs['r:id'] && !link) facts.links++;
+    if (press?.attrs['r:id'] && !link || press?.attrs.action && !press.attrs['r:id']) facts.links++;
     return link;
   };
-  /** The title first; then from the top, and in one row from the left, or from the right where that is how one reads. */
+  /** A link of a whole box lies on each of its words that has none of its own. */
+  function linked(blocks: Block[], link: string): void {
+    for (const b of blocks) {
+      if (b.is === 'text' || b.is === 'heading') for (const i of b.text) { if (i.is === 'text') i.link ??= link; }
+      else if (b.is === 'list') for (const item of b.items) linked(item, link);
+    }
+  }
+  /** The title first. Then from the top: what stands side by side is one row, from the left, or from the right where that is how one reads.
+      Where the boxes stand in two clear columns, the one column is read to its end, then the other; a box over both of them parts what is over it from what is under it. */
   function order(items: Item[]): Item[] {
     // what has no place of its own stays behind the one before it
     let y = 0, x = 0;
-    const placed = items.map((i, n) => ({ i, n, x: x = i.x ?? x, y: y = i.y ?? y })).sort((a, b) => a.y - b.y || a.n - b.n);
-    const rows: (typeof placed)[] = [];
-    for (const one of placed) if (rows.length && one.y - rows.at(-1)![0]!.y < ROW) rows.at(-1)!.push(one); else rows.push([one]);
-    const sorted = rows.flatMap(row => { const way = row.every(o => o.i.back) ? -1 : 1; return row.sort((a, b) => way * (a.x - b.x) || a.n - b.n); }).map(o => o.i);
-    return [...sorted.filter(i => i.title), ...sorted.filter(i => !i.title)];
+    const placed = items.filter(i => !i.title).map((i, n) => ({ i, n, x: x = i.x ?? x, y: y = i.y ?? y, w: i.w ?? 0, h: i.h || ROW })).sort((a, b) => a.y - b.y || a.n - b.n);
+    type Placed = (typeof placed)[number];
+    const shared = (a: number, long: number, b: number, other: number) => Math.min(a + long, b + other) - Math.max(a, b);
+    const beside = (a: Placed, b: Placed) => shared(a.x, a.w, b.x, b.w) <= Math.min(a.w, b.w) / 2;
+    const back = (list: Placed[]) => list.every(o => o.i.back) ? -1 : 1;
+    function rows(list: Placed[]): Placed[] {
+      const out: Placed[][] = [];
+      for (const one of list) {
+        const row = out.at(-1), first = row?.[0];
+        if (row && first && shared(first.y, first.h, one.y, one.h) > Math.min(first.h, one.h) * .15 && row.every(o => beside(o, one))) row.push(one); else out.push([one]);
+      }
+      return out.flatMap(row => { const way = back(row); return row.sort((a, b) => way * (a.x - b.x) || a.y - b.y || a.n - b.n); });
+    }
+    /** The boxes between two that go over all. */
+    function columns(list: Placed[]): Placed[] {
+      const sides: { from: number; to: number; own: Placed[] }[] = [];
+      for (const one of [...list].sort((a, b) => a.x - b.x)) {
+        const last = sides.at(-1);
+        if (last && one.x < last.to) { last.own.push(one); last.to = Math.max(last.to, one.x + one.w); } else sides.push({ from: one.x, to: one.x + one.w, own: [one] });
+      }
+      if (sides.length !== 2 || sides.some(s => s.own.length < 2)) return rows(list);
+      if (back(list) < 0) sides.reverse();
+      return sides.flatMap(s => rows(s.own.sort((a, b) => a.y - b.y || a.n - b.n)));
+    }
+    const wide = placed.length ? (Math.max(...placed.map(o => o.x + o.w)) - Math.min(...placed.map(o => o.x))) * .6 : 0;
+    const out: Placed[] = [];
+    let band: Placed[] = [];
+    for (const one of placed) if (one.w > wide) { out.push(...columns(band), one); band = []; } else band.push(one);
+    out.push(...columns(band));
+    return [...items.filter(i => i.title), ...out.map(o => o.i)];
   }
 
   // ---- the slides, in the order that the presentation says

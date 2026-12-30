@@ -57,6 +57,13 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.page.reload({ waitUntil: 'networkidle' });
     await t.give('hard.pptx'); await t.at('ready'); await t.work();
     await t.close();
+    // a writing that never ends is stopped after the same two minutes as a reading: the clock is put forward, nothing is waited for
+    const stuck = await open(browser, { worker: "const own = self.postMessage.bind(self); self.postMessage = d => { if (!d.done) own(d); };\n" });
+    await stuck.page.clock.install(); await stuck.page.reload(); await expect(stuck.main).toBeVisible();
+    await stuck.give('chart.pptx'); await stuck.at('ready'); await stuck.goal('TXT'); await stuck.main.click(); await stuck.at('working');
+    await stuck.page.clock.fastForward(121_000);
+    await expect(said(stuck)).toContainText('two minutes'); await stuck.at('ready');
+    await stuck.close();
   });
 
   test('light and dark: each screen fits the window, and nothing is cut with words 40 percent longer', async ({ browser }) => {
