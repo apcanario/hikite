@@ -1,3 +1,4 @@
+import { keyOf } from '../back.ts';
 // The signs of the apps of create in the look of hikite, as in the approved drawing (design/tries/apps/kit.js). 24 by 24, one line of 1.5, at most one part filled.
 const LINES = {
   back: 'M15 5l-7 7 7 7', bars: 'M3 6h18M3 12h18M3 18h18', undo: 'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H9', keep: 'M6 3h12v18l-6-5-6 5z', save: 'M12 3v12M7 10.5l5 5 5-5M4 20h16', go: 'M4 12h15M13 6l6 6-6 6', done: 'M4 12.5l5.5 5.500L20 7',
@@ -13,5 +14,5 @@ const FULL: Partial<Record<Sign, string>> = { layout: 'M4 3h16v6H4z', colour: 'M
 export type Sign = keyof typeof LINES;
 
 export const sign = (name: Sign): string => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${LINES[name]}"/>${FULL[name] ? `<path d="${FULL[name]}" fill="currentColor" stroke="none"/>` : ''}</svg>`;
-/** What stands at the start of the bar in each app: the way back to create. */
-export const BACK = `<a href="../create.html" aria-label="Back to create"><span class="sign">${sign('back')}</span></a>`;
+/** What stands at the start of the bar in each app: the way back. */
+export const BACK = keyOf(`<span class="sign">${sign('back')}</span>`);

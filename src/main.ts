@@ -14,6 +14,22 @@ import { accept, front, others, packer, shown, toolFor, typeByEnd, ways, type Sh
 
 const home = document.documentElement.dataset.home!, at = (id: string) => document.getElementById(id)!;
 
+/** What this step of the browser shows: the open door, whether it has the most room on a desktop, and how far each list is scrolled. The browser keeps it with the step, so back from a tool the page stands as a person left it (kit/back.ts). */
+interface Place { door?: string; big?: boolean; down?: number[] }
+const place: Place = { ...(history.state as { place?: Place } | null)?.place };
+const lists = () => [document.documentElement, ...document.querySelectorAll('.door > [data-el="body"], .apps')];
+function hold(more: Place = {}): void {
+  Object.assign(place, more, { down: lists().map(l => Math.round(l.scrollTop)) });
+  try { history.replaceState({ ...history.state, place }, ''); } catch { /* too often for the browser: the next change tries again */ }
+}
+/** Puts the lists where they were, and hears them from then on. */
+function settle(): void {
+  lists().forEach((l, i) => { if (place.down?.[i]) l.scrollTop = place.down[i]; });
+  let soon = 0;
+  addEventListener('scroll', () => { clearTimeout(soon); soon = window.setTimeout(hold, 150); }, { capture: true, passive: true });
+  addEventListener('click', () => hold(), true); // a press can lead away before that
+}
+
 /** A format: what one gives, and all that it can become. */
 function format(way: Way, choose: (only: Way) => void): HTMLLIElement {
   const on = !!way.tool, box = on ? make('button', { class: 'row format' }) : make('a', { class: 'row format' });
@@ -50,12 +66,12 @@ function door(d: Door, open: boolean, rows: Node[]): HTMLElement {
 
 /** On a phone one door is open and the others are strips: that is the part of armory. On a desk all are open: the pressed one takes room, each neighbour keeps the room of its own name, and a second press gives it back. */
 function doorsOf(box: HTMLElement, list: Door[], rows: (d: Door) => Node[]): void {
-  const asked = location.hash.slice(1), first = list.find(d => d.id === asked) ?? list[0], wide = matchMedia('(min-width: 900px)');
+  const asked = place.door ?? location.hash.slice(1), first = list.find(d => d.id === asked) ?? list[0], wide = matchMedia('(min-width: 900px)');
   box.dataset.part = 'doors'; box.dataset.el = 'doors'; box.dataset.least = '120';
   box.style.setProperty('--n', String(list.length));
   box.replaceChildren(...list.map(d => door(d, d === first, rows(d))));
   const all = [...box.children] as HTMLElement[], nameOf = (one: HTMLElement) => one.querySelector<HTMLElement>('[data-el="name"]')!;
-  let now = all[list.indexOf(first)], big: HTMLElement | null = null;
+  let now = all[list.indexOf(first)], big: HTMLElement | null = wide.matches && place.big ? now : null;
   const room = () => {
     const own = all.map(one => { const s = getComputedStyle(nameOf(one)), word = nameOf(one).querySelector<HTMLElement>('.word')!; return Math.min(box.clientWidth / all.length, Math.max(all.length > 4 ? 178 : 200, word.getBoundingClientRect().left - one.getBoundingClientRect().left + word.scrollWidth + parseFloat(s.paddingRight))); });
     all.forEach((one, i) => { const rest = own.reduce((sum, w, n) => all[n] === big ? sum : sum + w, 0); one.style.flexGrow = wide.matches ? String(big ? one === big ? Math.max(own[i], box.clientWidth - rest) : own[i] : 1) : ''; });
@@ -70,10 +86,10 @@ function doorsOf(box: HTMLElement, list: Door[], rows: (d: Door) => Node[]): voi
     room();
   };
   draw();
-  box.addEventListener('partchange', e => { now = (e as CustomEvent<{ item: HTMLElement }>).detail.item; if (wide.matches) { big = big === now ? null : now; draw(); } else { for (const one of all) one.toggleAttribute('data-now', one === now); } });
+  box.addEventListener('partchange', e => { now = (e as CustomEvent<{ item: HTMLElement }>).detail.item; if (wide.matches) { big = big === now ? null : now; draw(); } else { for (const one of all) one.toggleAttribute('data-now', one === now); } hold({ door: now.dataset.value, big: !!big }); });
   // nobody pressed: another window is no slide
   const still = () => { for (const a of box.getAnimations({ subtree: true })) if (a instanceof CSSTransition) a.finish(); };
-  wide.addEventListener('change', () => { big = null; draw(); still(); });
+  wide.addEventListener('change', () => { big = null; draw(); still(); hold({ big: false }); });
   addEventListener('resize', () => { fit(box); room(); still(); });
   document.fonts?.ready.then(() => { fit(box); room(); });
 }
@@ -154,6 +170,7 @@ else if (home === 'editor') { const all = shown('editor', tools); doorsOf(at('do
 else at('rows').replaceWith(Object.assign(make('ul', { class: 'apps' }, ...shown('create', tools).map(l => row(l.name, l.address, l.icon ?? 'create', l.does)))));
 bar(tools, '', goOn);
 mount(document);
+settle();
 greet();
 offline();
 console.log('release: page ready'); // the emulator smoke waits for this line: keep it where the first screen is drawn

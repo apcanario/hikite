@@ -127,8 +127,8 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
     expect(await kept(), 'the tool took it').toEqual([]);
     expect(await t.page.evaluate(() => Object.fromEntries(Object.entries(localStorage).map(([k, v]) => [k, JSON.parse(v)])))).toEqual({ 'hikite.closed': { free: true }, 'hikite.last': [{ tool: 'pictures', name: 'photo.jpg', at: expect.any(Number) }] });
     await convert();
-    await t.page.getByRole('link', { name: 'Back to converter' }).click();
-    await expect(t.page).toHaveURL(`${home}converter.html`);
+    await t.page.getByRole('link', { name: 'Back to hikiteOS' }).click(); // it was opened there (kit/back.ts)
+    await expect(t.page).toHaveURL(home);
     onlyHere(t.asked);
     expect(t.bad).toEqual([]);
 

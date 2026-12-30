@@ -6,7 +6,7 @@ One app, two themes: the app stands in its own repo, and hikite puts a theme ove
 |---|---|
 | `frame.css` | the places, the rows with their arrows, the slider, the foot, the doors; phone, phone on its side, desktop; notch, low window, less motion, high contrast |
 | `frame.ts` | what a sheet cannot say: `rooms` (words of a row, and the chosen one in sight; an app says how it marks that one), `arrows` (the arrows of a row, for an app that has none itself), `slideOver` and `rise` (a new picture, from the right or from the foot), `slideAway` and `doors` (a door), `says` (the word at the right of a line), `called` (a button is called what stands on it), `edge` (the colour of the browser's bar), `keepUsed` (files for a time with no network) |
-| `signs.ts` | the signs, and the way back to create |
+| `signs.ts` | the signs, and the way back: `BACK`, made by `kit/back.ts` for this visit |
 
 escape was built before it and has a frame of its own.
 

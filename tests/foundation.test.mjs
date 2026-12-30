@@ -139,7 +139,7 @@ test('the fonts of poster: each face that the app can ask for is looked for', ()
 
 test('the real build puts escape on the site, open to search machines, with the way back', async () => {
   const one = join(box, 'opened'), dir = join(one, 'create', 'escape');
-  for (const d of ['create/escape', 'kit/scenes', 'kit/offline.ts']) cpSync(join(root, d), join(one, d), { recursive: true });
+  for (const d of ['create/escape', 'kit/scenes', 'kit/offline.ts', 'kit/back.ts']) cpSync(join(root, d), join(one, d), { recursive: true });
   await buildTools(one, join(one, 'out'));
   const page = readFileSync(join(one, 'out/escape/index.html'), 'utf8');
   expect(page).toMatch(/<title>escape<\/title>/); expect(page).not.toMatch(/noindex/); expect(page).toMatch(/name="tdm-reservation"/); expect(page).not.toMatch(/ks esc/);

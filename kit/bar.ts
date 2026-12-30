@@ -2,10 +2,13 @@
 import '../lib/combobox.js';
 import '../lib/sheet.js';
 import './title.ts';
+import { wayBack } from './back.ts';
 import { forget, last } from './last.ts';
 import { drawing, make, row } from './lines.ts';
 import { PARTS } from './planned.ts';
 import { search, shown, ways, type Tool } from './shown.ts';
+
+wayBack(document.documentElement.dataset.home === undefined ? '../' : './'); // at once: the list of tools can come late
 
 /** A file that was opened, and the tool that did it. */
 export interface Recent { name: string; at: number; tool: Tool }
