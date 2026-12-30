@@ -114,7 +114,7 @@ Minutes: about 5
 The repo is public since 30 December 2026. What is left is below.
 
 Two things from 29 December 2026, when Pedro took his address off the page about privacy "for now":
-- [ ] The page has a way to write to him again: a law on privacy asks for a contact.
+- [x] The page has a way to write to him again: a law on privacy asks for a contact. Since HK-73 it leads to the issues on GitHub.
 - [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
 
 From HK-44, when the site got its address before this item:
@@ -383,11 +383,9 @@ Found in HK-46, and it is on main before that row too: the option "Rua do Almada
 
 ### 143-living-pictures-in-the-apps · Living pictures in the apps
 
-Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder kit/scenes/ as it is.
+Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49), and video has them as its fifth theme (HK-50 in vdo, HK-73 here).
 
 Left, a proposal of HK-47 and on his word only: one still in the empty state of a tool, in the colour of its section; a ground in poster. Not in the homes. And a question for him, when video or poster offers them: the palettes stone, indigo and dusk (design/tries/living-pictures/colour.css), which he has not named.
-
-What HK-50 needs to build them into vdo stands in `design/tries/apps/README.md`, under "What HK-50 needs" (HK-41).
 
 ### 151-toolkit-the-template-runs-page-tests-with-one-worker · Toolkit: the template runs page tests with one worker (S)
 

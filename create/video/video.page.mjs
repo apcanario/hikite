@@ -206,6 +206,41 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     await t.end();
   });
 
+  // The fifth theme (HK-73): the eleven living pictures of escape. That each saved film is the film that was seen is tested in vdo.
+  const ESCAPE = { s: { work: { theme: 'escape', scene: 'tide' } } }, ELEVEN = ['Tide', 'Rings', 'Light', 'Wind', 'Ink', 'Drift', 'Wave', 'Aurora', 'Sun', 'River', 'Whirl'];
+  for (const [name, size, colorScheme] of [['phone', PHONE, 'light'], ['desk', DESK, 'dark']]) test(`${name}, ${colorScheme}: Escape stands beside the four themes, and each of its eleven scenes is a picture of its own that moves`, async ({ browser }) => {
+    const t = await open(browser, size, { colorScheme }), { page } = t, words = id => page.locator(`[data-control="${id}"] .chips > button`);
+    await expect(words('theme')).toHaveText(['Swiss', 'Phosphor', 'Brutalist', 'Liquid', 'Escape']); await choice(page, 'theme', 4).click(); await expect(words('scene')).toHaveText(ELEVEN);
+    /** The film in small, and how far its darkest point is from its lightest. */
+    const film = () => page.evaluate(async () => { await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = 40; g.drawImage(document.querySelector('[data-slot="picture"] .stage > canvas:not(.was)'), 0, 0, 40, 40); const d = [...g.getImageData(0, 0, 40, 40).data].filter((_, i) => i % 4 < 3); return { text: d.join(), range: d.reduce((a, v) => Math.max(a, v), 0) - d.reduce((a, v) => Math.min(a, v), 255) }; });
+    const seen = new Set(); for (let i = 0; i < ELEVEN.length; i++) { await choice(page, 'scene', i).click(); await expect(choice(page, 'scene', i)).toHaveAttribute('aria-checked', 'true'); await expect.poll(async () => { const f = await film(); return f.range > 40 && !seen.has(f.text); }, ELEVEN[i]).toBe(true); seen.add((await film()).text); }
+    const still = (await film()).text; await main(page).click(); await expect(main(page)).toHaveAccessibleName('Pause'); await expect.poll(async () => (await film()).text !== still).toBe(true); await t.end();
+  });
+
+  test('a phone of 320 px: the five themes, the eleven scenes and the ten banks of the pads can all be reached and pressed', async ({ browser }) => {
+    const t = await open(browser, { width: 320, height: 640 }, { saved: ESCAPE }), { page } = t, bad = await SIZES(page, 'Scene');
+    /** Each word of a row, brought into sight, is whole and not under an arrow. */
+    const whole = row => page.locator(row).evaluate(async (row, name) => { const out = []; for (const b of row.querySelectorAll(':scope > button')) { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' }); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); const r = b.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth || !b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) || b.scrollWidth > b.clientWidth) out.push(`${name}: ${b.textContent}`); } return out; }, row);
+    bad.push(...await whole('[data-control="theme"] .chips'), ...await whole('[data-control="scene"] .chips')); await choice(page, 'scene', 10).click(); expect((await state(page)).work.scene).toBe('whirl');
+    await key(page, 'play').click(); await expect(page.locator('.play-banks > button')).toHaveCount(10); bad.push(...await SIZES(page, 'Themes'), ...await whole('.play-banks'));
+    const pads = page.locator('.play-pads .pad'); await page.getByRole('button', { name: 'Escape 1' }).click(); await expect(pads).toHaveText(ELEVEN.slice(0, 8).map((n, i) => `${i + 1}${n}`)); await page.getByRole('button', { name: 'Escape 2' }).click(); await expect(pads).toHaveText([...ELEVEN.slice(8).map((n, i) => `${i + 1}${n}`), '4', '5', '6', '7', '8']);
+    expect(bad).toEqual([]); await t.end();
+  });
+
+  test('a film of Escape is saved from the page, and the file plays', async ({ browser }) => {
+    const t = await open(browser, PHONE, { saved: ESCAPE, acceptDownloads: true }), { page } = t; await page.locator('[data-format="1:1"]').click();
+    await page.evaluate(() => window.vdo.run.put(s => ({ ...s, desk: { ...s.desk, seconds: 3, frames: 24, sound: false } }))); // the shortest film: a machine with no graphics chip draws each picture slowly
+    await key(page, 'out').click(); await page.waitForTimeout(400); const come = page.waitForEvent('download'); await main(page).click(); const file = await come; expect(file.suggestedFilename()).toMatch(/^vdo-escape-.*\.mp4$/);
+    const film = await page.evaluate(async data => { const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(data), c => c.charCodeAt(0))], { type: 'video/mp4' })); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error(v.error.message)); }); return [v.videoWidth, v.videoHeight, Math.round(v.duration)]; }, readFileSync(await file.path()).toString('base64'));
+    expect(film).toEqual([1080, 1080, 3]); await t.end();
+  });
+
+  test('what the video of four themes saved on a device opens as before: the film of now, and a kept one', async ({ browser }) => {
+    const before = JSON.parse(readFileSync('create/video/saved-before-escape.json', 'utf8')), t = await open(browser, PHONE, { saved: before }), { page } = t;
+    const set = w => ({ ...w, pool: [...w.pool].sort() }); /* vdo has always put the pool in the order of its list when it opens */ expect(set((await state(page)).work)).toEqual(set(before.s.work)); await key(page, 'menu').click(); await page.waitForTimeout(400); await page.getByRole('button', { name: /^Kept/ }).click(); await page.waitForTimeout(400); await page.locator('.kept .pic').first().click(); await expect(page.locator('.sheet')).toHaveCount(0);
+    const { theme, scene, seed, palette, speed, density, size } = before.kept[0]; expect((await state(page)).work).toMatchObject({ theme, scene, seed, palette, speed, density, size }); await t.end();
+  });
+
   test('See: the rows leave and a touch brings them back; the pads play, and Loop says its state', async ({ browser }) => {
     const t = await open(browser, PHONE, { reducedMotion: 'no-preference' }), { page } = t, bar = page.locator('#app > [data-slot="bar"]');
     await key(page, 'see').click(); await expect(bar).not.toBeVisible(); await expect.poll(() => page.locator('#app > [data-slot="picture"]').evaluate(e => e.clientHeight)).toBe(844); await page.mouse.click(200, 400); await expect(bar).toBeVisible(); await expect.poll(() => bar.evaluate(e => e.getBoundingClientRect().top)).toBe(0);
