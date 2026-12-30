@@ -24,6 +24,8 @@ export default ({ test, expect, serve, planted, inGroups }) => { for (const fold
   async function person(browser, more = {}) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', ...more }), page = await context.newPage(), asked = [], bad = [];
     await context.addInitScript(() => localStorage.setItem('hikite.closed', '{"free":true}'));
+    // groove opens each time with another vibe out of its bag: here with the same one, so two devices show the same words
+    await context.addInitScript(() => { localStorage.setItem('hikite.groove.fixedSong', '1'); localStorage.setItem('hikite.groove.vibeBag', '{"seed":7,"bag":["deepHouse","garage"],"last":null,"lastLaunch":null}'); });
     context.on('request', r => asked.push([r.method(), r.url(), r.postDataBuffer()?.length ?? 0]));
     page.on('response', r => { if (r.status() >= 400) bad.push(`${r.url()}: ${r.status()}`); });
     page.on('pageerror', e => bad.push(e.message));
