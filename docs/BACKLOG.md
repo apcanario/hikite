@@ -212,10 +212,6 @@ Found on 29 December 2026, when the look became a theme (item 31). Each has a ru
 - **take.py:** a look from outside armory cannot be taken, and a token with the name of an inner value (--on, --ground, --ink, --rule) changes that value too.
 - **AR-22:** twelve parts are still drawn by hand (front/components.css). When armory draws them from names, they go out.
 
-### 39-the-icon-of-the-app-in-the-look-of-hikite · The icon of the app in the look of hikite (S)
-
-public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
-
 ### 51-each-tool-takes-the-file-of-the-home-and-writes · Each tool takes the file of the home and writes to the last list (S)
 
 Found in HK-28. The homes give the chosen file to the tool (`kit/pass.ts`) and show what a tool writes (`kit/last.ts`). A tool that takes nothing works, but the person chooses the file two times; a file that is opened in the tool itself is then not in the list. The page about privacy says today "this is a list of tools, and it opens no file": that sentence is his, and it changes with the first tool. The create apps can write to the same list from their own repos.
@@ -621,6 +617,10 @@ Minutes: 2
 ### 42-the-offline-shell-takes-the-engines-with-the-fir · The offline shell takes the engines with the first visit (S · closed 2026-12-29)
 
 Found with the first converter (item 06). The page itself never asks for libwebp, but tools/site.mjs puts each file of a tool into the list of its shell, so the first visit fetches 320 kB for the offline store. Small here; for HEIC, PDF or DOCX it is megabytes.
+
+### 39-the-icon-of-the-app-in-the-look-of-hikite · The icon of the app in the look of hikite (S · closed 2026-12-30)
+
+public/icon.svg is still the blue arrow of the template. With the look in place (item 31) it is the only blue thing left. The sign itself is Pedro's choice.
 
 ### 37-the-colour-scheme-for-light-and-dark-and-the-fin · The colour scheme for light and dark, and the final font styles (S · closed 2026-12-29)
 
