@@ -3,6 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 export default ({ test, expect, serve }) => test.describe('create/fonts', () => {
   const PHONE = { width: 390, height: 844 }, DESK = { width: 1440, height: 900 }, FONT = 'hikite.fonts fnt.font.';
+  /** The windows in groups, so that no test does all of them: a machine with no graphics card needs about twice the time. */
+  const WINDOWS = { 'a phone': [[320, 640], [320, 480], [360, 560], [390, 664], [768, 1024]], 'a phone on its side': [[568, 320], [844, 390], [932, 370], [932, 430]], 'a large screen': [[932, 500], [1024, 540], [1024, 768], [1440, 900], [1920, 1080]] };
+  const REASONS = { 'a phone': [[320, 480], [360, 640], [390, 844]], 'a phone on its side': [[568, 320], [844, 390], [932, 430]], 'a large screen': [[1024, 768], [1440, 900]] };
   const key = (page, name) => page.locator(`[data-key="${name}"]`), group = (page, name) => page.locator(`[data-slot="groups"] [data-key="${name}"]`).click();
   const bar = (page, name) => page.getByRole('slider', { name, exact: true }), places = page => page.locator('.places'), made = page => page.evaluate(() => { const e = document.createElement('span'); e.style.cssText = 'position:absolute;font:100px var(--made)'; e.textContent = 'Hamburgefonts'; document.querySelector('.places').append(e); const w = e.getBoundingClientRect().width; e.remove(); return w; });
   /** What stands behind a slider, or beside the forms, and is cut. */
@@ -55,15 +58,13 @@ export default ({ test, expect, serve }) => test.describe('create/fonts', () => 
     await t.end();
   });
 
-  for (const [width, height] of [[360, 640], [390, 844], [1280, 800]]) test(`${width} px: a drag over all choices of a slider goes on to its end and never back`, async ({ browser }) => {
+  for (const [width, height] of [[360, 640], [390, 844], [1280, 800]]) for (const name of ['Shape', 'Weight']) test(`${width} px: a drag over all of ${name} goes on to its end and never back`, async ({ browser }) => {
     const t = await open(browser, { width, height }), { page } = t;
-    for (const name of ['Shape', 'Weight']) {
-      if (width < 900) await page.locator(`[data-pick="${name.toLowerCase()}"]`).click();
-      const line = bar(page, name).locator('.bar'), at = async () => Number(await bar(page, name).getAttribute('aria-valuenow')), r = await line.boundingBox(), y = r.y + r.height / 2; await bar(page, name).press('Home');
-      await page.mouse.move(r.x + 1, y); await page.mouse.down(); const seen = [], wide = new Set();
-      for (let x = 0; x <= r.width + 24; x += 4) { await page.mouse.move(r.x + 1 + x, y); seen.push(await at()); wide.add((await line.boundingBox()).width); }
-      await page.mouse.up(); expect(seen, `${name} at ${width} px`).toEqual([...seen].sort((a, b) => a - b)); expect(seen.at(-1)).toBe(100); expect(wide.size, 'the line keeps its width').toBe(1);
-    }
+    if (width < 900) await page.locator(`[data-pick="${name.toLowerCase()}"]`).click();
+    const line = bar(page, name).locator('.bar'), at = async () => Number(await bar(page, name).getAttribute('aria-valuenow')), r = await line.boundingBox(), y = r.y + r.height / 2; await bar(page, name).press('Home');
+    await page.mouse.move(r.x + 1, y); await page.mouse.down(); const seen = [], wide = new Set();
+    for (let x = 0; x <= r.width + 24; x += 4) { await page.mouse.move(r.x + 1 + x, y); seen.push(await at()); wide.add((await line.boundingBox()).width); }
+    await page.mouse.up(); expect(seen).toEqual([...seen].sort((a, b) => a - b)); expect(seen.at(-1)).toBe(100); expect(wide.size, 'the line keeps its width').toBe(1);
     await t.end();
   });
 
@@ -121,36 +122,50 @@ export default ({ test, expect, serve }) => test.describe('create/fonts', () => 
   });
 
   /** Each named slider, at each size: what is cut there. */
-  const whole = async (page, pick) => {
+  const whole = async (page, pick, sizes) => {
     const bad = [];
-    for (const [width, height] of [[320, 480], [360, 640], [390, 844], [568, 320], [844, 390], [932, 430], [1024, 768], [1440, 900]]) {
+    for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       for (const p of pick) { const b = page.locator(`[data-pick="${p}"]`); await group(page, p === 'cut' || p === 'xh' ? 'more' : 'sliders'); if (await b.isVisible()) await b.click(); bad.push(...await cut(page)); if (p === 'form') await expect(page.locator('.why'), `${width}`).toBeVisible(); }
     }
     await page.setViewportSize(DESK); return bad;
   };
   // a test for each reason: all of them in one took longer than a test may on GitHub
-  test('why a slider or a form rests stands there whole, at each size: beside Smooth to square, and with Serifs', async ({ browser }) => {
+  for (const [where, sizes] of Object.entries(REASONS)) test(`${where}: why a slider or a form rests stands there whole, beside Smooth to square and with Serifs`, async ({ browser }) => {
     const t = await open(browser, DESK), { page } = t;
-    await bar(page, 'Smooth to square').press('End'); expect(await whole(page, ['cut', 'form'])).toEqual([]); await page.locator('#tests button').first().click();
-    await group(page, 'letter'); await page.locator('.forms button').nth(1).click(); await group(page, 'sliders'); await bar(page, 'Serifs').press('End'); expect(await whole(page, ['serifs'])).toEqual([]);
+    await bar(page, 'Smooth to square').press('End'); expect(await whole(page, ['cut', 'form'], sizes)).toEqual([]); await page.locator('#tests button').first().click();
+    await group(page, 'letter'); await page.locator('.forms button').nth(1).click(); await group(page, 'sliders'); await bar(page, 'Serifs').press('End'); expect(await whole(page, ['serifs'], sizes)).toEqual([]);
     await t.end();
   });
-  for (const shape of ['Cassiopeia', 'Loud vowels', 'One stroke gone']) test(`why a slider or a form rests stands there whole, at each size: with ${shape}`, async ({ browser }) => {
+  for (const shape of ['Cassiopeia', 'Loud vowels', 'One stroke gone']) for (const [where, sizes] of Object.entries(REASONS)) test(`${where}: why a slider or a form rests stands there whole, with ${shape}`, async ({ browser }) => {
     const t = await open(browser, DESK), { page } = t;
     await bar(page, 'Shape').press('Home'); for (let i = 0; i < 25 && !(await bar(page, 'Shape').getAttribute('aria-valuetext')).startsWith(shape); i++) await bar(page, 'Shape').press('ArrowRight');
     await expect(bar(page, 'Shape')).toHaveAttribute('aria-valuetext', shape); await bar(page, 'Intensity').press('End'); await bar(page, 'Weight').press('End');
-    expect(await whole(page, ['weight', 'width', 'shape', 'form', 'xh'])).toEqual([]);
+    expect(await whole(page, ['weight', 'width', 'shape', 'form', 'xh'], sizes)).toEqual([]);
     await t.end();
   });
 
-  test('phone: no copy, no file, no shape: the app says it, and its words are whole', async ({ browser }) => {
-    const t = await open(browser), { page } = t; let come = () => {}; const wait = new Promise(ok => { come = ok; });
+  test('phone: the browser gives no copy: the key says "hold it", whole at each width, and the link stands there', async ({ browser }) => {
+    const t = await open(browser), { page } = t;
+    await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('no'); } } }); document.execCommand = () => false; });
+    await key(page, 'link').click(); await expect(key(page, 'link')).toHaveText('hold it'); await expect(page.locator('#address')).toBeVisible();
+    for (const width of [320, 360, 390]) { await page.setViewportSize({ width, height: 700 }); expect(await key(page, 'link').evaluate(b => b.scrollWidth <= b.clientWidth && [...b.childNodes].every(n => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect().width <= b.clientWidth; }))).toBe(true); }
+    expect(await cut(page)).toEqual([]);
+    await t.end();
+  });
+  test('phone: no file can be made: the app says it on a whole plate, over the link too', async ({ browser }) => {
+    const t = await open(browser), { page } = t;
     await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('no'); } } }); document.execCommand = () => false; URL.createObjectURL = () => { throw new Error('no'); }; });
-    await key(page, 'link').click(); await expect(key(page, 'link')).toHaveText('hold it'); await expect(page.locator('#address')).toBeVisible(); for (const width of [320, 360, 390]) { await page.setViewportSize({ width, height: 700 }); expect(await key(page, 'link').evaluate(b => b.scrollWidth <= b.clientWidth && [...b.childNodes].every(n => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect().width <= b.clientWidth; }))).toBe(true); }
+    await key(page, 'link').click(); await expect(page.locator('#address')).toBeVisible();
     await key(page, 'save').click(); const note = page.locator('#saved[data-seen]'); await expect(note).toHaveText(/not made/); expect(await note.evaluate(e => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.width === b.width; })).toBe(true);
+    expect(await cut(page)).toEqual([]);
+    await t.end();
+  });
+  test('phone: a shape that is on its way says so, and one that does not come too, and all of it is whole', async ({ browser }) => {
+    const t = await open(browser), { page } = t; let come = () => {}; const wait = new Promise(ok => { come = ok; });
     await page.route('**/assets/gone-*.js', async r => { await wait; await r.abort(); }); await page.locator('[data-pick="shape"]').click(); for (let i = 0; i < 25 && !(await bar(page, 'Shape').getAttribute('aria-valuetext')).startsWith('One stroke gone'); i++) await bar(page, 'Shape').press('ArrowRight');
-    expect(await bar(page, 'Shape').locator('.v').evaluate(e => getComputedStyle(e, '::after').content), 'the letters are on their way').toBe('"loading"'); for (const [width, height] of [[320, 480], [390, 844]]) { await page.setViewportSize({ width, height }); expect(await cut(page)).toEqual([]); } come(); await expect(page.locator('#lack')).toHaveText(/did not load/); await expect(page.locator('#lack')).toBeVisible(); expect(await cut(page)).toEqual([]);
+    expect(await bar(page, 'Shape').locator('.v').evaluate(e => getComputedStyle(e, '::after').content), 'the letters are on their way').toBe('"loading"'); for (const [width, height] of [[320, 480], [390, 844]]) { await page.setViewportSize({ width, height }); expect(await cut(page)).toEqual([]); }
+    come(); await expect(page.locator('#lack')).toHaveText(/did not load/); await expect(page.locator('#lack')).toBeVisible(); expect(await cut(page)).toEqual([]);
     await t.end();
   });
 
@@ -182,9 +197,9 @@ export default ({ test, expect, serve }) => test.describe('create/fonts', () => 
     await t.end();
   });
 
-  test('it fits the window from 320 to 1920 px: nothing is cut, and what one presses is 44 px', async ({ browser }) => {
+  for (const [where, sizes] of Object.entries(WINDOWS)) test(`${where}: it fits the window from 320 to 1920 px: nothing is cut, and what one presses is 44 px`, async ({ browser }) => {
     const t = await open(browser), { page } = t, low = [];
-    for (const [width, height] of [[320, 640], [320, 480], [360, 560], [390, 664], [768, 1024], [568, 320], [844, 390], [932, 370], [932, 430], [932, 500], [1024, 540], [1024, 768], [1440, 900], [1920, 1080]]) {
+    for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height }); await page.waitForTimeout(80);
       const look = what => page.evaluate(([w, h, what]) => { const bad = [], at = `${w}x${h} ${what}`, door = what === 'menu' && document.querySelector('[data-slot="door"]');
         for (const b of (door || document).querySelectorAll('button, a[href], [role=slider]')) { if (b.matches('.go') || !b.checkVisibility({ visibilityProperty: true })) continue; const r = b.getBoundingClientRect(), name = b.getAttribute('aria-label') || b.textContent;
