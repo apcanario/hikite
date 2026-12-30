@@ -10,7 +10,6 @@ One app, two themes. The app is `apcanario/vdo`: its films, its sound, its contr
 | `style.css` | what is only of video |
 | `build.js` | what the build needs beside that: the file of vdo that builds it, the page about privacy |
 | `video.page.mjs` | the tests of the built page |
-| `saved-before-escape.json` | what the video of four themes saved on a device: a kept film and the film of now, for the test that both still open |
 
 `npm run apps` builds it into `.apps/video/`, `npm run page-create` tests it, `node design/tries/apps/check/built.mjs video <folder>` puts each screen beside its drawing. A change of the app: `node tools/apps.mjs --take vdo`, the tests, a pull request.
 
