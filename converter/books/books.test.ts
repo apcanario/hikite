@@ -6,7 +6,7 @@ import { expect, test } from 'vitest';
 import { everything, letters, missing, wordsOf } from '../../kit/doc.ts';
 import { sizeOf } from '../../kit/doc-picture.ts';
 import { html, markdown, plain } from '../../kit/doc-write.ts';
-import { PDF_MOST, weight } from '../../kit/html-read.ts';
+import { LIMITS, PDF_MOST, weight } from '../../kit/html-read.ts';
 import { parse as parseXml } from '../../kit/xml.ts';
 import { openZip } from '../../kit/zip-read.ts';
 import { sumOf, zip } from '../../kit/zip.ts';
@@ -214,7 +214,12 @@ test('a broken file, an empty one, one that says it is huge, a bomb and a script
   expect(await why_(fromMobi(new Blob([new Uint8Array(100)])))).toBe('other');
   expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<p></p>') })))).toBe('bare');
   expect(await why_(fromEpub(await epub({ 'a.xhtml': page(`<p>${'x'.repeat(2 ** 20)}</p>`) }), { ...MOST, one: 2 ** 19 }))).toBe('large');
-  expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<i>a</i>'.repeat(160_000)) })))).toBe('large');
+  // one chapter may have as many tags as a whole book: over that, the book has too many parts, and is not said to be too large
+  expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<i>a</i>'.repeat(LIMITS.tags + 10_000)) })))).toBe('read');
+  expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<br/>'.repeat(MOST.tags + 1)) })))).toBe('parts');
+  const half = page('<br/>'.repeat(MOST.tags / 2) + 'x');
+  expect(await why_(fromEpub(await epub({ 'a.xhtml': half, 'b.xhtml': half })))).toBe('parts');
+  expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<p>a</p>') }), { ...MOST, files: 3 }))).toBe('parts');
   expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<div>'.repeat(500) + 'x') })))).toBe('deep');
   // an XML with own words that grow without end
   expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<p>a</p>') }, { more: { 'OEBPS/book.opf': '<!DOCTYPE p [<!ENTITY a "aaaa">]><package/>' } })))).toBe('broken');
@@ -271,3 +276,79 @@ test('each word of many small books comes out or is counted', async () => {
   }
   expect(failed.slice(0, 5)).toEqual([]);
 }, 60_000);
+
+// ---- after the blind review
+/** Each way of CSS to ask for an address of the web that the review found, and some more of the kind. */
+const CALLS = [
+  String.raw`p{background:url(\68ttp://e.x/1)}`, String.raw`@\69mport "http://e.x/2";`, String.raw`p{background:u\72l(http://e.x/3)}`, 'p{background:image-set("http://e.x/4" 1x)}',
+  String.raw`p{background:url(/\2f e.x/5)}`, String.raw`p{background:url(\\e.x/6)}`, String.raw`@font-face{font-family:a;src:url(\68ttp://e.x/7)}`, 'p{background:url(//images.e.x/8.png)}', 'p{background:url(https:images.e.x/9)}',
+  'p{background:-webkit-image-set(url(a.png) 1x,"//e.x/10" 2x)}', 'p{background:url("http:\\\n//e.x/12")}', 'p{background:url(http://e.x/13', '<!--url(http://e.x/14)-->',
+  'p{a:5url(/*)*/);background:url(http://e.x/15)}', '@import url(http://e.x/16) screen;', '@media screen{@import "http://e.x/17"}', 'p{background:url( /* */ "http://e.x/18")}', 'p{background:image("http://e.x/19")}', 'p{a:"b\n;background:url(http://e.x/20)}',
+];
+test('CSS is read as CSS: no way to write an address of the web stays, and what leads into the book does', () => {
+  // a sign that the writer of XML drops must not hide the word from this reader
+  for (const css of [...CALLS, 'p{background:u\x01rl(http://e.x/21)}', 'p{background:u\ufffel(x);b:u\ud800rl(http://e.x/22)}']) expect(quietCss(css), css).not.toContain('e.x');
+  expect(quietCss('p{a:url("a.png"\n);b:url(\'b.png\'\n)}')).toBe('p{a:url("a.png"\n);b:url(\'b.png\'\n)}');
+  expect(xhtml('<p><a href="java\ufffescript:a()">x</a></p>', reader)).not.toContain('script:');
+  const kept = String.raw`/* url(http://e.x) */ p::after{content:"url(http://e.x)"} q{src:url(../f.otf)} r{a:url("my pic.png");b:url(#g);c:url(data:image/png;base64,AA==);d:\75rl(a\ b.png)}`;
+  expect(quietCss(kept)).toBe(kept);
+  // words of a custom property are no address until a set of pictures takes them: the set goes
+  expect(quietCss('p{--a:"http://e.x/11";background:image-set(var(--a) 1x)}')).toBe('p{--a:"http://e.x/11";background:none}');
+});
+test('the new EPUB of a MOBI: a style keeps only what is in the book, in a page, a tag and a file, and "Lost" says it', async () => {
+  const fake = { ...reader, openMobi: async () => ({ async *entries() {
+    yield { path: 'OEBPS/a.css', data: utf8(String.raw`p{background:url(\68ttp://e.x/c)}q{a:url(a.png);b:url(gone.png)}@import "b.css";`) };
+    yield { path: 'OEBPS/a.xhtml', data: utf8('<html><head><style>@import "http://e.x/t";</style></head><body><p style="background:url(\\68ttp://e.x/s)">w</p><svg><rect fill="url(\\68ttp://e.x/f)"/><image href="a.png"><set attributeName="href" to="http://e.x/a"/></image></svg><img src="\\\\e.x/b" srcset="http://e.x/d 2x"></body></html>') };
+    yield { path: 'OEBPS/a.png', data: PNG };
+  } }) };
+  const made = await openZip(await epubOf(new Blob(['x']), fake)), read = async n => new TextDecoder().decode((await made.read(n))!);
+  expect(await read('OEBPS/a.css')).toBe('p{background:none}q{a:url(a.png);b:none}');
+  expect(await read('OEBPS/a.xhtml')).not.toContain('e.x');
+  const r = await fromMobi(mobi(utf8(`<html><head></head><body><style>@import "http://e.x/t";</style><p style="background:url(\\68ttp://e.x/10)">w</p></body></html>`)));
+  expect(about(r.facts, 'application/epub+zip').lost.join(' | ')).toContain('2 addresses in its styles');
+  const all = await openZip(await epubOf(mobi(utf8('<p style="background:url(\\68ttp://e.x/10)">w</p>')), reader));
+  for (const n of all.names) expect(new TextDecoder().decode((await all.read(n))!), n).not.toContain('e.x');
+});
+test('a cover that is not linear keeps its place before the first linear page', async () => {
+  const r = await fromEpub(await epub({ 'c.xhtml': page('<p>cover</p>'), 'a.xhtml': page('<p>one</p>'), 'n.xhtml': page('<p>note</p>'), 'b.xhtml': page('<p>two</p>') }, { spine: ['c.xhtml|no', 'a.xhtml', 'n.xhtml|no', 'b.xhtml'] }));
+  expect(txt(r)).toBe('cover\n\none\n\ntwo\n\nnote\n');
+});
+test('a picture that is missing in the book or broken is named so', async () => {
+  const r = await fromEpub(await epub({ 'a.xhtml': page('<p>t</p><img src="gone.png" alt="g"/><img src="bad.png" alt="b"/>'), 'bad.png': 'not a picture' }));
+  expect([r.facts.away, r.facts.broken, r.facts.kinds.broken]).toEqual([0, 0, 2]);
+  expect(lost(r)).toContain('2 pictures that are broken or missing in the book');
+});
+test('links to a row, a cell or a place that is not there still lead; a link that is dropped is counted', async () => {
+  const links = ['row', 'cell', 'group', 'no-such', 'code'].map(n => `<a href="b.xhtml#${n}">${n}</a>`).join(' ');
+  const r = await fromEpub(await epub({ 'a.xhtml': page(`<p>${links}</p>`), 'b.xhtml': page('<table><tbody id="group"><tr id="row"><td>x</td><td id="cell">y</td></tr></tbody></table><pre><span id="code">c</span></pre>') }));
+  const all = [...everything(r.doc)], anchors = new Set(all.flatMap(i => i.is === 'anchor' ? [i.id] : [])), to = all.flatMap(i => i.is === 'text' && i.link ? [i.link.slice(1)] : []);
+  expect([to.length, to.every(t => anchors.has(t)), r.facts.inner, r.facts.links]).toEqual([4, true, 4, 1]);
+  expect(lost(r)).toContain('1 link that leads to nothing');
+});
+test('an object with a picture is that picture; any other keeps the words that stand in its place', async () => {
+  const bad = await fromEpub(await epub({ 'a.xhtml': page('<object data="data:image/png;base64,AAAA"><p>words stay</p></object>') }));
+  expect(txt(bad)).toBe('words stay\n');
+  const body = '<object data="p.png" type="image/png"><p>not this</p></object><object data="gone.png" type="image/png"><p>fallback words</p></object><object data="film.swf"><param name="a" value="b"/><p>other words</p></object>';
+  const r = await fromEpub(await epub({ 'a.xhtml': page(body), 'p.png': PNG }));
+  expect([r.facts.pictures, r.facts.frames, txt(r).includes('[Picture: not this]'), txt(r).includes('fallback words'), txt(r).includes('other words')]).toEqual([1, 2, true, true, true]);
+  const out = xhtml(body, reader);
+  for (const kept of ['data="p.png"', 'fallback words', 'other words']) expect(out).toContain(kept);
+  expect(out).not.toContain('film.swf');
+});
+test('tags with a prefix of their own, a DOCTYPE with own words, and page numbers of print', async () => {
+  const prefixed = '<?xml version="1.0"?><h:html xmlns:h="http://www.w3.org/1999/xhtml"><h:body><h:h1>Head</h:h1><h:p>one</h:p><h:p>two</h:p></h:body></h:html>';
+  const a = await fromEpub(await epub({ 'a.xhtml': prefixed }));
+  expect([txt(a), a.doc.blocks.some(b => b.is === 'heading')]).toEqual(['Head\n\none\n\ntwo\n', true]);
+  const own = `<?xml version="1.0"?>\n<!DOCTYPE html [ <!ENTITY a "aaaa"> <!ENTITY b "]>"> <!ENTITY c SYSTEM "http://e.x/c"> ]>\n${page('<p>words</p>').split('\n')[1]}`;
+  const b = await fromEpub(await epub({ 'a.xhtml': own }));
+  expect(txt(b)).toBe('words\n');
+  expect(xhtml(own, reader)).not.toMatch(/ENTITY|e\.x|\]&gt;/);
+  const c = await fromEpub(await epub({ 'a.xhtml': page('<p><span epub:type="pagebreak" id="p12">12</span>word <span role="doc-pagebreak">xiv</span>and <span epub:type="pagebreak">a long note</span></p>') }));
+  expect([txt(c), c.facts.paged]).toEqual(['word and a long note\n', 2]);
+  expect(lost(c)).toContain('2 page numbers');
+});
+test('a book too long for a PDF says so when PDF is chosen', async () => {
+  const r = await fromEpub(await epub({ 'a.xhtml': page('<p>x</p>') }));
+  expect(about({ ...r.facts, heavy: true }, 'application/pdf').good).toContain('too long for a PDF');
+  expect(about({ ...r.facts, heavy: true }, 'text/plain').good).not.toContain('PDF');
+});

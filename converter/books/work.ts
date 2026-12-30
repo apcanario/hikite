@@ -43,6 +43,7 @@ async function read(file: Blob): Promise<void> {
   const book = await readBook(source, kind, reader, lookAt);
   book.facts.drawn = face ? foreign(book.doc, face) : [];
   book.facts.missing = book.facts.drawn.filter(c => !pen.has(c));
+  book.facts.heavy = weight(book.doc) > PDF_MOST;
   now = { book, file, reader };
   tell({ facts: book.facts });
 }

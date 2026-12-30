@@ -62,12 +62,12 @@ export function decode(bytes: Uint8Array, from: string, name = ''): string {
   return good >= 2 * bad ? loose : as('windows-1252');
 }
 // ---- HTML becomes a tree, and no tree that is too large
-export function tree(html: string, { parse, defaultTreeAdapter }: HtmlParser): Node {
+export function tree(html: string, { parse, defaultTreeAdapter }: HtmlParser, most = LIMITS.tags): Node {
   let open = 0, many = 0;
   const own = defaultTreeAdapter as Record<string, (...all: unknown[]) => unknown>;
   const treeAdapter = {
     ...own,
-    createElement: (...all: unknown[]) => { if (++many > LIMITS.tags) throw new NoText('large'); return own.createElement!(...all); },
+    createElement: (...all: unknown[]) => { if (++many > most) throw new NoText('large'); return own.createElement!(...all); },
     // tags that are open in one another, also those that the reader opens again by itself: the time grows with their square
     onItemPush: () => { if (++open > LIMITS.deep) throw new NoText('deep'); },
     onItemPop: () => { open--; },
@@ -136,6 +136,8 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt, own?: O
   const asked = new Map<string, string>(), found = new Set<string>(), slugs = new Map<string, number>();
   const notes: Block[][] = [], noteAt = new Map<string, number>(), wanted: Wanted[] = [];
   let title = '', tableDeep = 0;
+  /** For a file that holds its pictures by name (`own`): the places that the links in the text lead to, to count those that are not there. */
+  const led: string[] = [];
   const fragment = (href: string) => { try { return decodeURIComponent(href.slice(1)); } catch { return href.slice(1); } };
   (function look(n: Node) {
     if (n.tagName === 'title' && !title) title = textOf(n).replace(SPACES, ' ').trim();
@@ -178,8 +180,9 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt, own?: O
     })(n);
     return out;
   };
-  const inside = (n: Node, look: Look, more?: More): Block[] => {
+  const inside = (n: Node, look: Look, more?: More, places: (string | false | undefined)[] = []): Block[] => {
     const to: To = { out: [], line: [] };
+    for (const name of places) if (name) anchor(to, name);
     for (const k of kids(n)) visit(k, to, look, more);
     flush(to);
     return to.out;
@@ -244,7 +247,7 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt, own?: O
     if (tag === 'a') {
       const href = attr(n, 'href') ?? '';
       let link: string | undefined;
-      if (href[0] === '#') { const own = asked.get(fragment(href)); link = own && `#${own}`; } else if (href) { link = safeLink(href); if (!link) facts.links++; }
+      if (href[0] === '#') { const place = asked.get(fragment(href)); link = place && `#${place}`; if (own && place) led.push(place); } else if (href) { link = safeLink(href); if (!link) facts.links++; }
       for (const k of kids(n)) visit(k, to, link ? { ...look, link } : look, more);
       return;
     }
@@ -326,10 +329,17 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt, own?: O
     // what else stands between the rows and the cells (a template, a script) is counted as anywhere
     const aside = (k: Node) => { if (k.tagName) visit(k, to, look); };
     const rowsOf = (all: Node[]) => all.filter(r => { if (r.tagName !== 'tr') aside(r); return r.tagName === 'tr' && !gone(r); });
+    /** In a book a link can lead to a row, a group of rows or a cell: the place is the first cell there. */
+    const groups = new Map<Node, string | false | undefined>(), name = (k: Node) => !!own && attr(k, 'id');
     for (const k of kids(n)) {
-      if (k.tagName === 'caption') { if (!gone(k)) to.out.push(...inside(k, look)); }
+      if (k.tagName === 'caption') { if (!gone(k)) to.out.push(...inside(k, look, undefined, [name(k)])); }
       else if (k.tagName === 'tr') body.push(...rowsOf([k]));
-      else if (k.tagName === 'thead' || k.tagName === 'tbody' || k.tagName === 'tfoot') { if (!gone(k)) (k.tagName === 'thead' ? head : k.tagName === 'tfoot' ? foot : body).push(...rowsOf(kids(k))); }
+      else if (k.tagName === 'thead' || k.tagName === 'tbody' || k.tagName === 'tfoot') {
+        if (gone(k)) continue;
+        const rows = rowsOf(kids(k)), group = k.tagName === 'thead' ? head : k.tagName === 'tfoot' ? foot : body;
+        if (rows[0]) groups.set(rows[0], name(k));
+        for (const row of rows) group.push(row);
+      }
       else aside(k);
     }
     const all = [...head, ...body, ...foot];
@@ -352,9 +362,10 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt, own?: O
     if (wide * all.length > LIMITS.places) throw new NoText('table');
     const rows: Cell[][] = spans.map((row, y) => {
       if (y === heads && row.length && (y < head.length || row.every(c => c.cell.tagName === 'th') && spans.length > 1)) heads++;
-      return row.map(({ cell, cols, rows }) => {
+      const tr = all[y]!;
+      return row.map(({ cell, cols, rows }, x) => {
         if (cols > 1 || rows > 1) facts.joined = true;
-        return { blocks: inside(cell, look), cols, rows };
+        return { blocks: inside(cell, look, undefined, [...x ? [] : [groups.get(tr), name(tr)], name(cell)]), cols, rows };
       });
     });
     tableDeep--;
@@ -383,11 +394,13 @@ export async function fromTree(root: Node, facts: Facts, lookAt: LookAt, own?: O
     if (typeof is === 'number') put = { is: 'picture', at: is, alt, ...look.link && { link: look.link }, ...wide && { wide } };
     else {
       if (is === 'away') { facts.away++; if (facts.outside.length < 3 && !facts.outside.includes(short(src))) facts.outside.push(short(src)); }
-      else if (is === 'broken') facts.broken++; else facts.kinds[is] = (facts.kinds[is] ?? 0) + 1;
+      // a book holds its pictures: a broken one is broken or missing there, and no matter of an address
+      else if (is === 'broken' && !own) facts.broken++; else facts.kinds[is] = (facts.kinds[is] ?? 0) + 1;
       put = { is: 'text', text: alt ? `[Picture: ${alt}]` : '', ...look, italic: true };
     }
     puts.set(hold, put);
   }
+  facts.links += led.filter(place => !found.has(place)).length;
   return { title, blocks: settle(blocks, puts, found), notes: notes.map(n => settle(n, puts, found)), pictures };
 }
 /** Each picture goes to its place, and a link whose place is not in the file leads nowhere: its words stay. */

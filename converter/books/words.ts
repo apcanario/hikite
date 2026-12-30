@@ -20,6 +20,8 @@ export const count = (n: number) => n.toLocaleString('en');
 const some = (n: number, one: string, more = `${one}s`) => n === 1 ? `1 ${one}` : `${count(n)} ${more}`;
 const list = (letters: string[]) => letters.slice(0, 8).join(' ') + (letters.length > 8 ? ` and ${count(letters.length - 8)} more` : '');
 
+/** Said when PDF is chosen, before a press: the engine would take the memory of the tab. */
+export const HEAVY = 'This book is too long for a PDF: a phone cannot hold it. Choose another type.';
 export function about(f: Facts, to: Goal): { good: string; lost: string[] } {
   const lost: string[] = [], pdf = to === 'application/pdf', text = to === 'text/plain', md = to === 'text/markdown';
   const away = () => { if (f.away) lost.push(`${some(f.away, 'picture')} that ${f.away === 1 ? 'is' : 'are'} not in the book, only an address, which hikite does not open: ${f.outside.join(', ')}${f.away > f.outside.length ? ' and more' : ''}`); };
@@ -30,6 +32,7 @@ export function about(f: Facts, to: Goal): { good: string; lost: string[] } {
   // a new EPUB keeps the pages of the book: only what could run or call out goes
   if (to === 'application/epub+zip') {
     away(); taken();
+    if (f.calls) lost.push(`${some(f.calls, 'address', 'addresses')} in its styles that hikite does not keep: an import, a set of pictures or a way out of the book`);
     lost.push('Small things of the old format: some spaces and indents can differ');
     return { good: GOOD[to], lost };
   }
@@ -54,6 +57,7 @@ export function about(f: Facts, to: Goal): { good: string; lost: string[] } {
   if (md && f.inner) lost.push('Links to a place in the book: the words stay');
   if (f.contents) lost.push('The list of chapters that a reading app shows at its side');
   if (f.fixed) lost.push('The fixed pages: this book puts words and pictures at set places, and here they follow each other');
+  if (f.paged) lost.push(`${some(f.paged, 'page number')} of the printed book, which stood between the words`);
   if (f.ruby) lost.push('The small readings above words (ruby): each stands after its word, in brackets');
   if (f.numbers) lost.push(`The numbering of ${some(f.numbers, 'list')}: letters, Roman numbers or a count down become 1, 2, 3`);
   if (f.aligned) lost.push('The alignment of the columns of a table: their words stand at the start');
@@ -67,6 +71,7 @@ export function about(f: Facts, to: Goal): { good: string; lost: string[] } {
   if (f.joined && (md || text)) lost.push('Joined cells of a table: they come apart');
   if (text && f.tables) lost.push('The lines of tables: a tab stands between the cells');
   lost.push(text ? 'The whole look: only words stay' : 'The look of the book: its style sheets, typefaces, colours and page breaks');
+  if (pdf && f.heavy) return { good: HEAVY, lost };
   return { good: md && f.pictures ? `${GOOD[to]} With its pictures it comes as a ZIP.` : GOOD[to], lost };
 }
 /** Why a file is not taken, and the way on. */
@@ -78,6 +83,7 @@ export const REFUSED: Record<Why, string> = {
   broken: 'This book is not whole, or not made as a book is made. Copy it again from where it came.',
   bare: 'There are no words and no pictures in this book.',
   large: 'This book is too large for this tool: up to 200 MB, with 30 MB of text.',
+  parts: 'This book has too many parts for this tool: up to 600,000 tags in its code, and 10,000 files.',
   deep: 'A page of this book has too many parts inside one another.',
   table: 'A table in this book has too many cells.',
 };

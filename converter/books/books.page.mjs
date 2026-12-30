@@ -1,6 +1,18 @@
 // What a person does with this tool, in the built page in Chromium. tests/page.spec.mjs finds this file and gives it what all pages share. The logic and the hard files are tested in books.test.ts, in node.
 import { openTool, sample } from '../../kit/pages.page.mjs';
-import { unzip } from '../../kit/zip.ts';
+import { unzip, zip } from '../../kit/zip.ts';
+import { epubOf } from './mobi.ts';
+import * as reader from './reader/reader.js';
+
+/** A style of a stranger: each way to write an address of the web that a browser would ask for. `at` marks the place and `.n` the element. */
+const hostile = at => [String.raw`url(\68ttp://e.x/${at}1)`, String.raw`u\72l(http://e.x/${at}2)`, `image-set("http://e.x/${at}3" 1x)`, `url(//images.e.x/${at}4)`, String.raw`url(/\2f e.x/${at}5)`, String.raw`url(\\e.x/${at}6)`];
+const rules = at => `@\\69mport "http://e.x/${at}0"; ${hostile(at).map((a, n) => `.${at}${n}{background:${a}}`).join(' ')} @font-face{font-family:${at};src:url(\\68ttp://e.x/${at}7)} .${at}f{font-family:${at}}`;
+const elements = at => `${hostile(at).map((_, n) => `<p class="${at}${n}">w</p>`).join('')}<p class="${at}f">w</p>`;
+/** A book with such a style in a tag, in `<style>` and in a file of its own, as the reader of MOBI would give it. */
+const HOSTILE = {
+  'OEBPS/a.css': rules('c'),
+  'OEBPS/a.xhtml': `<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><head><link rel="stylesheet" href="a.css"/><style>${rules('t')}</style></head><body>${elements('c')}${elements('t')}${hostile('s').map(a => `<p style='background:${a}'>w</p>`).join('')}</body></html>`,
+};
 
 export default ({ test, expect, serve, room, longer }) => test.describe('converter/books', () => {
   let site;
@@ -35,8 +47,36 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.main.click({ noWaitAfter: true }); await t.page.evaluate(() => document.getElementById('stop').click());
     await t.at('ready'); await expect(said(t)).toContainText('Stopped. The original is not changed.');
     await t.work(); expect((await t.save()).name).toBe('calibre-old.txt');
+    // a book too long for a PDF says so as soon as PDF is chosen, before any press
+    const long = { 'META-INF/container.xml': '<container><rootfiles><rootfile full-path="a.opf"/></rootfiles></container>', 'a.opf': '<package><manifest><item id="a" href="a.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/></spine></package>', 'a.xhtml': `<html><body><p>${'word '.repeat(300_000)}</p></body></html>` };
+    await t.give({ name: 'long.epub', buffer: Buffer.from(await (await zip(Object.entries(long).map(([name, text]) => ({ name, data: new Blob([text]) })))).arrayBuffer()) });
+    await t.at('ready'); await t.goal('PDF');
+    await expect(lost(t)).toContainText('too long for a PDF'); await expect(t.main).toBeDisabled();
+    await t.goal('TXT'); await expect(t.main).toBeEnabled();
     expect(t.errors).toEqual([]);
     await t.close();
+  });
+
+  test('a page of the new EPUB of a MOBI with hostile CSS asks for no address outside the book', async ({ browser }) => {
+    const bytes = text => new TextEncoder().encode(text);
+    const made = await epubOf(new Blob(['x']), { ...reader, openMobi: async () => ({ async *entries() { for (const [path, text] of Object.entries(HOSTILE)) yield { path, data: bytes(text) }; } }) });
+    /** What Chromium asks for when it opens the page of these files. */
+    const asked = async files => {
+      const context = await browser.newContext(), page = await context.newPage(), out = [];
+      await context.route('**/*', route => {
+        const url = new URL(route.request().url()), file = url.host === 'book.test' && files[url.pathname.slice(1)];
+        if (url.host !== 'book.test') out.push(url.href);
+        return file ? route.fulfill({ body: Buffer.from(file), contentType: url.pathname.endsWith('.css') ? 'text/css' : 'application/xhtml+xml' }) : route.abort();
+      });
+      await page.goto('http://book.test/OEBPS/a.xhtml', { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready.then(() => new Promise(done => setTimeout(done, 500))));
+      await context.close();
+      return out;
+    };
+    // the book as it came does call out, from each of the three places: so the test would see it
+    const raw = await asked(HOSTILE);
+    for (const place of ['/s', '/t', '/c']) expect(raw.filter(u => new URL(u).pathname.startsWith(place)).length, place).toBeGreaterThan(3);
+    expect(await asked(Object.fromEntries(unzip(new Uint8Array(await made.arrayBuffer()))))).toEqual([]);
   });
 
   test('once it was used it works with no network', async ({ browser }) => {

@@ -14,7 +14,7 @@ import { passed } from '../../kit/pass.ts';
 import { resultPage } from '../../kit/result.ts';
 import { check as checkRest, type Must, type Written } from '../../kit/doc-check.ts';
 import type { Facts } from './book.ts';
-import { about, base, count, END, FROM, goals, NAME, REFUSED, TYPE, type Goal } from './words.ts';
+import { about, base, count, END, FROM, goals, HEAVY, NAME, REFUSED, TYPE, type Goal } from './words.ts';
 import type { Answer, Ask } from './work.ts';
 
 type Now = 'start' | 'reading' | 'ready' | 'unread' | 'working' | 'result';
@@ -158,7 +158,7 @@ function choose(kind: Goal): void {
   const list = make('ul', ''); list.append(...lost.map(l => make('li', l))); words.append(list);
   plate(make('p', 'can become', 'small'), name, words);
   live.textContent = `${NAME[kind]}. ${good} Lost: ${lost.join('. ')}.`;
-  main.value = 'convert'; main.disabled = false; main.textContent = `Convert to ${NAME[kind]}`;
+  main.value = 'convert'; main.disabled = facts.heavy && kind === 'application/pdf'; main.textContent = `Convert to ${NAME[kind]}`;
   delete main.dataset.plus;
 }
 /** Opens the window with the files. What comes in is judged by its bytes, never by its name.
@@ -199,7 +199,7 @@ function walk(goal: number, end?: () => void): void {
 const WHY = {
   unread: 'The browser could not read this file. Try it again, or copy it to this device first.', off: 'A part of hikite did not load. Go online one time and try again: then it stays on this device.',
   slow: 'This book does not open in two minutes, so hikite stopped.', large: REFUSED.large,
-  heavy: 'This book is too long for a PDF: a phone cannot hold it. Choose another type.',
+  heavy: HEAVY,
   late: 'hikite did not finish in two minutes, so it stopped. Choose another type.',
   failed: 'hikite cannot write this book as this type. Choose another one.', wrong: 'The new file was not right when it was opened again: a word or a picture was not there. So it is not kept. Choose another type.',
 };

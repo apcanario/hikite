@@ -486,7 +486,7 @@ Points 8, 11 and 12 of the review.
 
 ### 265-books-a-long-novel-gets-no-pdf · books: a long novel gets no PDF (S)
 
-HK-16: a book over about 250 pages gets no PDF, for the limit that HK-15 measured (PDF_MOST in kit/html-read.ts). Many novels are longer. A way: make the PDF in parts, or measure a PDF engine that writes page by page.
+HK-16: a book over about 250 pages gets no PDF, for the limit that HK-15 measured (PDF_MOST in kit/html-read.ts). The page says so as soon as PDF is chosen. Many novels are longer. A way: make the PDF in parts, or measure a PDF engine that writes page by page.
 
 ### 266-books-a-real-book-with-huff-cdic-and-epubs-of-sh · books: a real book with HUFF/CDIC, and EPUBs of shops (S)
 
@@ -499,6 +499,18 @@ HK-16: the nav (EPUB 3) or NCX (EPUB 2) is named in Lost when it is no page of t
 ### 268-books-the-style-sheets-of-a-book · books: the style sheets of a book (S)
 
 HK-16: no style sheet is read, as in 240 for HTML. A book that hides parts by CSS shows them; a book with vertical writing loses it with no line of its own (only 'the look').
+
+### 269-books-svg-files-as-pictures-of-a-book · books: SVG files as pictures of a book (S)
+
+HK-16, review finding 10: an SVG file that is a picture is named in "Lost" and does not come. Drawings are vector files: they must be drawn to dots, with nothing that they name fetched.
+
+### 270-books-topaz-and-kfx-are-named-as-formats-of-kind · books: Topaz and KFX are named as formats of Kindle (S)
+
+HK-16, review finding 11: such a file gets "This is no EPUB and no MOBI book". Both are Kindle formats that hikite does not read.
+
+### 271-markdown-a-link-to-a-row-or-cell-of-a-table-is-d · markdown: a link to a row or cell of a table is dropped with no word (S)
+
+HK-16 mended this for books only (kit/html-read.ts, when a file holds its pictures by name), so that Markdown and HTML gave what they gave. There a link to a row or cell, or into a block of code, keeps its words and loses the link with no line in "Lost".
 
 ### 275-toolkit-the-types-of-the-part-stage-are-wrong · Toolkit: the types of the part stage are wrong (S)
 
