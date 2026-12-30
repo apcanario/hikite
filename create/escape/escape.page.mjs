@@ -8,7 +8,7 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
     const site = await serve('.apps/escape'), context = await browser.newContext({ viewport, hasTouch: viewport.width < 900, reducedMotion: 'reduce', serviceWorkers: 'block', ...how }), page = await context.newPage(), errors = [], away = [];
     page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (/scene stopped/.test(m.text())) errors.push(m.text()); });
     page.on('request', r => { if (!r.url().startsWith(site.origin) && !/^(data|blob):/.test(r.url())) away.push(r.url()); });
-    if (saved) await page.addInitScript(s => { if (!localStorage.getItem('esc')) localStorage.setItem('esc', s); }, JSON.stringify(saved));
+    if (saved) await page.addInitScript(s => { if (!localStorage.getItem('hikite.escape')) { localStorage.setItem('hikite.escape', s); localStorage.setItem('esc', '{"bg":33}'); } }, JSON.stringify(saved));
     await page.goto(`${site.origin}/index.html`); await page.waitForSelector('body:not(.boot)');
     const stored = key => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key), body = page.locator('body');
     return { page, context, errors, away, stored, body, end: async () => { expect([errors, away]).toEqual([[], []]); await context.close(); site.close(); } };
@@ -20,16 +20,16 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
     expect(JSON.parse(readFileSync('create/escape/tool.json', 'utf8')).open).toBe(false);
     if (!existsSync('dist/tools.json')) return;
     expect(existsSync('dist/escape')).toBe(false);
-    expect(JSON.parse(readFileSync('dist/tools.json', 'utf8')).find(t => t.id === 'escape').address).toBe('../esc/');
+    expect(JSON.parse(readFileSync('dist/tools.json', 'utf8')).find(t => t.id === 'escape').address).toBe('https://apcanario.github.io/esc/');
   });
 
-  test('what people saved in esc is there the first time, and esc keeps its own', async ({ browser }) => {
+  test('the settings are kept under a name of their own, and those of esc are not touched', async ({ browser }) => {
     const saved = { start: 'sound', haptics: 'light', end: 20, colour: 'reef', scene: 'ink', motion: 'normal', autohide: false, bg: 20 }, t = await open(browser, DESK, { saved });
     await t.page.locator('#menu').click();
     await expect(t.page.locator('.set output')).toHaveText(['Reef', 'Ink', 'Tap', 'Light', '20 min', 'Sound', 'Normal', 'Off']);
     await setting(t.page, '#sScene', 'Whirl'); await setting(t.page, '#sColour', 'hikite');
     expect(await t.stored('hikite.escape')).toEqual({ ...saved, scene: 'whirl', colour: 'hikite' });
-    expect(await t.stored('esc')).toEqual(saved);
+    expect(await t.stored('esc')).toEqual({ bg: 33 });
     await t.page.reload(); await t.page.waitForSelector('body:not(.boot)');
     await expect(t.page.locator('.set output').nth(1)).toHaveText('Whirl');
     await t.end();

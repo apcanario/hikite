@@ -141,7 +141,7 @@ function start(given: App) {
 }
 
 export default {
-  key: 'hikite.escape', from: 'esc', sounds: 'side', rows: true, cards: true, effects: false, play: ['Start', 'Pause'],
+  key: 'hikite.escape', sounds: 'side', rows: true, cards: true, effects: false, play: ['Start', 'Pause'],
   slots: {
     'bar-start': `<a class="back key" href="../create.html" aria-label="Back to create">${sign(BACK)}</a>`,
     'bar-end': '<button type="button" class="key to-sounds" aria-expanded="false">sounds</button>',

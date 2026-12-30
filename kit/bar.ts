@@ -11,6 +11,9 @@ export interface Recent { name: string; at: number; tool: Tool }
 const at = (id: string) => document.getElementById(id)!;
 const iconOf = (t: Tool, tools: Tool[]) => { const s = shown(t.part, tools).find(l => l.id === t.id), w = ways(tools).find(x => x.tool === t); return s?.icon ?? s?.door ?? w?.door ?? t.part; };
 
+/** The way from this page to a tool or an app: `root` leads to the homes, and an app of create has a full address of its own. */
+const way = (root: string, address: string) => address.includes('://') ? address : root + address;
+
 /** The list that the build has made from each tool.json. A home has it as a script (tools.js); a tool, and a home where that did not load, asks for tools.json. */
 export const toolsOf = async (root: string): Promise<Tool[]> => (globalThis as { hikiteTools?: Tool[] }).hikiteTools ?? fetch(`${root}tools.json`).then(r => r.json());
 /** Makes the search and the recent files work. `root`: the way from this page to the homes. `changed` hears the recent files each time they are read. No list: it did not load, and the search says so. The page calls mount() of lib/core.js itself. */
@@ -26,7 +29,7 @@ function recent(tools: Tool[], root: string, changed: (list: Recent[]) => void):
   const menu = at('menu') as HTMLDialogElement;
   const box = at('last'), list = box.querySelector('ul')!, all = (): Recent[] => last().flatMap(l => { const tool = tools.find(t => t.id === l.tool); return tool ? [{ ...l, tool }] : []; });
   const line = (l: Recent) => {
-    const li = row(l.name, root + l.tool.address, iconOf(l.tool, tools)), off = make('button', { class: 'close' }, drawing('sign', 'off'));
+    const li = row(l.name, way(root, l.tool.address), iconOf(l.tool, tools)), off = make('button', { class: 'close' }, drawing('sign', 'off'));
     li.dataset.section = PARTS.find(p => p.id === l.tool.part)!.section;
     off.type = 'button'; off.setAttribute('aria-label', `Take ${l.name} off the list`);
     off.addEventListener('click', () => {
@@ -54,7 +57,7 @@ function recent(tools: Tool[], root: string, changed: (list: Recent[]) => void):
 function find(tools: Tool[], root: string, there: boolean): void {
   const box = document.querySelector<HTMLFormElement>('[data-part="combobox"]')!, list = box.querySelector('ul')!;
   box.addEventListener('submit', e => e.preventDefault());
-  const go = (href?: string | null) => { if (href && !href.startsWith('later ')) location.href = root + href; };
+  const go = (href?: string | null) => { if (href && !href.startsWith('later ')) location.href = way(root, href); };
   // only a press or Enter goes on. The part picks an answer too when a person leaves the field with all its words typed: that is no wish to leave the page
   list.addEventListener('click', e => go((e.target as Element).closest<HTMLElement>('[data-el="option"]')?.dataset.value));
   box.addEventListener('keydown', e => {

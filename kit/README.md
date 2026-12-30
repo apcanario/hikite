@@ -7,14 +7,14 @@ Each tool says what it is. The home, the search and the next step after a result
 
 | Key | What |
 |---|---|
-| `id` | The folder name and the address: `/hikite/<id>/`. It never changes after the tool is public |
+| `id` | The folder name and the address: `https://hikite.org/<id>/`. It never changes after the tool is public |
 | `name`, `does` | What people read: the name, and one line |
 | `words` | What people type to find it |
 | `takes`, `gives` | File types, as `image/heic`. Every pair must work. The same type to itself does not count. If a pair does not work, make two tools |
 | `next` | Optional: what a person reads when this tool is a next step after a result, as "Put it on a poster" |
 | `load` | The engines that come with the first use, never with the page. Each is the name of a folder, of the tool or of `kit/` when two tools use it, with the files as they came and their licences |
-| `address` | Only in `create/`: the app in its own repo, as `../vdo/` |
-| `open` | Only for an app of `create/` with a theme (`theme.ts`). `true`: the site has the app in the look of hikite at `/hikite/<id>/`, and the homes lead there. `false`: they lead to `address` |
+| `address` | Only in `create/`: the app in its own repo, in full, as `https://apcanario.github.io/vdo/`. hikite stands at the root of https://hikite.org/, so a way beside it leads nowhere |
+| `open` | Only for an app of `create/` with a theme (`theme.ts`). `true`: the site has the app in the look of hikite at `/<id>/`, and the homes lead there. `false`: they lead to `address` |
 
 `tools.mjs` checks all of this. A fault stops the build.
 
@@ -102,7 +102,7 @@ The fonts of the look, with their licences. `npm run look` copies them from `fro
 `offline.ts`. A page calls `offline()` when its first screen is drawn: its own files are kept, and it opens with no network from then on. The list of tools is kept too, and made fresh with each visit. The files of an engine that `load` names are not in that store. When an engine has done its work the tool calls `keep('<its name in load>')`, and it is kept too; a new build takes it over. The build finds the files of an engine by their bytes, so take them with `?url&no-inline`; it stops when it finds none. The shell itself: `tools/sw.js`, filled by `tools/site.mjs`.
 
 ## Storage
-All pages of one GitHub account share one storage. A tool keeps its things under `hikite.<id>`, and nothing else but `hikite.last`, by way of `last.ts`. The homes keep `hikite.closed`.
+All pages of one address share one storage: on https://hikite.org/ those of hikite and no other, on https://apcanario.github.io/ the apps of create. A tool keeps its things under `hikite.<id>`, and nothing else but `hikite.last`, by way of `last.ts`. The homes keep `hikite.closed`.
 
 ## Passing a file
 `pass.ts`: `pass(file, from, address)` puts it down and gives the address to open; `passed()` takes it, or gives null. The homes pass the file that a person chooses, so each tool calls `passed()` when its page opens. One that does not opens empty, and the person chooses the file again. `passed()` holds the whole file in memory for a moment; when that fails it gives null, so a tool always shows its own way to choose a file.
@@ -110,6 +110,8 @@ All pages of one GitHub account share one storage. A tool keeps its things under
 2. It opens `<address>#from=<random id>`.
 3. The receiver copies the file and deletes the folder. What is older than 24 hours goes.
 4. Save is always offered. If the storage is full or not there, Save is the only way.
+
+The storage belongs to one address. So a file goes from the homes to a tool and from tool to tool, but not to an app of create, which stands at another address: `steps.ts` shows no such app as a next step, also when it says `takes`. Item 20 needs another way for it.
 
 ## scenes/
 The eleven scenes in lines, with one drawer. escape uses them, video takes them next (item 143). How, and what a picture costs: `design/tries/scenes/README.md`.

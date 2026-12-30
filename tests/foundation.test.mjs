@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, expect, test } from 'vitest';
-import { find } from '../kit/tools.mjs';
+import { faults, find } from '../kit/tools.mjs';
 import { names, themed } from '../tools/apps.mjs';
 import { buildTools } from '../tools/site.mjs';
 
@@ -86,7 +86,9 @@ test('a tool imports from itself, kit/ and lib/ only', () => {
 });
 
 test('each folder of a part is a tool, and create/ holds addresses, and code only as the theme of an app', () => {
-  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['../esc/', '../fnt/', '../groovebox/', '../rdr/', '../rstr/', '../vdo/']);
+  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['esc', 'fnt', 'groovebox', 'rdr', 'rstr', 'vdo'].map(repo => `https://apcanario.github.io/${repo}/`));
+  // from the root of an address of its own, https://hikite.org/, a way beside the site leads nowhere
+  for (const [address, wrong] of [['../esc/', 1], ['esc/', 1], ['https://hikite.org/esc/', 1], ['https://apcanario.github.io/esc', 1], ['https://apcanario.github.io/esc/', 0]]) expect(faults({ id: 'x', name: 'x', does: 'x', words: ['x'], address }, 'create', 'x'), address).toHaveLength(wrong);
   // an app with a theme (tools/apps.mjs) has the theme beside its address and nothing of the app itself; it takes only from its folder, kit/ and lib/
   const all = themed(root).map(a => join(root, 'create', a.id));
   expect(all.map(d => relative(join(root, 'create'), d))).toEqual(['escape']);
@@ -95,12 +97,12 @@ test('each folder of a part is a tool, and create/ holds addresses, and code onl
 });
 
 test('an app with a theme is on the site only when its tool.json says open', () => {
-  const dir = join(box, 'create', 'later'), say = more => writeFileSync(join(dir, 'tool.json'), JSON.stringify({ id: 'later', name: 'later', does: 'waits', words: ['later'], address: '../far/', ...more }));
+  const dir = join(box, 'create', 'later'), say = more => writeFileSync(join(dir, 'tool.json'), JSON.stringify({ id: 'later', name: 'later', does: 'waits', words: ['later'], address: 'https://apcanario.github.io/far/', ...more }));
   mkdirSync(dir, { recursive: true });
   try {
     say({ open: false }); expect(() => find(box)).toThrow(/create\/later: open, but it has no theme\.ts/);
     writeFileSync(join(dir, 'theme.ts'), 'export default {};\n');
-    expect([find(box).find(t => t.id === 'later').address, themed(box)]).toEqual(['../far/', [{ id: 'later', name: 'later', open: false, repo: 'far' }]]);
+    expect([find(box).find(t => t.id === 'later').address, themed(box)]).toEqual(['https://apcanario.github.io/far/', [{ id: 'later', name: 'later', open: false, repo: 'far' }]]);
     say({ open: true }); expect(find(box).find(t => t.id === 'later').address).toBe('later/');
     say({ open: 'yes' }); expect(() => find(box)).toThrow(/open: true or false/);
   } finally { rmSync(join(box, 'create'), { recursive: true, force: true }); }

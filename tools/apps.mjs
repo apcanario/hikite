@@ -10,9 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
-/** The apps with a theme: the repo is the word in the address, as "../esc/". */
+/** The apps with a theme: the repo is the word in the address, as "https://apcanario.github.io/esc/". */
 export const themed = (root = here) => readdirSync(join(root, 'create'), { withFileTypes: true }).filter(e => e.isDirectory() && existsSync(join(root, 'create', e.name, 'theme.ts')))
-  .map(e => { const tool = JSON.parse(readFileSync(join(root, 'create', e.name, 'tool.json'), 'utf8')); return { id: e.name, name: tool.name, open: tool.open === true, repo: tool.address.split('/')[1] }; });
+  .map(e => { const tool = JSON.parse(readFileSync(join(root, 'create', e.name, 'tool.json'), 'utf8')); return { id: e.name, name: tool.name, open: tool.open === true, repo: tool.address.split('/').at(-2) }; });
 
 /** The names of the look of hikite for a page with no armory: each colour once for the light and the dark (front/design/tokens.css), then the two faces. */
 export function names(tokens) {

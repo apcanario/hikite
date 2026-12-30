@@ -33,7 +33,7 @@ export default ({ test, expect, serve, planted, room, longer, visit }) => test.d
     return { page, context, errors, again, result: page.getByRole('region', { name: 'The result' }), save: page.getByRole('button', { name: /^Save/ }) };
   }
   const tool = (id, more) => ({ part: 'converter', id, name: id, address: `${id}/`, takes: ['image/*'], gives: ['application/pdf'], ...more });
-  const MANY = [tool('a'), tool('b', { gives: ['image/svg+xml'] }), tool('c', { part: 'editor', next: 'Put it on a poster' }), tool('d', { gives: ['image/bmp'] }), { part: 'create', id: 'poster', name: 'poster', address: '../rstr/' }];
+  const MANY = [tool('a'), tool('b', { gives: ['image/svg+xml'] }), tool('c', { part: 'editor', next: 'Put it on a poster' }), tool('d', { gives: ['image/bmp'] }), { part: 'create', id: 'poster', name: 'poster', address: 'https://apcanario.github.io/rstr/' }];
 
   for (const colorScheme of ['light', 'dark']) test(`${colorScheme}: Save, what was lost, and at most three next steps from tools.json`, async ({ browser }) => {
     const site = await serve('dist'), t = await done(browser, site.origin, { to: 'WebP', tools: MANY, colorScheme });

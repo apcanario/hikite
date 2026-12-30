@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "esc": "github:apcanario/esc#d5d13d9d6a07bb689de54300b55627119d463528",
+    "esc": "github:apcanario/esc#993b20d5743cc73a654f5d67d81df6d954b23a0e",
     "toolkit": "github:apcanario/toolkit#cfc5a8848627a9a5b944017993f153cc2113b386",
     "typescript": "7.1.2",
     "vite": "8.4.5",

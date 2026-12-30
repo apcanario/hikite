@@ -45,4 +45,4 @@ The same way for each: the app gets its named places and a file that says what a
 ## What is of hikite and what of armory
 esc has the parts of armory from before its base (its row 31). So `style.css` draws the handpan, the ring, the choices and the sliders here. When esc stands on the base, the theme of `front/` draws them and most of that goes out.
 
-The settings of people stand under `hikite.escape`. The first time they are read from `esc`, for both sites have one address; escape never writes there.
+The settings stand under `hikite.escape` in the storage of https://hikite.org/. What people saved in esc stays at the address of esc: a browser keeps the two apart, so escape begins with the settings of a new person.
