@@ -5,7 +5,7 @@ export default ({ test, expect, serve }) => test.describe('create/fonts', () => 
   const PHONE = { width: 390, height: 844 }, DESK = { width: 1440, height: 900 }, FONT = 'hikite.fonts fnt.font.';
   /** The windows in groups, so that no test does all of them: a machine with no graphics card needs about twice the time. */
   const WINDOWS = { 'a phone': [[320, 640], [320, 480], [360, 560], [390, 664], [768, 1024]], 'a phone on its side': [[568, 320], [844, 390], [932, 370], [932, 430]], 'a large screen': [[932, 500], [1024, 540], [1024, 768], [1440, 900], [1920, 1080]] };
-  const REASONS = { 'a phone': [[320, 480], [360, 640], [390, 844]], 'a phone on its side': [[568, 320], [844, 390], [932, 430]], 'a large screen': [[1024, 768], [1440, 900]] };
+  const REASONS = { 'a phone': [[320, 480], [360, 640], [390, 844]], 'a phone on its side': [[568, 320], [844, 390], [932, 430]], 'a large screen': [[932, 430], [1024, 768], [1440, 900]] }; // the first one is a phone still: the page goes over to the large form while it is open
   const key = (page, name) => page.locator(`[data-key="${name}"]`), group = (page, name) => page.locator(`[data-slot="groups"] [data-key="${name}"]`).click();
   const bar = (page, name) => page.getByRole('slider', { name, exact: true }), places = page => page.locator('.places'), made = page => page.evaluate(() => { const e = document.createElement('span'); e.style.cssText = 'position:absolute;font:100px var(--made)'; e.textContent = 'Hamburgefonts'; document.querySelector('.places').append(e); const w = e.getBoundingClientRect().width; e.remove(); return w; });
   /** What stands behind a slider, or beside the forms, and is cut. */
@@ -59,8 +59,10 @@ export default ({ test, expect, serve }) => test.describe('create/fonts', () => 
   });
 
   for (const [width, height] of [[360, 640], [390, 844], [1280, 800]]) for (const name of ['Shape', 'Weight']) test(`${width} px: a drag over all of ${name} goes on to its end and never back`, async ({ browser }) => {
-    const t = await open(browser, { width, height }), { page } = t;
-    if (width < 900) await page.locator(`[data-pick="${name.toLowerCase()}"]`).click();
+    const t = await open(browser, { width, height }), { page } = t, show = async n => { if (width < 900) await page.locator(`[data-pick="${n.toLowerCase()}"]`).click(); };
+    // Weight on a font that has the last shape already, and not at its full Intensity: there Weight rests
+    if (name === 'Weight') { await show('Shape'); for (const k of ['Home', 'ArrowRight', 'End']) await bar(page, 'Shape').press(k); await expect(bar(page, 'Shape')).toHaveAttribute('aria-valuenow', '100'); }
+    await show(name);
     const line = bar(page, name).locator('.bar'), at = async () => Number(await bar(page, name).getAttribute('aria-valuenow')), r = await line.boundingBox(), y = r.y + r.height / 2; await bar(page, name).press('Home');
     await page.mouse.move(r.x + 1, y); await page.mouse.down(); const seen = [], wide = new Set();
     for (let x = 0; x <= r.width + 24; x += 4) { await page.mouse.move(r.x + 1 + x, y); seen.push(await at()); wide.add((await line.boundingBox()).width); }
@@ -156,7 +158,7 @@ export default ({ test, expect, serve }) => test.describe('create/fonts', () => 
   test('phone: no file can be made: the app says it on a whole plate, over the link too', async ({ browser }) => {
     const t = await open(browser), { page } = t;
     await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('no'); } } }); document.execCommand = () => false; URL.createObjectURL = () => { throw new Error('no'); }; });
-    await key(page, 'link').click(); await expect(page.locator('#address')).toBeVisible();
+    await key(page, 'link').click(); await expect(page.locator('#address')).toBeVisible(); await page.setViewportSize({ width: 390, height: 700 });
     await key(page, 'save').click(); const note = page.locator('#saved[data-seen]'); await expect(note).toHaveText(/not made/); expect(await note.evaluate(e => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.width === b.width; })).toBe(true);
     expect(await cut(page)).toEqual([]);
     await t.end();

@@ -128,7 +128,7 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
     await t.end();
   });
 
-  // Each scene has 1.1 s to come, so eleven of them are too long for one test. The parts run one after the other in one worker, and the last one knows the pictures of all.
+  // Each scene has 1.1 s to come, so eleven of them are too long for one test. The parts run one after the other in one worker, and the last one knows the pictures of all: one part alone (--grep) is red, for it does not know those before.
   test.describe.serial('the eleven scenes', () => {
     const PARTS = [['tide', 'rings', 'light', 'wind'], ['ink', 'drift', 'wave', 'aurora'], ['mountain', 'river', 'whirl']], seen = new Set();
     const print = page => page.evaluate(() => { const c = document.querySelector('#scene'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 404) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return h; });
