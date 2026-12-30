@@ -51,7 +51,7 @@ Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR
 
 Found by DM-2. The end of "What stays on your device" says: "Careful: that also deletes what you saved in my other apps at this address, such as groove." At https://hikite.org/ no other app stands, so it is not true there.
 
-Proposed, true at both: "Careful: if my other apps, such as groove, are at the same address as this page, that also deletes what you saved in them."
+The conductor passed on Pedro's answer of 30 December 2026: "Take the sentence out". DM-2 did not take a promise off the page on a message of another session, so it is a part of its own. No new words come in its place.
 
 The words stand in `src/privacy.html` and in `tests/privacy.test.mjs`. The page promises a new date for a new text.
 
@@ -59,8 +59,8 @@ The words stand in `src/privacy.html` and in `tests/privacy.test.mjs`. The page 
 Device: phone or computer.
 App: Claude, the conversation of the planner.
 Button: none, it is a message.
-Paste: "Yes to the sentence of item 300", or your own words.
-You see: a small pull request with that sentence and the new date.
+Paste: "Item 300: take the sentence out".
+You see: a small pull request without that sentence, with the new date.
 Minutes: 2
 
 ## Ready
