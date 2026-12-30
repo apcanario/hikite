@@ -30,11 +30,11 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] > .icon { width: 40px; height: 40px; stroke-width: 2; }
 :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { justify-content: space-between; padding: 16px 0; background: var(--a-control); font-size: 34px; } /* a ground: the strip leads, and lies over what closes */
 :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [aria-expanded="false"] { font-size: 28px; }
-:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] > .icon { width: 30px; height: 30px; } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] > .word { flex: none; line-height: 1.2; }
+:root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] > .icon { width: 30px; height: 30px; } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] > .word { flex: 0 1 auto; line-height: 1.2; }
 :root:root .house .doors > .door { --pull-top: calc(42% + 20px); } :root:root .house .doors > .door > [data-el="head"] > [aria-expanded="false"] { gap: 14px; }
 :root:root .house .doors > .door > [data-el="body"] { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden auto; }
 .doors [data-el="body"] > p { flex: none; padding: 0 var(--side) 12px; color: var(--a-quiet); }
-.doors .rows { flex: none; margin-top: auto; }
+.doors .rows { flex: none; margin-top: auto; } .doors .all > .word { font-weight: 700; }
 
 /* A door of the converter with tools under its formats: lower rows, so that they stand in it */
 :root:root[data-home="converter"] .doors .row:not(.format) { min-height: 44px; }
@@ -48,7 +48,7 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 
 /* create: six fields */
 .apps { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(min-content, 1fr); gap: 1px; min-height: 0; overflow: auto; border-bottom: 1px solid var(--a-line); background: var(--a-line); }
-.apps > li { display: grid; background: var(--a-page); } .apps .row { flex-direction: column; align-items: start; justify-content: space-between; padding: 16px; border: 0; background: var(--a-over); } .apps .row[aria-disabled="true"] { background: var(--a-page); }
+.apps > li, .apps .row { min-width: 0; } .apps > li { display: grid; background: var(--a-page); } .apps .row { flex-direction: column; align-items: start; justify-content: space-between; padding: 16px; border: 0; background: var(--a-over); } .apps .row[aria-disabled="true"] { background: var(--a-page); }
 .apps .word { flex: none; max-width: 100%; font: 300 30px/1.1 var(--a-font); letter-spacing: -.04em; } .apps .word small { margin-top: 4px; font-weight: 400; } .apps .icon { width: 56px; height: 56px; stroke-width: 1.4; } .apps .sign { display: none; }
 @media (hover: hover) { .apps .row:not([aria-disabled="true"], :active):hover { background: var(--a-control); } }
 
@@ -88,9 +88,12 @@ button.format { position: relative; } button.format .sign { position: absolute; 
   :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] { display: grid; justify-items: start; align-content: start; gap: 28px; width: 100%; padding: 24px; font-size: clamp(40px, 4.6vw, 68px); cursor: pointer; }
   :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [data-el="name"] { font-size: clamp(21px, 2.3vw, 36px); }
   :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] > .icon { width: 72px; height: 72px; stroke-width: 1.25; } :root:root .house .doors > .door > [data-el="head"] > [data-el="name"]::before { content: none; } .doors .word { white-space: normal; } .doors [data-el="name"] > .word { white-space: nowrap; }
+  /* a name keeps the size that it has while all doors are the same: --aside is what stands beside it in its door */
+  :root:root .house .doors > .door { --aside: 48px; } :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] > .word { max-inline-size: calc(100cqi / var(--n) - var(--aside)); }
   .doors [data-el="body"] > p { padding-bottom: 16px; } :root:root[data-home="converter"] .doors .rows { margin-top: 0; border-bottom: 1px solid var(--a-line); } .format { min-height: 66px; } .mini { min-height: 230px; margin: auto 24px 24px; font-size: 15px; }
   .apps { grid-template-columns: repeat(3, 1fr); } .apps .row { padding: 28px; } .apps .word { font-size: 48px; } .apps .word small { font-size: 16px; } .apps .icon { width: 112px; height: 112px; stroke-width: 1; }
   @container (max-height: 760px) {
+    :root:root[data-home="os"] .house .doors > .door { --aside: 108px; }
     :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] { grid-template-columns: auto 1fr; align-items: center; gap: 16px; padding: 18px 24px; font-size: clamp(32px, 3.4vw, 52px); } :root:root .house .doors > .door > [data-el="head"] > [data-el="name"] > .icon { width: 44px; height: 44px; stroke-width: 1.75; } .mini { min-height: 180px; }
     :root:root:not([data-home="os"]) .doors > .door > [data-el="head"] > [data-el="name"] { grid-template-columns: 1fr; gap: 8px; padding-block: 16px 15px; } :root:root[data-home="converter"] .doors > .door > [data-el="head"] > [data-el="name"] { font-size: clamp(21px, 1.9vw, 30px); } :root:root:not([data-home="os"]) .doors > .door > [data-el="head"] > [data-el="name"] > .icon { width: 36px; height: 36px; }
   }

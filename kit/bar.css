@@ -4,9 +4,12 @@
 .icon { flex: none; width: 26px; height: 26px; color: var(--a-tone); stroke-width: 2.4; overflow: visible; }
 .sign { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--a-quiet); stroke-width: 1.5; }
 
+/* A title never breaks inside a word: title.ts makes its letters smaller until the longest word fits. For that its box may not grow with the word */
+:is(.bar > .here, .head > h2, .apps .word, [data-part="doors"] [data-el="name"] > .word) { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: normal; } .bar > .here { max-inline-size: 50%; } .head { min-inline-size: 0; } .head > p { flex: none; }
+
 /* The bar: back, where one is, the search, the menu */
 .bar { display: flex; height: var(--bar); line-height: 1.45; border-bottom: 1px solid var(--a-line); }
-.bar > .here { display: grid; align-items: center; margin: 0; padding: 0 var(--side); border-right: 1px solid var(--a-line); font-weight: 500; font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
+.bar > .here { display: grid; align-items: center; margin: 0; padding: 0 var(--side); border-right: 1px solid var(--a-line); font-weight: 500; font-size: 20px; line-height: 1.1; }
 .back { flex: none; display: grid; place-items: center; width: 52px; border-right: 1px solid var(--a-line); background: var(--a-control); }
 .bar [data-part="combobox"] { position: relative; flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-content: stretch; min-width: 0; }
 .bar [data-part="combobox"] > .sign { position: absolute; left: 14px; top: calc(50% - 10px); width: 21px; height: 21px; pointer-events: none; }

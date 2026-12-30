@@ -41,6 +41,9 @@ One for the homes and for each tool: the way back, the name, the search, and one
 - These ids are of the bar: `need`, `found`, `menu-open`, `menu`, `last`. A tool uses none of them; a test looks at that.
 - `lines.ts` draws a line with its icon and its sign, for the menu and the homes.
 
+## Titles
+`title.ts`. A title (`h1` to `h3`, the name in the bar, the name of a door, a field of create) has the size of its look, or a smaller one at which its longest word fits, down to 16 px. It works by itself in each page with the bar, also for a title that comes later. The box of a title may not grow with its word: where it lies in a grid or a row, give what holds it `min-width: 0`. `tests/titles.page.mjs` measures all of them.
+
 ## Last on this device
 `last.ts`. The recent files, in the menu: seen only when there is one. The homes write the file that they give to a tool. A tool calls `remember('<its id>', '<name of the file or the work>')` for a file that a person opens in the tool itself, or a work that is saved. The newest stands first, twelve at the most, and a press opens the tool. The X of a line calls `forget(tool, name)`: the name goes from the device, until it is opened again. The key is `hikite.last`, a list of `{ tool, name, at }`: names only, no content. The name stays on the device, and the page about privacy says so. `hikite.closed` holds `{ free: true }` when the pop-up of the first opening was closed.
 
