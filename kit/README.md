@@ -122,4 +122,4 @@ All pages of one address share one storage: on https://hikite.org/ those of hiki
 The storage belongs to one address. So a file goes from the homes to a tool and from tool to tool, but not to an app of create, which stands at another address: `steps.ts` shows no such app as a next step, also when it says `takes`. Item 20 needs another way for it.
 
 ## scenes/
-The eleven scenes in lines, with one drawer. escape uses them, video takes them next (item 143). How, and what a picture costs: `design/tries/scenes/README.md`.
+The eleven scenes in lines, with one drawer. escape uses them, and video has them as its fifth theme: vdo holds a copy with a lock (`src/themes/escape/` there), so a change here comes to video only when vdo takes it. How, and what a picture costs: `design/tries/scenes/README.md`.
