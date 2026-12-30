@@ -15,11 +15,12 @@ XLSX and CSV turn into each other, and into HTML or Markdown, on the device. It 
 
 ## What it does with a value
 - A text stays a text: `00123`, `+5`, `1e3`, a code of 20 figures, a date in a CSV. In an XLSX a number stays a number only when it comes back the same; `1.50` keeps its two decimals.
-- A number with the format `00000` in an XLSX is `00123` everywhere. A date is `2026-03-01`, a time `09:05:00`, a share `12.5%`. Other formats (currency, thousands) are not taken: the stored number is.
+- A number with the format `00000` in an XLSX is `00123` everywhere. A date is `2026-03-01`, a time `09:05:00`, a share `12.5%`. A format of zeros and fixed signs is applied (`000\-000` makes 012-345). A share and a part of a second keep all their figures. Each other format (currency, thousands) is not taken: the stored number is, and the page says on how many numbers.
+- A time is a time of day; hours go over 24 only for `[h]`, `[m]`, `[s]`.
 - A formula is never run. Its last saved value is taken.
 
 ## Formulas in a CSV (decided)
-A table program runs a CSV cell as a formula when it begins with `=` or `@` (also their wide forms), a tab or a return, or with `+` or `-` followed by more than a number. Such a cell of an XLSX gets `'` in front, and the page says how many before the work. A number and a telephone number (`-5`, `+351 912 345 678`) are not touched. An XLSX that is made here holds texts as texts, so it needs no guard.
+A table program runs a CSV cell as a formula when it begins with `=` or `@` (also their wide forms), a tab or a return, or with `+` or `-` followed by more than one number or a telephone number (`-2+3` gets the `'`). Such a cell of an XLSX gets `'` in front, and the page says how many before the work. A number and a telephone number (`-5`, `+351 912 345 678`) are not touched. An XLSX that is made here holds texts as texts, so it needs no guard.
 
 ## Limits
 A file of 50 MB, 200 MB that comes out of an XLSX (counted as it is unpacked), 2 million cells with the empty ones, 50 million letters, 200 sheets. Over one of them the file is refused; nothing is cut.

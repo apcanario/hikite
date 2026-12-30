@@ -13,12 +13,14 @@ export const others = (kind: Kind): Goal[] => (Object.keys(END) as Goal[]).filte
 export interface Look {
   kind: Kind;
   sheets: { name: string; rows: number; columns: number; hidden: boolean }[];
-  has: { formulas: number; empty: number; styles: boolean; merged: boolean; drawings: boolean; comments: boolean; macros: boolean; badLinks: number; hiddenRows: boolean };
+  has: { formulas: number; empty: number; formats: number; styles: boolean; merged: boolean; drawings: boolean; comments: boolean; macros: boolean; badLinks: number; hiddenRows: boolean };
   split?: string;
   letters?: string;
   links: number;
   /** Cells that get an apostrophe in a CSV. */
   guarded: number;
+  /** Words of a CSV that are numbers with a decimal comma. */
+  commas: number;
   longest: number;
   /** A cell has spaces at its start or end. */
   spaces: boolean;
@@ -55,7 +57,8 @@ export function about(f: Look, to: Goal): About {
   if (f.kind === XLSX) {
     if (has.formulas) lost.push(`${some(has.formulas, 'formula')}: only the last saved ${has.formulas === 1 ? 'value stays' : 'values stay'}`);
     if (has.empty) lost.push(`${some(has.empty, 'formula')} ${has.empty === 1 ? 'has' : 'have'} no saved value: ${has.empty === 1 ? 'that cell is' : 'those cells are'} empty`);
-    if (has.styles) lost.push('Colours, letters, widths, currency signs and thousands separators');
+    if (has.styles) lost.push('Colours, letters and widths');
+    if (has.formats) lost.push(`${some(has.formats, 'number')} ${has.formats === 1 ? 'has' : 'have'} a format that is not taken, such as a currency sign: the stored number stays`);
     if (has.merged) lost.push('Joined cells: the value stays in the first one');
     if (has.drawings) lost.push('Charts and pictures');
     if (has.comments) lost.push('Notes on cells');
@@ -64,6 +67,7 @@ export function about(f: Look, to: Goal): About {
     if (f.links && to === 'text/csv') lost.push('The links: their words stay');
     if (to === 'text/csv' && f.guarded) lost.push(`${some(f.guarded, 'cell')} that a table program could run ${f.guarded === 1 ? 'gets' : 'get'} an ' in front`);
   }
+  if (to === XLSX && f.commas) lost.push(`${some(f.commas, 'number')} with a decimal comma ${f.commas === 1 ? 'stays' : 'stay'} words: a table program does not add ${f.commas === 1 ? 'it' : 'them'} up`);
   if (to === 'text/markdown' && f.spaces) lost.push('Spaces at the start and the end of a cell');
   return { good, lost, no: '' };
 }
@@ -107,7 +111,8 @@ export function named(head: Uint8Array): { kind: Kind } | { no: 'empty' | 'zip' 
   const start = String.fromCharCode(...head.subarray(0, 512));
   if (!head.length) return { no: 'empty' };
   if (start.startsWith('PK\x03\x04')) return { kind: XLSX };
-  if (start.startsWith('PK')) return { no: 'zip' };
+  // a ZIP with no part in it, or a part of a ZIP; "PK,name" is a CSV
+  if (start.startsWith('PK\x05\x06') || start.startsWith('PK\x07\x08')) return { no: 'zip' };
   if (start.startsWith('\xd0\xcf\x11\xe0')) return { no: 'old' };
   if (/^(%PDF|\x89PNG|\xff\xd8\xff|GIF8|Rar!|7z\xbc\xaf|\x1f\x8b)/.test(start) || /^(\xef\xbb\xbf)?\s*<(!doctype|html|\?xml|svg)/i.test(start)) return { no: 'notext' };
   return { kind: 'text/csv' };

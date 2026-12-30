@@ -354,9 +354,12 @@ Today each of them is refused by its name, with the way on: save it as XLSX. Fou
 
 Since `converter/tables/`, the converter door of hikiteOS holds six tools, so no line that says later has room (`front()` in `kit/shown.ts`, room 6). The home of the converter still says it. Found by HK-18.
 
-### 182-tables-a-file-that-excel-itself-saved · tables: a file that Excel itself saved (S)
+### 182-tables-what-the-review-of-hk-18-left · tables: what the review of HK-18 left (S)
 
-The samples of HK-18 were saved by LibreOffice.
+- A link over A1:A2 reaches only A1.
+- A format code of 100 kB of `[` costs 4 s.
+- The checksums of the ZIP are not checked.
+- A file that Excel itself saved is not tried: the samples of HK-18 were saved by LibreOffice.
 
 ## Done
 

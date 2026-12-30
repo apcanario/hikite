@@ -144,7 +144,7 @@ test('the parts that decide: numbers, formulas in a CSV, links, dates, formats, 
   expect(['=1', '@a', '\tx', '+A1', '-cmd|x', '＝1'].filter(runs)).toHaveLength(6);
   expect(['-5', '+351 912 345 678', '-12,5%', 'a=b', ''].filter(runs)).toEqual([]);
   expect(['https://a.b', 'mailto:a@b.c', 'javascript:alert(1)', 'data:text/html,x', 'file:///etc', 'http://a b'].map(u => !!safeLink(u))).toEqual([true, true, false, false, false, false]);
-  expect([dateOf(1, true, false, false), dateOf(60, true, false, false), dateOf(61, true, false, false), dateOf(0, true, false, true), dateOf(1.125, false, true, false)]).toEqual(['1900-01-01', '1900-02-29', '1900-03-01', '1904-01-01', '27:00:00']);
+  expect([dateOf(1, true, false, false), dateOf(60, true, false, false), dateOf(61, true, false, false), dateOf(0, true, false, true), dateOf(1.125, false, true, false, true)]).toEqual(['1900-01-01', '1900-02-29', '1900-03-01', '1904-01-01', '27:00:00']);
   expect([formatOf(14, undefined)?.kind, formatOf(164, 'd\\-mmm\\-yy')?.kind, formatOf(165, '00000')?.kind, formatOf(166, '#,##0 "days"')?.kind, formatOf(167, '[Red]0.00')?.kind]).toEqual(['date', 'date', 'zeros', 'other', 'fixed']);
   expect([column(0), column(25), column(26), column(16_383)]).toEqual(['A', 'Z', 'AA', 'XFD']);
   expect(splitOf('a;b;c\n1,5;2;3\n')).toBe(';');
@@ -157,7 +157,7 @@ test('what a person reads before the work', async () => {
   const { kind, book: real } = await open(bytes(orders)), seen = lookAt(kind, real);
   expect(about(seen, 'text/csv').good).toContain('One CSV for each sheet, 3 in one ZIP.');
   expect(about(seen, 'text/csv').good).toContain('1 hidden sheet is in it too.');
-  expect(about(seen, 'text/csv').lost).toEqual(['5 formulas: only the last saved values stay', 'Colours, letters, widths, currency signs and thousands separators', '1 link to something that is no web page or mail', 'The links: their words stay', "3 cells that a table program could run get an ' in front"]);
+  expect(about(seen, 'text/csv').lost).toEqual(['5 formulas: only the last saved values stay', 'Colours, letters and widths', '1 number has a format that is not taken, such as a currency sign: the stored number stays', '1 link to something that is no web page or mail', 'The links: their words stay', "3 cells that a table program could run get an ' in front"]);
   const long = lookAt('text/csv', (await open(of('x'.repeat(40_000)))).book);
   expect(about(long, XLSX).no).toContain('32,767');
 });

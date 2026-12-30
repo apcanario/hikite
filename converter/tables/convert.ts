@@ -19,15 +19,16 @@ export async function open(bytes: Uint8Array<ArrayBuffer>): Promise<{ kind: Kind
 }
 
 export function lookAt(kind: Kind, { sheets, has, split, letters }: Book): Look {
-  let links = 0, guarded = 0, longest = 0, spaces = false;
+  let links = 0, guarded = 0, longest = 0, commas = 0, spaces = false;
   for (const s of sheets) for (const row of s.rows) for (const c of row) {
     if (c.link) links++;
+    if (kind === 'text/csv' && /^-?\d+(\.\d{3})*,\d+$/.test(c.text)) commas++;
     if (c.text.startsWith(' ') || c.text.endsWith(' ')) spaces = true;
     if (c.number === undefined && runs(c.text)) guarded++;
     if (c.text.length > longest) longest = c.text.length;
   }
   return {
-    kind, has, split, letters, links, guarded, longest, spaces,
+    kind, has, split, letters, links, guarded, commas, longest, spaces,
     sheets: sheets.map(s => ({ name: s.name, rows: s.rows.length, columns: s.rows[0]?.length ?? 0, hidden: !!s.hidden })),
     peek: sheets[0]!.rows.slice(0, 40).map(r => r.slice(0, 8).map(c => c.text.slice(0, 40))),
   };

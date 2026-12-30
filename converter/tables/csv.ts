@@ -11,8 +11,9 @@ export function decode(bytes: Uint8Array): { text: string; letters: NonNullable<
 
 /** What splits the columns: the one that gives the first lines the same number of columns, more than one. A comma when none does. */
 export function splitOf(text: string): string {
-  let best = ',', most = 0;
-  for (const split of [',', ';', '\t', '|']) {
+  let best = ',', most = 0, semicolons = false;
+  // a semicolon first: on a tie it wins, for a comma can be that of a number
+  for (const split of [';', ',', '\t', '|']) {
     const counts: number[] = [];
     let n = 0, quoted = false;
     for (let i = 0; i < text.length && counts.length < 20 && i < 100_000; i++) {
@@ -23,9 +24,11 @@ export function splitOf(text: string): string {
     }
     if (n || !counts.length) counts.push(n);
     const first = counts[0]!, score = first ? first * counts.filter(c => c === first).length / counts.length : 0;
+    if (split === ';') semicolons = first > 0 && counts.every(c => c === first);
     if (score > most) { most = score; best = split; }
   }
-  return best;
+  // 12,50;3,20: each line has its semicolons, and each comma stands between two figures
+  return best === ',' && semicolons && !/(^|\D),|,(\D|$)/m.test(text.slice(0, 100_000).replace(/"[^"]*"/g, '""')) ? ';' : best;
 }
 
 export function parse(text: string, split: string): string[][] {
@@ -74,9 +77,11 @@ export function readCsv(bytes: Uint8Array): Book {
   return { sheets: [sheet], has: noHas(), split, letters };
 }
 
+// one number with its sign, or a telephone number: nothing that a table program works out. Each pattern is linear in the length of the cell
+const oneNumber = /^[+\-][\s€$£]*(?:\d|[.,]\d)[\d\s.,]*(?:[%€$£]\s*)?$/, phone = (text: string) => /^\+[\d\s().\-]+$/.test(text) && text.replace(/\D/g, '').length >= 7;
 /** A table program runs a cell as a formula when it begins with = or @ (also their wide forms), a tab or a return, or with + or - and then more than a number.
     Such a cell gets an apostrophe in front, which the program shows as words. A number or a telephone number (+351 912 345 678, -12,5 %) stays as it is. */
-export const runs = (text: string) => /^[=@\t\r＝＠]/.test(text) || /^[+\-＋－]/.test(text) && !/^[+\-＋－][\d\s.,%()\/:€$£+\-]*$/.test(text);
+export const runs = (text: string) => /^[=@\t\r＝＠]/.test(text) || /^[+\-＋－]/.test(text) && !oneNumber.test(text) && !phone(text);
 
 export function writeCsv(sheet: Sheet): { text: string; guarded: number } {
   let guarded = 0;

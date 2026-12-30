@@ -4,7 +4,7 @@ import { Refused } from './zip-read.ts';
 
 const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 export const plain = (text: string) => text.includes('&') ? text.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-z]+);/g, (all, n: string) => {
-  if (n[0] !== '#') return NAMED[n] ?? all;
+  if (n[0] !== '#') return Object.hasOwn(NAMED, n) ? NAMED[n]! : all;
   const code = n[1] === 'x' ? parseInt(n.slice(2), 16) : parseInt(n.slice(1), 10);
   return code <= 0x10ffff ? String.fromCodePoint(code) : all;
 }) : text;

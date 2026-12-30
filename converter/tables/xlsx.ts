@@ -13,43 +13,78 @@ function placeOf(ref: string): [number, number] | null {
   return col <= 16_384 && +m[2]! <= 1_048_576 ? [+m[2]! - 1, col - 1] : null;
 }
 
-type Format = { kind: 'date'; time: boolean; day: boolean } | { kind: 'zeros'; width: number } | { kind: 'percent'; decimals: number } | { kind: 'fixed'; decimals: number } | { kind: 'other' } | null;
+/** One section of a format of zeros: null is a place for a figure, a text is a fixed sign. */
+type Mask = (string | null)[];
+type Format = { kind: 'date'; time: boolean; day: boolean; elapsed: boolean; fraction: number } | { kind: 'zeros'; masks: (Mask | null)[] }
+  | { kind: 'percent' | 'fixed'; decimals: number; signed: boolean } | { kind: 'other' } | null;
+
+/** The sections of a code, split at each ";" that is not in quotes. */
+const sectionsOf = (code: string) => code.match(/(?:"[^"]*"?|\\.|[^;"\\])+|(?<=;|^)(?=;|$)/g) ?? [''];
+const uncoloured = (section: string) => section.replace(/^\[(?:black|blue|cyan|green|magenta|red|white|yellow|color\d+)\]/i, '');
+/** The mask of a section of zeros and fixed signs, or null when there is something else in it. */
+function maskOf(section: string): Mask | null {
+  const out: Mask = [], one = /(0)|"([^"]*)"|\\(.)|_.|\*.|([$\-+\/():!^&'~{}<>= €£])/y;
+  while (one.lastIndex < section.length) {
+    const m = one.exec(section);
+    if (!m) return null;
+    const sign = m[2] ?? m[3] ?? m[4];
+    if (m[1]) out.push(null); else if (sign) out.push(sign);
+  }
+  return out;
+}
+/** A whole number in the places of a mask; the figures that are too many stand in the first place. The space that only pads goes. */
+function filled(value: number, mask: Mask): string {
+  const places = mask.filter(s => s === null).length, figures = places ? String(value).padStart(places, '0') : '';
+  let at = figures.length - places, first = true;
+  return mask.map(s => {
+    if (s !== null) return s;
+    if (first) { first = false; return figures.slice(0, at + 1); }
+    return figures[++at]!;
+  }).join('').trim();
+}
+
 /** What a number format of a cell asks for. */
 export function formatOf(id: number, code: string | undefined): Format {
   if (code === undefined) {
+    const date = (day: boolean, time: boolean, elapsed = false, fraction = 0): Format => ({ kind: 'date', day, time, elapsed, fraction });
     if (id === 0) return null;
-    if (id >= 14 && id <= 17 || id >= 27 && id <= 36 || id >= 50 && id <= 58) return { kind: 'date', day: true, time: false };
-    if (id === 22) return { kind: 'date', day: true, time: true };
-    if (id >= 18 && id <= 21 || id >= 45 && id <= 47) return { kind: 'date', day: false, time: true };
+    if (id >= 14 && id <= 17 || id >= 27 && id <= 36 || id >= 50 && id <= 58) return date(true, false);
+    if (id === 22) return date(true, true);
+    if (id >= 18 && id <= 21 || id === 45) return date(false, true);
+    if (id === 46) return date(false, true, true);
+    if (id === 47) return date(false, true, false, 1);
     code = ({ 1: '0', 2: '0.00', 9: '0%', 10: '0.00%' } as Record<number, string>)[id];
     if (code === undefined) return { kind: 'other' };
   }
-  if (/^general$/i.test(code)) return null;
+  if (/^general$/i.test(code) || code === '@') return null;
+  const sections = sectionsOf(code).map(uncoloured), first = sections[0]!;
   // what stands in quotes, after a backslash or in brackets (colours, lands) is no part of the pattern
-  const bare = code.split(';')[0]!.replace(/"[^"]*"|\\.|\[(?!h|m|s)[^\]]*\]|_.|\*./gi, '');
+  const bare = first.replace(/"[^"]*"|\\.|\[(?!h|m|s)[^\]]*\]|_.|\*./gi, '');
   if (/[ymdhs]/i.test(bare) && !/[0#?]/.test(bare.replace(/s\.0+/i, 's'))) {
     const time = /[hs]/i.test(bare), day = /[yd]/i.test(bare) || /m/i.test(bare) && !time;
-    return { kind: 'date', day, time };
+    return { kind: 'date', day, time, elapsed: /\[(h+|m+|s+)\]/i.test(bare), fraction: Math.min(3, /s\.(0+)/i.exec(bare)?.[1]!.length ?? 0) };
   }
-  // a colour in front is no part of the number
-  code = code.replace(/^\[[a-z0-9]+\]/i, '');
-  if (/^0{2,}$/.test(code)) return { kind: 'zeros', width: code.length };
-  const percent = /^0(?:\.(0+))?%$/.exec(code);
-  if (percent) return { kind: 'percent', decimals: percent[1]?.length ?? 0 };
-  const fixed = /^0\.(0+)$/.exec(code);
-  if (fixed) return { kind: 'fixed', decimals: fixed[1]!.length };
-  return code === '0' || code === '@' ? null : { kind: 'other' };
+  // a second section other than the first with a "-" shows a number below zero in another way
+  const signed = sections.length > 1 && sections[1] !== `-${first}`;
+  const percent = /^0(?:\.(0+))?%$/.exec(first);
+  if (percent) return { kind: 'percent', decimals: percent[1]?.length ?? 0, signed };
+  const fixed = /^0\.(0+)$/.exec(first);
+  if (fixed) return { kind: 'fixed', decimals: fixed[1]!.length, signed };
+  // Excel takes no code of more than 255 signs
+  const masks = code.length > 255 ? [] : sections.slice(0, 3).map(maskOf);
+  return masks[0]?.includes(null) ? { kind: 'zeros', masks } : { kind: 'other' };
 }
 
-/** A serial number of a date as ISO words. 1900: Excel counts a 29 February 1900 that was not there. */
-export function dateOf(serial: number, day: boolean, time: boolean, from1904: boolean): string | null {
+/** A serial number of a date as ISO words. 1900: Excel counts a 29 February 1900 that was not there. `elapsed`: a length of time, its hours go over 24. */
+export function dateOf(serial: number, day: boolean, time: boolean, from1904: boolean, elapsed = false, fraction = 0): string | null {
   if (!(serial >= 0 && serial < 2_958_466)) return null;
-  let days = Math.floor(serial), seconds = Math.round((serial - days) * 86_400);
-  if (seconds === 86_400) { days++; seconds = 0; }
+  const unit = 10 ** fraction;
+  let days = Math.floor(serial), ticks = Math.round((serial - days) * 86_400 * unit);
+  if (ticks === 86_400 * unit) { days++; ticks = 0; }
+  const seconds = Math.floor(ticks / unit);
   const two = (n: number) => String(n).padStart(2, '0');
-  // a time alone over one day is a length of time, as 27:15:00
-  const clock = (hours: number) => `${two(hours)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}`;
-  if (!day) return clock(days * 24 + Math.floor(seconds / 3600));
+  const clock = (hours: number) => `${two(hours)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}${fraction ? `.${String(ticks % unit).padStart(fraction, '0')}` : ''}`;
+  if (!day) return clock((elapsed ? days * 24 : 0) + Math.floor(seconds / 3600));
   let date: string;
   if (!from1904 && days === 60) date = '1900-02-29';
   else {
@@ -59,17 +94,29 @@ export function dateOf(serial: number, day: boolean, time: boolean, from1904: bo
   return time || seconds ? `${date} ${clock(Math.floor(seconds / 3600))}` : date;
 }
 
-/** The cell of a number as the file stores it. */
+/** The cell of a number as the file stores it. `changed`: its format shows it in another way, which is not taken. */
 export function numberCell(raw: string, format: Format, from1904: boolean): Cell {
   const value = Number(raw);
   if (raw.trim() === '' || !Number.isFinite(value)) return { text: raw };
   // 15 figures are what Excel holds and shows: 0.30000000000000004 is 0.3. A long whole number stays as it is written
   const whole = /^-?\d+$/.test(raw), short = whole ? raw : String(Number(value.toPrecision(15)));
-  if (format?.kind === 'date') { const text = dateOf(value, format.day, format.time, from1904); if (text !== null) return { text }; }
-  if (format?.kind === 'zeros' && Number.isInteger(value) && value >= 0 && Number.isSafeInteger(value)) return { text: String(value).padStart(format.width, '0') };
-  if (format?.kind === 'percent') return { text: `${Number((value * 100).toPrecision(15)).toFixed(format.decimals)}%` };
-  if (format?.kind === 'fixed' && format.decimals <= 15 && Number(value.toFixed(format.decimals)) === Number(value.toPrecision(15))) return { text: value.toFixed(format.decimals), number: value, decimals: format.decimals };
-  return { text: short, ...whole ? asNumber(short) : { number: Number(short) } };
+  const stored: Cell = { text: short, ...whole ? asNumber(short) : { number: Number(short) } }, other: Cell = { ...stored, changed: true };
+  if (!format) return stored;
+  if (format.kind === 'date') { const text = dateOf(value, format.day, format.time, from1904, format.elapsed, format.fraction); return text === null ? other : { text }; }
+  if (format.kind === 'zeros') {
+    const { masks } = format, below = value < 0, mask = below && masks.length > 1 ? masks[1] : value === 0 && masks.length > 2 ? masks[2] : masks[0];
+    if (!mask || !Number.isSafeInteger(value)) return other;
+    const text = (below && masks.length < 2 ? '-' : '') + filled(Math.abs(value), mask);
+    return text === short ? stored : { text };
+  }
+  if (format.kind === 'other' || format.signed && value < 0) return other;
+  if (format.kind === 'percent') {
+    // the figures of the format, or all of them when it would cut some
+    const hundred = Number((value * 100).toPrecision(15)), cut = hundred.toFixed(Math.min(100, format.decimals));
+    return { text: `${Number(cut) === hundred ? cut : String(hundred)}%` };
+  }
+  if (format.decimals <= 15 && Number(value.toFixed(format.decimals)) === Number(value.toPrecision(15))) return { text: value.toFixed(format.decimals), number: value, decimals: format.decimals };
+  return stored;
 }
 
 export async function readXlsx(bytes: Uint8Array<ArrayBuffer>): Promise<Book> {
@@ -181,10 +228,11 @@ export async function readXlsx(bytes: Uint8Array<ArrayBuffer>): Promise<Book> {
           if (!sawValue) return;
           let cell: Cell;
           if (type === 's') { const s = shared[+value]; if (s === undefined) throw new Refused('broken'); cell = { text: s }; }
-          else if (type === 'b') cell = { text: value === '1' ? 'TRUE' : 'FALSE' };
+          else if (type === 'b') cell = { text: /^\s*(1|true)\s*$/i.test(value) ? 'TRUE' : 'FALSE' };
           else if (type === 'str' || type === 'inlineStr') cell = { text: escaped(value) };
           else if (type === 'e' || type === 'd') cell = { text: value };
           else cell = numberCell(value, formats[style] ?? null, from1904);
+          if (cell.changed) has.formats++;
           if (cell.text === '') return;
           if (row < 0 || row >= 1_048_576 || col >= 16_384) throw new Refused('broken');
           if ((letters += cell.text.length) > LIMIT.letters) throw new Refused('large');

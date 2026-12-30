@@ -7,17 +7,19 @@ export interface Cell {
   decimals?: number;
   /** A link of the cell, only http, https or mailto. */
   link?: string;
+  /** Its format shows it in another way, which is not taken. */
+  changed?: boolean;
 }
 export interface Sheet { name: string; rows: Cell[][]; hidden?: boolean }
 export interface Book {
   sheets: Sheet[];
   /** What the file has that no other format here takes. */
-  has: { formulas: number; empty: number; styles: boolean; merged: boolean; drawings: boolean; comments: boolean; macros: boolean; badLinks: number; hiddenRows: boolean };
+  has: { formulas: number; empty: number; formats: number; styles: boolean; merged: boolean; drawings: boolean; comments: boolean; macros: boolean; badLinks: number; hiddenRows: boolean };
   /** Of a CSV: what splits its columns, and how its letters were read. */
   split?: string;
   letters?: 'utf-8' | 'utf-16' | 'windows-1252';
 }
-export const noHas = (): Book['has'] => ({ formulas: 0, empty: 0, styles: false, merged: false, drawings: false, comments: false, macros: false, badLinks: 0, hiddenRows: false });
+export const noHas = (): Book['has'] => ({ formulas: 0, empty: 0, formats: 0, styles: false, merged: false, drawings: false, comments: false, macros: false, badLinks: 0, hiddenRows: false });
 
 /** The limits. A file over one of them is refused with a sentence, never cut. */
 export const LIMIT = {
