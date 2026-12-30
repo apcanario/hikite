@@ -31,7 +31,10 @@ test('the search and the line of hikiteOS go to the page of the pair', () => {
 test('signing a PDF is there: the home of the editor and the search lead to the tool that signs, and neither says later', () => {
   expect(shown('editor', tools).find(l => l.name === 'Sign a PDF')).toMatchObject({ door: 'pdf', address: 'fill-pdf/' });
   expect(search(tools, 'sign a pdf').map(f => [f.name, f.address])).toEqual([['Sign a PDF', 'fill-pdf/'], ['Fill in a PDF', 'fill-pdf/']]);
+  expect(search(tools, 'sign')[0].name).toBe('Sign a PDF');
   expect(search(tools, 'sign').filter(f => !f.address)).toEqual([]);
+  const none = tools.map(t => ({ ...t, lines: undefined }));
+  expect(search(tools, 'pdf'), 'the first answers of a wide question stay: Enter opens the first one').toEqual(search(none, 'pdf'));
 });
 
 test('the build writes each page from the page of the tool: its own title and line, the same code, ready for the pair', async () => {

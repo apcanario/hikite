@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: the editor home and the search lead to the tool that signs, and no line says "later" for what works
 claim:
+closed: 2026-12-30
 ---
 
 # The home says that signing a PDF comes later, and it is there

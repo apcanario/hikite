@@ -104,10 +104,13 @@ const holds = (text: string, asked: string) => asked.split(/\s+/).filter(Boolean
 /** What the search finds: the tools, what is planned, and each pair of formats. "X to Y" finds that way round first; then what is on, then what is off. */
 export function search(tools: Tool[], question: string, most = 8): Found[] {
   const asked = plain(question), way = /^(.+?)\s+to\s+(.+)$/.exec(asked.trim());
-  const all: (Found & { words: string; first?: boolean })[] = [];
-  // a line that a tool of another id does stands before the tools; one that is off comes last
-  for (const { id } of PARTS) if (id !== 'converter') all.push(...shown(id, tools).filter(l => !tools.some(t => t.id === l.id)).map(l => ({ name: l.does && l.name === 'New, empty' ? l.does : l.name, does: l.address ? l.does : undefined, address: l.address, words: `${l.does} ${l.door ?? ''} ${id}` })));
-  all.push(...tools.map(t => ({ name: t.name, does: t.does, address: t.address, words: t.words.join(' ') })));
+  const all: (Found & { words: string; first?: boolean })[] = tools.map(t => ({ name: t.name, does: t.does, address: t.address, words: t.words.join(' ') }));
+  for (const { id } of PARTS) if (id !== 'converter') for (const l of shown(id, tools).filter(l => !tools.some(t => t.id === l.id))) {
+    const words = `${l.does} ${l.door ?? ''} ${id}`;
+    // a line that a tool of another id does stands beside that tool, and first only when its name begins with the question
+    if (l.address) all.splice(all.findIndex(f => f.address === l.address), 0, { name: l.name, does: l.does, address: l.address, words, first: !!asked.trim() && plain(l.name).startsWith(asked.trim()) });
+    else all.push({ name: l.does && l.name === 'New, empty' ? l.does : l.name, words });
+  }
   const wordsOf = (name: string) => `${name} ${FORMATS[name]?.words ?? ''} ${FORMATS[name]?.door ?? ''}`;
   const made = pairs(tools);
   for (const w of ways(tools)) for (const to of [...w.now, ...w.later]) {
