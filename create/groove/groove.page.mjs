@@ -116,7 +116,7 @@ export default ({ test, expect, serve }) => test.describe('create/groove', () =>
     expect(await page.evaluate(() => [...document.querySelectorAll('.now-tile')].every(b => b.ariaPressed === 'true'))).toBe(true); await t.end();
   });
 
-  test('a drop on its way: each word on the field can be read in each bar, light and dark', async ({ browser }) => {
+  test('a drop on its way: in light and in dark each word on the field can be read in each bar', async ({ browser }) => {
     for (const colorScheme of ['light', 'dark']) { const t = await open(browser, { width: 320, height: 568 }, { colorScheme }), { page } = t;
       await expect(page.locator('#drop')).toBeVisible();
       const bad = await page.evaluate(() => { const d = document.querySelector('#drop'), out = [], sun = getComputedStyle(d).backgroundColor, b = d.querySelector('b'), n = document.createElement('em'); n.className = 'dleft'; n.textContent = '4'; b.after(n); d.className = 'drop build';
