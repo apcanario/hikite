@@ -9,6 +9,7 @@
 
 - **Off** is a line with no address: no ground, no sign, quiet words at 4.5:1 or more, and the word "later". For a screen reader it is a link or a button that is not available.
 - **No notice stands in a home** (Pedro, 29 December 2026): the panels have the whole width, and below them is one low row with the filled field. A message about what a person just did ("hikite cannot read this file yet") is a plate over the panels, with an X.
+- **What a file becomes:** when a tool packs any file (`packs`, `kit/README.md`), "Open a file" and "Choose a file" take each file and then ask: a sheet with the name of the file, what its tool does, and one line for each way to pack. A format that is pressed asks nothing. With no such tool it is as before: the file goes to its tool, or a plate says that hikite cannot read it.
 - **The bar and the menu** are those of all pages (`kit/README.md`). The X of a recent file takes it off the list, and then "Go on with ..." in create does not name it either.
 - **The converter door of hikiteOS** holds the lines of the approved picture that have a finished tool, and "All formats" (`LINES.converter` in `kit/planned.ts`). A new tool does not come onto it: it stands in the home of the converter, under its formats or in a line of its own.
 - **The last line of each door of hikiteOS** ("All formats") is bold. The size of a name of a door: `kit/title.ts`.

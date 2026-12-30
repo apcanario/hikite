@@ -64,6 +64,21 @@ test('names of a stranger: no way out of the folder, no two the same, and both c
   expect([two('A/x'), two('a/y'), two('é'), two('é'), two('a', true)]).toEqual(['A/x', 'A/y', 'é', 'é (2)', 'A']);
 });
 
+test('a safe name stays as it is when it is read back, also a long one', () => {
+  const long = 'x'.repeat(199), far = 'é'.repeat(11), hard = [`${long} tail`, `${long}. tail/a.txt`, `con.${'y'.repeat(196)}`, `con.${'y'.repeat(260)}`, `${long}${long}.${far}`, `${long}${long}.${far}`, 'a. .', ' .b', `${'日'.repeat(80)} (2).txt`, `${'日'.repeat(80)} (2).txt`];
+  for (const folder of [false, true]) {
+    const one = namer(), first = hard.map(n => one(n, folder)), two = namer();
+    expect(first.map(n => two(n, folder))).toEqual(first);
+    for (const n of first) { expect(n).not.toMatch(/[. ](\/|$)/); for (const p of n.split('/')) expect(new TextEncoder().encode(p).length).toBeLessThanOrEqual(200); }
+  }
+});
+
+test('a file never gets the path of a folder that was given another name, nor a folder that of another folder', () => {
+  const wanted: [string, boolean?][] = [['notes'], ['notes/a.txt'], ['notes (2)'], ['notes (2)/b.txt'], ['notes/c.txt'], ['Notes (2)', true]], one = namer(), first = wanted.map(([n, f]) => one(n, f)), two = namer();
+  expect(first).toEqual(['notes', 'notes (2)/a.txt', 'notes (2) (2)', 'notes (2) (3)/b.txt', 'notes (2)/c.txt', 'notes (2) (3)']);
+  expect(first.map((n, i) => two(n, wanted[i]![1]))).toEqual(first);
+});
+
 test('empty, cut, broken and no ZIP at all', async () => {
   expect((await list(await crafted([]))).entries).toEqual([]);
   const whole = bytes(plain);
@@ -112,8 +127,8 @@ test('words: sizes, types by the end of a name, and what is lost', () => {
   expect([typeOf('A.JPG'), typeOf('x.weird'), typeOf('no end')]).toEqual(['image/jpeg', 'application/x-weird', 'application/x-file']);
   const entry = { name: 'x', was: '../x', folder: false, method: 0, locked: false, link: true } as Entry;
   expect(notes({ entries: [entry], end: 0, comments: true, guessed: false }, false)).toEqual(['1 name was changed to be safe on your device.', 'A link in the ZIP comes out as a small text file.', 'Lost when you take a file out: its date and its rights, and the comments in the ZIP. This browser cannot save a folder, so folders are lost too.']);
-  expect(madeNotes(0, 2).at(-1)).toBe('2 names were changed, so that no two are the same.');
-  expect(madeNotes(1, 0).at(-1)).toBe('1 name was changed to be safe on your device.');
+  expect(madeNotes('ZIP', 0, 2).at(-1)).toBe('2 names were changed, so that no two are the same.');
+  expect(madeNotes('7Z', 1, 0).at(-1)).toBe('1 name was changed to be safe on your device.');
 });
 
 test('a folder has a limit of its own, and a write that the browser refuses is not called a read', () => {

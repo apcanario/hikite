@@ -12,6 +12,8 @@ Each tool says what it is. The home, the search and the next step after a result
 | `words` | What people type to find it |
 | `takes`, `gives` | File types, as `image/heic`. Every pair must work. The same type to itself does not count. If a pair does not work, make two tools |
 | `next` | Optional: what a person reads when this tool is a next step after a result, as "Put it on a poster" |
+| `lines` | Optional: ids of other lines in `planned.ts` that this tool does too, as `sign-pdf` for `fill-pdf`. The tool keeps its own line |
+| `packs` | Optional: what the tool packs any file into, as `application/zip`. Then the homes offer it for each file: the line "Any file" in its door, and "Open a file" asks what the file becomes. The address gets `#from=<id>&to=zip`, and that of the search `#to=zip`. Such a pair has no page of its own. One tool has this key |
 | `load` | The engines that come with the first use, never with the page. Each is the name of a folder, of the tool or of `kit/` when two tools use it, with the files as they came and their licences |
 | `address` | Only in `create/`: the app in its own repo, in full, as `https://apcanario.github.io/vdo/`. hikite stands at the root of https://hikite.org/, so a way beside it leads nowhere |
 | `open` | Only for an app of `create/` with a theme (`theme.ts`). `true`: the site has the app in the look of hikite at `/<id>/`, and the homes lead there. `false`: they lead to `address` |
@@ -22,7 +24,7 @@ Each tool says what it is. The home, the search and the next step after a result
 The homes show all that is planned, and what is not built is off: it says "later" and takes no press. A `tool.json` turns it on, and no home changes.
 - **The converter:** each format that the tool takes, with what it gives; the formats it does not give yet stand behind "later". A tool that no format there opens (it keeps the format, as `join-pdf`, or another tool takes the file first, as with `pictures-to-pdf`) has a line of its own under the formats: `others()` in `shown.ts`. "Open a file" and "Choose a file" go on with the first converter.
 - **The converter door of hikiteOS** is one list, `LINES.converter` in `planned.ts`: the lines of the approved picture, then "All formats", seven at the most. A line stands there when its tool is finished; "HEIC to JPEG" goes on with any tool that does that pair. No other tool comes onto it by itself.
-- **The editor:** the line with the same `id` (`text`, `sign-pdf`, `join-pdf`, `sheets`, `slides`), also when the tool stands in `converter/`, as `join-pdf`. Any other id stands in the door of the first file that it takes. "Open a document" goes on too.
+- **The editor:** the line with the same `id` (`text`, `sign-pdf`, `join-pdf`, `sheets`, `slides`), also when the tool stands in `converter/`, as `join-pdf`. A tool that does one more line names it in `lines`: `fill-pdf` signs too, so "Sign a PDF" leads there. Any other id stands in the door of the first file that it takes. "Open a document" goes on too.
 - **create:** the line with the same `id`.
 - **No line for it?** But for that door, it shows all the same, before the first line that is off, and the search finds it by its `words`. A line in `planned.ts` gives a place, an icon and a short text; no tool needs one.
 
@@ -66,10 +68,12 @@ page.hide(); // when the next file comes
 - `box` is the element of the tool that it lies over; the parent of `box` has a height. While the page is open `box` is inert. The tool calls `mount(document)` of `lib/core.js` itself.
 - **The tool checks first:** the page says "Opened and checked", so `show` comes only after the tool has opened its own result. `file` is a `File` with its true type and a name that is not that of the original; `was` has its true type too.
 - `lost`: what this one file loses, in the words from before the work. Empty: "Nothing is lost."
+- `before`: for a file that was made smaller, how many bytes went in. The page then says "672 kB before, 41 kB now".
 - `seen`: both are pictures. If this browser cannot draw one of them, the type stands there in large letters and Save works all the same. `show` gives false when `hide` or a newer result came first.
 - `look`: for a type that no browser draws (HEIC, TIFF, PDF), a picture of the new file and of the original for the door. Make that of the new file from what you opened to check it.
 - `pages`: for a file that is no picture, as a PDF: a picture of the new one and one of the original, with a name for each. The door lies over them, and all of each page is seen; `seen` is false then.
 - `back`, beside `another`: a line "Change it again" for a tool where one can go on with the same file. The tool gives the words and what it does.
+- `given`: for a tool that takes more than one file, or folders. It gets all that is dropped or pasted, as it came, and `another` then gets no file.
 - `another` gets a file that is dropped or pasted, or nothing: then the tool opens its window for files. Until the next file is there, the result stays.
 - **The next steps** are read from `tools.json`: at most three tools whose `takes` has the type of the new file. First what the tool itself cannot do, then what takes just this type, then the order of the list. The tool of the result is no step, nor is the way back to the type of the original. A tool with no `takes` cannot get the file and is not shown: today that is so for all of create. An app of create that can take a file says so with `takes`.
 - The words: "Turn it into a PDF" for a converter, `next` when the tool has it, else "Open it in <name>". The file goes on by `pass.ts`; when that fails, the page stays and says so.

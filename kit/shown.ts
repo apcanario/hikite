@@ -2,11 +2,11 @@
 import { DOORS, FORMATS, LINES, PARTS, type Line } from './planned.ts';
 
 /** One line of tools.json: kit/README.md. */
-export interface Tool { part: string; id: string; name: string; does: string; words: string[]; address: string; takes?: string[]; gives?: string[] }
+export interface Tool { part: string; id: string; name: string; does: string; words: string[]; address: string; takes?: string[]; gives?: string[]; lines?: string[]; packs?: string[] }
 /** One thing that a home shows. With no address it is off. */
 export interface Shown { id: string; name: string; does: string; icon?: string; door?: string; address?: string }
-/** One format that goes in: what it becomes now, what it becomes later, and the tool that does it. With no tool it is off. */
-export interface Way { name: string; door: string; now: string[]; later: string[]; tool?: Tool }
+/** One format that goes in: what it becomes now, what it becomes later, and the tool that does it. With no tool it is off. `any`: a file of any type, for a tool that packs. */
+export interface Way { name: string; door: string; now: string[]; later: string[]; tool?: Tool; any?: boolean }
 export interface Found { name: string; does?: string; address?: string }
 
 const fits = (pattern: string, type: string) => pattern === type || pattern.endsWith('/*') && type.startsWith(pattern.slice(0, -1));
@@ -40,11 +40,11 @@ function doorOf(tool: Tool): string {
   return planned ?? ({ PDF: 'pdf', XLSX: 'sheets', CSV: 'sheets', PPTX: 'slides' } as Record<string, string>)[first] ?? 'text';
 }
 
-/** The lines of one part in the planned order. A line goes on by the tool with its id, wherever that one stands: joining a PDF is a converter, and one looks for it in the editor too. A tool that has no line stands before the first one that is off. */
+/** The lines of one part in the planned order. A line goes on by the tool with its id, wherever that one stands: joining a PDF is a converter, and one looks for it in the editor too; or by the tool that names it in its `lines`, which keeps its own line as well. A tool that has no line stands before the first one that is off. */
 export function shown(part: string, tools: Tool[]): Shown[] {
   const own = tools.filter(t => t.part === part), used = new Set<Tool>(), made = pairs(tools);
   const lines = LINES[part].map((line: Line): Shown => {
-    const same = own.find(t => t.id === line.id) ?? tools.find(t => t.id === line.id), tool = same ?? (line.from && line.to ? own.find(t => line.to!.some(to => does(t, line.from!, to))) : undefined);
+    const same = own.find(t => t.id === line.id) ?? tools.find(t => t.id === line.id), tool = same ?? tools.find(t => t.lines?.includes(line.id)) ?? (line.from && line.to ? own.find(t => line.to!.some(to => does(t, line.from!, to))) : undefined);
     if (same) used.add(same);
     // a line of one pair goes to the page of that pair
     const pair = !same && tool && line.to?.length === 1 ? pairOf(made, line.from!, line.to[0]) : undefined;
@@ -74,16 +74,23 @@ export function others(tools: Tool[]): Shown[] {
   return tools.filter(t => t.part === 'converter' && !first.has(t)).map(t => ({ id: t.id, name: t.name, does: t.does, door: place(namesOf(t.takes)[0], t.takes?.[0]), address: t.address }));
 }
 
-/** Every format that goes in, by door. */
+/** The tool that packs a file of any type, and what into: `packs` of its tool.json. */
+export function packer(tools: Tool[]): { tool: Tool; into: string[] } | undefined {
+  const tool = tools.find(t => t.part === 'converter' && t.packs?.length);
+  return tool && { tool, into: namesOf(tool.packs) };
+}
+
+/** Every format that goes in, by door; first any file, when a tool packs it. */
 export function ways(tools: Tool[]): Way[] {
+  const any = packer(tools), pack: Way[] = any ? [{ name: 'Any file', door: place(any.into[0]), now: any.into, later: [], tool: any.tool, any: true }] : [];
   const own = tools.filter(t => t.part === 'converter'), names = new Set([...Object.keys(FORMATS), ...own.flatMap(t => namesOf(t.takes))]);
-  return [...names].flatMap(name => {
+  return pack.concat([...names].flatMap(name => {
     const takers = own.filter(t => namesOf(t.takes).includes(name) && namesOf(t.gives).some(to => to !== name)), planned = FORMATS[name]?.to ?? [];
     const can = new Set(takers.flatMap(t => namesOf(t.gives)).filter(to => to !== name));
     if (!can.size && !planned.length) return [];
     const type = takers[0]?.takes?.find(p => namesOf([p]).includes(name)) ?? '';
     return [{ name, door: place(name, type), now: [...planned.filter(to => can.has(to)), ...[...can].filter(to => !planned.includes(to))], later: planned.filter(to => !can.has(to)), tool: takers[0] }];
-  });
+  }));
 }
 
 /** What the window for files lets a person choose: types, and ends of names for what a device has no type for. */
@@ -91,6 +98,8 @@ export function accept(tools: Tool[], only?: string): string {
   const types = only && FORMATS[only] ? typesOf(only) : tools.flatMap(t => t.takes ?? []), names = only ? [only] : namesOf(types);
   return [...new Set([...types, ...names.flatMap(n => (FORMATS[n]?.ends ?? []).map(e => `.${e}`))])].join(',');
 }
+/** The type that the end of a name asks for, for a device that says none. */
+export const typeByEnd = (name: string) => Object.values(FORMATS).find(f => f.ends.includes(name.split('.').pop()!.toLowerCase()))?.type ?? '';
 /** The tool that takes this file. Its type first; a file with none is known by the end of its name. A converter counts when it makes another format of it. */
 export function toolFor(file: { name: string; type: string }, tools: Tool[]): Tool | undefined {
   const end = file.name.split('.').pop()!.toLowerCase(), byEnd = Object.keys(FORMATS).find(n => FORMATS[n].ends.includes(end)), byType = file.type ? namesOf([file.type])[0] : undefined;
@@ -105,10 +114,18 @@ const holds = (text: string, asked: string) => asked.split(/\s+/).filter(Boolean
 export function search(tools: Tool[], question: string, most = 8): Found[] {
   const asked = plain(question), way = /^(.+?)\s+to\s+(.+)$/.exec(asked.trim());
   const all: (Found & { words: string; first?: boolean })[] = tools.map(t => ({ name: t.name, does: t.does, address: t.address, words: t.words.join(' ') }));
-  for (const { id } of PARTS) if (id !== 'converter') all.push(...shown(id, tools).filter(l => !l.address).map(l => ({ name: l.does && l.name === 'New, empty' ? l.does : l.name, words: `${l.does} ${l.door ?? ''} ${id}` })));
+  for (const { id } of PARTS) if (id !== 'converter') for (const l of shown(id, tools).filter(l => !tools.some(t => t.id === l.id))) {
+    const words = `${l.does} ${l.door ?? ''} ${id}`;
+    // a line that a tool of another id does stands beside that tool, and first only when its name begins with the question
+    if (l.address) all.splice(all.findIndex(f => f.address === l.address), 0, { name: l.name, does: l.does, address: l.address, words, first: !!asked.trim() && plain(l.name).startsWith(asked.trim()) });
+    else all.push({ name: l.does && l.name === 'New, empty' ? l.does : l.name, words });
+  }
   const wordsOf = (name: string) => `${name} ${FORMATS[name]?.words ?? ''} ${FORMATS[name]?.door ?? ''}`;
-  const made = pairs(tools);
-  for (const w of ways(tools)) for (const to of [...w.now, ...w.later]) {
+  const made = pairs(tools), any = packer(tools);
+  // a RAR to a ZIP is another thing than a RAR in a ZIP
+  const archive = !!way && Object.keys(FORMATS).some(n => FORMATS[n].door === 'archives' && holds(wordsOf(n), way[1]));
+  for (const to of any?.into ?? []) all.push({ name: `Any file to ${to}`, address: `${any!.tool.address}#to=${to.toLowerCase()}`, words: `${wordsOf(to)} files folder pack compress`, first: !!way && !archive && holds(wordsOf(to), way[2]) });
+  for (const w of ways(tools).filter(w => !w.any)) for (const to of [...w.now, ...w.later]) {
     all.push({ name: `${w.name} to ${to}`, address: w.now.includes(to) ? pairOf(made, w.name, to)?.path : undefined, words: `${wordsOf(w.name)} ${w.door} ${wordsOf(to)} convert`, first: !!way && holds(wordsOf(w.name), way[1]) && holds(wordsOf(to), way[2]) });
   }
   const rank = (f: { first?: boolean; address?: string }) => (f.first ? 0 : 2) + (f.address ? 0 : 1);

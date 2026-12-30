@@ -287,7 +287,7 @@ test('the door of the converter in hikiteOS: the lines of the approved picture, 
     for (const name of await page.locator('button.format b').allInnerTexts()) {
       await visit(page, `${more.origin}/converter.html`);
       const [window] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: `${name}: choose a file` }).click()]);
-      await window.setFiles({ name: 'a', mimeType: FORMATS[name].type, buffer: Buffer.from('x') });
+      await window.setFiles({ name: 'a', mimeType: FORMATS[name]?.type ?? '', buffer: Buffer.from('x') });
       await expect(page.getByText('the tool')).toBeVisible();
       found.push(new URL(page.url()).pathname.slice(1));
     }
@@ -300,7 +300,7 @@ test('the door of the converter in hikiteOS: the lines of the approved picture, 
 test('what is off takes no press and no key, and its words can be read', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 1440, height: 900 } })), every = JSON.parse(readFileSync('dist/tools.json', 'utf8'));
   // what must be off comes from the list of what is planned and from the tools: a new tool changes no number here
-  const none = part => LINES[part].filter(l => !every.some(t => t.id === l.id)).map(l => l.name), doors = DOORS.converter.map(d => d.id);
+  const none = part => LINES[part].filter(l => !every.some(t => t.id === l.id || t.lines?.includes(l.id))).map(l => l.name), doors = DOORS.converter.map(d => d.id);
   const taken = f => every.some(t => t.part === 'converter' && [f.type, ...f.also ?? []].some(x => t.takes.some(p => x.startsWith(p.replace('*', '')))) && t.gives.some(g => ![f.type, ...f.also ?? []].includes(g)));
   const later = { converter: Object.entries(FORMATS).filter(([, f]) => f.to.length && !taken(f)).sort(([, a], [, b]) => doors.indexOf(a.door) - doors.indexOf(b.door)).map(([name]) => name), editor: none('editor'), create: [...none('create'), 'Go on'] };
   try {
@@ -582,9 +582,9 @@ test('info: only words that Pedro said yes to, and each licence whole', async ({
   expect(await page.locator('section', { has: page.getByRole('heading', { name: 'Copyright' }) }).innerText()).toBe(copyright);
   expect((await page.locator('section').evaluateAll(all => all.slice(0, 4).map(s => s.innerText))).map(plain)).toEqual([`Free tools for files, in the browser. ${LINE} Privacy`, 'converter Any file into another one.',
     'editor Change what is in the file. The original stays as it is until you say so.', 'create Make something new. What you make in one goes on in the next: a beat into a film, a font onto a poster.']);
-  await expect(page.locator('summary')).toHaveText(['hikite', 'entities', 'foliate.js', 'mobi-to-epub', 'parse5', 'Inside Mammoth', 'mammoth', 'Linkify It', 'markdown-it-footnote', 'Markdown It', 'mdurl', 'punycode', 'libheif', 'jSquash', 'libwebp', 'ag-psd-reader', 'base64-js', 'fflate', 'pdf.js-colours', 'Liberation Sans', 'DM Sans', 'Space Mono', 'UPNG', 'pako', 'pdf-lib.js', 'Standard Fonts', 'tslib', 'Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms', 'Inside Pdfmake', 'pdfmake']);
+  await expect(page.locator('summary')).toHaveText(['hikite', 'entities', 'foliate.js', 'mobi-to-epub', 'parse5', 'Inside Mammoth', 'mammoth', 'Linkify It', 'markdown-it-footnote', 'Markdown It', 'mdurl', 'punycode', 'libheif', 'jSquash', 'libwebp', 'ag-psd-reader', 'base64-js', 'fflate', 'pdf.js-colours', 'Rust', 'dlmalloc', 'lzma-rust2', 'Liberation Sans', 'DM Sans', 'Space Mono', 'UPNG', 'pako', 'pdf-lib.js', 'Standard Fonts', 'tslib', 'Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms', 'Inside Pdfmake', 'pdfmake']);
   const texts = await page.locator('details pre').evaluateAll(all => all.map(p => p.textContent));
-  expect(texts.map(plain)).toEqual(['LICENSE', ...['entities', 'foliate.js', 'mobi-to-epub', 'parse5'].map(n => `converter/books/reader/LICENSE-${n}.txt`), ...['inside-mammoth', 'mammoth'].map(n => `converter/docx/mammoth/LICENSE-${n}.txt`), ...['linkify-it', 'markdown-it-footnote', 'markdown-it', 'mdurl', 'punycode'].map(n => `converter/markdown/parsers/LICENSE-${n}.txt`), 'converter/pictures/libheif/LICENSE-libheif.txt', 'converter/pictures/libwebp/LICENSE-jSquash.txt', 'converter/pictures/libwebp/LICENSE-libwebp.txt', ...['ag-psd-reader', 'base64-js', 'fflate', 'pdf.js-colours'].map(n => `converter/psd/ag-psd/LICENSE-${n}.txt`), 'editor/fill-pdf/face/OFL-liberation-sans.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt', ...['UPNG', 'pako', 'pdf-lib.js', 'standard-fonts', 'tslib'].map(n => `kit/pdf-lib/LICENSE-${n}.txt`), ...['Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms'].map(n => `kit/pdfjs/LICENSE-${n}.txt`), ...['inside-pdfmake', 'pdfmake'].map(n => `kit/pdfmake/LICENSE-${n}.txt`)].map(f => plain(readFileSync(f, 'utf8'))));
+  expect(texts.map(plain)).toEqual(['LICENSE', ...['entities', 'foliate.js', 'mobi-to-epub', 'parse5'].map(n => `converter/books/reader/LICENSE-${n}.txt`), ...['inside-mammoth', 'mammoth'].map(n => `converter/docx/mammoth/LICENSE-${n}.txt`), ...['linkify-it', 'markdown-it-footnote', 'markdown-it', 'mdurl', 'punycode'].map(n => `converter/markdown/parsers/LICENSE-${n}.txt`), 'converter/pictures/libheif/LICENSE-libheif.txt', 'converter/pictures/libwebp/LICENSE-jSquash.txt', 'converter/pictures/libwebp/LICENSE-libwebp.txt', ...['ag-psd-reader', 'base64-js', 'fflate', 'pdf.js-colours'].map(n => `converter/psd/ag-psd/LICENSE-${n}.txt`), ...['Rust', 'dlmalloc', 'lzma-rust2'].map(n => `converter/zip/lzma/LICENSE-${n}.txt`), 'editor/fill-pdf/face/OFL-liberation-sans.txt', 'front/fonts/OFL-DMSans.txt', 'front/fonts/OFL-space-mono.txt', ...['UPNG', 'pako', 'pdf-lib.js', 'standard-fonts', 'tslib'].map(n => `kit/pdf-lib/LICENSE-${n}.txt`), ...['Adobe-cmaps', 'Foxit', 'JBIG2', 'OpenJPEG', 'core-js.js', 'pdf.js', 'qcms'].map(n => `kit/pdfjs/LICENSE-${n}.txt`), ...['inside-pdfmake', 'pdfmake'].map(n => `kit/pdfmake/LICENSE-${n}.txt`)].map(f => plain(readFileSync(f, 'utf8'))));
   await page.locator('summary').first().press('Enter');
   await expect(page.locator('details pre').first()).toBeVisible();
   for (const width of [320, 390, 1440]) { await page.setViewportSize({ width, height: 844 }); expect(await room(page), `${width} px`).toEqual([]); }
@@ -760,5 +760,7 @@ test.describe('front/example/: the parts of the first converter', () => {
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer, visit });
 // The site at the root of an address and in the folder /hikite/
 (await import('./address.page.mjs')).default({ test, expect, serve, planted, inGroups });
+// The parts of these tests: the gate runs them one by one
+(await import('./parts.page.mjs')).default({ test, expect });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
 for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer, shorter, visit, buildTools });
