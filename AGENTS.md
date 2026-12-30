@@ -37,6 +37,7 @@ The text above this heading belongs to the shared process (toolkit `template/`).
 5. Look inside each engine for its licence before it comes in: a package can say MIT and hold LGPL. AGPL never comes into this repo.
 6. The build writes `noindex` into its page (`tools/noindex.mjs`), until item 26. No `robots.txt` comes in: a machine that may not read a page does not see the `noindex`.
 7. A line in `docs/CHANGELOG.md`. You change no other tool, no home and no list: its `tool.json` turns it on (`kit/README.md`).
+8. A new converter is then found in the home of the converter and by the search, with no change of a number in `tests/page.spec.mjs`. It does not come onto the converter door of hikiteOS: that door is one list, `LINES.converter` in `kit/planned.ts`, after the approved picture.
 
 ## Stack
 TypeScript, Vite, no framework. Types only (`erasableSyntaxOnly`): no `enum`, no `namespace`. npm, no workspaces.

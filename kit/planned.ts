@@ -1,6 +1,6 @@
 // What the homes show, in the order of the approved pages (design/tries/os/, design/tries/file-first/formats.js). This list is no tool and says nothing of what works:
 // a line is off until a tool.json does it. A tool with the same id takes the place of its line; a line of the converter with `from` and `to` is taken by any tool that does that pair.
-// A tool that stands in no line shows as well, before the first line that is off. The words of this file: kit/README.md, "How a tool turns on".
+// A tool that stands in no line shows as well, before the first line that is off; but not on the door of the converter in hikiteOS. The words of this file: kit/README.md, "How a tool turns on".
 
 export interface Line { id: string; name: string; does?: string; icon?: string; door?: string; from?: string; to?: string[] }
 export interface Door { id: string; name: string; does: string; section: string; icon: string; front?: string }
@@ -25,6 +25,8 @@ export const DOORS: Record<string, Door[]> = {
 };
 
 export const LINES: Record<string, Line[]> = {
+  // the door of the converter in hikiteOS: the lines of the approved picture, and no other tool. A line shows when its tool is finished; six at the most, for "All formats" is the seventh.
+  // The home of the converter does not read this: all tools are there by their formats
   converter: [
     { id: 'heic-to-jpeg', name: 'HEIC to JPEG', from: 'HEIC', to: ['JPEG'] },
     { id: 'docx-to-pdf', name: 'Word to PDF', from: 'DOCX', to: ['PDF'] },
