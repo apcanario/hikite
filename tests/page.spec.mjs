@@ -40,8 +40,8 @@ verifySite({ base: 'dist', pages: PACK, rhythm: ['body:not(.house)', '.house > h
 // What the approved drawing of escape has on purpose (design/tries/escape/). Each line is one rule and one place; any other finding of the pack is red.
 const MEANT = [
   ['overflow', /^div#moods scrolls sideways/, 'the moods stand in one row that scrolls on a phone'],
-  ['clipped', /^div#moods > button\.raise[^:]*: "(Relax|Happy|Energy|Mystic|Sleep)" runs out of main/, 'the same row: the edge cuts the last one, so that one sees that there is more'],
-  ['rhythm', /^h1#title > span\.plate .* and p#sub > span\.plate /, 'the scale stands close under the title'],
+  ['clipped', /^div#moods > button\.raise[^:]*: "(Energy|Mystic|Sleep)" runs out of main/, 'the same row: the edge cuts the last one, so that one sees that there is more'],
+  ['rhythm', /^h1#title > span\.plate .* and p#sub > span\.plate .*: -[0-2]\.\d px apart/, 'the scale stands close under the title'],
   ['rhythm', /^button#ding > span > span\.plate .* and button#ding > i\.hit > span\.d /, 'the plate of a note lies over the letter, and is shut'],
   ['rhythm', /^button#go > span > span\.pause > span .* and button#go > span > span\.start > span /, 'Start lies over Pause, as a door'],
   ['rhythm', /^(main > header > span\.wm|div#moods > button|div#mode > button|div#amb > button|button#eye > span\.word).* and (div#moods > button|div#mode > button|div#amb > button).*: (a rule 0\.0 px from a line of text|[01]\.0 px apart)/, 'fields that meet, with a line between them (DESIGN.md)'],
@@ -52,7 +52,7 @@ for (const theme of ['light', 'dark']) test(`the rule pack on escape, with what 
   try {
     const r = await checkTheme(browser, site.origin, '/escape/', resolveConfig({ base: 'dist', rhythm: ['body'] }), theme);
     expect(r.examined.contrast + r.examined.overflow).toBeGreaterThan(20);
-    expect(r.findings.filter(f => !MEANT.some(([rule, says]) => f.rule === rule && says.test(f.detail)))).toEqual([]);
+    expect(r.findings.filter(f => !MEANT.some(([rule, says]) => f.rule === rule && says.test(f.detail) && (rule !== 'targets' || f.width >= 900)))).toEqual([]);
   } finally { site.close(); }
 });
 // Behind an open pop-up some rules, contrast first, read nothing of the page. So the four homes go through the whole pack once more, as a person sees them after the first time.

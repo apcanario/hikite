@@ -102,7 +102,7 @@ test('an app with a theme is on the site only when its tool.json says open', () 
   try {
     say({ open: false }); expect(() => find(box)).toThrow(/create\/later: open, but it has no theme\.ts/);
     writeFileSync(join(dir, 'theme.ts'), 'export default {};\n');
-    expect([find(box).find(t => t.id === 'later').address, themed(box)]).toEqual(['https://apcanario.github.io/far/', [{ id: 'later', name: 'later', open: false, repo: 'far' }]]);
+    expect([find(box).find(t => t.id === 'later').address, themed(box)]).toEqual(['https://apcanario.github.io/far/', [{ id: 'later', name: 'later', does: 'waits', open: false, repo: 'far' }]]);
     say({ open: true }); expect(find(box).find(t => t.id === 'later').address).toBe('later/');
     say({ open: 'yes' }); expect(() => find(box)).toThrow(/open: true or false/);
   } finally { rmSync(join(box, 'create'), { recursive: true, force: true }); }
@@ -121,6 +121,12 @@ test('the real build puts escape on the site, not to be listed, with the way bac
   await buildTools(one, join(one, 'out'));
   const page = readFileSync(join(one, 'out/escape/index.html'), 'utf8');
   expect(page).toMatch(/<title>escape<\/title>/); expect(page).toMatch(/name="robots" content="noindex"/); expect(page).toMatch(/name="tdm-reservation"/); expect(page).not.toMatch(/ks esc/);
+  expect(page).toMatch(/<link rel="icon" href="data:image\/svg\+xml,/); expect(page).toContain('<meta name="description" content="Sound and moving pictures to calm down with">');
+  // each file that the shell asks for is there, with no hidden one, and a recording is known by its bytes: a changed one has another name for the shell
+  const sw = readFileSync(join(one, 'out/escape/sw.js'), 'utf8'), kept = JSON.parse(/const FILES = (.*);/.exec(sw)[1]), late = Object.values(JSON.parse(/const ENGINES = (.*);/.exec(sw)[1])).flat();
+  expect(late).toHaveLength(5);
+  for (const f of late) { const [path, hash] = f.split('?h='); expect(createHash('sha256').update(readFileSync(join(one, 'out/escape', path))).digest('hex').slice(0, 12), f).toBe(hash); }
+  expect(kept.filter(f => /\/\.|\.mp3/.test(f.slice(1)))).toEqual([]);
   expect(readFileSync(join(one, 'out/escape/front/theme.js'), 'utf8')).toContain('../create.html');
   expect(JSON.parse(readFileSync(join(one, 'out/tools.json'), 'utf8')).map(t => t.address)).toEqual(['escape/']);
 }, 20000);

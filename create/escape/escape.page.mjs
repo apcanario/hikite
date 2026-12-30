@@ -1,5 +1,7 @@
 // The built page of escape (.apps/escape/, npm run apps): the app of esc with the theme of hikite. What the app itself does is tested in esc; here is what the theme changes, and that nothing of esc is lost on the way.
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 export default ({ test, expect, serve }) => test.describe('create/escape', () => {
   const PHONE = { width: 390, height: 844 }, DESK = { width: 1440, height: 900 };
@@ -23,14 +25,27 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
     for (const f of ['index.html', 'style.css', 'front/theme.js']) expect(readFileSync(`dist/escape/${f}`, 'utf8').replace(/\?v=\w+/g, ''), f).toBe(readFileSync(`.apps/escape/${f}`, 'utf8').replace(/\?v=\w+/g, ''));
   });
 
+  test('a recording that is changed later is fetched again, and the old one does not stay', async ({ browser }) => {
+    const box = mkdtempSync(join(tmpdir(), 'hikite-escape-')); cpSync('dist/escape', join(box, 'escape'), { recursive: true });
+    const site = await serve(box), context = await browser.newContext({ viewport: PHONE, reducedMotion: 'reduce' }), page = await context.newPage(), to = `${site.origin}/escape/`;
+    const size = () => page.evaluate(async () => { for (const key of await caches.keys()) { const r = await (await caches.open(key)).match('./audio/rain.mp3', { ignoreSearch: true }); if (r) return (await r.arrayBuffer()).byteLength; } return 0; });
+    try {
+      await page.goto(to); await page.evaluate(() => navigator.serviceWorker.ready); await page.locator('#go').click(); await expect.poll(size).toBe(statSync('dist/escape/audio/rain.mp3').size);
+      cpSync('dist/escape/audio/birds.mp3', join(box, 'escape/audio/rain.mp3')); // another recording, and the shell that its build makes
+      const sw = join(box, 'escape/sw.js'), text = readFileSync(sw, 'utf8'); writeFileSync(sw, text.replace(/rain\.mp3\?h=\w+/, 'rain.mp3?h=0123456789ab').replace(/'([0-9a-f]{12})'/, "'ba9876543210'"));
+      await page.reload(); await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); }); await expect.poll(size).toBe(0);
+      await page.locator('#go').click(); await expect.poll(size).toBe(statSync('dist/escape/audio/birds.mp3').size);
+    } finally { await context.close(); site.close(); rmSync(box, { recursive: true, force: true }); }
+  });
+
   test('with no network it opens and plays, with the recordings that were used', async ({ browser }) => {
     const site = await serve('dist'), context = await browser.newContext({ viewport: PHONE, hasTouch: true, reducedMotion: 'reduce' }), page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    const kept = () => page.evaluate(async () => { const all = []; for (const key of await caches.keys()) for (const r of await (await caches.open(key)).keys()) if (r.url.endsWith('.mp3')) all.push(r.url.split('/').at(-1)); return all.sort(); });
+    const kept = () => page.evaluate(async () => { const all = []; for (const key of await caches.keys()) for (const r of await (await caches.open(key)).keys()) if (r.url.includes('.mp3')) all.push(r.url.split('/').at(-1).split('?')[0]); return all.sort(); });
     await page.goto(`${site.origin}/escape/`); await page.evaluate(() => navigator.serviceWorker.ready);
     expect(await kept(), 'a first visit keeps no recording: they weigh 8 MB').toEqual([]);
     await page.locator('#go').click(); await expect.poll(kept).toEqual(['rain.mp3', 'waves.mp3']);
-    await page.locator('.to-sounds').click(); await expect.poll(kept).toEqual(['birds.mp3', 'c-sharp-3.mp3', 'leaves.mp3', 'rain.mp3', 'river.mp3', 'waves.mp3']);
+    await page.locator('.to-sounds').click(); await expect.poll(kept).toEqual(['birds.mp3', 'leaves.mp3', 'rain.mp3', 'river.mp3', 'waves.mp3']);
     await context.setOffline(true); await page.reload(); await page.waitForSelector('body:not(.boot)');
     await page.locator('#go').click(); await expect(page.locator('body')).toHaveClass(/playing/); await page.locator('.to-sounds').click();
     await expect.poll(() => page.evaluate(() => document.body.dataset.files ?? '')).toMatch(/rain.*waves|waves.*rain/);

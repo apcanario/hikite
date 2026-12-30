@@ -12,7 +12,7 @@ import { build } from 'vite';
 const here = fileURLToPath(new URL('..', import.meta.url));
 /** The apps with a theme: the repo is the word in the address, as "https://apcanario.github.io/esc/". */
 export const themed = (root = here) => readdirSync(join(root, 'create'), { withFileTypes: true }).filter(e => e.isDirectory() && existsSync(join(root, 'create', e.name, 'theme.ts')))
-  .map(e => { const tool = JSON.parse(readFileSync(join(root, 'create', e.name, 'tool.json'), 'utf8')); return { id: e.name, name: tool.name, open: tool.open === true, repo: tool.address.split('/').at(-2) }; });
+  .map(e => { const tool = JSON.parse(readFileSync(join(root, 'create', e.name, 'tool.json'), 'utf8')); return { id: e.name, name: tool.name, does: tool.does, open: tool.open === true, repo: tool.address.split('/').at(-2) }; });
 
 /** The names of the look of hikite for a page with no armory: each colour once for the light and the dark (front/design/tokens.css), then the two faces. */
 export function names(tokens) {
@@ -22,7 +22,7 @@ export function names(tokens) {
 const face = (name, file, weight) => `@font-face { font-family: "${name}"; src: url(fonts/${file}) format("woff2"); font-weight: ${weight}; font-display: swap; }\n`;
 
 /** Builds one app with its theme into `out`. */
-export async function buildApp({ id, repo, name }, out, root = here) {
+export async function buildApp({ id, repo, name, does }, out, root = here) {
   const app = join(here, 'node_modules', repo), from = join(root, 'create', id), theme = mkdtempSync(join(tmpdir(), `hikite-${id}-`));
   try {
     mkdirSync(join(theme, 'front'));
@@ -36,7 +36,9 @@ export async function buildApp({ id, repo, name }, out, root = here) {
     // not to be listed before item 26, as each page of the site (tools/noindex.mjs)
     const page = join(out, 'index.html'), text = readFileSync(page, 'utf8'), own = `https://apcanario.github.io/${repo}/privacy.html`;
     if (!text.includes(`href="${own}"`)) throw new Error(`${id}: no link to ${own}. The page about privacy is that of hikite here, for the app stands on its site`);
-    writeFileSync(page, text.replace('</head>', '<meta name="robots" content="noindex">\n</head>').replace(`href="${own}"`, 'href="../privacy.html"'));
+    // its line for a list, and its icon in the colour of create, as on the homes
+    const sun = /--i-sun: (#\w+);/.exec(readFileSync(join(here, 'front/design/tokens.css'), 'utf8'))[1], icon = encodeURIComponent(readFileSync(join(here, `design/icons/line/${id}.svg`), 'utf8').trim().replaceAll('currentColor', sun)).replaceAll("'", '%27');
+    writeFileSync(page, text.replace('</head>', () => `<meta name="description" content="${does}">\n<link rel="icon" href="data:image/svg+xml,${icon}">\n<meta name="robots" content="noindex">\n</head>`).replace(`href="${own}"`, 'href="../privacy.html"'));
   } finally { rmSync(theme, { recursive: true, force: true }); }
 }
 
