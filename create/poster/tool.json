@@ -8,5 +8,6 @@
     "print",
     "design"
   ],
-  "address": "https://apcanario.github.io/rstr/"
+  "address": "https://apcanario.github.io/rstr/",
+  "open": true
 }

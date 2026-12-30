@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import { tagged } from './share.mjs';
 
@@ -20,25 +20,42 @@ export function names(tokens) {
   const [, day, night] = /:host \{([^]*?)\n\}\n:host\(\[data-mode="dark"\]\) \{([^]*?)\n\}/.exec(tokens), list = t => [...t.matchAll(/^\s*(--[\w-]+): (.*?);/gm)].map(m => [m[1], m[2]]), dark = new Map(list(night));
   return `:root {\n${list(day).map(([k, v]) => `  ${k}: ${dark.has(k) ? `light-dark(${v}, ${dark.get(k)})` : v};`).join('\n')}\n}\n`;
 }
+/** The sheet of an app: the frame of kit/app/ with the places that create/<id>/places.js names, then its own style.css. An app with no such file has its own sheet alone. */
+export function sheet(from, root = here) {
+  const own = readFileSync(join(from.dir, 'style.css'), 'utf8');
+  if (!from.places) return own;
+  const seen = new Set(), text = readFileSync(join(root, 'kit/app/frame.css'), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/%([a-z][a-z-]*)/g, (_, name) => { if (!from.places[name]) throw new Error(`${from.dir}/places.js: no place "${name}"`); seen.add(name); return from.places[name]; });
+  for (const name of Object.keys(from.places)) if (!seen.has(name)) throw new Error(`${from.dir}/places.js: the frame has no place "${name}"`);
+  return `${text}\n${own}`;
+}
+const said = async file => existsSync(file) ? import(pathToFileURL(file).href) : {};
 const face = (name, file, weight) => `@font-face { font-family: "${name}"; src: url(fonts/${file}) format("woff2"); font-weight: ${weight}; font-display: swap; }\n`;
 
-/** Builds one app with its theme into `out`. */
+/** Builds one app with its theme into `out`. create/<id>/build.js can say more: `words` of the built app that are others here, files that go `out`, and what to `bring`. */
 export async function buildApp({ id, repo, name, does }, out, root = here) {
-  const app = join(here, 'node_modules', repo), from = join(root, 'create', id), theme = mkdtempSync(join(tmpdir(), `hikite-${id}-`));
+  const app = join(here, 'node_modules', repo), from = join(root, 'create', id), theme = mkdtempSync(join(tmpdir(), `hikite-${id}-`)), more = await said(join(from, 'build.js')), { default: places } = await said(join(from, 'places.js'));
   try {
     mkdirSync(join(theme, 'front'));
     const made = await build({ root: from, configFile: false, logLevel: 'warn', build: { write: false, lib: { entry: join(from, 'theme.ts'), formats: ['es'], fileName: 'theme' }, rolldownOptions: { output: { codeSplitting: false } } } });
     writeFileSync(join(theme, 'front/theme.js'), (Array.isArray(made) ? made[0] : made).output.find(o => o.type === 'chunk').code);
-    writeFileSync(join(theme, 'front/parts.css'), '');
+    writeFileSync(join(theme, 'front/parts.css'), places ? ':root {}\n' : '');
     writeFileSync(join(theme, 'tokens.css'), face('hikite/DM Sans', 'dm-sans-latin-wght-normal.woff2', '100 1000') + face('hikite/Space Mono', 'space-mono-latin-400-normal.woff2', '400') + names(readFileSync(join(here, 'front/design/tokens.css'), 'utf8')));
-    cpSync(join(from, 'style.css'), join(theme, 'style.css'));
+    writeFileSync(join(theme, 'style.css'), sheet({ dir: from, places }, here));
     cpSync(join(here, 'front/fonts'), join(theme, 'fonts'), { recursive: true });
-    execFileSync(process.execPath, [join(app, 'tools/build.mjs'), '--theme', theme, '--out', out, '--name', name], { stdio: ['ignore', 'ignore', 'inherit'] });
+    execFileSync(process.execPath, [join(app, 'tools/build.mjs'), '--theme', theme, '--out', out, '--name', name], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, NODE_ENV: 'production' } }); // vitest says `test`, and an app built so can lack its worker
+    for (const [where, old, ours] of more.words ?? []) {
+      const files = readdirSync(out, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => where.test(f)).map(f => [join(out, f), readFileSync(join(out, f), 'utf8')]), next = files.map(([f, t]) => [f, t.replaceAll(old, () => ours), t]).filter(([, a, b]) => a !== b);
+      if (!next.length) throw new Error(`${id}: ${old} is not in the built app any more (create/${id}/build.js)`);
+      for (const [f, t] of next) writeFileSync(f, t);
+    }
+    for (const f of more.out ?? []) rmSync(join(out, f));
+    await more.bring?.({ app, to: out, cache: join(here, 'node_modules/.cache/hikite') });
     const page = join(out, 'index.html'), text = readFileSync(page, 'utf8'), own = `https://apcanario.github.io/${repo}/privacy.html`;
-    if (!text.includes(`href="${own}"`)) throw new Error(`${id}: no link to ${own}. The page about privacy is that of hikite here, for the app stands on its site`);
+    if (!more.words && !text.includes(`href="${own}"`)) throw new Error(`${id}: no link to ${own}. The page about privacy is that of hikite here, for the app stands on its site`);
     // its line for a list, the tags of a link (tools/share.mjs), and its icon in the colour of create, as on the homes
     const sun = /--i-sun: (#\w+);/.exec(readFileSync(join(here, 'front/design/tokens.css'), 'utf8'))[1], icon = encodeURIComponent(readFileSync(join(here, `design/icons/line/${id}.svg`), 'utf8').trim().replaceAll('currentColor', sun)).replaceAll("'", '%27');
     writeFileSync(page, tagged(text.replace('</head>', () => `<meta name="description" content="${does}">\n<link rel="icon" href="data:image/svg+xml,${icon}">\n</head>`).replace(`href="${own}"`, 'href="../privacy.html"'), { part: 'create', path: `${id}/`, name }));
+    return { used: more.used ?? [] };
   } finally { rmSync(theme, { recursive: true, force: true }); }
 }
 

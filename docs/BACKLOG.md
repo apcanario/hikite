@@ -45,6 +45,30 @@ Paste: "Yes: It also keeps your settings of escape.", or your own words.
 You see: the sentence in the part "What stays on your device".
 Minutes: 1
 
+### 340-the-page-about-privacy-what-poster-keeps · The page about privacy: what poster keeps (S · needs Pedro)
+
+poster stands in hikite since HK-42.1, and its page leads to the page about privacy of hikite. That page lists what the browser keeps. poster keeps more on the device, and nothing of it is sent: the poster, the last steps, the kept posters, and the photos, logos and fonts that a person brings. The promise is true as it is; the list is not whole. It goes well with item 301, the same for escape.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps your posters, and the photos, logos and fonts that you put on them.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
+
+### 342-poster-on-a-real-phone · poster on a real phone (S · needs Pedro)
+
+Tested in Chromium alone, with the sizes of phones. Not seen: Safari, Firefox, a real phone, a screen reader. To look at: how long a poster takes with its new door, Export in A3, a finger on the arrows of a row, the word "done" on its side, a photo from the camera.
+
+#### For Pedro
+Device: your phone.
+App: the browser, https://hikite.org/poster/
+Button: Shuffle, then the black square, then Save.
+Paste: nothing.
+You see: a new poster slides over the old one, and the file is on the phone.
+Minutes: 3
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -518,6 +542,8 @@ HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB
 
 Pedro, 29 December 2026: "I update the app and both the standalone and hikite get the ui updated". The step is one line today, node tools/apps.mjs --take esc, and somebody must run it. A workflow of this repo runs it each hour or on a word from esc. HK-42.5 may not change .github.
 
+The same for rstr since HK-42.1: node tools/apps.mjs --take rstr. The build takes the fonts of poster from the site of rstr, so the pull request waits until that site is deployed.
+
 ### 292-what-escape-costs-on-a-real-phone · What escape costs on a real phone (S)
 
 From item 111. On a phone the scene is drawn for the whole window behind the handpan while it plays. With the processor slowed four times nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it (design/tries/scenes/README.md). Also not seen: Safari, Firefox and a screen reader.
@@ -533,6 +559,10 @@ Found by WP-3. The web has the logo Half in all sizes. An app for Play needs mor
 ### 311-two-tests-that-are-red-by-chance-on-a-busy-machi · Two tests that are red by chance on a busy machine (S)
 
 Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.spec.mjs`, "each file is in the build, and a reload with no network": red one time with "/icon.svg: does not load". The likely cause: the test goes to the next home while the browser still loads the icon of the last one, and the browser stops that request (`net::ERR_ABORTED`). The build from before WP-3 does it as often: 30 of 69 requests, against 29 of 53, when the next page comes within 60 ms. The test itself was then green 24 of 24 times on each build. A request that the next page stopped is no lost file. (2) `converter/books/books.test.ts`, "a broken file, an empty one, ...": over its limit of 5 s two times in the full `npm test`; alone it is green, and needs 4 s. It reads books with 600,000 tags, one after the other: split into tests of their own, each has room.
+
+### 341-rstr-says-by-its-theme-what-the-build-changes-now · rstr: a theme says where privacy stands and that nothing is asked elsewhere (S)
+
+The build of poster changes two texts in the built app (create/poster/build.js, words): the address of the page about privacy, and the address of Google Fonts, the reserve of rstr. It stops when one of them is not there. Better is a place for both in src/look.ts of rstr; then the two lines go out here. Small, in the same place: a lane brings the chosen one into sight when it is shown the first time (its words have no size yet, so kit/app/frame.ts does it now), and a second tap beside a door that opens does not shut it.
 
 ## Done
 
