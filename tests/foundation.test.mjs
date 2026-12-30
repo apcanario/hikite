@@ -1,6 +1,6 @@
 // The promise of this repo: a new tool changes no old one. The sample tools are made here and never published.
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, expect, test } from 'vitest';
@@ -112,3 +112,14 @@ test('the look of hikite as names for an app with no armory: each colour once, l
   expect(css).toMatch(/--letter: #161614;/);
   expect(css).not.toMatch(/:host|\/\*/);
 });
+
+test('once it is open, the real build puts escape on the site, not to be listed, with the way back', async () => {
+  const one = join(box, 'opened'), dir = join(one, 'create', 'escape');
+  for (const d of ['create/escape', 'kit/scenes']) cpSync(join(root, d), join(one, d), { recursive: true });
+  writeFileSync(join(dir, 'tool.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, 'tool.json'), 'utf8')), open: true }));
+  await buildTools(one, join(one, 'out'));
+  const page = readFileSync(join(one, 'out/escape/index.html'), 'utf8');
+  expect(page).toMatch(/<title>escape<\/title>/); expect(page).toMatch(/name="robots" content="noindex"/); expect(page).toMatch(/name="tdm-reservation"/); expect(page).not.toMatch(/ks esc/);
+  expect(readFileSync(join(one, 'out/escape/front/theme.js'), 'utf8')).toContain('../create.html');
+  expect(JSON.parse(readFileSync(join(one, 'out/tools.json'), 'utf8')).map(t => t.address)).toEqual(['escape/']);
+}, 20000);

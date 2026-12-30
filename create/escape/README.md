@@ -37,6 +37,9 @@ The same way for each: the app gets its named places and a file that says what a
 ## What is not as in the drawing
 - With the settings open, a press on Pause closes them first: they are a modal dialog of armory, as in esc.
 - The lowest of the nine bands is higher than the others: the part of armory fixes the places for each look.
+- Sleep turns a light page dark at once. In the drawing one screen slides over the other, and the browser hears no finger for that time: 11 presses in a row were lost.
+- On a phone the eye keeps the name "See" for a screen reader and says that it is on. The pull alone is "Back to the handpan".
+- The frame ends before a notch and a home bar. The drawing did not know them.
 - Going back is a step to another page. It does not slide.
 
 ## What is of hikite and what of armory

@@ -5,12 +5,12 @@ import { MORE, drawings, lookOf, plain, strip, type Look, type Palette } from '.
 type State = { mood: string; mode: string; layout: string; playing: boolean; need: string | null; done: boolean; see: boolean; hush: boolean };
 type App = {
   S: State; C: { colour: string; bg: number }; MOODS: Record<string, { palette: string; title: string[] }>; PALETTES: Record<string, Palette>;
-  slow(): boolean; buzz(kind: string): void; see(on: boolean): void; render(): void; draw(): void; sounds(): void;
+  slow(): boolean; buzz(kind: string): void; moved(): void; see(on: boolean): void; render(): void; draw(): void; sounds(): void;
 };
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!, $$ = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
 const make = (tag: string, cls: string, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const sign = (d: string) => `<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, BACK = 'M15 5l-7 7 7 7', ON = 'M9 5l7 7-7 7';
-const wide = matchMedia('(min-width: 900px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
+const wide = matchMedia('(min-width: 900px) and (min-height: 481px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
 const WAY = 'linear(0, .002, .011, .031, .066, .118, .189, .283, .4, .538, .653, .747, .822, .881, .925, .957, .978, .991, .997, 1, 1)'; // the curve of a door
 let app: App, look: Look, small: Look, side = false, night: boolean | null = null;
 
@@ -77,6 +77,7 @@ function opening(w: number) {
 /** The sounds are a door of their own on a phone; on a desktop they are always in sight. */
 function open(on: boolean, focus = true) {
   if (on === side) return;
+  app.moved(); // the second tap of a double tap is not for what lies there now
   side = on; app.buzz(on ? 'open' : 'close');
   if (on) app.sounds();
   app.render();
@@ -89,10 +90,10 @@ function drawn(S: State) {
   if (away !== (S.see && S.hush)) { away = !away; moved = performance.now(); }
   const b = document.body, ask = S.mode === 'breathe', run = ask && !!S.need, bands = S.layout === 'slide' && !ask, under = side, phone = !wide.matches;
   const flag = (name: string, on: boolean) => b.toggleAttribute(`data-${name}`, on), set = (e: Element, name: string, v: string) => { if (e.getAttribute(name) !== v) e.setAttribute(name, v); };
-  // Sleep is dark, whatever the device says
-  const dark = S.mood === 'sleep' || run && S.need === 'sleep', put = () => { b.style.colorScheme = dark ? 'dark' : ''; colour(); set($('meta[name=theme-color]'), 'content', small.big); app.draw(); };
-  const other = dark && !matchMedia('(prefers-color-scheme: dark)').matches || night === true && !dark;
-  if (dark !== night) { const first = night === null; night = dark; if (first || still.matches || !other || !document.startViewTransition) put(); else document.startViewTransition(put); } else colour();
+  // Sleep is dark, whatever the device says. At once, and with no slide of one screen over the other: while the browser slides a whole page, it hears no finger
+  const dark = S.mood === 'sleep' || run && S.need === 'sleep';
+  if (dark !== night) { night = dark; b.style.colorScheme = dark ? 'dark' : ''; }
+  colour(); set($('meta[name=theme-color]'), 'content', small.big);
   flag('live', S.playing && S.mode !== 'play' || S.see); flag('side', side); flag('bands', bands); flag('needs', ask); flag('run', run); flag('panic', run && S.need === 'panic'); flag('end', run && S.done);
   for (const x of $$('[data-amb]')) set(x.querySelector('.pull')!, 'data-way', x.classList.contains('on') ? 'left' : 'right');
   for (const x of $$('.hit .d')) x.textContent = ($('#ding > span').lastElementChild ?? $('#ding > span')).textContent;
@@ -101,7 +102,7 @@ function drawn(S: State) {
   const off = (s: string, on: boolean) => { $(s).inert = on; };
   off('#moods', under); off('#mode', under); off('#stage', under || S.see && phone && !run); off('#pan', ask || bands || S.see && phone); off('#slide', !bands || S.see && phone); off('#needs', !ask || run); off('#guide', !run); off('#gring', S.done);
   off('.shut', !phone || !S.see || side); set($('.shut'), 'data-way', S.see && (S.hush || phone) ? 'right' : 'left'); off('[data-slot=sounds]', phone && !side);
-  set($('#eye'), 'aria-label', S.see && phone ? 'Back to the handpan' : 'See'); set($('.to-sounds'), 'aria-expanded', String(side));
+  set($('.to-sounds'), 'aria-expanded', String(side));
   row();
   if (seen()) asked ||= requestAnimationFrame(lanes);
 }
@@ -110,7 +111,7 @@ function start(given: App) {
   app = given;
   const { MOODS } = app;
   for (const b of $$('#moods button')) b.append(make('small', '', MOODS[b.dataset.mood!]!.title.join(' ')));
-  for (const f of $$('#pan [data-el=field], #slide [data-el=field]')) { const low = (f as HTMLButtonElement).value === '-1'; if (low && f.id !== 'ding') f.append(make('span', 'd')); f.append(make('i', 'hit', low ? '<span class="d"></span>' : '')); }
+  for (const f of $$('#pan [data-el=field], #slide [data-el=field]')) { const low = (f as HTMLButtonElement).value === '-1'; if (low && f.id !== 'ding') f.append(make('span', 'd')); f.append(make('i', 'hit', low ? '<span class="d" aria-hidden="true"></span>' : '')); }
   $$('#needs > *').forEach((b, i) => b.style.setProperty('--i', String(i)));
   // the ring: a level rises and falls in it, under the words
   const words = make('div', 'words'); $('#gword').before(words); words.append($('#gword'), $('#gleft')); $('#gring').append(make('i', 'level'));
@@ -126,8 +127,8 @@ function start(given: App) {
   $('.to-sounds').addEventListener('click', () => open(!side)); done.addEventListener('click', () => open(false));
   // the recordings of the other sounds come when a person comes near them
   for (const ev of ['pointerenter', 'focusin'] as const) place.addEventListener(ev, () => app.sounds(), { once: true });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && side) open(false); });
-  $('.shut').addEventListener('click', () => { app.see(false); $('#eye').focus({ preventScroll: true }); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && side && !document.body.classList.contains('sheet')) open(false); }, true); // before the app hears it and closes the settings
+  $('.shut').addEventListener('click', () => { app.moved(); app.see(false); $('#eye').focus({ preventScroll: true }); });
   // a mode, also the one that is chosen, brings the handpan back on a phone
   $('#mode').addEventListener('click', () => { if (app.S.see && !wide.matches) app.see(false); });
   // the pull is there when all controls are gone too: a touch on it is for it, and not only for the controls (lib/hidden-controls.js hears the document)

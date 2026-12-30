@@ -144,7 +144,7 @@ Minutes: 3
 
 ### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
 
-HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced. The drawing is `wave` in design/tries/scenes/five.js; escape shows it too.
+HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced. The drawing is `wave` in kit/scenes/five.js; escape shows it too.
 
 ### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
 
@@ -321,7 +321,7 @@ Found in HK-46, and it is on main before that row too: the option "Rua do Almada
 
 ### 143-living-pictures-in-the-apps · Living pictures in the apps
 
-Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder design/tries/scenes/ as it is.
+Pedro, 30 December 2026: "All of the living pictures go into escape and eventually into video too". escape has them (HK-49). Video is next, the row HK-50: it takes the folder kit/scenes/ as it is.
 
 Left, a proposal of HK-47 and on his word only: one still in the empty state of a tool, in the colour of its section; a ground in poster. Not in the homes. And a question for him, when video or poster offers them: the palettes stone, indigo and dusk (design/tries/living-pictures/colour.css), which he has not named.
 

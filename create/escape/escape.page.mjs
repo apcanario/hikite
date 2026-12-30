@@ -101,9 +101,53 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
     await t.end();
   });
 
+  test('phone: a double tap on done or on the pull does not reach what lies under it', async ({ browser }) => {
+    const t = await open(browser), { page, body } = t;
+    await mode(page, 'breathe'); await page.locator('.need').nth(2).click(); await page.locator('.to-sounds').click();
+    const twice = async s => { const b = await page.locator(s).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height - 14; await page.touchscreen.tap(x, y); await page.waitForTimeout(150); await page.touchscreen.tap(x, y); };
+    await twice('[data-slot=sounds] .done'); await page.waitForTimeout(100);
+    await expect(body).not.toHaveAttribute('data-side', ''); await expect(body).toHaveAttribute('data-mode', 'breathe'); await expect(body).toHaveAttribute('data-need', 'run');
+    await t.end();
+  });
+
+  test('Sleep turns a light page dark, and no press is lost on the way', async ({ browser }) => {
+    const t = await open(browser, PHONE, { reducedMotion: 'no-preference', colorScheme: 'light' }), { page } = t;
+    await page.evaluate(() => { globalThis.heard = 0; document.querySelector('#pan').addEventListener('pointerdown', () => { globalThis.heard++; }, true); });
+    const pan = await page.locator('#ding').boundingBox();
+    for (const [n, mood] of [[1, 'sleep'], [2, 'calm']]) { await page.locator(`[data-mood=${mood}]`).click(); await page.waitForTimeout(150); await page.touchscreen.tap(pan.x + 20, pan.y + 20); expect(await page.evaluate(() => globalThis.heard), mood).toBe(n); await page.waitForTimeout(800); }
+    await t.end();
+  });
+
+  test('one name for one thing: the field in the middle, See, and one Escape for one door', async ({ browser }) => {
+    const t = await open(browser), { page, body } = t;
+    await expect(page.getByRole('button', { name: 'D', exact: true })).toHaveCount(1);
+    await page.locator('#go').click(); await page.locator('.to-sounds').click(); await page.locator('#menu').click(); await page.keyboard.press('Escape');
+    await expect(page.locator('#sheet')).toBeHidden(); await expect(body).toHaveAttribute('data-side', ''); await page.keyboard.press('Escape'); await expect(body).not.toHaveAttribute('data-side', '');
+    await page.locator('#eye').click(); await expect(page.getByRole('button', { name: 'Back to the handpan' })).toHaveCount(1); await expect(page.getByRole('button', { name: 'See', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await t.end();
+  });
+
+  test('high contrast: the pictures of the sounds are still pictures', async ({ browser }) => {
+    const t = await open(browser, DESK, { forcedColors: 'active' });
+    await expect.poll(() => t.page.evaluate(() => { const c = document.querySelector('[data-amb=rain] canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, all = new Set(); for (let i = 0; i < d.length; i += 4) all.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]); return all.size; })).toBeGreaterThan(2);
+    await t.end();
+  });
+
+  test('a phone with a notch and a home bar: nothing to press lies under them', async ({ browser }) => {
+    const t = await open(browser), { page } = t;
+    for (const [w, h, st, sr, sb, sl] of [[390, 844, 47, 0, 34, 0], [844, 390, 0, 47, 21, 47], [932, 430, 0, 59, 21, 59]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.evaluate(v => { for (const [k, n] of Object.entries(v)) document.documentElement.style.setProperty(`--${k}`, `${n}px`); }, { st, sr, sb, sl });
+      const out = s => page.evaluate(([s, w, h, st, sr, sb, sl]) => [...document.querySelectorAll(s)].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.left < sl - 1 || r.right > w - sr + 1 || r.top < st - 1 || r.bottom > h - sb + 1); }).map(b => b.id || b.className), [s, w, h, st, sr, sb, sl]);
+      expect(await out('.back, .to-sounds, #menu, #eye, #go, #mode button, #ding, #pan .field'), `${w}x${h}`).toEqual([]);
+      await page.locator('#menu').click(); expect(await out('#sheet, #done'), `${w}x${h} settings`).toEqual([]); await page.locator('#done').click();
+    }
+    await t.end();
+  });
+
   test('it fits the window from 320 to 1920 px: nothing is cut, and what one presses is 44 px', async ({ browser }) => {
     const t = await open(browser), { page } = t, low = [];
-    for (const [width, height] of [[320, 640], [360, 560], [390, 664], [390, 844], [844, 390], [1024, 540], [1024, 768], [1440, 900], [1920, 1080]]) {
+    for (const [width, height] of [[320, 640], [360, 560], [390, 664], [390, 844], [320, 480], [844, 390], [915, 412], [932, 370], [932, 430], [1024, 540], [1024, 768], [1440, 900], [1920, 1080]]) {
       await page.setViewportSize({ width, height });
       for (const name of ['listen', 'breathe']) {
         await mode(page, name); await page.waitForTimeout(60);
@@ -116,6 +160,7 @@ export default ({ test, expect, serve }) => test.describe('create/escape', () =>
           // each word stands inside its box and its box inside the window
           for (const b of document.querySelectorAll('#title, #sub, .need, #mode button, #go, .to-sounds, .wm')) { if (getComputedStyle(b).visibility === 'hidden' || !b.offsetWidth || b.closest('[inert]')) continue;
             const box = b.getBoundingClientRect(), air = parseFloat(getComputedStyle(b).fontSize) * .25 /* the box of a letter is higher than the letter */, walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); for (let n; (n = walk.nextNode());) { const range = document.createRange(); range.selectNodeContents(n); for (const r of range.getClientRects()) if (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - air || r.bottom > box.bottom + air) { if (!n.parentElement.closest('.start')) bad.push(`${at}: "${n.data}" is cut`); break; } } }
+          const sub = document.querySelector('#sub'), pan = document.querySelector('#pan'); if (name === 'listen' && getComputedStyle(sub).display !== 'none' && sub.firstElementChild) { const range = document.createRange(); range.selectNodeContents(sub); const a = range.getBoundingClientRect(), p = pan.getBoundingClientRect(), dx = Math.max(0, p.left + p.width / 2 - a.right), dy = p.top + p.height / 2 - a.bottom; if (Math.hypot(dx, dy) < p.width / 2) bad.push(`${at}: the scale lies on the handpan`); }
           if (document.documentElement.scrollWidth > w) bad.push(`${at}: the page is wider than the window`);
           return bad; }, [width, height, name]));
       }

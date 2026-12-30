@@ -25,7 +25,7 @@ const css = (c: RGB) => `rgb(${c.map(Math.round).join(' ')})`;
 /** A name of the look as numbers, in the light or the dark of now. */
 function probe(name: string): RGB {
   const e = document.body.appendChild(document.createElement('i'));
-  e.style.cssText = `position:absolute;color:var(${name})`;
+  e.style.cssText = `position:absolute;forced-color-adjust:none;color:var(${name})`;
   const c = getComputedStyle(e).color;
   e.remove();
   return c.match(/[\d.]+/g)!.slice(0, 3).map(Number);
