@@ -87,10 +87,6 @@ The same PDF writer as DOCX. HTML from a stranger is shown with no script.
 
 @prose-reader/mobi-to-epub (MIT), tested on 28 December with an old MOBI and an AZW3 made by calibre. A book with copy protection is refused in plain words. Nothing writes MOBI: say that Kindle takes EPUB.
 
-### 17-pdf-to-text-docx-txt-markdown · PDF to text: DOCX, TXT, Markdown (S · blocked by 08-pdf-pages-in-and-out)
-
-Text only, on purpose. A scan has no text: say so.
-
 ### 19-zip-7z-and-rar · ZIP, 7z and RAR (M · blocked by 07-the-result-page)
 
 fflate (MIT) for ZIP. 7z-wasm for the rest: LGPL and the unRAR rule, as a file of its own. RAR to ZIP was right in 40 of 40 samples. Never make a RAR. A limit on the size when an archive opens.
@@ -402,6 +398,14 @@ Since `converter/tables/`, the converter door of hikiteOS holds six tools, so no
 - The checksums of the ZIP are not checked.
 - A file that Excel itself saved is not tried: the samples of HK-18 were saved by LibreOffice.
 
+### 220-kit-give-the-text-of-a-pdf-and-a-page-strip-with · kit: give the text of a PDF, and a page strip with no turn buttons (S)
+
+Found in HK-17. `kit/pdf-read.ts` draws pages and gives no text, so `converter/pdf-to-text/read.ts` opens the file a second time with the same engine: twice the memory, and the loader of the maps of letters stands twice. `kit/pages.ts` has no way to leave out the two turn buttons, so the tool hides them in its own `app.css`.
+
+### 221-pdf-to-text-headings-lists-and-text-from-top-to · PDF to text: headings, lists and text from top to bottom (S)
+
+Found in HK-17. Each line or paragraph is plain text: no heading, list or table is made. Text that runs from top to bottom (Japanese, Chinese) comes out letter by letter. A simple font with a wrong table of Unicode gives wrong letters that no code can see. Columns are found by a gap between prose; a page of narrow columns is read row by row.
+
 ## Done
 
 ### 102-a-door-slides-by-itself-in-some-loads-and-its-te · A door slides by itself in some loads, and its test is red by chance (S · closed 2026-12-30)
@@ -538,6 +542,10 @@ Built in HK-21: `pairs()` in `kit/shown.ts` says which pairs there are, `tools/p
 SheetJS (Apache-2.0). One CSV for each sheet. Dates and zeros at the start are the known traps.
 
 HK-18 (30 December 2026): `converter/tables/`. The reader and the writer are our own, not SheetJS: the copy on npm has two known faults, and the repaired one stands only on the site of its maker, which the build machine does not reach (`converter/tables/README.md`). What is left: 180 to 182.
+
+### 17-pdf-to-text-docx-txt-markdown · PDF to text: DOCX, TXT, Markdown (S · blocked by 08-pdf-pages-in-and-out · closed 2026-12-30)
+
+Text only, on purpose. A scan has no text: say so.
 
 ### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page · closed 2026-12-29)
 
