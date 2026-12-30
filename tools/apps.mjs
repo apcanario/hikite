@@ -31,7 +31,7 @@ export function sheet(from, root = here) {
 const said = async file => existsSync(file) ? import(pathToFileURL(file).href) : {};
 const face = (name, file, weight) => `@font-face { font-family: "${name}"; src: url(fonts/${file}) format("woff2"); font-weight: ${weight}; font-display: swap; }\n`;
 
-/** Builds one app with its theme into `out`. create/<id>/build.js can say more: `words` of the built app that are others here, files that go `out`, and what to `bring`. */
+/** Builds one app with its theme into `out`. create/<id>/build.js can say more: `tool`, the file of the app that builds it, `words` of the built app that are others here, files that go `out`, and what to `bring`. */
 export async function buildApp({ id, repo, name, does }, out, root = here) {
   const app = join(here, 'node_modules', repo), from = join(root, 'create', id), theme = mkdtempSync(join(tmpdir(), `hikite-${id}-`)), more = await said(join(from, 'build.js')), { default: places } = await said(join(from, 'places.js'));
   try {
@@ -42,7 +42,7 @@ export async function buildApp({ id, repo, name, does }, out, root = here) {
     writeFileSync(join(theme, 'tokens.css'), face('hikite/DM Sans', 'dm-sans-latin-wght-normal.woff2', '100 1000') + face('hikite/Space Mono', 'space-mono-latin-400-normal.woff2', '400') + names(readFileSync(join(here, 'front/design/tokens.css'), 'utf8')));
     writeFileSync(join(theme, 'style.css'), sheet({ dir: from, places }, here));
     cpSync(join(here, 'front/fonts'), join(theme, 'fonts'), { recursive: true });
-    execFileSync(process.execPath, [join(app, 'tools/build.mjs'), '--theme', theme, '--out', out, '--name', name], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, NODE_ENV: 'production' } }); // vitest says `test`, and an app built so can lack its worker
+    execFileSync(process.execPath, [join(app, more.tool ?? 'tools/build.mjs'), '--theme', theme, '--out', out, '--name', name], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, NODE_ENV: 'production' } }); // vitest says `test`, and an app built so can lack its worker
     for (const [where, old, ours] of more.words ?? []) {
       const files = readdirSync(out, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => where.test(f)).map(f => [join(out, f), readFileSync(join(out, f), 'utf8')]), next = files.map(([f, t]) => [f, t.replaceAll(old, () => ours), t]).filter(([, a, b]) => a !== b);
       if (!next.length) throw new Error(`${id}: ${old} is not in the built app any more (create/${id}/build.js)`);

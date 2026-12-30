@@ -19,3 +19,4 @@ Pedro, 29 December 2026: "I update the app and both the standalone and hikite ge
 The same for rstr since HK-42.1: node tools/apps.mjs --take rstr. The build takes the fonts of poster from the site of rstr, so the pull request waits until that site is deployed.
 
 The same for rdr since HK-42.4: node tools/apps.mjs --take rdr. It waits for nothing else.
+And for vdo since HK-42.2: node tools/apps.mjs --take vdo.

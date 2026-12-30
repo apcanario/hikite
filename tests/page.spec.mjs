@@ -29,7 +29,7 @@ test.beforeAll(async ({ browser }) => {
 const PAIRS = pairs(find('.')).map(p => `${p.path}index.html`), KEPT = ['pictures/heic-to-jpg/index.html', 'pdf-to-pictures/pdf-to-jpg/index.html'];
 const BUILT = existsSync('dist') ? readdirSync('dist', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html')).sort() : [];
 // An app of create in the look of hikite is a screen and no page of words: it goes through the whole pack too, in a test of its own below, which names what is meant there.
-const APPS = ['chords/index.html', 'escape/index.html', 'poster/index.html'];
+const APPS = ['chords/index.html', 'escape/index.html', 'poster/index.html', 'video/index.html'];
 const PACK = BUILT.length ? BUILT.filter(f => !APPS.includes(f) && (!PAIRS.includes(f) || KEPT.includes(f))).map(f => '/' + f.replace(/(^|\/)index\.html$/, '$1')) : undefined;
 test('the pack leaves out the pages of the pairs and no other page, but for one of each kind', () => {
   expect(BUILT.filter(f => PAIRS.includes(f)).length, 'each pair is built').toBe(PAIRS.length);
@@ -62,6 +62,13 @@ const MEANT_CHORDS = [
   ['targets', /^main\.places > div > button "Open Bloom" is 32 x 32 px/, 'on a desktop the pull is a sign: 46 px round it take the press, and Bloom has its own field'],
   ['targets', /^main\.places > div > div\.front > div > button "Trigger point \d" is 24 x 24 px/, 'a mark for the keys alone: the picture under it takes the finger, and the nearest point', 0],
 ];
+// The same for video.
+const MEANT_VIDEO = [
+  ['rhythm', /^main#app > div > button\.main > span\.under > span "Play" and main#app > div > button\.main > span\.over > span "Play"/, 'the word of the main action stands on the fill and under it, at one place, so it can be read at the edge of the fill'],
+  ['overflow', /^main#app > .*div\.(names|chips) scrolls sideways/, 'the scenes, and on a small phone the groups, stand in one row that scrolls, with an arrow at its end'],
+  ['clipped', /^main#app > .*div\.(names|chips) > button: "[A-Z][a-z ]+" runs out of main#app > div(\.lane| > div\.fill > div\.ctl\.ctl-steps), which clips it/, 'the same rows: what is not in sight, or only in part'],
+  ['rhythm', /^main#app > (div > strong\.sf-name|div > button|div\.lane > div\.names > button|div > div\.fill > div\.ctl\.ctl-steps > div\.chips > button) "[\w ]+" and main#app > (div\.lane > div\.names|div > div\.fill > div\.ctl\.ctl-steps > div\.chips) > button "[\w ]+": (a rule 0\.0 px from a line of text|0\.0 px apart)/, 'fields that meet, with a line between them (DESIGN.md)'],
+];
 /** The pack looks at poster when the poster and the small ones in the moods are drawn, after the start, and for the rule that compares two pictures after each other width of the window too: that is work, and no movement. */
 const drawn = browser => {
   const settle = async p => {
@@ -77,7 +84,7 @@ const drawn = browser => {
   const from = (o, second = false) => new Proxy(o, { get: (t, k) => typeof t[k] !== 'function' ? t[k] : (...a) => { const r = t[k](...a), f = GIVES[k]; return f ? r instanceof Promise ? r.then(x => f(x, second)) : f(r, second) : r; } });
   return from(browser);
 };
-for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER], ['chords', MEANT_CHORDS]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}, with what is meant there: ${theme}`, async ({ browser }) => {
+for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER], ['video', MEANT_VIDEO], ['chords', MEANT_CHORDS]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}, with what is meant there: ${theme}`, async ({ browser }) => {
   const site = await serve('dist');
   try {
     const r = await checkTheme(app === 'poster' ? drawn(browser) : browser, site.origin, `/${app}/`, resolveConfig({ base: 'dist', rhythm: ['body'] }), theme);
@@ -263,17 +270,18 @@ test('words that are typed in the search before a tool has its list get their an
   } finally { come(); await context.close(); site.close(); }
 });
 
-test('hikiteOS: the three doors, the six apps of create, escape, poster and chords in hikite and three at their addresses, and the rest is off and says so', async ({ browser }) => {
+test('hikiteOS: the three doors, the six apps of create, escape, poster, video and chords in hikite and two at their addresses, and the rest is off and says so', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 1440, height: 900 } })), tools = JSON.parse(readFileSync('dist/tools.json', 'utf8'));
   await page.goto(site.origin);
   const doors = page.locator('.door'), create = doors.nth(2);
   await expect(doors.getByRole('heading', { level: 2 })).toHaveText(['converter', 'editor', 'create']);
-  // three at an address of their own, three here
-  await expect(create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"], a[href="chords/"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
+  // two at an address of their own, four here
+  await expect(create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"], a[href="video/"], a[href="chords/"]')).toHaveText(['groove', 'chords', 'escape', 'poster', 'fonts', 'video']);
   await expect(create.getByRole('link', { name: 'escape', exact: true })).toHaveAttribute('href', 'escape/');
   await expect(create.getByRole('link', { name: 'poster', exact: true })).toHaveAttribute('href', 'poster/');
+  await expect(create.getByRole('link', { name: 'video', exact: true })).toHaveAttribute('href', 'video/');
   await expect(create.getByRole('link', { name: 'chords', exact: true })).toHaveAttribute('href', 'chords/');
-  expect((await create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"], a[href="chords/"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
+  expect((await create.locator('a[href^="https://apcanario.github.io/"], a[href="escape/"], a[href="poster/"], a[href="video/"], a[href="chords/"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).sort()).toEqual(tools.filter(t => t.part === 'create').map(t => t.address).sort());
   for (const [name, file] of [['All formats', 'converter'], ['All editors', 'editor'], ['All of create', 'create']]) await expect(page.getByRole('link', { name })).toHaveAttribute('href', `${file}.html`);
   await expect(page.getByRole('link', { name: 'HEIC to JPEG', exact: true })).toHaveAttribute('href', 'pictures/heic-to-jpg/');
   await expect(page.getByRole('link', { name: 'Text later', exact: true, disabled: true })).toHaveCount(1);
@@ -792,5 +800,7 @@ test.describe('front/example/: the parts of the first converter', () => {
 (await import('../kit/result.page.mjs')).default({ test, expect, serve, planted, room, longer, visit });
 // The site at the root of an address and in the folder /hikite/
 (await import('./address.page.mjs')).default({ test, expect, serve, planted, inGroups });
+// The parts of these tests: the gate runs them one by one
+(await import('./parts.page.mjs')).default({ test, expect });
 // Each tool brings its own tests of the built page, in <its folder>/<id>.page.mjs: a new tool changes nothing here.
 for (const { part, id } of find('.')) if (existsSync(`${part}/${id}/${id}.page.mjs`)) (await import(`../${part}/${id}/${id}.page.mjs`)).default({ test, expect, serve, room, longer, shorter, visit, buildTools });
