@@ -41,16 +41,28 @@ export function arrows(lane: HTMLElement, run: HTMLElement): void {
 }
 const runs = new WeakMap<HTMLElement, HTMLElement>();
 
+/** A copy of the picture that is there now, at its place. */
+function was(stage: HTMLCanvasElement): HTMLCanvasElement {
+  const c = copyOf(stage), r = stage.getBoundingClientRect(), box = stage.parentElement!.getBoundingClientRect();
+  c.className = 'was'; c.removeAttribute('role'); c.removeAttribute('aria-label'); c.removeAttribute('tabindex'); delete c.dataset.testid; c.setAttribute('aria-hidden', 'true');
+  Object.assign(c.style, { left: `${r.left - box.left}px`, top: `${r.top - box.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  return c;
+}
+/** For an app that draws its next picture a moment later, in a worker: the picture of now stays on top and goes away from its foot, so the new one comes from there. To be called before the change. */
+export function rise(stage: HTMLCanvasElement): void {
+  if (stage.width < 2 || still()) return;
+  for (const c of stage.parentElement!.querySelectorAll('.was')) c.remove();
+  const c = was(stage), gone = () => c.remove();
+  stage.after(c);
+  c.animate([{ clipPath: 'inset(0)' }, { clipPath: 'inset(0 0 100% 0)' }], { ...door(), delay: 60, fill: 'both' }).finished.then(gone, gone);
+}
 /** A new picture slides over the old one from the right. `paint` draws it at once, so nothing waits for the movement. */
 export function slideOver(stage: HTMLCanvasElement, paint: () => void, fresh: boolean): void {
   for (const c of stage.parentElement!.querySelectorAll('.was')) c.remove();
   if (!fresh || stage.width < 2 || still()) return paint();
-  const was = copyOf(stage), r = stage.getBoundingClientRect(), box = stage.parentElement!.getBoundingClientRect();
-  was.className = 'was'; was.removeAttribute('role'); was.removeAttribute('aria-label'); delete was.dataset.testid; was.setAttribute('aria-hidden', 'true');
-  Object.assign(was.style, { left: `${r.left - box.left}px`, top: `${r.top - box.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  const old = was(stage), gone = () => old.remove();
   paint();
-  stage.after(was);
-  const gone = () => was.remove();
+  stage.after(old);
   stage.animate([{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0)' }], door()).finished.then(gone, gone);
 }
 

@@ -87,12 +87,12 @@ test('a tool imports from itself, kit/ and lib/ only', () => {
 });
 
 test('each folder of a part is a tool, and create/ holds addresses, and code only as the theme of an app', () => {
-  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['escape/', 'poster/', ...['fnt', 'groovebox', 'rdr', 'vdo'].map(repo => `https://apcanario.github.io/${repo}/`)].sort());
+  expect(find(root).filter(t => t.part === 'create').map(t => t.address).sort()).toEqual(['escape/', 'poster/', 'video/', ...['fnt', 'groovebox', 'rdr'].map(repo => `https://apcanario.github.io/${repo}/`)].sort());
   // from the root of an address of its own, https://hikite.org/, a way beside the site leads nowhere
   for (const [address, wrong] of [['../esc/', 1], ['esc/', 1], ['https://hikite.org/esc/', 1], ['https://apcanario.github.io/esc', 1], ['https://apcanario.github.io/esc/', 0]]) expect(faults({ id: 'x', name: 'x', does: 'x', words: ['x'], address }, 'create', 'x'), address).toHaveLength(wrong);
   // an app with a theme (tools/apps.mjs) has the theme beside its address and nothing of the app itself; it takes only from its folder, kit/ and lib/
   const all = themed(root).map(a => join(root, 'create', a.id));
-  expect(all.map(d => relative(join(root, 'create'), d))).toEqual(['escape', 'poster']);
+  expect(all.map(d => relative(join(root, 'create'), d))).toEqual(['escape', 'poster', 'video']);
   for (const f of files(join(root, 'create'))) expect(f).toMatch(all.some(d => f.startsWith(d + '/')) ? /(\.ts|\.js|\.page\.mjs|style\.css|tool\.json|README\.md)$/ : /(tool\.json|README\.md)$/);
   for (const d of all) expect(leaks(root, d)).toEqual([]);
 });

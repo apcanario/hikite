@@ -1,0 +1,97 @@
+// The built page of video (.apps/video/, npm run apps): the app vdo with the theme of hikite. What the app itself does is tested in vdo; here is what the theme changes, and that nothing of vdo is lost on the way.
+import { readFileSync, readdirSync } from 'node:fs';
+
+export default ({ test, expect, serve }) => test.describe('create/video', () => {
+  const PHONE = { width: 390, height: 844 }, DESK = { width: 1440, height: 900 };
+  /** The page on a device: what went wrong, and each address that is not its own. */
+  async function open(browser, viewport = PHONE, how = {}) {
+    const site = await serve('.apps/video'), context = await browser.newContext({ viewport, hasTouch: viewport.width < 900, reducedMotion: 'reduce', serviceWorkers: 'block', ...how }), page = await context.newPage(), errors = [], away = [];
+    page.on('pageerror', e => errors.push(e.message)); context.on('request', r => { if (!r.url().startsWith(site.origin) && !/^(data|blob):/.test(r.url())) away.push(r.url()); });
+    await page.goto(`${site.origin}/index.html`); await page.waitForFunction(() => window.vdo && document.querySelector('[data-slot="picture"] canvas')?.width > 200);
+    return { page, context, site, end: async () => { expect([errors, away]).toEqual([[], []]); await context.close(); site.close(); } };
+  }
+  const state = page => page.evaluate(() => JSON.parse(JSON.stringify(window.vdo.run.s))), key = (page, name) => page.locator(`#app > [data-slot] > [data-name="${name}"]`), main = page => page.locator('#app > [data-slot="foot"] > [data-slot="main"]');
+  const group = (page, name) => page.locator(`#app > [data-slot="groups"] [data-name="${name}"]`).click(), tile = (page, id) => page.locator(`#app > [data-slot="tiles"] [data-name="${id}"]`).click(), choice = (page, id, i) => page.locator(`[data-control="${id}"] .chips > button`).nth(i);
+  const shut = async page => { await page.waitForTimeout(400); await page.getByRole('button', { name: 'done' }).click(); await expect(page.locator('.sheet')).toHaveCount(0); await page.waitForTimeout(400); };
+
+  test('it is on the site, open to search machines, and its privacy is that of hikite', () => {
+    expect(JSON.parse(readFileSync('dist/tools.json', 'utf8')).find(t => t.id === 'video').address).toBe('video/');
+    const page = readFileSync('dist/video/index.html', 'utf8'), code = readdirSync('dist/video/assets').filter(f => f.endsWith('.js')).map(f => readFileSync(`dist/video/assets/${f}`, 'utf8')).join('\n');
+    expect(page).toContain('<link rel="canonical" href="https://hikite.org/video/">'); expect(page).not.toMatch(/noindex|rel="manifest"/); for (const one of [/rel="icon"/g, /<meta name="description"/g]) expect(page.match(one)).toHaveLength(1);
+    expect(code).toContain('../privacy.html'); expect(code).not.toContain('apcanario.github.io'); expect(readdirSync('dist/video').sort()).toEqual(['assets', 'index.html', 'sw.js']);
+  });
+
+  test('phone: the rows of the drawing, a theme, a scene, Hold, Undo; the film waits for Play, and all of it is there after a reload', async ({ browser }) => {
+    const t = await open(browser), { page } = t;
+    const tops = await page.evaluate(() => ['bar', 'picture', 'own', 'line', 'tiles', 'groups', 'foot'].map(s => Math.round(document.querySelector(`#app > [data-slot="${s}"]`).getBoundingClientRect().top)));
+    expect(tops).toEqual([...tops].sort((a, b) => a - b)); expect(new Set(tops).size).toBe(7);
+    await expect(main(page)).toHaveAccessibleName('Play'); await main(page).click(); await expect(main(page)).toHaveAccessibleName('Pause'); await main(page).click(); await expect(main(page)).toHaveAccessibleName('Play');
+    const first = (await state(page)).work;
+    await choice(page, 'theme', 1).click(); await choice(page, 'scene', 2).click(); const now = (await state(page)).work; expect(now.theme).toBe('phosphor'); expect(now.scene).not.toBe(first.scene);
+    await key(page, 'held').click(); expect((await state(page)).desk.held).toBe(true); await expect(key(page, 'held')).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('hikite.video.vdo') ?? '')).toContain(`"scene":"${now.scene}"`); expect(await page.evaluate(() => Object.keys(localStorage).filter(k => !k.startsWith('hikite.video')))).toEqual([]);
+    await page.reload(); await page.waitForFunction(() => window.vdo); expect((await state(page)).work.scene).toBe(now.scene);
+    await choice(page, 'theme', 0).click(); expect((await state(page)).work.theme).toBe('swiss'); await key(page, 'undo').click(); expect((await state(page)).work.theme).toBe('phosphor');
+    await t.end();
+  });
+
+  for (const [name, size] of [['phone', PHONE], ['a small phone on its side', { width: 568, height: 320 }], ['a low wide window', { width: 1000, height: 520 }], ['desk', DESK]]) test(`${name}: each group and each of its controls can be used, and so can the pads`, async ({ browser }) => {
+    const t = await open(browser, size), { page } = t, bad = [];
+    const look = async what => bad.push(...await page.evaluate(what => { const out = [], all = [...document.querySelectorAll('#app :is(button, a, input)')].filter(b => b.checkVisibility({ visibilityProperty: true }) && !b.matches('.more, .drop'));
+      for (const b of all) { const r = b.getBoundingClientRect(), n = b.dataset.name ?? b.getAttribute('aria-label') ?? b.textContent; if (r.width < 43.5 || r.height < 43.5) out.push(`${what}: ${n} ${Math.round(r.width)}x${Math.round(r.height)}`); if (!b.closest('.lane, [data-slot="tiles"], [data-slot="line"], .sheet') && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`${what}: ${n} leaves the window`); if (b.scrollWidth > b.clientWidth + 1 && !b.matches('input, [data-slot="main"], [data-slot="second"]')) out.push(`${what}: ${n} is cut`); }
+      if (document.querySelector('[data-slot="picture"] canvas').getBoundingClientRect().height < 60) out.push(`${what}: no picture`); return out; }, what));
+    for (const g of ['Scene', 'Film', 'Form', 'Colour', 'Effects', 'Sound']) { await group(page, g); if (g === 'Sound') await choice(page, 'source', 1).click(); await look(g); for (const id of await page.locator('#app > [data-slot="tiles"] > .names > button').evaluateAll(l => l.map(b => b.dataset.name))) { await tile(page, id); await look(`${g}, ${id}`); } }
+    await key(page, 'play').click(); for (const g of ['Themes', 'Colours', 'Tempo', 'Sound', 'Output']) { await page.locator(`.play [data-name="${g}"]`).click(); await look(`pads, ${g}`); }
+    expect(bad).toEqual([]);
+    await t.end();
+  });
+
+  test('a row that scrolls says so with an arrow, and the chosen one comes out from under it', async ({ browser }) => {
+    const t = await open(browser), { page } = t, free = () => page.evaluate(() => { const l = document.querySelector('#app > [data-slot="tiles"]'), a = l.querySelector('[aria-pressed="true"]').getBoundingClientRect(); return a.left >= (l.hasAttribute('data-left') ? 45 : 0) && a.right <= innerWidth - (l.hasAttribute('data-right') ? 45 : 0) + 1; });
+    await group(page, 'Colour'); const lane = page.locator('#app > [data-slot="tiles"]'); await expect(lane).toHaveAttribute('data-right', ''); await expect(lane).not.toHaveAttribute('data-left', '');
+    await tile(page, 'wander'); await expect.poll(free).toBe(true); await lane.locator('.more[data-to="right"]').click(); await expect(lane).not.toHaveAttribute('data-right', ''); await tile(page, 'drift'); await expect.poll(free).toBe(true);
+    await t.end();
+  });
+
+  test('a choice of two, several effects at once, a sound, and what a slider says', async ({ browser }) => {
+    const t = await open(browser), { page } = t; await group(page, 'Colour'); await tile(page, 'wander');
+    const two = page.locator('[data-control="wander"] .switch'), box = await two.boundingBox(), half = i => page.mouse.click(box.x + box.width * (i ? .75 : .25), box.y + box.height / 2);
+    await half(0); expect((await state(page)).work.wander, 'a press on the one that is on changes nothing').toBe(false); await half(1); expect((await state(page)).work.wander).toBe(true); await half(1); expect((await state(page)).work.wander).toBe(true); await two.press('Enter'); expect((await state(page)).work.wander).toBe(false);
+    await group(page, 'Effects'); await tile(page, 'mix'); await choice(page, 'mix', 0).click(); await choice(page, 'mix', 5).click(); expect((await state(page)).work.over).toMatchObject({ grain: 50, print: 50 });
+    await tile(page, 'over-print'); await page.locator('[data-control="over-print"] input').fill('90'); expect((await state(page)).work.over.print).toBe(90); await expect(page.locator('[data-control="over-print"] output')).toHaveAttribute('data-says', 'very high');
+    await tile(page, 'mix'); await choice(page, 'mix', 5).click(); await expect(page.locator('[data-slot="tiles"] [data-name="over-print"]')).toHaveCount(0);
+    await group(page, 'Sound'); await expect(page.locator('.say')).toHaveText('The film goes by its own tempo'); await choice(page, 'source', 1).click(); await expect(page.locator('[data-slot="tiles"] [data-name="react"]')).toBeVisible();
+    await t.end();
+  });
+
+  for (const [name, size] of [['phone', PHONE], ['desk', DESK]]) test(`${name}: Export takes the place of Play and saves a film; a second tap hits nothing in the door`, async ({ browser }) => {
+    const t = await open(browser, size, { reducedMotion: 'no-preference' }), { page } = t, was = (await state(page)).desk, at = await key(page, 'out').boundingBox();
+    await page.mouse.dblclick(at.x + at.width / 2, at.y + at.height / 2); await expect(page.locator('.sheet[data-is="export"]:not(.gone)')).toHaveCount(1); expect((await state(page)).desk).toEqual(was);
+    await expect(main(page)).toHaveAccessibleName('Save the film'); const row = id => page.locator(`.sheet:not(.gone) [data-control="${id}"]`);
+    await expect(row('closed')).toHaveAttribute('data-says', 'the end is the beginning'); await expect(row('seconds')).toHaveAttribute('data-says', '15 s'); await expect(page.locator('.sheet .shape')).toHaveAttribute('data-says', /^of the screen, \d+ x \d+$/);
+    await page.waitForTimeout(800); await choice(page, 'seconds', 0).click(); await expect(row('seconds')).toHaveAttribute('data-says', '8 s');
+    // that the file is a film is tested in vdo: here it is only asked for, and ended again
+    await main(page).click(); await expect(main(page)).toBeDisabled(); await expect(main(page)).toHaveAccessibleName('Making the film'); await expect(page.locator('#app')).toHaveAttribute('data-making', ''); await page.getByRole('button', { name: 'Cancel' }).click(); await expect(main(page)).toHaveAccessibleName('Save the film');
+    await page.getByRole('button', { name: 'done' }).click(); await expect(page.locator('.sheet')).toHaveCount(0); await expect(main(page)).toHaveAccessibleName('Play');
+    await t.end();
+  });
+
+  test('the menu: Kept, its Delete, Start again, and privacy', async ({ browser }) => {
+    const t = await open(browser), { page } = t; await key(page, 'keep').click(); await choice(page, 'theme', 2).click(); await key(page, 'keep').click(); await key(page, 'menu').click();
+    await expect(page.getByRole('heading', { name: 'video' })).toBeVisible(); await expect(page.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '../privacy.html'); await page.waitForTimeout(400);
+    await page.getByRole('button', { name: /^Kept/ }).click(); await expect(page.locator('.kept .one')).toHaveCount(2); await page.waitForTimeout(400);
+    await page.getByRole('button', { name: 'Delete', exact: true }).click(); const one = await page.locator('.kept .one').first().boundingBox(); await page.mouse.click(one.x + 20, one.y + 40); await expect(page.locator('.kept .one')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Press the ones to delete' }).click(); await page.locator('.kept .pic').click(); await expect(page.locator('.sheet')).toHaveCount(0); expect((await state(page)).work.theme).toBe('swiss'); await page.waitForTimeout(400);
+    await key(page, 'menu').click(); await shut(page); await t.end();
+  });
+
+  test('See: the rows leave and a touch brings them back; the pads play, and Loop says its state', async ({ browser }) => {
+    const t = await open(browser, PHONE, { reducedMotion: 'no-preference' }), { page } = t, bar = page.locator('#app > [data-slot="bar"]');
+    await key(page, 'see').click(); await expect(bar).not.toBeVisible(); await expect.poll(() => page.locator('#app > [data-slot="picture"]').evaluate(e => e.clientHeight)).toBe(844); await page.mouse.click(200, 400); await expect(bar).toBeVisible(); await expect.poll(() => bar.evaluate(e => e.getBoundingClientRect().top)).toBe(0);
+    await key(page, 'play').click(); await expect(page.getByRole('button', { name: 'Pads' })).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('.play-pads .pad')).toHaveCount(8); await expect(key(page, 'undo')).toBeDisabled();
+    await page.locator('.play-loop').click(); await expect(page.locator('.play-loop')).toHaveText('Wait'); await page.locator('.play-loop').click(); await expect(page.locator('.play-loop')).toHaveText('Loop');
+    await page.locator('.play [data-name="Sound"]').click(); const none = page.getByRole('button', { name: 'None' }); await expect(none).toHaveAttribute('aria-pressed', 'true'); await page.getByRole('button', { name: 'Beat' }).click(); await expect(none).toHaveAttribute('aria-pressed', 'false'); await none.click(); await expect(none).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Pads' }).click(); await expect(page.locator('.play')).toHaveCount(0); await expect(key(page, 'keep')).toBeEnabled();
+    await t.end();
+  });
+});

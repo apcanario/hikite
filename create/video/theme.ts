@@ -1,6 +1,6 @@
 // video: the app vdo with the theme of hikite. What a theme can say stands in src/look.ts of vdo and in its docs/themes.md; where things stand and how they look: kit/app/frame.css, and style.css beside this file. No film is drawn and nothing is saved here.
 // vdo loads this file in its worker too: the page is used only inside the functions.
-import { arrows, edge, rooms, says, slideAway } from '../../kit/app/frame.ts';
+import { arrows, edge, rise, rooms, says, slideAway } from '../../kit/app/frame.ts';
 import { BACK, sign, type Sign } from '../../kit/app/signs.ts';
 
 type State = { work: { source: string } };
@@ -85,7 +85,7 @@ function look({ root, run }: Shell) {
   const door = root.querySelector<HTMLElement>('.sheet:not(.gone)'); if (door) lines(door, run.s.work.format);
   const runs = [...root.querySelectorAll<HTMLElement>('.names, .chips, .play-banks, .play-colours')].filter(r => r.clientWidth && !r.closest('.gone') && !(wide && r.closest('[data-slot="groups"]')));
   if (!wide) rooms(runs, '[aria-checked="true"], :is(.names, .play-banks, .play-colours) > [aria-pressed="true"]');
-  for (const r of runs) if (!r.matches('.sheet *, .acts') || r.closest('.play')) { const box = r.parentElement!; for (const m of box.querySelectorAll(':scope > .more')) if (box.lastElementChild !== m && m.nextElementSibling === r) box.append(m); arrows(box, r); }
+  for (const r of runs) if (!r.matches('.sheet .acts')) { const box = r.parentElement!; for (const m of box.querySelectorAll(':scope > .more')) if (box.lastElementChild !== m && m.nextElementSibling === r) box.append(m); arrows(box, r); }
 }
 
 /** A door of vdo comes and goes at once: it slides away, and no tap that was meant for what stood there before hears it. */
@@ -100,6 +100,8 @@ function hear(shell: Shell) {
     if (came) look(shell); else later();
   }).observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-checked', 'aria-pressed', 'aria-label', 'hidden', 'data-wide'] });
   for (const type of ['pointerdown', 'click'] as const) addEventListener(type, e => { if (performance.now() - since < 350 && (type === 'pointerdown' || (e as MouseEvent).detail) && (e.target as Element).closest?.('.sheet, [data-slot="own"], [data-slot="line"], [data-slot="tiles"], [data-slot="groups"], [data-slot="picture"]')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  // another scene comes from the foot of the picture. Not in the pads: there it waits for the bar, and the film itself goes over to it
+  root.addEventListener('click', e => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-control="theme"] button, [data-control="scene"] button, [data-control="walk"] button, [data-name="next"], [data-name="undo"], .kept .pic'), film = root.querySelector<HTMLCanvasElement>(':scope > [data-slot="picture"] .stage > canvas:not(.was)'); if (b && !b.disabled && film && b.getAttribute('aria-checked') !== 'true' && !b.closest('.more')) rise(film); }, true);
   addEventListener('resize', later); void document.fonts.ready.then(later); later();
 }
 
