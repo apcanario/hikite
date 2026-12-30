@@ -29,7 +29,7 @@ export default ({ test, expect, serve, known, visit, inGroups }) => {
     await Promise.all(group.map(async tool => {
       const { context, page } = await person(browser, viewport);
       try {
-        for (const from of [home, `${home}${tool.part}.html`]) { await visit(page, from); await go(page, tool); await back(page, home, tool.part); }
+        for (const from of [home, `${home}${tool.part}.html`]) { await visit(page, from); if (from === home) await page.locator(`.door[data-value="${tool.part}"] [data-el="name"]`).click(); /* hikiteOS starts with its doors closed (HK-70) */ await go(page, tool); await back(page, home, tool.part); }
         await page.goto(home + tool.address); await back(page, home, tool.part);
       } catch (e) { e.message = `${tool.id}: ${e.message}`; throw e; }
       await context.close();

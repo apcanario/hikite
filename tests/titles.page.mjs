@@ -10,7 +10,7 @@ const HOMES = ['index', 'converter', 'editor', 'create'];
     Not looked at: the titles that come with a file (the result page, the list of a ZIP). They hold the name of a file, which can be of any length and may break. */
 const faults = page => page.evaluate(() => {
   const bad = []; let read = 0;
-  for (const title of document.querySelectorAll('h1, h2, h3, [role="heading"], .bar > .here, [data-part="top-bar"] > [data-el="name"], .apps .word')) {
+  for (const title of document.querySelectorAll('h1, h2, h3, [role="heading"], .bar > .here, [data-part="top-bar"] > [data-el="name"], .apps .word, .logo .name')) {
     if (title.closest('.unseen, [inert]') || !title.checkVisibility({ visibilityProperty: true })) continue;
     // behind an open sheet nobody reads
     if (document.querySelector('dialog:modal') && !title.closest('dialog:modal')) continue;
@@ -74,15 +74,15 @@ export default ({ test, expect, serve, known, visit, longer }) => test.describe(
     await context.close();
   });
 
-  test('the pop-up of the first opening: no word of its title breaks or is cut, at each width', async ({ browser }) => {
+  test('the note of the first visit: no word of its title breaks or is cut, at each width', async ({ browser }) => {
     const context = await browser.newContext(calm);
     await Promise.all(Object.entries(STATES).map(async ([state, { long, big }]) => {
       const page = await context.newPage();
       if (big) await large(page);
       await visit(page, site.origin);
       if (long) await longer(page);
-      await expect(page.locator('#hello > h2')).toBeVisible();
-      for (const [width, height] of WIDTHS) { await page.setViewportSize({ width, height }); await look(page, `the pop-up, ${width} px, ${state}`); }
+      await expect(page.locator('#note > h2')).toBeVisible();
+      for (const [width, height] of WIDTHS) { await page.setViewportSize({ width, height }); await look(page, `the note, ${width} px, ${state}`); }
     }));
     await context.close();
   });
