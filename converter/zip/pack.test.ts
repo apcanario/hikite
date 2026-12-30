@@ -84,7 +84,7 @@ test('the key for a folder: not where a browser of a phone opens only files', ()
 
 test('a drop is taken whole or not at all: more than the limit, and a folder that cannot be read, are errors', async () => {
   const file = (name: string) => ({ name, isFile: true, isDirectory: false, file: (ok: (f: File) => void) => ok(new File([], name)) });
-  const folder = (name: string, inside: object[], bad = false) => ({ name, isFile: false, isDirectory: true, createReader: () => { let given = false; return { readEntries: (ok: (e: object[]) => void, no: (e: Error) => void) => { if (bad) no(new Error('no')); else { ok(given ? [] : inside); given = true; } } }; } });
+  const folder = (name: string, inside: object[], bad = false) => ({ name, isFile: false, isDirectory: true, createReader: () => { let given = false; return { readEntries: (ok: (e: object[]) => void, no: (e: Error) => void) => { if (bad) no(new Error('no')); else { const now = given ? [] : inside; given = true; ok(now); } } }; } });
   const drop = (...all: object[]) => ({ items: all.map(e => ({ kind: 'file', webkitGetAsEntry: () => e })), files: [] }) as unknown as DataTransfer;
   const casa = folder('casa', [file('b 10'), file('b 2'), folder('vazia', [])]);
   expect((await dropped(drop(casa), 3)).map(c => [c.path, !!c.file])).toEqual([['casa/b 2', true], ['casa/b 10', true], ['casa/vazia', false]]);

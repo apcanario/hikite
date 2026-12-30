@@ -205,7 +205,11 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
     const t = await open(browser), box = mkdtempSync(join(tmpdir(), 'hikite-pack-')), paths = t.rows.locator('.path');
     try {
       lay(box, { 'A/1.txt': 'a', 'B/2.txt': 'b', 'B/C/3.txt': 'c', 'd.txt': 'd', 'e.txt': 'e' });
-      await t.page.evaluate(() => { const own = FileSystemDirectoryReader.prototype.readEntries; FileSystemDirectoryReader.prototype.readEntries = function (...a) { setTimeout(() => own.apply(this, a), 250); }; });
+      // a slow disk: each folder is read late; and later one that cannot be read
+      await t.page.evaluate(() => {
+        const own = DataTransferItem.prototype.webkitGetAsEntry, late = e => { if (e?.isDirectory) { const make = e.createReader.bind(e); e.createReader = () => { const r = make(); return { readEntries: (ok, no) => window.bad ? no(new Error('no')) : setTimeout(() => r.readEntries(all => ok(all.map(late)), no), 250) }; }; } return e; };
+        DataTransferItem.prototype.webkitGetAsEntry = function () { return late(own.call(this)); };
+      });
       await drop(t.page, [join(box, 'A')]); await drop(t.page, [join(box, 'B')]);
       await expect(t.main).toHaveText('Reading what you dropped');
       await expect(t.main).toBeDisabled();
@@ -224,7 +228,7 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
       expect(await room(t.page)).toEqual([]);
       await t.page.getByRole('button', { name: 'Empty the list' }).click(); await t.at('start');
       await expect(t.main).toHaveText('Pack files');
-      await t.page.evaluate(() => { FileSystemDirectoryReader.prototype.readEntries = (ok, no) => no(new Error('no')); });
+      await t.page.evaluate(() => { window.bad = true; });
       await t.give('no.zip', Buffer.from('Dear Mr Almeida')); await t.at('unread');
       await drop(t.page, [join(box, 'A')]); await t.at('start');
       await expect(t.note).toContainText('The browser could not read that folder, so nothing of it is taken.');
