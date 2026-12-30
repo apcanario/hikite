@@ -122,6 +122,8 @@ export default {
   face(key: string, word: string, on: boolean) {
     if (key === 'play') return 'pads';
     const s = `<span class="sign">${icon(key, on, word)}</span>`;
+    // the main action stands two times: on the fill and under it, so its word can be read where the edge of the fill goes through it
+    if (key === 'main' || key === 'pads-main') return `<span class="under">${s}<span>${word}</span></span><span class="over" aria-hidden="true">${s}<span>${word}</span></span>`;
     return ['undo', 'keep', 'menu'].includes(key) ? s : `${s}<span>${word}</span>`;
   },
   start(shell: Shell) { mix(shell.run.m.controls); shell.f.refresh(); edge(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', edge); hear(shell); },

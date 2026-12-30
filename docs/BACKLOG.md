@@ -69,6 +69,30 @@ Paste: nothing.
 You see: a new poster slides over the old one, and the file is on the phone.
 Minutes: 3
 
+### 350-the-page-about-privacy-what-video-keeps · The page about privacy: what video keeps (S · needs Pedro)
+
+video stands in hikite since HK-42.2, and its page leads to the page about privacy of hikite. video keeps on the device the film of now, the last steps and the kept films, as numbers and no pictures. Nothing is sent. With the microphone on it hears the sound and keeps nothing of it. It goes well with items 301 and 340.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps the films that you make and keep. What the microphone hears is not kept.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
+
+### 352-video-on-a-real-phone · video on a real phone (S · needs Pedro)
+
+Tested in Chromium alone, with the sizes of phones and a slow drawing without a graphics card. Not seen: Safari, Firefox, a real phone, a screen reader. To look at: how smooth the film goes while a door slides, the pads under two thumbs, the time that a film of 15 s takes, the microphone.
+
+#### For Pedro
+Device: your phone.
+App: the browser, https://hikite.org/video/
+Button: Play, then Export, then Save the film.
+Paste: nothing.
+You see: the film plays, and the file is on the phone.
+Minutes: 3
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -546,6 +570,8 @@ Pedro, 29 December 2026: "I update the app and both the standalone and hikite ge
 
 The same for rstr since HK-42.1: node tools/apps.mjs --take rstr. The build takes the fonts of poster from the site of rstr, so the pull request waits until that site is deployed.
 
+And for vdo since HK-42.2: node tools/apps.mjs --take vdo.
+
 ### 292-what-escape-costs-on-a-real-phone · What escape costs on a real phone (S)
 
 From item 111. On a phone the scene is drawn for the whole window behind the handpan while it plays. With the processor slowed four times nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it (design/tries/scenes/README.md). Also not seen: Safari, Firefox and a screen reader.
@@ -573,6 +599,10 @@ Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.
 ### 341-rstr-says-by-its-theme-what-the-build-changes-now · rstr: a theme says where privacy stands and that nothing is asked elsewhere (S)
 
 The build of poster changes two texts in the built app (create/poster/build.js, words): the address of the page about privacy, and the address of Google Fonts, the reserve of rstr. It stops when one of them is not there. Better is a place for both in src/look.ts of rstr; then the two lines go out here. Small, in the same place: a lane brings the chosen one into sight when it is shown the first time (its words have no size yet, so kit/app/frame.ts does it now), and a second tap beside a door that opens does not shut it.
+
+### 351-vdo-says-by-its-theme-what-video-changes-now · vdo: a theme can say the words of the pads, the Mix, and where privacy stands (S)
+
+What a theme of vdo cannot say today, create/video/theme.ts does after vdo has drawn: the name of the key of the pads (vdo calls it Play, as the main action), "Second window", "tap in time", None for the sound of the pads; the control Mix, made of the seven effects; the names Shape and Source; a switch as a choice of two; the words of a slider. create/video/build.js changes the address of the page about privacy. Each is a word or a control in src/look.ts of vdo; then the lines go out here. Two more: the pads begin to play when they open, also when the film stood still; and with the film at rest a new size of the picture (See) shows the old one stretched until the next one is drawn.
 
 ## Done
 
