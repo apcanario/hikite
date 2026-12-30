@@ -98,6 +98,7 @@ function closable(box: HTMLElement, list: Door[], rows: (d: Door) => Node[]): vo
     let before = false;
     for (const one of all) {
       const on = isOpen(one);
+      if (!on && bodyOf(one).contains(document.activeElement)) nameOf(one).focus({ preventScroll: true }); // the focus does not stay in what closes
       nameOf(one).setAttribute('aria-expanded', String(on)); bodyOf(one).inert = !on;
       one.toggleAttribute('data-back', !on && !seen && !before); // the chevron points the way that the line goes
       before ||= on;
@@ -120,8 +121,9 @@ function closable(box: HTMLElement, list: Door[], rows: (d: Door) => Node[]): vo
   const asked = () => { const one = all.find(d => `#${d.dataset.value}` === location.hash); if (one && !isOpen(one)) press(one); };
   draw(); asked(); addEventListener('hashchange', asked);
   let width = innerWidth;
-  addEventListener('resize', () => { if (width !== innerWidth) { width = innerWidth; box.classList.remove('slides'); } });
-  wide.addEventListener('change', () => { if (!wide.matches) for (const one of all.filter(isOpen).slice(1)) one.removeAttribute('data-now'); draw(); });
+  const still = () => { box.classList.remove('slides'); for (const a of box.getAnimations({ subtree: true })) if (a instanceof CSSTransition) a.finish(); };
+  addEventListener('resize', () => { if (width !== innerWidth) { width = innerWidth; still(); } });
+  wide.addEventListener('change', () => { if (!wide.matches) for (const one of all.filter(isOpen).slice(1)) one.removeAttribute('data-now'); draw(); still(); });
 }
 
 /** The filled field: on when there is something that it can do. */
@@ -165,7 +167,7 @@ function offer(name: string, all: { words: string; go(): void }[]): void {
 }
 
 /** Words about what just happened: a plate over the panels, until a person closes it. */
-function say(text: string): void { toast(at('said'), text, main); }
+function say(text: string): void { toast(at('said'), text, main.inert ? at('note').querySelector<HTMLElement>('.shut')! : main); }
 
 /** The note of the first visit stands in the place of the filled field, one time on a device; it covers and dims nothing else. Closed, or left by its link, it never comes again: `free` in `hikite.closed`. */
 const CLOSED = 'hikite.closed';
@@ -173,21 +175,24 @@ function greet(): void {
   const note = at('note'), foot = note.parentElement!, calm = matchMedia('(prefers-reduced-motion: reduce)');
   try { if (JSON.parse(localStorage.getItem(CLOSED) ?? '{}')?.free) return; } catch { /* no storage, or not ours: the note comes */ }
   const never = () => { try { localStorage.setItem(CLOSED, '{"free":true}'); } catch { /* no storage: it is closed until the next load */ } };
+  // a message stands over the foot, which is higher with the note
+  const root = document.documentElement, high = new ResizeObserver(() => root.style.setProperty('--foot-high', `${foot.offsetHeight}px`));
+  const end = () => { high.disconnect(); root.style.removeProperty('--foot-high'); note.hidden = true; note.classList.remove('goes'); foot.classList.remove('goes'); foot.style.height = ''; };
   const close = () => {
     if (note.inert) return;
-    const high = foot.offsetHeight;
+    const from = foot.offsetHeight;
     never(); main.inert = false; note.inert = true;
-    (main.disabled ? document.querySelector<HTMLElement>('main .row[href]') : main)?.focus({ preventScroll: true });
-    const end = () => { note.hidden = true; note.classList.remove('goes'); foot.classList.remove('goes'); foot.style.height = ''; };
+    (main.disabled ? [...document.querySelectorAll<HTMLElement>('main .row[href], main [data-el="name"]')].find(e => !e.closest('[inert]')) : main)?.focus({ preventScroll: true });
     if (calm.matches) return end();
     // the note slides out at the foot, and the doors come down with its edge
-    foot.style.height = `${high}px`; void foot.offsetHeight; foot.classList.add('goes'); note.classList.add('goes'); foot.style.height = getComputedStyle(foot).minHeight;
+    foot.style.height = `${from}px`; void foot.offsetHeight; foot.classList.add('goes'); note.classList.add('goes'); foot.style.height = getComputedStyle(foot).minHeight;
     void Promise.allSettled([...foot.getAnimations(), ...note.getAnimations()].map(a => a.finished)).then(end);
   };
-  main.inert = true; note.hidden = false; // what lies under it is out of reach
+  main.inert = true; note.hidden = false; high.observe(foot); // what lies under it is out of reach
   note.querySelector('.shut')!.addEventListener('click', close);
   note.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  note.querySelector('a')!.addEventListener('click', never);
+  // left by its link, also into another tab: it is gone when a person comes back to this page
+  for (const type of ['click', 'auxclick']) note.querySelector('a')!.addEventListener(type, e => { if ((e as MouseEvent).button > 1) return; never(); main.inert = false; note.inert = true; end(); });
 }
 
 /** In create the filled field goes on with the newest work of its own. */

@@ -54,7 +54,7 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 
 /* The sheet that asks what a file becomes, and a message. The menu, and what the sheet has from it: kit/bar.css */
 .house .offer { padding-bottom: env(safe-area-inset-bottom); } .house .offer > .name { padding-block: 20px; line-height: 1.12; } .house .offer > [data-el="body"] { border: 0; }
-.house .plate { --foot: calc(var(--act) + env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
+.house .plate { --foot: calc(var(--foot-high, var(--act)) + env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
 :root:root .house .main { display: flex; align-items: center; gap: 16px; width: 100%; min-height: var(--act); background: var(--a-accent); color: var(--a-on-accent); text-align: start; letter-spacing: -.02em; line-height: 1.1; padding: 8px 18px 8px 16px; border: 0; font-size: 28px; overflow-wrap: anywhere; } .main > span:first-child { flex: 1; min-width: 0; text-align: start; } .main .sign { width: 32px; height: 32px; stroke: currentColor; } .main:enabled .later { display: none; } .main[data-long] > span:first-child { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } /* the name of a file can be of any length; a screen reader has all of it */
 :root:root .house .main:enabled:active { background: var(--a-full); color: var(--a-on-full); } .main:focus-visible { outline-color: currentColor; }
 :root:root .house .main:disabled { background: none; color: var(--a-quiet); opacity: 1; cursor: default; } .main:disabled .sign { display: none; } .main .later { font-size: 16px; }
@@ -80,7 +80,7 @@ button.format { position: relative; } button.format .sign { position: absolute; 
 /* where the part makes a column at the side of it, the sheet stays as low as its words */
 @media (min-width: 640px) { .house .offer { inset: auto 0 0 auto; height: auto; border-top: 1px solid var(--soft); } }
 
-/* A desk: all doors are open beside each other, and the row with the filled field is as high as the bar */
+/* A desk: all doors of the converter and the editor are open beside each other (hikiteOS: at the end of this file), and the row with the filled field is as high as the bar */
 @media (min-width: 900px) {
   :root { --act: 64px; }
   :root:root .house .main { padding: 8px 20px 8px 24px; font-size: 25px; }

@@ -192,8 +192,8 @@ const visit = async (page, url) => {
 const HOMES = ['index', 'converter', 'editor', 'create'];
 /** A page, or all pages of a context, on a device where the note of the first visit was closed before. */
 const known = async where => { await where.addInitScript(() => localStorage.setItem('hikite.closed', '{"free":true}')); return where; };
-/** hikiteOS starts with all doors closed: these are opened, by their names. */
-const openDoors = async (page, ...names) => { for (const name of names) { const door = page.locator('.doors').getByRole('button', { name, exact: true }); await door.click(); await expect(door).toHaveAttribute('aria-expanded', 'true'); } };
+/** hikiteOS starts with all doors closed: these are opened, by their names, and their slide is at its end: a press on a line that still moves lands on another one. */
+const openDoors = async (page, ...names) => { for (const name of names) { const door = page.locator('.doors').getByRole('button', { name, exact: true }); await door.click(); await expect(door).toHaveAttribute('aria-expanded', 'true'); } await page.evaluate(() => { for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish(); }); };
 const PART_NAMES = ['converter', 'editor', 'create'];
 const LAST = [{ tool: 'groove', name: '<b>slow</b> one', at: 2 }, { tool: 'gone', name: 'no tool', at: 3 }, { tool: 'poster', name: 'flat', at: 1 }, 'x', null];
 const opened = (page, list) => page.evaluate(l => localStorage.setItem('hikite.last', JSON.stringify(l)), list);
@@ -328,7 +328,6 @@ test('the door of the converter in hikiteOS: the lines of the approved picture, 
       await visit(page, site.origin);
       const at = `${site === now ? 'the tools of today' : 'two tools more'}, ${width} by ${height} px`, door = page.locator('.door').first();
       await openDoors(page, 'converter');
-      await page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); });
       await expect(door.getByRole('link'), at).toHaveText(['HEIC to JPEG', 'Word to PDF', 'PDF to pictures', 'All formats']);
       const { ways, over, out } = await door.locator('[data-el="body"]').evaluate(b => { const box = b.getBoundingClientRect(), all = [...b.querySelectorAll('.row')]; return { ways: all.map(a => a.getAttribute('href')), over: b.scrollHeight - b.clientHeight, out: all.filter(a => { const r = a.getBoundingClientRect(); return r.top < box.top || r.bottom > box.bottom + .5; }).length }; });
       expect({ over, out }, `${at}: it does not scroll, and no line is cut`).toEqual({ over: 0, out: 0 });
@@ -620,6 +619,25 @@ test('the menu shows what a tool has written, as words and never as markup, and 
   await page.close(); site.close();
 });
 
+test('the note left by its link into another tab is gone; a message stands over the note and not on it, and gives the focus back to it', async ({ browser }) => {
+  const site = await serve('dist'), fresh = async () => { const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), page = await context.newPage(); await visit(page, `${site.origin}/converter.html`); return { context, page, note: page.locator('#note') }; };
+  const one = await fresh();
+  const [tab] = await Promise.all([one.context.waitForEvent('page'), one.note.getByRole('link', { name: 'Privacy' }).click({ modifiers: ['Control'] })]);
+  await expect(tab).toHaveURL(/privacy\.html$/);
+  await expect(one.note).toBeHidden(); await expect(one.page.locator('#main')).toBeVisible();
+  await one.context.close();
+  const two = await fresh(), plate = two.page.locator('#said .plate');
+  const [ask] = await Promise.all([two.page.waitForEvent('filechooser'), two.page.getByRole('button', { name: 'HEIC: choose a file' }).click()]);
+  await ask.setFiles({ name: 'a.nobody', mimeType: 'application/x-nobody', buffer: Buffer.from('x') });
+  await expect(plate).toBeVisible();
+  await two.page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); });
+  const [over, under] = [await plate.boundingBox(), await two.note.boundingBox()];
+  expect(over.y + over.height, 'no word of the note is covered').toBeLessThanOrEqual(under.y + 1);
+  await plate.getByRole('button').click();
+  await expect(two.note.getByRole('button', { name: 'Close this note' })).toBeFocused();
+  await two.context.close(); site.close();
+});
+
 test('the menu slides for 0.68 s, in and out, the note goes in the same time, and both stand still for a person who asks for less', { tag: '@alone' }, async ({ browser }) => {
   const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 390, height: 844 } }), { button, box } = menuOf(page);
   const slides = id => page.evaluate(id => document.getElementById(id).getAnimations().filter(a => a.transitionProperty === 'translate').map(a => a.effect.getComputedTiming().duration), id);
@@ -651,7 +669,8 @@ test('no home holds a notice or a word on privacy, and the panels have the whole
     const at = `${home}, ${width} px`, words = await page.locator('body').innerText();
     await expect(page.locator(home === 'index' ? '.logo .line' : 'main .row:visible').first(), at).toBeVisible();
     // the description of the suite is his own, word for word (30 December 2026), and no notice
-    expect(words.replace(ABOUT, ''), at).not.toMatch(/priva|account|your device|this device|cup\.png|until you say so|goes on in the next/i);
+    if (home === 'index') expect(words, at).toContain(ABOUT);
+    expect(home === 'index' ? words.replace(ABOUT, '') : words, at).not.toMatch(/priva|account|your device|this device|cup\.png|until you say so|goes on in the next/i);
     await expect(page.locator('dialog:visible, [popover]:visible, [role="status"]:visible'), at).toHaveCount(0);
     const panels = await page.locator('.doors, .apps').boundingBox(), act = await page.locator('#main').boundingBox(), bar = await page.locator('header').boundingBox();
     expect([panels.x, panels.width, act.x, act.width], `${at}: from edge to edge`).toEqual([0, width, 0, width]);
@@ -724,9 +743,15 @@ test('hikiteOS on a desk: one, two or three doors are open, each closes by itsel
   await door('converter').click(); await is(['converter', 'editor'], [0, 672, 672, 96], 'two share the room');
   await door('create').click(); await is(PART_NAMES, [0, 480, 480, 480], 'all three');
   await door('editor').click(); await is(['converter', 'create'], [0, 672, 96, 672], 'one between two closes');
+  await page.getByRole('link', { name: 'groove' }).focus();
   await page.setViewportSize({ width: 390, height: 844 });
   await is(['converter'], [0, 262, 64, 64], 'a phone has room for one');
   expect(await SLIDES(page), 'nobody pressed: another window is no slide').toEqual([]);
+  await expect(door('create'), 'the focus does not stay in what closes').toBeFocused();
+  await door('create').click(); expect(await SLIDES(page)).not.toEqual([]);
+  await page.setViewportSize({ width: 1000, height: 844 });
+  await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  expect(await SLIDES(page), 'also in the middle of a slide').toEqual([]);
   await page.close(); site.close();
 });
 
