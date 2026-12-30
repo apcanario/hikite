@@ -492,6 +492,26 @@ Points 8, 11 and 12 of the review.
 - "Slide 7 of ten" keeps its number when the field of the slide number stands among other words, while the list of what is lost says that slide numbers are lost.
 - In Markdown two lists side by side have only an empty line between them, so by the rules of Markdown they join into one list. Seen in the source, not rendered (`kit/doc-write.ts`).
 
+### 285-the-alignment-of-the-columns-of-a-table-stays · The alignment of the columns of a table stays (S)
+
+Found in the review of HK-15. Today the words stand at the start, and "Lost" says it. kit/doc.ts has no place for the alignment.
+
+### 286-front-matter-with-a-comment-or-a-key-of-two-word · Front matter with a comment or a key of two words (S)
+
+Found in the review of HK-15. A comment line, or a key of two words, makes the block no front matter, and it comes out as text. A text that begins with a rule and then 'Note: ...' is taken for front matter.
+
+### 287-a-list-in-a-quote-has-no-indent-in-the-docx-of-m · A list in a quote has no indent in the DOCX of Markdown (S)
+
+Found in the review of HK-15: converter/markdown/docx.ts.
+
+### 288-a-very-long-word-or-paragraph-takes-very-long-to · A very long word or paragraph takes very long to a PDF (S)
+
+Found in the review and the repairs of HK-15. kit/pdf-write.ts and pdfmake: the time grows with the square of one paragraph. The tool of Markdown stops after two minutes.
+
+### 289-docx-and-pptx-the-limit-for-a-pdf-that-a-phone-h · DOCX and PPTX: the limit for a PDF that a phone holds (S)
+
+HK-15 measured it: converter/markdown/read.ts, weight and PDF_MOST. About 0.6 MB of memory for 1,000 letters. The other tools on kit/pdf-write.ts have no such limit, and their time limit was not looked at.
+
 ## Done
 
 ### 181-hikiteos-the-converter-door-is-full · hikiteOS: the converter door is full, and no line that says later stands in it (S · closed 2026-12-30)
@@ -654,6 +674,8 @@ Text only, on purpose. A scan has no text: say so.
 The same PDF writer as DOCX. HTML from a stranger is shown with no script.
 
 HK-15 (30 December 2026): `converter/markdown/`. One reader of HTML for both formats (parse5, after markdown-it for Markdown); the writers of 13 are in `kit/` now (`doc-write.ts`, `doc-check.ts`, `doc-picture.ts`). The DOCX writer is in the folder of the tool. Real texts: two READMEs, two pages of MIT packages (a saved page of Wikipedia was tried by hand, outside the repo), two pages of LibreOffice. No file of Microsoft Word, no phone, no Safari. What is left: 240 to 243.
+
+After a blind review (HK-15, 30 December 2026): the repairs are in `converter/markdown/review.test.ts`, one test for each finding. Left: 285 to 289.
 
 ### 14-pptx-out-pdf-html-markdown-txt · PPTX out: PDF, HTML, Markdown, TXT (M · blocked by 13-docx-out-pdf-html-markdown-txt-epub · closed 2026-12-30)
 
