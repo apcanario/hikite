@@ -3,7 +3,7 @@ Markdown and HTML become each other, a PDF, a Word document (DOCX), a book (EPUB
 
 | File | What |
 |---|---|
-| `read.ts` | the bytes become text (UTF-8, also with a few bad bytes, UTF-16, Windows-1252, `<meta charset>`, the encoding of an XML file), Markdown becomes HTML, and HTML becomes a text of `kit/doc.ts` with the facts of what is lost |
+| `read.ts` | Markdown becomes HTML. The bytes become text (UTF-8, also with a few bad bytes, UTF-16, Windows-1252, `<meta charset>`, the encoding of an XML file) and HTML becomes a text of `kit/doc.ts`, with the facts of what is lost, by `kit/html-read.ts` |
 | `docx.ts` | writes the DOCX, and reads its words again for the check |
 | `check.ts` | a DOCX is checked by `docx.ts`, all other types by `kit/doc-check.ts` |
 | `work.ts` | the worker. It holds the text between the reading and the work |

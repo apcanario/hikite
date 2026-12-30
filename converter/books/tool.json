@@ -1,0 +1,9 @@
+{
+  "id": "books",
+  "name": "Books",
+  "does": "EPUB or MOBI as a PDF, HTML, Markdown or plain text, and MOBI as EPUB",
+  "words": ["epub", "mobi", "azw3", "azw", "kindle", "ebook", "e-book", "book", "reader", "pdf", "html", "markdown", "md", "txt", "text", "convert"],
+  "takes": ["application/epub+zip", "application/x-mobipocket-ebook"],
+  "gives": ["application/pdf", "text/html", "text/markdown", "text/plain", "application/epub+zip"],
+  "load": ["reader", "pdfmake", "pdfjs"]
+}
