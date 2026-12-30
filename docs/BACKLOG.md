@@ -31,18 +31,6 @@ Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR
 
 From HK-56 (30 December 2026): `converter/zip/lzma/` packs a 7Z with the crate lzma-rust2 (Apache-2.0). The same crate opens LZMA and LZMA2, and that is what 7-Zip writes when nothing else is chosen: with it `lzma.wasm` grows by 24 KB (8 KB sent), measured. So most 7Z files can open with no LGPL; a password, PPMd, BZip2 and the filters for programs need more code. What is missing is a full reader of the head: `readHead` in `converter/zip/seven.ts` knows only what hikite writes. RAR has no such engine and still waits.
 
-### 301-the-page-about-privacy-the-settings-of-escape · The page about privacy: the settings of escape (S · needs Pedro)
-
-escape stands in hikite since HK-42.5, and its page leads to the page about privacy of hikite. That page lists what the browser keeps: the copy of a file, the names of the last twelve files, the pages. escape keeps its settings too (colour, scene, haptics and the like), on the device alone. The promise is true as it is; the list is not whole.
-
-#### For Pedro
-Device: phone or computer.
-App: the conversation of the planner.
-Button: none.
-Paste: "Yes: It also keeps your settings of escape.", or your own words.
-You see: the sentence in the part "What stays on your device".
-Minutes: 1
-
 ### 342-poster-on-a-real-phone · poster on a real phone (S · needs Pedro)
 
 Tested in Chromium alone, with the sizes of phones. Not seen: Safari, Firefox, a real phone, a screen reader. To look at: how long a poster takes with its new door, Export in A3, a finger on the arrows of a row, the word "done" on its side, a photo from the camera.
@@ -57,13 +45,15 @@ Minutes: 3
 
 ### 350-the-page-about-privacy-what-video-keeps · The page about privacy: what video keeps (S · needs Pedro)
 
-video stands in hikite since HK-42.2, and its page leads to the page about privacy of hikite. video keeps on the device the film of now, the last steps and the kept films, as numbers and no pictures. Nothing is sent. With the microphone on it hears the sound and keeps nothing of it. It goes well with items 301 and 340.
+video stands in hikite since HK-42.2, and its page leads to the page about privacy of hikite. video keeps on the device the film of now, the last steps and the kept films, as numbers and no pictures. Nothing is sent. While a person only listens, nothing of the microphone is kept. It goes well with items 301 and 340.
+
+He said yes on 30 December 2026 to "It also keeps the films that you make and keep. What the microphone hears is not kept." HK-67 looked at it in the built app before it went in, and the second half is not true for a film that is saved with Mic as its sound: that sound is in the file (15 s, peak 0.96 of 1). By the code of vdo (`src/mirrors/vdo/out.ts`, `disk.ts`), a film of more than 60 s also lies in the storage of the browser, with its sound, until video takes it away at a later start or film. So the sentence is not in the page, and he is asked again.
 
 #### For Pedro
 Device: phone or computer.
 App: the conversation of the planner.
 Button: none.
-Paste: "Yes: It also keeps the films that you make and keep. What the microphone hears is not kept.", or your own words.
+Paste: "Yes: It also keeps the films that you make and keep. What the microphone hears is kept only in a film that you save with its sound.", or your own words.
 You see: the sentence in the part "What stays on your device".
 Minutes: 1
 
@@ -79,18 +69,6 @@ Paste: nothing.
 You see: the film plays, and the file is on the phone.
 Minutes: 3
 
-### 360-the-page-about-privacy-what-fonts-keeps · The page about privacy: what fonts keeps (S · needs Pedro)
-
-fonts stands in hikite since HK-42.3, and its page leads to the page about privacy of hikite. That page lists what the browser keeps. fonts keeps more on the device, and nothing of it is sent: the fonts that a person made, with their names and the letters marked wrong, and the text in the page. The promise is true as it is; the list is not whole. It goes well with items 301 and 340, the same for escape and poster.
-
-#### For Pedro
-Device: phone or computer.
-App: the conversation of the planner.
-Button: none.
-Paste: "Yes: It also keeps the fonts that you make.", or your own words.
-You see: the sentence in the part "What stays on your device".
-Minutes: 1
-
 ### 361-fonts-on-a-real-phone · fonts on a real phone (S · needs Pedro)
 
 Tested in Chromium alone, with the sizes of phones. Not seen: Safari, Firefox, a real phone, a screen reader. To look at: a finger on a slider while the letters change, the keyboard of the phone over the words, the word "done" on its side, the file that Save gives.
@@ -102,18 +80,6 @@ Button: move Weight, then the eye, then Save TTF.
 Paste: nothing.
 You see: the letters change under your finger, "Mine 1" comes into the row, and the file is on the phone.
 Minutes: 3
-
-### 380-the-page-about-privacy-what-chords-keeps · The page about privacy: what chords keeps (S · needs Pedro)
-
-chords stands in hikite since HK-42.4, and its menu leads to the page about privacy of hikite. That page lists what the browser keeps. chords keeps the progressions that a person edits, on the device, and nothing of it is sent. The promise is true as it is; the list is not whole. It goes well with 301 and 340, the same for escape and poster.
-
-#### For Pedro
-Device: phone or computer.
-App: the conversation of the planner.
-Button: none.
-Paste: "Yes: It also keeps the chords that you change.", or your own words.
-You see: the sentence in the part "What stays on your device".
-Minutes: 1
 
 ### 381-chords-on-a-real-phone · chords on a real phone (S · needs Pedro)
 
@@ -690,6 +656,30 @@ What a theme of vdo cannot say today, create/video/theme.ts does after vdo has d
 
 ## Done
 
+### 380-the-page-about-privacy-what-chords-keeps · The page about privacy: what chords keeps (S · closed 2026-12-30)
+
+chords stands in hikite since HK-42.4, and its menu leads to the page about privacy of hikite. That page lists what the browser keeps. chords keeps the progressions that a person edits, on the device, and nothing of it is sent. The promise is true as it is; the list is not whole. It goes well with 301 and 340, the same for escape and poster.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps the chords that you change.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
+
+### 360-the-page-about-privacy-what-fonts-keeps · The page about privacy: what fonts keeps (S · closed 2026-12-30)
+
+fonts stands in hikite since HK-42.3, and its page leads to the page about privacy of hikite. That page lists what the browser keeps. fonts keeps more on the device, and nothing of it is sent: the fonts that a person made, with their names and the letters marked wrong, and the text in the page. The promise is true as it is; the list is not whole. It goes well with items 301 and 340, the same for escape and poster.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps the fonts that you make.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
+
 ### 340-the-page-about-privacy-what-poster-keeps · The page about privacy: what poster keeps (S · closed 2026-12-30)
 
 poster stands in hikite since HK-42.1, and its page leads to the page about privacy of hikite. That page lists what the browser keeps. poster keeps more on the device, and nothing of it is sent: the poster, the last steps, the kept posters, and the photos, logos and fonts that a person brings. The promise is true as it is; the list is not whole. It goes well with item 301, the same for escape.
@@ -705,6 +695,18 @@ Minutes: 1
 ### 312-a-test-says-when-the-parts-of-page-are-not-the-l · A test says when the parts of page are not the list of page (S · closed 2026-12-30)
 
 Found in HK-64 by the review. The gate will run the parts `page-*` in the place of `page` (103). A test that is in no part then goes out of the gate with no sign: the lines of 103 had lost the 17 tests of escape in this way. `playwright test --list` with the filters of each script gives the lists in about 10 s, but it needs `dist/`, which the unit tests do not have.
+
+### 301-the-page-about-privacy-the-settings-of-escape · The page about privacy: the settings of escape (S · closed 2026-12-30)
+
+escape stands in hikite since HK-42.5, and its page leads to the page about privacy of hikite. That page lists what the browser keeps: the copy of a file, the names of the last twelve files, the pages. escape keeps its settings too (colour, scene, haptics and the like), on the device alone. The promise is true as it is; the list is not whole.
+
+#### For Pedro
+Device: phone or computer.
+App: the conversation of the planner.
+Button: none.
+Paste: "Yes: It also keeps your settings of escape.", or your own words.
+You see: the sentence in the part "What stays on your device".
+Minutes: 1
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
 
