@@ -1,0 +1,15 @@
+/* The shape is that of the tools of pages (kit/pages.css); here stands only the list of files. Colours and letters are names of the look. */
+@import '../../kit/pages.css';
+#sheets h2 { margin: 0; padding: 14px 16px; border-bottom: 1px solid var(--a-line); font: 400 14px/1.4 var(--a-font-data); overflow-wrap: anywhere; }
+#list { margin: 0; padding: 0; list-style: none; }
+#list li { display: flex; align-items: stretch; border-bottom: 1px solid var(--a-line); }
+#list :is(.file, .still) { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-width: 0; min-height: 52px; margin: 0; padding: 8px 16px; border: 0; border-radius: 0; background: none; color: var(--a-ink); font: 400 14px/1.4 var(--a-font-data); letter-spacing: -.02em; text-align: start; white-space: normal; }
+#list .file:active { background: var(--a-full); color: var(--a-on-full); }
+@media (hover: hover) { #list .file:hover { background: var(--a-ground); } #list .file:active { background: var(--a-full); } }
+#list .path { overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; }
+#list .size { color: var(--a-quiet); white-space: nowrap; } #list .file:active .size { color: inherit; }
+#list .why { grid-column: 1 / -1; color: var(--a-quiet); }
+#list .out { flex: none; min-width: 52px; min-height: 52px; margin: 0; border: 0; border-inline-start: 1px solid var(--a-line); border-radius: 0; background: var(--a-control); color: var(--a-ink); }
+#tool > #rest, #rest { width: 100%; min-height: 52px; border: 0; background: var(--a-control); }
+#note > p { max-width: 36em; } #note > .lost, #note > .bad { padding-bottom: 6px; }
+@media (min-width: 900px) { #sheets h2 { padding: 16px 24px; } #list :is(.file, .still) { padding-inline: 24px; } }
