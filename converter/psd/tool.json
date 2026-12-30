@@ -1,0 +1,9 @@
+{
+  "id": "psd",
+  "name": "PSD",
+  "does": "A PSD turns into its picture or into each of its layers, as PNG",
+  "words": ["psd", "psb", "photoshop", "layer", "layers", "png", "design", "picture", "convert"],
+  "takes": ["image/vnd.adobe.photoshop"],
+  "gives": ["image/png"],
+  "load": ["ag-psd"]
+}

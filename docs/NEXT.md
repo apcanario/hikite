@@ -7,7 +7,7 @@ Order, by priority:
 3. What most people come for: 81 (all pages of a TIFF), 80 (a fax), 13 (DOCX). The page of each pair stands (21)
 4. The first editor stands: 23 and 24 (`editor/fill-pdf/`: fill in, date, sign). Next in it: 120 (the home still says "later" for signing), then 95 (forms that are locked against changes: many offices give those)
 5. The proof: 20 (a file to hikite poster), 82 (a real iPhone photo), 22 (phone, Safari, Firefox), 25 (one other person), 26 (go public)
-6. The other converters, side by side, in this order: 19 (ZIP, RAR), 18 (XLSX), 11 (SVG), 15 (Markdown), 14 (PPTX), 17 (PDF to text), 16 (EPUB), 10 (PSD), 12 (EPS, AI)
+6. The other converters, side by side, in this order: 19 (ZIP, RAR), 18 (XLSX), 11 (SVG), 15 (Markdown), 14 (PPTX), 17 (PDF to text), 16 (EPUB), 12 (EPS, AI); 10 (PSD) is built
 Pedro first: 60 (the words of the page info), 121 (one sentence about a kept signature, then it is switched on), 40 (the look of the six create apps, only on his word), 110 (yes or no to the drawing of escape, `design/tries/escape/`; then 111 builds it), 140 (yes or no to the living pictures, `design/tries/living-pictures/`; then 143). For the look: the pictures of 06 in its pull request; 30 holds what is left of the movement. Later: 39 (the icon of the app), 36, 34, 35
 The address: https://apcanario.github.io/hikite/, Pages is on (Pedro, 29 December 2026); each merge into `main` publishes, but for the files in the list of `pages.yml` (101). `noindex` stands on each page until 26
 Where: rows of the planner; 38 and 52 in toolkit, the rest in hikite

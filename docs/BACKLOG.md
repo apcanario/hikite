@@ -59,10 +59,6 @@ Minutes: 5
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
 
-### 10-psd-the-flat-picture-and-each-layer · PSD: the flat picture and each layer (S · blocked by 07-the-result-page)
-
-ag-psd (MIT), tested on 28 December with a made file. A PSD without its flat picture says so.
-
 ### 11-svg-to-pictures-and-pdf-pdf-to-svg · SVG to pictures and PDF, PDF to SVG (M · blocked by 07-the-result-page)
 
 svg2pdf.js (MIT). For PDF to SVG try hayro-svg (MIT or Apache) first; it is Rust and needs a build for the browser. If it fails, PDF to SVG goes to the program for EPS.
@@ -350,6 +346,22 @@ Found in HK-21. The pages of the pairs are reached by the search of hikite and b
 
 Found by the review of HK-21. 1. Words of the whole tool stay: "any file from this list" over a list of one; jpg-to-pdf/ says "Choose pictures" and takes JPEG only, also in "Add pictures" and "Choose another" (kit/pages.ts). 2. Before the script runs, the page shows all the formats of the tool (kit/pair.ts). 3. A JPG that is given to heic-to-jpg/ is offered PNG with no word about why.
 
+### 190-psd-jpeg-webp-tiff-bmp-and-pdf-straight-from-the · PSD: JPEG, WebP, TIFF, BMP and PDF straight from the file (S)
+
+HK-10: the tool gives PNG only, so the converter home shows the other five as later for PSD. Today a person goes on from the PNG with one press to pictures.
+
+### 191-psd-a-layer-as-it-looks-with-its-mask-strength-a · PSD: a layer as it looks, with its mask, strength and effects (M)
+
+HK-10: each layer comes out as its own dots, and the page says what is not applied. Also not done: where a layer lies in the whole picture. A flat picture packed with ZIP is not read (no program that was tried writes one). No file of Photoshop itself was tried: the samples are of GIMP and ImageMagick.
+
+### 192-the-test-of-the-home-with-no-network-failed-one · The test of the home with no network failed one time in a full run (S)
+
+HK-10, 30 December 2026: tests/page.spec.mjs, 'desk, dark: each file is in the build, and a reload with no network gives the same page' failed at 'with no network' in one full run of 243. It passed in 32 runs alone and in the next full run. The cause is not known: the list of the requests was not kept.
+
+### 193-hikiteos-with-six-tools-of-the-converter-on-its · hikiteOS: with six tools of the converter on, its door shows no line that comes later (S)
+
+HK-10: the PSD tool fills the sixth line, and Word to PDF later is not seen any more in hikiteOS. kit/shown.ts, front(): what is off shows only while there is room. Say if it should stay.
+
 ## Done
 
 ### 100-the-paragraph-about-what-stays-on-the-device-can · The paragraph about what stays on the device can be more exact (S · closed 2026-12-29)
@@ -474,6 +486,12 @@ Done in HK-23: `editor/fill-pdf/`. A form with fields, and one with lines only, 
 People look for the task and not for the suite. No page is written by hand.
 
 Built in HK-21: `pairs()` in `kit/shown.ts` says which pairs there are, `tools/pairs.mjs` writes `<tool>/<from>-to-<to>/index.html` from the built page of the tool, and `kit/pair.ts` gets the tool ready. How it works: `kit/README.md`, "A page for each pair".
+
+### 10-psd-the-flat-picture-and-each-layer · PSD: the flat picture and each layer (S · blocked by 07-the-result-page · closed 2026-12-30)
+
+ag-psd (MIT), tested on 28 December with a made file. A PSD without its flat picture says so.
+
+HK-10 (30 December 2026): `converter/psd/`. The flat picture as a PNG at full size, or each layer as a PNG in a ZIP. ag-psd in a build of our own, without pako (MIT and Zlib) and without its JPEG reader (code of poppler): `converter/psd/ag-psd/README.md`. What is left: 190 and 191.
 
 ### 09-heic-tiff-and-bmp · HEIC, TIFF and BMP (M · blocked by 07-the-result-page · closed 2026-12-29)
 
