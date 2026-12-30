@@ -107,10 +107,6 @@ The form is in kit/README.md. It needs a change in the repo rstr as well. This i
 
 Never done for any test up to now. Memory of large files too.
 
-### 24-hikite-editor-date-and-sign-a-pdf · hikite editor: date and sign a PDF (S · blocked by 23-hikite-editor-fill-in-a-pdf-form)
-
-The signature is a picture and no certified one, and the page says so. Tested in the research.
-
 ### 25-one-person-who-is-not-pedro-signs-a-form · One person who is not Pedro signs a form (S · needs Pedro · blocked by 24-hikite-editor-date-and-sign-a-pdf)
 
 The measure of "done" for the first version (docs/idea.md, 8, proposed).
@@ -314,6 +310,30 @@ Found in HK-09. The bar gives more ways out of the page: the search and the rece
 
 A scene fills four times the pixels on a desktop: about 100 to 150 ms a picture with the processor slowed four times, so 25 to 37 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/escape/README.md.
 
+### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S)
+
+Found in HK-24. The editor home shows "Sign a PDF" as off, with the word "later", and the search does too. The tool `fill-pdf` signs now, but a line goes on only with a tool of its own id (`sign-pdf`). Either the line goes out, or a tool.json can say that it does a second line too.
+
+### 121-keep-a-signature-on-the-device-the-sentence-of-t · Keep a signature on the device: the sentence of the page about privacy, then the switch (S · needs Pedro)
+
+Built and tested in HK-24, and switched off with one line, `KEEPS` in `editor/fill-pdf/kept.ts`: `tests/privacy.test.mjs` is red when it is on and the page does not say it. The sentence that is missing in "What stays on your device", after the one about the last twelve files: "It keeps a signature only when you ask for it, and you can take it away with one press."
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, the conversation of the planner.
+Button: none, it is a message.
+Paste: "Yes to the sentence about the signature", or your own words.
+You see: "Keep on this device" where one signs, and the sentence in the page about privacy.
+Minutes: 2
+
+### 122-a-test-of-the-converter-misses-a-short-state-whe · A test of the converter misses a short state when the machine is busy (S)
+
+Found in HK-24. "while a new file is read nothing can be done with the old one, and Stop does not bring it back" was red one time while four parts of the suite ran beside each other: the state "working" was over before the test looked. Alone it passes 6 of 6. One more time on 30 December, with HK-08 in main, again beside three other parts.
+
+### 123-a-home-changed-on-the-screen-one-time-under-redu · A home changed on the screen one time under reduced motion (S)
+
+Found in HK-24. In one run of the check gate (29 December 2026, commit d548863) the rule pack said for /create.html, light: "the screen changed between two screenshots 600 ms apart under reduced motion". HK-24 changes nothing in that page. Here it did not come again: 12 of 12 runs of the test, and 27 of 27 pairs of pictures, also with the processor 15 times slower. The page draws itself from `tools.js` since HK-09. Keep the two pictures when it is red, for without them nobody sees what moved.
+
 ### 130-the-front-check-says-1-0-1-for-a-chosen-line-of · The front check says 1.0:1 for a chosen line of pick-in-levels (S)
 
 Found in HK-46, and it is on main before that row too: the option "Rua do Almada" (on) has the contrast 1.0:1, in the light, the dark or both. One run of all parts gave no fault, so it hangs on the moment when the check looks. Not known yet: is the line unreadable for a person for a moment, or does the check look too early? No page of hikite uses the part.
@@ -434,6 +454,10 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 24-hikite-editor-date-and-sign-a-pdf · hikite editor: date and sign a PDF (S · blocked by 23-hikite-editor-fill-in-a-pdf-form · closed 2026-12-29)
+
+The signature is a picture and no certified one, and the page says so. Tested in the research.
 
 ### 23-hikite-editor-fill-in-a-pdf-form · hikite editor: fill in a PDF form (M · blocked by 33-armory-stage-box-with-handles-page-strip-signatu · closed 2026-12-29)
 
