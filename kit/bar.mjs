@@ -9,7 +9,8 @@ export const plugin = {
   transformIndexHtml: { order: 'pre', handler(html) {
     const asked = MARK.exec(html);
     if (!asked) return html;
-    const is = { as: 'h1', root: './', ...Object.fromEntries([...asked[1].matchAll(/(\w+)="([^"]*)"/g)].map(m => [m[1], m[2]])) };
+    const is = { as: 'h1', root: '', ...Object.fromEntries([...asked[1].matchAll(/(\w+)="([^"]*)"/g)].map(m => [m[1], m[2]])) };
+    is.home = is.root || './'; // with nothing before it the address would be a place in the same page
     const bar = readFileSync(new URL('bar.html', import.meta.url), 'utf8').replace(is.name !== 'hikiteOS' ? /$^/ : / *<a class="back"[^\n]*\n/, '');
     return html.replace(MARK, () => bar.trim().replace(/\{(\w+)\}/g, (_, key) => { if (is[key] === undefined) throw new Error(`the bar of this page does not say "${key}"`); return is[key]; }));
   } },
