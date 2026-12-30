@@ -23,7 +23,7 @@ With no network it opens after the first visit.
 - `look()` in `theme.ts` runs in the same step when vdo makes new rows (`drawn`), and after each other change before the next picture. It writes only what is another one, so it comes to rest.
 - The pads stand in the same places as the rest: the box round them is no box (`display: contents`).
 - The main action stands two times in its button, on the fill and under it, so the word can be read at the edge of the fill. The name for a voice is one.
-- Escape is the fifth theme, the eleven living pictures of `kit/scenes/`, since HK-73. vdo brings it whole (HK-50 there), with the pads Escape 1 and Escape 2; the theme here has no line for it. The names of themes, scenes and banks are rows that scroll, so one more needs no change.
+- Escape is the fifth theme, the eleven living pictures of `kit/scenes/`, since HK-73. vdo brings it whole (HK-50 there), with the pads Escape 1 and Escape 2; the theme here has no line for it. The names of themes, scenes and banks are rows that scroll on a phone and a grid of two columns on a desk, so one more needs no change; an odd last one leaves the cell beside it empty.
 - Mix is made of the seven effects of vdo. Each one that is on has its own strength beside it.
 
 ## What is not as in the drawing

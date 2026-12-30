@@ -206,7 +206,7 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     await t.end();
   });
 
-  // The fifth theme (HK-73): the eleven living pictures of escape. That each saved film is the film that was seen is tested in vdo.
+  // The fifth theme (HK-73): the eleven living pictures of escape. That each saved film is the film that was seen is tested in vdo, in its full run.
   const ESCAPE = { s: { work: { theme: 'escape', scene: 'tide' } } }, ELEVEN = ['Tide', 'Rings', 'Light', 'Wind', 'Ink', 'Drift', 'Wave', 'Aurora', 'Sun', 'River', 'Whirl'];
   for (const [name, size, colorScheme] of [['phone', PHONE, 'light'], ['desk', DESK, 'dark']]) test(`${name}, ${colorScheme}: Escape stands beside the four themes, and each of its eleven scenes is a picture of its own that moves`, async ({ browser }) => {
     const t = await open(browser, size, { colorScheme }), { page } = t, words = id => page.locator(`[data-control="${id}"] .chips > button`);
