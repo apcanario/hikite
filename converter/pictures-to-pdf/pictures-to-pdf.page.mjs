@@ -79,7 +79,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
 
   test('the next step after a picture is a PDF, and it comes in with the file', async ({ browser }) => {
     const t = await open(browser);
-    await t.page.goto(`${site.origin}/pictures/`, { waitUntil: 'networkidle' });
+    await t.page.goto(`${site.origin}/pictures/`);
     await t.page.locator('#pick').setInputFiles({ name: 'boat.jpg', mimeType: 'image/jpeg', buffer: sample('pictures-to-pdf', 'photo.jpg') });
     await t.at('ready'); await t.main.click(); await t.at('result');
     await t.page.getByRole('button', { name: 'Turn it into a PDF' }).click();

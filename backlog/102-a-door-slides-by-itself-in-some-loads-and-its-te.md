@@ -2,7 +2,7 @@
 id: 102-a-door-slides-by-itself-in-some-loads-and-its-te
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place:
 model:
 done_when: the test waits for the slide of the load, or that slide does not come, and 60 runs in a row are green
 claim:
+closed: 2026-12-30
 ---
 
 # A door slides by itself in some loads, and its test is red by chance
