@@ -287,10 +287,6 @@ Found in HK-09. The bar gives more ways out of the page: the search and the rece
 
 A scene fills four times the pixels on a desktop: 43 to 89 ms a picture with the processor slowed four times (73 to 213 before HK-49), so about 11 to 22 ms with a processor as in the test. Measure on a real laptop first. Then: 1.5 times the pixels on a wide screen, or the drawing in a worker. The table: design/tries/scenes/README.md.
 
-### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S)
-
-Found in HK-24. The editor home shows "Sign a PDF" as off, with the word "later", and the search does too. The tool `fill-pdf` signs now, but a line goes on only with a tool of its own id (`sign-pdf`). Either the line goes out, or a tool.json can say that it does a second line too.
-
 ### 121-keep-a-signature-on-the-device-the-sentence-of-t · Keep a signature on the device: the sentence of the page about privacy, then the switch (S · needs Pedro)
 
 Built and tested in HK-24, and switched off with one line, `KEEPS` in `editor/fill-pdf/kept.ts`: `tests/privacy.test.mjs` is red when it is on and the page does not say it. The sentence that is missing in "What stays on your device", after the one about the last twelve files: "It keeps a signature only when you ask for it, and you can take it away with one press."
@@ -534,6 +530,10 @@ Found by WP-3. The web has the logo Half in all sizes. An app for Play needs mor
 
 Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.spec.mjs`, "each file is in the build, and a reload with no network": red one time with "/icon.svg: does not load". The likely cause: the test goes to the next home while the browser still loads the icon of the last one, and the browser stops that request (`net::ERR_ABORTED`). The build from before WP-3 does it as often: 30 of 69 requests, against 29 of 53, when the next page comes within 60 ms. The test itself was then green 24 of 24 times on each build. A request that the next page stopped is no lost file. (2) `converter/books/books.test.ts`, "a broken file, an empty one, ...": over its limit of 5 s two times in the full `npm test`; alone it is green, and needs 4 s. It reads books with 600,000 tags, one after the other: split into tests of their own, each has room.
 
+### 312-the-search-finds-sign-in-design · The search finds sign in design (S)
+
+Found in HK-63. The search looks for the letters anywhere in a word, so "sign" also shows PSD and poster, for the letters of "design" are in their words. "Sign a PDF" stands first, so it is only noise.
+
 ## Done
 
 ### 300-the-page-about-privacy-at-two-addresses · The page about privacy at two addresses (S · closed 2026-12-30)
@@ -594,6 +594,10 @@ The pin of toolkit is cfc5a88. On `info.html` with all licences open the rule ta
 Five drawings by code, to press: design/tries/living-pictures/ (HK-47): wave, aurora, sun, river, whirl. Three palettes, light and dark, five effects. The drawings themselves stand in design/tries/scenes/ since HK-49.
 
 **Pedro said yes to all five** on 30 December 2026, 00:54 UTC: "All of the living pictures go into escape and eventually into video too, they're gorgeous." In escape they take the colours of the mood or of its palette. The three palettes of the page he did not name one by one: that question stands in 143. The pictures of the yes stand in design/tries/scenes/pictures/; the look moves to design/approved/ with the drawing of escape (110). What was taken from where and where they could stand: its README.
+
+### 120-the-home-says-that-signing-a-pdf-comes-later-and · The home says that signing a PDF comes later, and it is there (S)
+
+Found in HK-24. The editor home shows "Sign a PDF" as off, with the word "later", and the search does too. The tool `fill-pdf` signs now, but a line goes on only with a tool of its own id (`sign-pdf`). Either the line goes out, or a tool.json can say that it does a second line too.
 
 ### 111-escape-in-hikite-as-a-theme-of-the-one-app · escape in hikite, as a theme of the one app (M · blocked by 110-escape-in-hikite-yes-or-no-to-the-drawing · closed 2026-12-30)
 

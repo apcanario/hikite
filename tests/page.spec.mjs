@@ -300,7 +300,7 @@ test('the door of the converter in hikiteOS: the lines of the approved picture, 
 test('what is off takes no press and no key, and its words can be read', async ({ browser }) => {
   const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 1440, height: 900 } })), every = JSON.parse(readFileSync('dist/tools.json', 'utf8'));
   // what must be off comes from the list of what is planned and from the tools: a new tool changes no number here
-  const none = part => LINES[part].filter(l => !every.some(t => t.id === l.id)).map(l => l.name), doors = DOORS.converter.map(d => d.id);
+  const none = part => LINES[part].filter(l => !every.some(t => t.id === l.id || t.lines?.includes(l.id))).map(l => l.name), doors = DOORS.converter.map(d => d.id);
   const taken = f => every.some(t => t.part === 'converter' && [f.type, ...f.also ?? []].some(x => t.takes.some(p => x.startsWith(p.replace('*', '')))) && t.gives.some(g => ![f.type, ...f.also ?? []].includes(g)));
   const later = { converter: Object.entries(FORMATS).filter(([, f]) => f.to.length && !taken(f)).sort(([, a], [, b]) => doors.indexOf(a.door) - doors.indexOf(b.door)).map(([name]) => name), editor: none('editor'), create: [...none('create'), 'Go on'] };
   try {

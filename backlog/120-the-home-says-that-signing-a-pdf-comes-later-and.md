@@ -2,7 +2,7 @@
 id: 120-the-home-says-that-signing-a-pdf-comes-later-and
 type: code
 size: S
-state: inbox
+state: done
 blocked_by: []
 touches: kit/planned.ts, tests/
 needs_pedro:

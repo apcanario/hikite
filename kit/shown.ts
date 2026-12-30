@@ -2,7 +2,7 @@
 import { DOORS, FORMATS, LINES, PARTS, type Line } from './planned.ts';
 
 /** One line of tools.json: kit/README.md. */
-export interface Tool { part: string; id: string; name: string; does: string; words: string[]; address: string; takes?: string[]; gives?: string[] }
+export interface Tool { part: string; id: string; name: string; does: string; words: string[]; address: string; takes?: string[]; gives?: string[]; lines?: string[] }
 /** One thing that a home shows. With no address it is off. */
 export interface Shown { id: string; name: string; does: string; icon?: string; door?: string; address?: string }
 /** One format that goes in: what it becomes now, what it becomes later, and the tool that does it. With no tool it is off. */
@@ -40,11 +40,11 @@ function doorOf(tool: Tool): string {
   return planned ?? ({ PDF: 'pdf', XLSX: 'sheets', CSV: 'sheets', PPTX: 'slides' } as Record<string, string>)[first] ?? 'text';
 }
 
-/** The lines of one part in the planned order. A line goes on by the tool with its id, wherever that one stands: joining a PDF is a converter, and one looks for it in the editor too. A tool that has no line stands before the first one that is off. */
+/** The lines of one part in the planned order. A line goes on by the tool with its id, wherever that one stands: joining a PDF is a converter, and one looks for it in the editor too; or by the tool that names it in its `lines`, which keeps its own line as well. A tool that has no line stands before the first one that is off. */
 export function shown(part: string, tools: Tool[]): Shown[] {
   const own = tools.filter(t => t.part === part), used = new Set<Tool>(), made = pairs(tools);
   const lines = LINES[part].map((line: Line): Shown => {
-    const same = own.find(t => t.id === line.id) ?? tools.find(t => t.id === line.id), tool = same ?? (line.from && line.to ? own.find(t => line.to!.some(to => does(t, line.from!, to))) : undefined);
+    const same = own.find(t => t.id === line.id) ?? tools.find(t => t.id === line.id), tool = same ?? tools.find(t => t.lines?.includes(line.id)) ?? (line.from && line.to ? own.find(t => line.to!.some(to => does(t, line.from!, to))) : undefined);
     if (same) used.add(same);
     // a line of one pair goes to the page of that pair
     const pair = !same && tool && line.to?.length === 1 ? pairOf(made, line.from!, line.to[0]) : undefined;
@@ -104,8 +104,10 @@ const holds = (text: string, asked: string) => asked.split(/\s+/).filter(Boolean
 /** What the search finds: the tools, what is planned, and each pair of formats. "X to Y" finds that way round first; then what is on, then what is off. */
 export function search(tools: Tool[], question: string, most = 8): Found[] {
   const asked = plain(question), way = /^(.+?)\s+to\s+(.+)$/.exec(asked.trim());
-  const all: (Found & { words: string; first?: boolean })[] = tools.map(t => ({ name: t.name, does: t.does, address: t.address, words: t.words.join(' ') }));
-  for (const { id } of PARTS) if (id !== 'converter') all.push(...shown(id, tools).filter(l => !l.address).map(l => ({ name: l.does && l.name === 'New, empty' ? l.does : l.name, words: `${l.does} ${l.door ?? ''} ${id}` })));
+  const all: (Found & { words: string; first?: boolean })[] = [];
+  // a line that a tool of another id does stands before the tools; one that is off comes last
+  for (const { id } of PARTS) if (id !== 'converter') all.push(...shown(id, tools).filter(l => !tools.some(t => t.id === l.id)).map(l => ({ name: l.does && l.name === 'New, empty' ? l.does : l.name, does: l.address ? l.does : undefined, address: l.address, words: `${l.does} ${l.door ?? ''} ${id}` })));
+  all.push(...tools.map(t => ({ name: t.name, does: t.does, address: t.address, words: t.words.join(' ') })));
   const wordsOf = (name: string) => `${name} ${FORMATS[name]?.words ?? ''} ${FORMATS[name]?.door ?? ''}`;
   const made = pairs(tools);
   for (const w of ways(tools)) for (const to of [...w.now, ...w.later]) {
