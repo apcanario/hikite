@@ -19,7 +19,7 @@ Under names of its own that begin with `hikite.video`: the film, the last steps,
 With no network it opens after the first visit.
 
 ## Good to know
-- `look()` in `theme.ts` runs after each change of the page and before the next picture. It writes only what is another one, so it comes to rest.
+- `look()` in `theme.ts` runs in the same step when vdo makes new rows (`drawn`), and after each other change before the next picture. It writes only what is another one, so it comes to rest.
 - The pads stand in the same places as the rest: the box round them is no box (`display: contents`).
 - The main action stands two times in its button, on the fill and under it, so the word can be read at the edge of the fill. The name for a voice is one.
 - Mix is made of the seven effects of vdo. Each one that is on has its own strength beside it.

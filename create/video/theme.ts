@@ -117,6 +117,9 @@ function hear(shell: Shell) {
   addEventListener('resize', () => { cover(root); later(); }); void document.fonts.ready.then(later); later();
 }
 
+/** Not there while vdo makes its first rows: `start` looks at those. */
+let shell: Shell | null = null;
+
 export default {
   key: 'hikite.video', layout: 'rows', mode: 'system', still: true, offline: true,
   slots: { 'bar-start': BACK }, places: { bar: ['name', 'undo', 'keep', 'play', 'menu'], own: ['next', 'held', 'out'], second: 'see' },
@@ -138,5 +141,7 @@ export default {
     if (key === 'main' || key === 'pads-main') return `<span class="under">${s}<span>${word}</span></span><span class="over" aria-hidden="true">${s}<span>${word}</span></span>`;
     return ['undo', 'keep', 'menu'].includes(key) ? s : `${s}<span>${word}</span>`;
   },
-  start(shell: Shell) { mix(shell.run.m.controls); shell.f.refresh(); edge(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', edge); hear(shell); },
+  start(made: Shell) { shell = made; mix(shell.run.m.controls); shell.f.refresh(); look(shell); edge(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', edge); hear(shell); },
+  // new rows are dressed in the same step, so no press comes before that; what vdo changes in a row by itself is heard (hear)
+  drawn() { if (shell) look(shell); },
 };
