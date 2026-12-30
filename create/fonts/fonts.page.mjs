@@ -55,18 +55,16 @@ export default ({ test, expect, serve }) => test.describe('create/fonts', () => 
     await t.end();
   });
 
-  test('phone and desk: a drag over all choices of a slider goes on to its end and never back', async ({ browser }) => {
-    for (const [width, height] of [[360, 640], [390, 844], [1280, 800]]) {
-      const t = await open(browser, { width, height }), { page } = t;
-      for (const name of ['Shape', 'Weight']) {
-        if (width < 900) await page.locator(`[data-pick="${name.toLowerCase()}"]`).click();
-        const line = bar(page, name).locator('.bar'), at = async () => Number(await bar(page, name).getAttribute('aria-valuenow')), r = await line.boundingBox(), y = r.y + r.height / 2; await bar(page, name).press('Home');
-        await page.mouse.move(r.x + 1, y); await page.mouse.down(); const seen = [], wide = new Set();
-        for (let x = 0; x <= r.width + 24; x += 4) { await page.mouse.move(r.x + 1 + x, y); seen.push(await at()); wide.add((await line.boundingBox()).width); }
-        await page.mouse.up(); expect(seen, `${name} at ${width} px`).toEqual([...seen].sort((a, b) => a - b)); expect(seen.at(-1)).toBe(100); expect(wide.size, 'the line keeps its width').toBe(1);
-      }
-      await t.end();
+  for (const [width, height] of [[360, 640], [390, 844], [1280, 800]]) test(`${width} px: a drag over all choices of a slider goes on to its end and never back`, async ({ browser }) => {
+    const t = await open(browser, { width, height }), { page } = t;
+    for (const name of ['Shape', 'Weight']) {
+      if (width < 900) await page.locator(`[data-pick="${name.toLowerCase()}"]`).click();
+      const line = bar(page, name).locator('.bar'), at = async () => Number(await bar(page, name).getAttribute('aria-valuenow')), r = await line.boundingBox(), y = r.y + r.height / 2; await bar(page, name).press('Home');
+      await page.mouse.move(r.x + 1, y); await page.mouse.down(); const seen = [], wide = new Set();
+      for (let x = 0; x <= r.width + 24; x += 4) { await page.mouse.move(r.x + 1 + x, y); seen.push(await at()); wide.add((await line.boundingBox()).width); }
+      await page.mouse.up(); expect(seen, `${name} at ${width} px`).toEqual([...seen].sort((a, b) => a - b)); expect(seen.at(-1)).toBe(100); expect(wide.size, 'the line keeps its width').toBe(1);
     }
+    await t.end();
   });
 
   test('a row that scrolls says so with an arrow, and the chosen one is in sight', async ({ browser }) => {
@@ -122,12 +120,27 @@ export default ({ test, expect, serve }) => test.describe('create/fonts', () => 
     const two = await open(browser, PHONE, { hash: new URL(link).hash }); expect((await fontsOn(two.page)).map(f => f.s.weight)).toEqual([137]); await two.end();
   });
 
-  test('why a slider or a form rests stands there whole, at each size', async ({ browser }) => {
-    const t = await open(browser, DESK), { page } = t, bad = [], sizes = async pick => { for (const [width, height] of [[320, 480], [360, 640], [390, 844], [568, 320], [844, 390], [932, 430], [1024, 768], [1440, 900]]) { await page.setViewportSize({ width, height }); for (const p of pick) { const b = page.locator(`[data-pick="${p}"]`); await group(page, p === 'cut' || p === 'xh' ? 'more' : 'sliders'); if (await b.isVisible()) await b.click(); bad.push(...await cut(page)); if (p === 'form') await expect(page.locator('.why'), `${width}`).toBeVisible(); } } await page.setViewportSize(DESK); };
-    await bar(page, 'Smooth to square').press('End'); await sizes(['cut', 'form']); await page.locator('#tests button').first().click();
-    await group(page, 'letter'); await page.locator('.forms button').nth(1).click(); await group(page, 'sliders'); await bar(page, 'Serifs').press('End'); await sizes(['serifs']); await page.locator('#tests button').first().click();
-    for (const shape of ['Cassiopeia', 'Loud vowels', 'One stroke gone']) { await group(page, 'sliders'); await bar(page, 'Shape').press('Home'); for (let i = 0; i < 25 && !(await bar(page, 'Shape').getAttribute('aria-valuetext')).startsWith(shape); i++) await bar(page, 'Shape').press('ArrowRight'); await expect(bar(page, 'Shape')).toHaveAttribute('aria-valuetext', shape); await bar(page, 'Intensity').press('End'); await bar(page, 'Weight').press('End'); await sizes(['weight', 'width', 'shape', 'form', 'xh']); }
-    expect([...new Set(bad)]).toEqual([]);
+  /** Each named slider, at each size: what is cut there. */
+  const whole = async (page, pick) => {
+    const bad = [];
+    for (const [width, height] of [[320, 480], [360, 640], [390, 844], [568, 320], [844, 390], [932, 430], [1024, 768], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      for (const p of pick) { const b = page.locator(`[data-pick="${p}"]`); await group(page, p === 'cut' || p === 'xh' ? 'more' : 'sliders'); if (await b.isVisible()) await b.click(); bad.push(...await cut(page)); if (p === 'form') await expect(page.locator('.why'), `${width}`).toBeVisible(); }
+    }
+    await page.setViewportSize(DESK); return bad;
+  };
+  // a test for each reason: all of them in one took longer than a test may on GitHub
+  test('why a slider or a form rests stands there whole, at each size: beside Smooth to square, and with Serifs', async ({ browser }) => {
+    const t = await open(browser, DESK), { page } = t;
+    await bar(page, 'Smooth to square').press('End'); expect(await whole(page, ['cut', 'form'])).toEqual([]); await page.locator('#tests button').first().click();
+    await group(page, 'letter'); await page.locator('.forms button').nth(1).click(); await group(page, 'sliders'); await bar(page, 'Serifs').press('End'); expect(await whole(page, ['serifs'])).toEqual([]);
+    await t.end();
+  });
+  for (const shape of ['Cassiopeia', 'Loud vowels', 'One stroke gone']) test(`why a slider or a form rests stands there whole, at each size: with ${shape}`, async ({ browser }) => {
+    const t = await open(browser, DESK), { page } = t;
+    await bar(page, 'Shape').press('Home'); for (let i = 0; i < 25 && !(await bar(page, 'Shape').getAttribute('aria-valuetext')).startsWith(shape); i++) await bar(page, 'Shape').press('ArrowRight');
+    await expect(bar(page, 'Shape')).toHaveAttribute('aria-valuetext', shape); await bar(page, 'Intensity').press('End'); await bar(page, 'Weight').press('End');
+    expect(await whole(page, ['weight', 'width', 'shape', 'form', 'xh'])).toEqual([]);
     await t.end();
   });
 

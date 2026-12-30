@@ -91,10 +91,12 @@ const drawn = browser => {
   const from = (o, second = false) => new Proxy(o, { get: (t, k) => typeof t[k] !== 'function' ? t[k] : (...a) => { const r = t[k](...a), f = GIVES[k]; return f ? r instanceof Promise ? r.then(x => f(x, second)) : f(r, second) : r; } });
   return from(browser);
 };
-for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER], ['video', MEANT_VIDEO], ['chords', MEANT_CHORDS], ['fonts', MEANT_FONTS]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}, with what is meant there: ${theme}`, async ({ browser }) => {
+// Poster is drawn again at each width, so its widths go in three parts, for the machine of the gate is slow: each part runs all rules, and together they have every width.
+const WIDTHS = resolveConfig({ base: 'dist', pages: [] }).widths, PARTS = { poster: [[' in a narrow window', WIDTHS.slice(0, 2)], [' in a middle window', WIDTHS.slice(2, 4)], [' in a wide window', WIDTHS.slice(4)]] };
+for (const [app, meant] of [['escape', MEANT], ['poster', MEANT_POSTER], ['video', MEANT_VIDEO], ['chords', MEANT_CHORDS], ['fonts', MEANT_FONTS]]) for (const [part, widths] of PARTS[app] ?? [['', WIDTHS]]) for (const theme of ['light', 'dark']) test(`the rule pack on ${app}${part}, with what is meant there: ${theme}`, async ({ browser }) => {
   const site = await serve('dist');
   try {
-    const r = await checkTheme(app === 'poster' ? drawn(browser) : browser, site.origin, `/${app}/`, resolveConfig({ base: 'dist', rhythm: ['body'] }), theme);
+    const r = await checkTheme(app === 'poster' ? drawn(browser) : browser, site.origin, `/${app}/`, resolveConfig({ base: 'dist', rhythm: ['body'], widths }), theme);
     expect(r.examined.contrast + r.examined.overflow).toBeGreaterThan(20);
     expect(r.findings.filter(f => !meant.some(([rule, says, , from = 900]) => f.rule === rule && says.test(f.detail) && (rule !== 'targets' || f.width >= from)))).toEqual([]);
   } finally { site.close(); }

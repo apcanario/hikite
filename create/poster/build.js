@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 export const words = [
   [/^assets\/.*\.js$/, /(?<=href:\s*[`'"])privacy\.html/g, '../privacy.html'], // the page about privacy is that of hikite
   [/^assets\/.*\.js$/, 'https://fonts.googleapis.com', 'fonts/none'], // the reserve of rstr for a lost font file. Here the app says that the font is not there, and draws with another one
+  [/^assets\/.*\.js$/, /\[([`'"])1:1\1,([`'"])3:4\2,([`'"])9:16\3,([`'"])A\4\]/g, '["1:1","3:4","A","9:16"]'], // the order of the formats, on the page and in Export (Pedro, 30 December 2026)
   [/^index\.html$/, /[ \t]*<link rel="(?:icon|apple-touch-icon)"[^>]*>\n?/g, ''], // the icon is that of hikite (tools/apps.mjs)
   [/^index\.html$/, '<meta name="tdm-reservation" content="1" />', '<meta name="tdm-reservation" content="1">'], // written as on each page of hikite, which a test compares
   [/^index\.html$/, '<div id="app"></div>', '<div id="app"></div>\n    <noscript><p>poster needs JavaScript. <a href="../privacy.html">Privacy policy</a></p></noscript>'], // the script draws the whole page, and the link to privacy with it
