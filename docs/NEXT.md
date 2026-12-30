@@ -4,7 +4,7 @@ NEXT: 50, two tools for one file, in hikite, C-cloud, a strong model: a file tha
 Order, by priority:
 1. Now: 02 (nightly run). hikiteOS and the three homes stand (28), with one menu and no notice (HK-43); what is not built says "later". The look is a theme of armory (31), and the ten parts are in `lib/` (32, 33). What armory still lacks for it: 38
 2. 50 (two tools for one file). 07 (the result page) and 08 (PDF pages) are done; the check of a result stays in each tool. Small, after 08: 92 (back to the pages), 90 (a PDF with a password), 91 (one reader of pictures)
-3. What most people come for: 81 (all pages of a TIFF), 80 (a fax), 21 (a page for each pair), 13 (DOCX)
+3. What most people come for: 81 (all pages of a TIFF), 80 (a fax), 13 (DOCX). The page of each pair stands (21)
 4. The first editor stands: 23 (`editor/fill-pdf/`). Next in it: 24 (sign it), then 95 (forms that are locked against changes: many offices give those)
 5. The proof: 20 (a file to hikite poster), 82 (a real iPhone photo), 22 (phone, Safari, Firefox), 25 (one other person), 26 (go public)
 6. The other converters, side by side, in this order: 19 (ZIP, RAR), 18 (XLSX), 11 (SVG), 15 (Markdown), 14 (PPTX), 17 (PDF to text), 16 (EPUB), 10 (PSD), 12 (EPS, AI)

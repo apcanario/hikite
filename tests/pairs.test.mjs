@@ -1,11 +1,8 @@
 // A page for each pair of formats (item 21): made by the build from tool.json, and no page for a pair that no tool does.
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, expect, test } from 'vitest';
-import { GOALS, KINDS, NAME, others } from '../converter/pictures/words.ts';
-import { PAPERS } from '../converter/pictures-to-pdf/words.ts';
-import { NAME as PICTURES } from '../converter/pdf-to-pictures/words.ts';
 import { pairs, search } from '../kit/shown.ts';
 import { find } from '../kit/tools.mjs';
 import { buildTools } from '../tools/site.mjs';
@@ -15,21 +12,12 @@ const box = mkdtempSync(join(root, 'node_modules', '.pairs-'));
 afterAll(() => rmSync(box, { recursive: true, force: true }));
 const tools = find(root);
 
-/** What the code of each converter does, and not what its tool.json says. join-pdf makes a PDF of a PDF: no pair. */
-const NAMED = { ...NAME, 'image/heif': 'HEIC' };
-const DOES = {
-  pictures: KINDS.flatMap(from => others(from).map(to => `${NAMED[from]} to ${NAME[to]}`)),
-  'pictures-to-pdf': PAPERS.length ? readFileSync(join(root, 'converter/pictures-to-pdf/main.ts'), 'utf8').match(/accept: '([^']+)'/)[1].split(',').map(t => `${NAME[t]} to PDF`) : [],
-  'pdf-to-pictures': Object.values(PICTURES).map(to => `PDF to ${to}`),
-  'join-pdf': [],
-};
-
-test('each pair that the code of a tool does has one page, and each page is a pair that its tool does', () => {
-  expect(GOALS.length).toBeGreaterThan(0);
-  expect(Object.keys(DOES).sort(), 'a new converter says here what its code does').toEqual(tools.filter(t => t.part === 'converter').map(t => t.id).sort());
-  const made = pairs(tools);
-  expect(made.map(p => `${p.from} to ${p.to}`).sort()).toEqual([...new Set(Object.values(DOES).flat())].sort());
-  for (const p of made) expect(DOES[p.tool.id], `${p.path} opens ${p.tool.id}`).toContain(`${p.from} to ${p.to}`);
+// What each pair needs: that the code of its tool does it. Each converter asks that in its own folder, pairs.test.ts.
+test('each pair has one page, of a tool that does it, and each converter asks its code', () => {
+  const converters = tools.filter(t => t.part === 'converter'), made = pairs(tools), each = converters.flatMap(t => pairs([t]));
+  for (const t of converters) expect(existsSync(join(root, 'converter', t.id, 'pairs.test.ts')), `converter/${t.id}/pairs.test.ts`).toBe(true);
+  expect(made.map(p => `${p.from} to ${p.to}`).sort()).toEqual([...new Set(each.map(p => `${p.from} to ${p.to}`))].sort());
+  for (const p of made) expect(pairs([p.tool]).map(o => `${o.from} to ${o.to}`), p.path).toContain(`${p.from} to ${p.to}`);
   expect(new Set(made.map(p => p.path)).size).toBe(made.length);
   expect(made.find(p => p.from === 'HEIC' && p.to === 'JPEG').path).toBe('pictures/heic-to-jpg/');
   expect(made.find(p => p.from === 'JPEG' && p.to === 'PDF').tool.id, 'the tool that is made for it').toBe('pictures-to-pdf');
