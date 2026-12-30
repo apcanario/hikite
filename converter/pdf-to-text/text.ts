@@ -17,7 +17,7 @@ export interface Block { lines: string[]; rtl: boolean }
 export const UNKNOWN = '�';
 const DOTS: Record<string, string> = { '\uf0b7': '•', '\uf0a7': '▪', '\uf0d8': '➢', '\uf0fc': '✓' };
 /** One letter for a sign of two or three (ﬁ), no sign that only a program reads. */
-export const clean = (s: string): string => s.replace(/[\ufb00-\ufb06]/g, c => c.normalize('NFKC'))
+export const clean = (s: string): string => s.replace(/[\ufb00-\ufdff\ufe70-\ufefc]/g, c => c.normalize('NFKC'))
   .replace(/[\t\n\r\u2028\u2029]+/g, ' ').replace(/[\p{Cc}\p{Cs}\ufffe\uffff]/gu, '')
   .replace(/\p{Co}/gu, c => DOTS[c] ?? UNKNOWN);
 
@@ -46,128 +46,198 @@ export function unmapped(pages: Item[][]): Set<string> {
   return new Set([...of].filter(([, [odd, all]]) => odd && odd >= all * .02).map(([f]) => f));
 }
 
-/** A piece of a line, between two wide gaps. */
+/** A piece of a line, between two wide gaps. `s` is in the order of reading, `rtl` is the way of this piece itself. */
 interface Part { x0: number; x1: number; y: number; h: number; s: string; rtl: boolean }
 interface Line extends Part { parts: number }
+type Bit = Pick<Part, 'x0' | 'x1' | 'h' | 's'>;
 
 const RTL = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}]/gu, LTR = /(?![\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}])\p{L}/gu;
 const count = (s: string, re: RegExp) => s.match(re)?.length ?? 0;
 const median = (all: number[]) => all.sort((a, b) => a - b)[all.length >> 1] ?? 0;
+/** Which way a line runs: each line says it for itself, by its own letters. */
+const way = (bits: { s: string }[]) => { const s = bits.map(b => b.s).join(''); return count(s, RTL) > count(s, LTR); };
+const TURNED: Record<string, string> = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<', '«': '»', '»': '«' };
+/** In a line from right to left a bracket is drawn turned round: the sign that is meant is the other one. A piece with letters from left to right keeps its own. */
+const turn = (s: string) => count(s, LTR) && !count(s, RTL) ? s : s.replace(/[()[\]{}<>«»]/g, c => TURNED[c]!);
 
-/** The pieces on one base line, put together. In a line from right to left, pieces that run from left to right (a number, a name) keep their own order. */
-function join(parts: { x0: number; x1: number; h: number; s: string; rtl: boolean }[], mirrored: boolean): string {
-  parts.sort((a, b) => a.x0 - b.x0);
-  if (mirrored) for (let i = 0, j = 0; i < parts.length; i = j + 1) {
-    for (j = i; j < parts.length && !parts[j]!.rtl; j++);
-    if (j - i > 1) parts.splice(i, j - i, ...parts.slice(i, j).reverse());
+/** The pieces on one base line, put together in the order of reading. In a line from right to left, what runs from left to right (a number, a name) keeps its own order. */
+function join(bits: Bit[], mirrored: boolean, rtl: boolean): string {
+  // `mirrored`: the x of these pieces grows from right to left
+  const sorted = [...bits].sort((a, b) => (a.x0 - b.x0) * (mirrored === rtl ? 1 : -1));
+  if (rtl) {
+    const ltr = (p: Bit) => /[\p{L}\p{N}]/u.test(p.s) && !count(p.s, RTL);
+    for (let i = 0, j = 0; i < sorted.length; i = j + 1) {
+      for (j = i; j < sorted.length && ltr(sorted[j]!); j++);
+      if (j - i > 1) sorted.splice(i, j - i, ...sorted.slice(i, j).reverse());
+    }
   }
-  let out = '', last: (typeof parts)[number] | undefined;
-  for (const p of parts) {
+  let out = '', last: Bit | undefined;
+  for (const p of sorted) {
     const gap = last ? Math.max(p.x0 - last.x1, last.x0 - p.x1) : 0;
     out += (last && gap > p.h * .15 && !out.endsWith(' ') && !p.s.startsWith(' ') ? ' ' : '') + p.s;
     last = p;
   }
   return out.replace(/ +/g, ' ').trim();
 }
-/** Base lines, and in each the parts that a gap of more than one letter size divides: two columns stand on the same base line. */
+/** Where columns part: a strip that many base lines leave open and few cross. One gap in one line says nothing; the same gap in line after line does. */
+function gutters(rows: Item[][]): number[] {
+  const edges: [number, number, number][] = [];
+  for (const row of rows) {
+    let end = -Infinity;
+    for (const i of row) {
+      if (end > -Infinity && i.x - end >= i.h * .4) edges.push([end, 1, 0], [i.x, -1, 0]);
+      edges.push([i.x, 0, 1], [i.x + i.w, 0, -1]);
+      end = Math.max(end, i.x + i.w);
+    }
+  }
+  edges.sort((a, b) => a[0] - b[0]);
+  const found: number[] = [];
+  let open = 0, crossed = 0, from = 0, best = 0;
+  for (const [x, gap, piece] of edges) {
+    if (best && x > from) { found.push((from + x) / 2); best = 0; }
+    open += gap; crossed += piece;
+    if (open >= 3 && crossed * 3 <= open) { from = x; best = open; }
+  }
+  return found;
+}
+/** Base lines, each on the base line of its largest piece (a small raised or lowered sign stays in its line), and in each the parts that a wide gap or a gutter divides. */
 function parts(items: Item[], mirrored: boolean): Part[] {
   const rows: Item[][] = [];
+  let main: Item | undefined;
   for (const item of [...items].sort((a, b) => a.y - b.y || a.x - b.x)) {
-    const row = rows.at(-1), first = row?.[0];
-    if (first && item.y - first.y < Math.max(first.h, item.h) * .45) row!.push(item); else rows.push([item]);
+    if (main && item.y - main.y < Math.max(main.h, item.h) * .45) { rows.at(-1)!.push(item); if (item.h > main.h) main = item; }
+    else { rows.push([item]); main = item; }
   }
+  for (const row of rows) row.sort((a, b) => a.x - b.x);
+  const open = gutters(rows);
+  /** Is there a gutter between these two places? */
+  const between = (a: number, b: number) => { let lo = 0, hi = open.length; while (lo < hi) { const m = lo + hi >> 1; if (open[m]! < a) lo = m + 1; else hi = m; } return lo < open.length && open[lo]! <= b; };
   return rows.flatMap(row => {
-    const all: { x0: number; x1: number; h: number; s: string; rtl: boolean }[][] = [];
+    const all: Item[][] = [];
     let end = -Infinity;
-    for (const i of row.map(i => ({ x0: i.x, x1: i.x + i.w, h: i.h, s: i.s, rtl: i.r })).sort((a, b) => a.x0 - b.x0)) {
-      if (i.x0 - end > i.h) all.push([i]); else all.at(-1)!.push(i);
-      end = Math.max(end, i.x1);
+    for (const i of row) {
+      const gap = i.x - end;
+      if (gap > i.h || gap >= i.h * .4 && between(end, i.x)) all.push([i]); else all.at(-1)!.push(i);
+      end = Math.max(end, i.x + i.w);
     }
-    const y = row[0]!.y;
-    return all.map(group => ({ x0: Math.min(...group.map(g => g.x0)), x1: Math.max(...group.map(g => g.x1)), h: Math.max(...group.map(g => g.h)), y, rtl: mirrored, s: join(group, mirrored) }));
+    const y = row.reduce((a, b) => b.h > a.h ? b : a).y;
+    return all.map(group => {
+      const rtl = way(group), bits = group.map(g => ({ x0: g.x, x1: g.x + g.w, h: g.h, s: rtl ? turn(g.s) : g.s }));
+      return { x0: Math.min(...bits.map(g => g.x0)), x1: Math.max(...bits.map(g => g.x1)), h: Math.max(...bits.map(g => g.h)), y, rtl, s: join(bits, mirrored, rtl) };
+    });
   });
 }
 
-/** Columns: a place where few parts cross, with prose on both sides of it. What crosses (a title, a line over both) divides the page into bands. Returns the runs of parts that are read one after the other. */
-function columns(all: Part[], depth = 0): Part[][] {
+/** Do the lines of one side go on into each other, as prose does? The names of a form and the cells of a table each begin anew. */
+function runsOn(side: Part[]): boolean {
+  const set = [...side].sort((a, b) => a.y - b.y), wide = Math.max(...set.map(p => p.x1 - p.x0));
+  const on = set.slice(1).filter((b, i) => { const a = set[i]!; return CUT.test(a.s) || !ENDS.test(a.s) && (/^\p{Ll}/u.test(b.s) || /^\p{Lo}/u.test(b.s) && a.x1 - a.x0 > wide * .8); }).length;
+  return on > (set.length - 1) * .4;
+}
+/** Do the two sides stand on the same base lines, as the cells of a row do? */
+function level(a: Part[], b: Part[]): boolean {
+  const [few, many] = a.length < b.length ? [a, b] : [b, a], at = new Set(many.map(p => Math.round(p.y / 3)));
+  return few.filter(p => [-1, 0, 1].some(d => at.has(Math.round(p.y / 3) + d))).length >= few.length * .7;
+}
+/** Columns: a place where few parts cross, with text on both sides of it. What crosses (a title, a line over both) divides the page into bands. Returns the runs of parts that are read one after the other.
+    Two sides on the same base lines whose lines do not go on are a table or a form: their rows stay rows. `doubt` is called when that cannot be told. */
+function columns(all: Part[], doubt: () => void, depth = 0): Part[][] {
   if (all.length < 6 || depth > 3) return [all];
-  const h = median(all.map(p => p.h)), edges = [...new Set(all.map(p => Math.ceil(p.x1 / 4) * 4))].sort((a, b) => a - b), step = Math.max(1, Math.ceil(edges.length / 200));
-  let best: { score: number; left: Part[]; right: Part[]; cross: Part[] } | undefined;
+  const h = median(all.map(p => p.h)), edges = [...new Set(all.map(p => Math.ceil(p.x1)))].sort((a, b) => a - b), step = Math.max(1, Math.ceil(edges.length / 200));
+  const found: { score: number; left: Part[]; right: Part[]; cross: Part[] }[] = [];
   for (let e = 0; e < edges.length; e += step) {
     const at = edges[e]!, left: Part[] = [], right: Part[] = [], cross: Part[] = [];
-    for (const p of all) (p.x1 <= at ? left : p.x0 >= at + h * .5 ? right : cross).push(p);
+    for (const p of all) (p.x1 <= at ? left : p.x0 >= at + h * .2 ? right : cross).push(p);
     if (left.length < 3 || right.length < 3 || cross.length > all.length * .25) continue;
-    const wide = (side: Part[]) => median(side.map(p => p.x1 - p.x0));
-    // cells of a table and the two sides of a form are narrow: their rows stay rows
-    if (wide(left) < h * 8 || wide(right) < h * 8) continue;
-    const top = (side: Part[]) => Math.min(...side.map(p => p.y)), foot = (side: Part[]) => Math.max(...side.map(p => p.y));
+    const top = (side: Part[]) => side.reduce((n, p) => Math.min(n, p.y), Infinity), foot = (side: Part[]) => side.reduce((n, p) => Math.max(n, p.y), -Infinity);
     if (Math.min(foot(left), foot(right)) - Math.max(top(left), top(right)) < h) continue;
-    const score = Math.min(left.length, right.length) - cross.length * 2;
-    if (!best || score > best.score) best = { score, left, right, cross };
+    found.push({ score: Math.min(left.length, right.length) - cross.length * 2, left, right, cross });
   }
-  if (!best) return [all];
-  const { left, right, cross } = best, runs: Part[][] = [];
-  let from = -Infinity;
-  for (const y of [...[...new Set(cross.map(p => p.y))].sort((a, b) => a - b), Infinity]) {
-    const band = (side: Part[]) => side.filter(p => p.y > from && p.y < y);
-    for (const side of [band(left), band(right)]) if (side.length) runs.push(...columns(side, depth + 1));
-    const over = [...cross, ...left, ...right].filter(p => p.y === y);
-    if (over.length) runs.push(over);
-    from = y;
+  for (const { left, right, cross } of found.sort((a, b) => b.score - a.score).slice(0, 4)) {
+    const one = runsOn(left), two = runsOn(right), row = level(left, right), narrow = (side: Part[]) => median(side.map(p => p.x1 - p.x0)) < h * 8;
+    // neither goes on: a table or a form, or cells that are too narrow to be columns of prose
+    if (!one && !two && (row || narrow(left) || narrow(right))) continue;
+    // cells of a few words that go on, on the same base lines, are cells that wrap
+    if (row && narrow(left) && narrow(right)) { doubt(); continue; }
+    if (row && one !== two) doubt();
+    const runs: Part[][] = [], byY = (side: Part[]) => [...side].sort((a, b) => a.y - b.y), sides = [byY(left), byY(right)], over = byY(cross), from = [0, 0];
+    for (let c = 0; c <= over.length;) {
+      const y = over[c]?.y ?? Infinity;
+      for (const [n, side] of sides.entries()) {
+        let to = from[n]!;
+        while (to < side.length && side[to]!.y < y) to++;
+        if (to > from[n]!) for (const run of columns(side.slice(from[n], to), doubt, depth + 1)) runs.push(run);
+        while (to < side.length && side[to]!.y === y) to++;
+        from[n] = to;
+      }
+      if (c === over.length) break;
+      const at = over.filter((p, i) => i >= c && p.y === y);
+      runs.push([...at, ...sides.flatMap(side => side.filter(p => p.y === y))]);
+      c += at.length;
+    }
+    return runs;
   }
-  return runs;
+  return [all];
 }
 
 /** One line for each base line of a run. */
 function lines(run: Part[], mirrored: boolean): Line[] {
   const rows = new Map<number, Part[]>();
   for (const p of run) { const row = rows.get(p.y); if (row) row.push(p); else rows.set(p.y, [p]); }
-  return [...rows].sort((a, b) => a[0] - b[0]).map(([y, row]) => ({ y, parts: row.length, rtl: mirrored, h: Math.max(...row.map(p => p.h)), x0: Math.min(...row.map(p => p.x0)), x1: Math.max(...row.map(p => p.x1)), s: join(row.map(p => ({ ...p })), mirrored) }));
+  return [...rows].sort((a, b) => a[0] - b[0]).map(([y, row]) => { const rtl = way(row); return { y, parts: row.length, rtl, h: Math.max(...row.map(p => p.h)), x0: Math.min(...row.map(p => p.x0)), x1: Math.max(...row.map(p => p.x1)), s: join(row, mirrored, rtl) }; });
 }
 
 const CUT = /\p{L}[-\u2010]$/u, ENDS = /[.!?:;。！？…]["'”’)\]]*$/u, CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f]/u, MARK = /^(?:[•▪➢✓‣◦·*–—-]|\d{1,3}[.)]|[a-z][)])\s/u;
-/** Two lines of one paragraph, as one. A word that was cut at the end of the first is whole again. */
-export function glue(a: string, b: string): string {
-  if (a.endsWith('\u00ad')) return a.slice(0, -1) + b;
-  if (CUT.test(a) && /^\p{Ll}/u.test(b)) return a.slice(0, -1) + b;
-  return `${a}${CJK.test(a.slice(-1)) && CJK.test(b[0] ?? '') ? '' : ' '}${b}`;
+/** How a line goes on in the next one of its paragraph: what stays of the first, and what comes after it. A word that was cut at the end of the first is whole again. */
+function joint(end: string, next: string): [string, string] {
+  if (end.endsWith('\u00ad') || CUT.test(end) && /^\p{Ll}/u.test(next)) return [end.slice(0, -1), next];
+  return [end, `${CJK.test(end.slice(-1)) && CJK.test(next[0] ?? '') ? '' : ' '}${next}`];
 }
+export const glue = (a: string, b: string): string => joint(a, b).join('');
 
 /** The blocks of one page, in the order in which they are read. */
-export function blocks(items: Item[]): Block[] {
+export function blocks(items: Item[], doubt: () => void = () => {}): Block[] {
   const out: Block[] = [], turns = new Map<number, Item[]>();
+  // a line that goes on is kept in its pieces until the end: to search or copy all of it at each step takes minutes for a long paragraph
+  const long = new Map<Block, string[][]>(), put = (block: Block, s: string) => long.get(block)!.push([s]);
   for (const i of items) { const all = turns.get(i.a); if (all) all.push(i); else turns.set(i.a, [i]); }
   // the way in which most of the text runs comes first
   for (const [turn, group] of [...turns].sort((a, b) => b[1].length - a[1].length)) {
     // each group is turned until its own letters stand upright
     const [cos, sin] = [[1, 0], [0, 1], [-1, 0], [0, -1]][turn]!, all = group.map(i => ({ ...i, x: i.x * cos! + i.y * sin!, y: i.y * cos! - i.x * sin! }));
-    const text = all.map(i => i.s).join(''), mirrored = count(text, RTL) > count(text, LTR);
+    const mirrored = way(all);
     // a page from right to left is read as its mirror: right is where a line begins
     if (mirrored) for (const i of all) i.x = -(i.x + i.w);
-    let last: Line | undefined, block: Block | undefined;
-    for (const run of columns(parts(all, mirrored))) {
+    let last: Line | undefined, block: Block | undefined, full = false;
+    for (const run of columns(parts(all, mirrored), doubt)) {
       const set = lines(run, mirrored), pitch = median(set.slice(1).map((l, n) => l.y - set[n]!.y));
+      // the measure is that of the lines of one size: a large title over them is wider than they are. Read one time for all lines, by steps of size
+      const sizes = new Map<number, [number, number]>(), size = (h: number) => Math.round(Math.log(h) / .14);
+      for (const l of set) { const [x0, x1] = sizes.get(size(l.h)) ?? [Infinity, -Infinity]; sizes.set(size(l.h), [Math.min(x0, l.x0), Math.max(x1, l.x1)]); }
       for (const [n, line] of set.entries()) {
         const fresh = n === 0 && !!last;
-        // the measure is that of the lines of one size: a large title over them is wider than they are
-        const same = set.filter(l => Math.abs(l.h - line.h) <= line.h * .15), left = Math.min(...same.map(l => l.x0)), edge = Math.max(...same.map(l => l.x1));
+        const near = [-1, 0, 1].flatMap(d => sizes.get(size(line.h) + d) ?? []), left = Math.min(...near.filter((_, i) => !(i % 2))), edge = Math.max(...near.filter((_, i) => i % 2));
         // a word goes on in the next column
-        const over = fresh && (CUT.test(last!.s) || !ENDS.test(last!.s)) && /^\p{Ll}/u.test(line.s);
+        const over = fresh && full && (CUT.test(last!.s) || !ENDS.test(last!.s)) && /^\p{Ll}/u.test(line.s);
         let how: 'block' | 'line' | 'word' = 'word';
         if (!block || !last) how = 'block';
-        else if (fresh) how = over ? 'word' : 'block';
+        else if (fresh) how = over && line.rtl === last.rtl ? 'word' : 'block';
+        else if (line.rtl !== last.rtl) how = 'block';
         else {
           const gap = line.y - last.y, first = line.s.split(' ')[0]!, need = (line.x1 - line.x0) * (first.length + 1) / Math.max(1, line.s.length);
           if (gap > Math.max(line.h, last.h) * 2 || pitch && gap > pitch * 1.35 || Math.abs(line.h - last.h) > last.h * .15 || line.x0 - left > line.h && last.x0 - left < line.h * .5) how = 'block';
           // a short line, on which the next word had room: its end is meant
           else if (last.x1 + need < edge - last.h * .5 && last.x1 - left < (edge - left) * .75 && !CUT.test(last.s) || MARK.test(line.s) || line.parts > 1 || last.parts > 1) how = 'line';
         }
-        if (how === 'block') out.push(block = { lines: [line.s], rtl: mirrored });
-        else if (how === 'line') block!.lines.push(line.s);
-        else block!.lines[block!.lines.length - 1] = glue(block!.lines.at(-1)!, line.s);
+        if (how === 'block') { out.push(block = { lines: [], rtl: line.rtl }); long.set(block, [[line.s]]); }
+        else if (how === 'line') put(block!, line.s);
+        else { const pieces = long.get(block!)!.at(-1)!, [end, next] = joint(pieces.at(-1)!, line.s); pieces[pieces.length - 1] = end; pieces.push(next); }
         last = line;
+        // a line that fills a measure of prose: only such a one goes on in another column
+        full = edge - left >= line.h * 8 && line.x1 - left > (edge - left) * .75;
       }
     }
   }
+  for (const block of out) block.lines = long.get(block)!.map(pieces => pieces.join(''));
   return out;
 }

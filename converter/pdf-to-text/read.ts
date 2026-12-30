@@ -21,19 +21,42 @@ class Beside {
     throw new Error(`hikite has no ${filename}`);
   }
 }
-interface Page { getViewport(o: { scale: number }): { transform: number[] }; streamTextContent(): ReadableStream<{ items: Piece[] }>; cleanup(): void }
+interface Glyph { unicode: string; originalCharCode: number }
+interface Page {
+  getViewport(o: { scale: number }): { transform: number[] }; streamTextContent(): ReadableStream<{ items: Piece[] }>; cleanup(): void;
+  getAnnotations(): Promise<{ subtype: string; contentsObj?: { str: string } }[]>; getOperatorList(): Promise<{ fnArray: number[]; argsArray: unknown[][] }>;
+  commonObjs: { get(id: string): { composite?: boolean } };
+}
+/** The numbers of pdf.js for: keep the state, take it back, choose a font, write letters. */
+const SAVE = 10, RESTORE = 11, FONT = 37, SHOW = 44;
 
-export async function textOf(file: Blob, off: AbortSignal): Promise<Item[][]> {
+/** A font of two bytes whose every letter is the number of its drawing: it has no table of Unicode, or one that may be wrong. */
+async function judge(page: Page, fonts: Set<string>, judged: Set<string>, doubted: Set<string>): Promise<void> {
+  const { fnArray, argsArray } = await page.getOperatorList(), seen = new Map<string, boolean>(), before: string[] = [];
+  let font = '';
+  for (const [i, fn] of fnArray.entries()) {
+    if (fn === SAVE) before.push(font);
+    else if (fn === RESTORE) font = before.pop() ?? font;
+    else if (fn === FONT) font = argsArray[i]![0] as string;
+    else if (fn === SHOW && fonts.has(font)) for (const g of argsArray[i]![0] as (Glyph | number)[]) if (typeof g !== 'number' && g.unicode !== ' ') seen.set(font, (seen.get(font) ?? true) && g.unicode === String.fromCharCode(g.originalCharCode));
+  }
+  for (const [id, same] of seen) { judged.add(id); if (same && page.commonObjs.get(id).composite) doubted.add(id); }
+}
+/** `items`: of each page. `notes`: the pages with words in a note that lies over them. `doubted`: fonts that may give wrong letters. */
+export interface Read { items: Item[][]; notes: boolean[]; doubted: Set<string> }
+
+export async function textOf(file: Blob, off: AbortSignal): Promise<Read> {
   const lib = await import(/* @vite-ignore */ there(engineAt)) as typeof import('../../kit/pdfjs/pdf.min.mjs');
   lib.GlobalWorkerOptions.workerSrc = there(workerAt);
   const data = new Uint8Array(await file.arrayBuffer());
   off.throwIfAborted();
-  const loading = lib.getDocument({ data, BinaryDataFactory: Beside, useWorkerFetch: false, cMapPacked: true, verbosity: 0 });
+  // fontExtraProperties: pdf.js says of a font whether it has two bytes for a sign
+  const options = { data, BinaryDataFactory: Beside, useWorkerFetch: false, cMapPacked: true, fontExtraProperties: true, verbosity: 0 }, loading = lib.getDocument(options);
   let clock = 0;
   const stopped = new Promise<never>((_, no) => { clock = window.setTimeout(() => no(new TooSlow()), TIME); off.addEventListener('abort', () => no(off.reason), { once: true }); });
   stopped.catch(() => {});
-  const all = async (): Promise<Item[][]> => {
-    const doc = await loading.promise, pages: Item[][] = [];
+  const all = async (): Promise<Read> => {
+    const doc = await loading.promise, pages: Item[][] = [], notes: boolean[] = [], judged = new Set<string>(), doubted = new Set<string>();
     let signs = 0, pieces = 0;
     for (let n = 1; n <= doc.numPages; n++) {
       const page = await doc.getPage(n) as unknown as Page, { transform } = page.getViewport({ scale: 1 }), reader = page.streamTextContent().getReader(), items: Item[] = [];
@@ -46,10 +69,14 @@ export async function textOf(file: Blob, off: AbortSignal): Promise<Item[][]> {
           items.push(placed(piece, transform));
         }
       }
+      // a font is looked at one time, on the first page that writes with it
+      const fonts = new Set(items.filter(i => i.s.trim() && !judged.has(i.f)).map(i => i.f));
+      if (fonts.size) await judge(page, fonts, judged, doubted);
+      notes.push((await page.getAnnotations().catch(() => [])).some(a => a.subtype === 'FreeText' && !!a.contentsObj?.str.trim()));
       page.cleanup();
       pages.push(items);
     }
-    return pages;
+    return { items: pages, notes, doubted };
   };
   try { return await Promise.race([stopped, all()]); }
   finally { clearTimeout(clock); void loading.destroy().catch(() => {}); }

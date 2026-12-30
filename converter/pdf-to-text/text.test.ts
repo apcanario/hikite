@@ -24,7 +24,7 @@ async function read(name: keyof typeof SAMPLES) {
   const bad = unmapped(raw);
   return { raw, bad, items: raw.map(p => readable(p, bad)) };
 }
-const textOf = async (name: keyof typeof SAMPLES) => toText((await read(name)).items.map(blocks));
+const textOf = async (name: keyof typeof SAMPLES) => toText((await read(name)).items.map(p => blocks(p)));
 
 test('two columns under a title: the title, the left one, the right one, the foot; a cut word is whole', async () => {
   const text = await textOf('columns');
@@ -45,7 +45,7 @@ test('a letter: short lines stay lines, a paragraph flows, a ligature is its let
   expect(text).toContain('The second page has one line.');
 });
 test('from right to left: the letters in the order in which they are read, and DOCX says the way', async () => {
-  const { items } = await read('rtl'), pages = items.map(blocks);
+  const { items } = await read('rtl'), pages = items.map(p => blocks(p));
   expect(toText(pages).replace(/\s+/g, ' ').trim()).toBe('שלום לכולם זה מכתב קצר');
   expect(documentXml(pages)).toContain('<w:bidi/>');
 });
@@ -68,12 +68,12 @@ test('signs that Markdown and XML read as their own stay signs; what XML does no
   expect(escapeMd('# a *b* [c] <d> & e_f')).toBe('\\# a \\*b\\* \\[c\\] \\<d\\> \\& e\\_f');
   expect(['1999. A year', '- - -', '= x', '+ y', '> z'].map(escapeMd)).toEqual(['1999\\. A year', '\\- - -', '\\= x', '\\+ y', '\\> z']);
   expect(escapeXml('a<b>&"c"\x00\x0b￿\ud800d😀')).toBe('a&lt;b&gt;&amp;&quot;c&quot;d😀');
-  const md = toMarkdown((await read('letter')).items.map(blocks));
+  const md = toMarkdown((await read('letter')).items.map(p => blocks(p)));
   expect(md).toContain('\\# not a heading, \\*not\\* italic, \\[no\\] \\<link\\> \\& a\\_b \\| c \\~d\\~');
   expect(md).toContain('Ana Almeida\\\nRua do Norte 12');
 });
 test('each of the three files is read again and holds all the letters, and a file that lost a word is found', async () => {
-  const { items } = await read('letter'), pages = items.map(blocks);
+  const { items } = await read('letter'), pages = items.map(p => blocks(p));
   const xml = async (blob: Blob) => new TextDecoder().decode(unzip(new Uint8Array(await blob.arrayBuffer())).get('word/document.xml'));
   for (const kind of [DOCX, 'text/plain', 'text/markdown'] as const) {
     expect(await check(await write(kind, pages), kind, items, xml), kind).toBeGreaterThan(80);
@@ -82,4 +82,9 @@ test('each of the three files is read again and holds all the letters, and a fil
 });
 test('two lines of a paragraph become one', () => {
   expect([glue('every morn-', 'ing'), glue('soft­', 'ware'), glue('Jean-', 'Paul'), glue('one', 'two'), glue('東京', '都')]).toEqual(['every morning', 'software', 'Jean- Paul', 'one two', '東京都']);
+});
+test('a paragraph of 60,000 lines is put together in a moment', () => {
+  const items = Array.from({ length: 60_000 }, (_, i) => ({ s: 'and words that go on', x: 60, y: i * 12, w: 80, h: 10, a: 0, r: false, f: 'f' })), from = Date.now();
+  expect(blocks(items)).toHaveLength(1);
+  expect(Date.now() - from).toBeLessThan(4000);
 });

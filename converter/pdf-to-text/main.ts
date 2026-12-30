@@ -6,7 +6,7 @@ import { resultPage, type Result } from '../../kit/result.ts';
 import { unzip } from '../../kit/zip.ts';
 import { check } from './check.ts';
 import { textOf, TooMuch, TooSlow } from './read.ts';
-import { readable, UNKNOWN, unmapped, type Item } from './text.ts';
+import { blocks, readable, UNKNOWN, unmapped, type Item } from './text.ts';
 import { about, END, NAME, type Found } from './words.ts';
 import { DOCX, type Kind } from './write.ts';
 
@@ -15,8 +15,11 @@ interface TextSource extends PdfSource { items: Item[][]; found: Found[] }
 async function read(file: File, off: AbortSignal): Promise<TextSource> {
   const pdf = await readPdf(file, off);
   try {
-    const raw = await textOf(file, off), bad = unmapped(raw), items = raw.map(page => readable(page, bad));
-    const found = items.map((page, n): Found => ({ none: !page.length, unmapped: raw[n]!.some(i => bad.has(i.f) && i.s.trim()), signs: page.some(i => i.s.includes(UNKNOWN)), form: pdf.pdf.has.form }));
+    const { items: raw, notes, doubted } = await textOf(file, off), bad = unmapped(raw), items = raw.map(page => readable(page, bad));
+    // the order is read once here, to say before the start where it cannot be told
+    let doubt = false;
+    const unsure = items.map(page => { doubt = false; blocks(page, () => { doubt = true; }); return doubt; });
+    const found = items.map((page, n): Found => ({ unsure: unsure[n]!, note: notes[n]!, doubted: raw[n]!.some(i => doubted.has(i.f) && !bad.has(i.f) && i.s.trim()), none: !page.length, unmapped: raw[n]!.some(i => bad.has(i.f) && i.s.trim()), signs: page.some(i => i.s.includes(UNKNOWN)), form: pdf.pdf.has.form }));
     return { ...pdf, items, found };
   } catch (e) {
     pdf.close();
