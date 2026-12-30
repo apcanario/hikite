@@ -79,6 +79,14 @@ Paste: nothing.
 You see: the rings light up with the notes, and the door slides away from the lines.
 Minutes: 3
 
+### 384-groove-on-a-real-phone · groove on a real phone (S · needs Pedro)
+
+Tested in Chromium alone, with the sizes of phones. Not seen: Safari, Firefox, a real phone, a screen reader, and nobody has listened to it here: the sound is the code of groovebox, not changed. Open https://hikite.org/groove/, press Play, then Drop, then a name of an instrument for a moment.
+
+### 385-the-page-about-privacy-what-groove-keeps · The page about privacy: what groove keeps (S · needs Pedro)
+
+Proposed: "It also keeps the songs that you play or change in groove, what you moved in the last recording of each, and your settings there." Read in the code of groovebox: IndexedDB hikite.groove (songs, logs, meta) and localStorage hikite.groove.mode, .motion and .vibeBag. The MP3 is not kept. The sentence goes into src/privacy.html and tests/privacy.test.mjs.
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
