@@ -205,7 +205,7 @@ test('a MOBI with a script and a picture of the web: the new EPUB has neither, a
 });
 
 // ---- files of strangers
-test('a broken file, an empty one, one that says it is huge, a bomb and a script', async () => {
+test('a broken file, an empty one, one of another kind and one with no words', async () => {
   expect(await why_(fromEpub(new Blob([])))).toBe('broken');
   expect(await why_(fromEpub(new Blob(['PK\x03\x04 and no more'])))).toBe('broken');
   expect(await why_(fromEpub(await zip([{ name: 'a.txt', data: new Blob(['a']) }])))).toBe('other');
@@ -213,21 +213,33 @@ test('a broken file, an empty one, one that says it is huge, a bomb and a script
   expect(await why_(fromMobi(sample('calibre.azw3').slice(0, 4000)))).toBe('broken');
   expect(await why_(fromMobi(new Blob([new Uint8Array(100)])))).toBe('other');
   expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<p></p>') })))).toBe('bare');
-  expect(await why_(fromEpub(await epub({ 'a.xhtml': page(`<p>${'x'.repeat(2 ** 20)}</p>`) }), { ...MOST, one: 2 ** 19 }))).toBe('large');
+});
+// a book at the limit of tags takes about a second to read, so each of these three is a test of its own
+test('a chapter with more tags than another tool takes is read', async () => {
   // one chapter may have as many tags as a whole book: over that, the book has too many parts, and is not said to be too large
   expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<i>a</i>'.repeat(LIMITS.tags + 10_000)) })))).toBe('read');
+});
+test('one tag too many in one chapter: too many parts', async () => {
   expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<br/>'.repeat(MOST.tags + 1)) })))).toBe('parts');
+});
+test('too many tags in two chapters together: too many parts', async () => {
   const half = page('<br/>'.repeat(MOST.tags / 2) + 'x');
   expect(await why_(fromEpub(await epub({ 'a.xhtml': half, 'b.xhtml': half })))).toBe('parts');
+});
+test('a chapter that is too large, too many files, tags too deep in one another, and an XML that grows', async () => {
+  expect(await why_(fromEpub(await epub({ 'a.xhtml': page(`<p>${'x'.repeat(2 ** 20)}</p>`) }), { ...MOST, one: 2 ** 19 }))).toBe('large');
   expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<p>a</p>') }), { ...MOST, files: 3 }))).toBe('parts');
   expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<div>'.repeat(500) + 'x') })))).toBe('deep');
   // an XML with own words that grow without end
   expect(await why_(fromEpub(await epub({ 'a.xhtml': page('<p>a</p>') }, { more: { 'OEBPS/book.opf': '<!DOCTYPE p [<!ENTITY a "aaaa">]><package/>' } })))).toBe('broken');
-  // a ZIP that packs 70 MB into a few KB
+});
+test('a bomb: a ZIP that packs 70 MB into a few KB and says that it is huge', async () => {
   const big = new Uint8Array(70 * 2 ** 20).fill(32), packed = new Uint8Array(await new Response(new Blob([big]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
   const own = new Uint8Array(await (await zip([{ name: 'OEBPS/a.opf', data: new Blob([packed]) }])).arrayBuffer()), v = new DataView(own.buffer), central = own.length - 22 - 46 - 11;
   v.setUint16(8, 8, true); v.setUint16(central + 10, 8, true); v.setUint32(central + 24, 0xffffffff, true);
   expect([own.length < 100_000, sumOf(packed) > 0, await why_(fromEpub(new Blob([own])))]).toEqual([true, true, 'large']);
+});
+test('a script goes, and a name that leads out of the book reads nothing there', async () => {
   const script = await fromEpub(await epub({ 'a.xhtml': page('<p onclick="a()">a</p><script>document.write("no")</script>') }));
   expect([txt(script), script.facts.scripts]).toEqual(['a\n', 2]);
   // names that lead out of the book: nothing is written to a disk, and such a file is read only as a file of the book

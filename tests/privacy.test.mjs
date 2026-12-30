@@ -15,11 +15,12 @@ const APPROVED = {
   'What I collect': "I will never gather your data. I will never use this app, or anything that you make with it, to train AI or large language models. This holds for everything that I publish. The company that hosts this page can see your IP address, as with any site. I do not use it.",
   'Changes': "That promise does not change. If another part of this page changes, the new text comes to this address with a new date.",
   'Copyright': "The code of hikite has the MIT licence, and that licence says what you may do with the code. For all the rest, which is the design, the icons, the words and the name, all rights are reserved. You may not use that work, or any part of it, to train, test or improve AI or machine learning models, and you may not mine it for text and data. This reserves my rights under Article 4(3) of Directive (EU) 2019/790. Parts that come with their own licence keep it.",
+  'Contact': "To write to me, open an issue on GitHub.",
 };
 
 test('src/privacy.html has the approved words, in their order', () => {
   for (const [name, text] of Object.entries(APPROVED)) assert.equal(part(name).text, text, name);
-  const order = ['What I collect', 'What stays on your device', 'Changes', 'Copyright'];
+  const order = ['What I collect', 'What stays on your device', 'Changes', 'Copyright', 'Contact'];
   assert.deepEqual(parts.map(p => p.name).filter(n => order.includes(n)), order);
 });
 
@@ -27,7 +28,8 @@ test('nothing in src/privacy.html is left to fill in', () => {
   assert.deepEqual(page.match(/(TO FILL IN|what the app keeps on the phone, and|where a person can write, as)[^<]*/g) ?? [], []);
   assert.match(words(page.match(/<p[^>]* id="date">([^]*?)<\/p>/)?.[1] ?? ''), /^\d{1,2}\.? (\p{L}+\.? )+20\d\d$/u, 'the date of the text: 31 January 2027');
   assert.match(part('What stays on your device').text, /\w/, 'what the app keeps on the device');
-  // No contact for now: Pedro, 29 December 2026. Item 26 (go public) asks for one again.
+  // A person writes in the open, on GitHub (30 December 2026); no address of a person since 29 December.
+  assert.match(part('Contact').html, /<a href="https:\/\/github\.com\/apcanario\/hikite\/issues">/, 'the link to write');
   assert.doesNotMatch(page, /mailto:|[\w.]+@[\w.]+/, 'no address of a person');
 });
 
