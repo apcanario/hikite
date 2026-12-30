@@ -27,11 +27,11 @@ export default ({ test, expect, serve }) => test.describe('create/video', () => 
     expect(tops).toEqual([...tops].sort((a, b) => a - b)); expect(new Set(tops).size).toBe(7);
     await expect(main(page)).toHaveAccessibleName('Play'); await main(page).click(); await expect(main(page)).toHaveAccessibleName('Pause'); await main(page).click(); await expect(main(page)).toHaveAccessibleName('Play');
     const first = (await state(page)).work;
-    await choice(page, 'theme', 1).click(); await choice(page, 'scene', 2).click(); const now = (await state(page)).work; expect(now.theme).toBe('phosphor'); expect(now.scene).not.toBe(first.scene);
+    await choice(page, 'theme', 2).click(); await choice(page, 'scene', 2).click(); /* not Phosphor: with no graphics card its light takes 4 s to begin, two times here */ const now = (await state(page)).work; expect(now.theme).toBe('brutalist'); expect(now.scene).not.toBe(first.scene);
     await key(page, 'held').click(); expect((await state(page)).desk.held).toBe(true); await expect(key(page, 'held')).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => page.evaluate(() => localStorage.getItem('hikite.video.vdo') ?? '')).toContain(`"scene":"${now.scene}"`); expect(await page.evaluate(() => Object.keys(localStorage).filter(k => !k.startsWith('hikite.video')))).toEqual([]);
     await page.reload(); await page.waitForFunction(() => window.vdo); expect((await state(page)).work.scene).toBe(now.scene);
-    await choice(page, 'theme', 0).click(); expect((await state(page)).work.theme).toBe('swiss'); await key(page, 'undo').click(); expect((await state(page)).work.theme).toBe('phosphor');
+    await choice(page, 'theme', 0).click(); expect((await state(page)).work.theme).toBe('swiss'); await key(page, 'undo').click(); expect((await state(page)).work.theme).toBe('brutalist');
     await t.end();
   });
 
