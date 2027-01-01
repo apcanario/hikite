@@ -145,7 +145,9 @@ function files(tools: Tool[]): (only?: Way) => void {
       location.href = into ? `${address}${address.includes('#') ? '&' : '#from=&'}to=${into}` : address;
     };
     if (pack && asked?.any) return go(pack.tool, pack.into[0]);
-    const found = toolsFor(file, takers, asked && !asked.any ? asked.name : undefined);
+    const ofFormat = toolsFor(file, takers, asked && !asked.any ? asked.name : undefined);
+    // a format was pressed, and the file is not of that format: every tool that takes the file
+    const found = ofFormat.length || !asked || asked.any ? ofFormat : toolsFor(file, takers);
     const lines = found.map(to => ({ words: wordsFor(to, file), go: () => go(to) }));
     const named = lines.map((w, i) => lines.filter(o => o.words === w.words).length > 1 ? { ...w, words: `${w.words} · ${found[i]!.name}` } : w);
     // a file or a format that two tools take, or any file that can be packed: a person says what it becomes

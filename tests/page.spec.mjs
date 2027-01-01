@@ -516,6 +516,20 @@ test('a file or a format that two tools take asks what it becomes, and each choi
   } finally { await page.close(); site.close(); }
 });
 
+test('a format that is pressed, with a file that no tool of that format takes, falls back to every tool that takes the file', async ({ browser }) => {
+  const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 390, height: 844 } }));
+  const pdf = readFileSync('converter/pdf-to-pictures/samples/pages.pdf');
+  const sheet = page.getByRole('dialog');
+  try {
+    await page.goto(`${site.origin}/converter.html`);
+    const [c] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: /^HEIC: choose a file/ }).click()]);
+    await c.setFiles({ name: 'pages.pdf', mimeType: 'application/pdf', buffer: pdf });
+    await expect(sheet.locator('.row')).toHaveText(['Join, split or turn its pages', 'Turn it into JPEG, PNG or another', 'Turn it into DOCX, TXT or another']);
+    await sheet.getByRole('button', { name: 'Turn it into JPEG, PNG or another' }).click();
+    await page.waitForURL(`${site.origin}/pdf-to-pictures/`);
+  } finally { await page.close(); site.close(); }
+});
+
 test('a tool of the editor turns on its line, its door in hikiteOS and "Open a document"', async ({ browser }) => {
   const site = await planted([{ part: 'editor', id: 'sign-pdf', name: 'Sign a PDF', takes: ['application/pdf'], gives: ['application/pdf'] }]);
   const context = await known(await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })), page = await context.newPage();
