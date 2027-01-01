@@ -19,3 +19,5 @@ Found in HK-28. The homes pass a file to the first tool that takes it, converter
 HK-09 (29 December 2026): HEIC, TIFF, BMP and PDF of one page went into `converter/pictures/`, as the approved page shows them, so each format still has one tool.
 
 HK-08 (29 December 2026): JPEG, PNG and WebP go to a second tool now, `pictures-to-pdf`, for many pictures in one PDF; the home opens `pictures`, which makes a PDF of one. A PDF goes to `pdf-to-pictures` in the converter; `join-pdf` takes it too. The others are found by the search, by the list in hikiteOS, in the editor ("Join and split") and as the next step after a result.
+
+State on 1 January 2027: the sheet that asks is there (`offer` in `src/main.ts`), and a file that can be packed too leads to it. What is left: `toolFor` in `kit/shown.ts` gives the first tool alone, so the second one for a PDF or a picture is not in the sheet.

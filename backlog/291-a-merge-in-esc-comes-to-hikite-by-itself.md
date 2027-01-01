@@ -21,3 +21,4 @@ The same for rstr since HK-42.1: node tools/apps.mjs --take rstr. The build take
 The same for rdr since HK-42.4: node tools/apps.mjs --take rdr. It waits for nothing else.
 And for vdo since HK-42.2: node tools/apps.mjs --take vdo.
 And for fnt since HK-42.3: node tools/apps.mjs --take fnt.
+And for groovebox since HK-40: node tools/apps.mjs --take groovebox.

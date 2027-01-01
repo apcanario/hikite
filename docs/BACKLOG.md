@@ -95,7 +95,7 @@ Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a grad
 
 ### 20-pass-a-file-to-hikite-poster · Pass a file to hikite poster (M · blocked by 07-the-result-page)
 
-The form is in kit/README.md. Since hikite stands at https://hikite.org/ and poster at https://apcanario.github.io/rstr/ (DM-2), the storage of the browser cannot pass the file: it belongs to one address. First choose another way, for example a window that is opened and gets the file by `postMessage`, with a check of the sender. `kit/steps.ts` shows no app at another address until then, and its test says so. It needs a change in the repo rstr as well. This is the picture of the case study: convert, make, and back again.
+The form is in kit/README.md. Since HK-42.1 poster stands at https://hikite.org/poster/ too, so the storage of the browser can pass the file as it does between the tools; no other way is needed. What is missing: `create/poster/tool.json` has no `takes`, and poster does not ask `passed()` (kit/pass.ts). It may need a change in the repo rstr as well. This is the picture of the case study: convert, make, and back again.
 
 ### 22-by-hand-a-phone-safari-and-firefox · By hand: a phone, Safari and Firefox (M · blocked by 24-hikite-editor-date-and-sign-a-pdf)
 
@@ -113,29 +113,30 @@ Paste: nothing
 You see: a signed form, or the place where the person stops
 Minutes: about 5
 
-### 26-go-public · Go public (S · needs Pedro · blocked by 25-one-person-who-is-not-pedro-signs-a-form, 28-hikiteos-and-the-three-homes-in-the-look-of-the)
+### 26-go-public · Go public (S · needs Pedro)
 
-The repo is public since 30 December 2026. What is left is below.
+The repo is public since 30 December 2026. Since 1 January 2027 `main` is protected, by the hand of Pedro and read back from GitHub: a pull request, no force push, no deletion, and the check `gate` is green. What is left is below.
 
 Two things from 29 December 2026, when Pedro took his address off the page about privacy "for now":
 - [x] The page has a way to write to him again: a law on privacy asks for a contact. Since HK-73 it leads to the issues on GitHub.
-- [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too.
+- [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too. Proposed: leave it, for to take it out writes all commits new.
 
 From HK-44, when the site got its address before this item:
-- [x] The site is open to search machines since WP-6, on Pedro's word of 30 December 2026: no `noindex`, and `robots.txt` and `sitemap.xml` are on. What is left here is the repo.
-- [ ] Pages is on, and the repo is public: only the ruleset is left of the action below.
+- [x] The site is open to search machines since WP-6, on Pedro's word of 30 December 2026: no `noindex`, and `robots.txt` and `sitemap.xml` are on.
+- [x] Pages is on, the repo is public, and the ruleset is on.
+- [ ] The check `guard` is not in the ruleset yet: a change of the rules can be merged with no label.
 
 #### For Pedro
-Device: laptop
-App: the terminal
-Button: none
-Paste: git -C toolkit pull && sh toolkit/guard/ruleset.sh --apply hikite
-You see: the page at hikite.org, and no line with STOP
-Minutes: about 3
+Device: phone or computer.
+App: GitHub, this repo: Settings, Rules, Rulesets, guard-main.
+Button: under "Require status checks to pass": Add checks, then Save changes.
+Paste: guard
+You see: two checks in the list, gate and guard.
+Minutes: 2
 
 ### 41-the-drawing-of-a-button-comes-only-with-a-part-t · The drawing of a button comes only with a part that holds one (S)
 
-Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. A tool with the result page (item 07) has compare from `kit/result.ts`, so no comment is needed there any more; a page with buttons alone still has the fault. If armory draws the button from names first (AR-22, item 38), this is over.
+Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. A tool with the result page (item 07) has compare from `kit/result.ts`, so no comment is needed there any more; a page with buttons alone still has the fault. Armory has a drawing of the button from names since AR-22 (`ui/lib/draw/button.css`), but `lib/` here is older: try this again when row MV-11 has brought the newer library (1 January 2027).
 
 ### 50-two-tools-for-one-file-ask-what-it-becomes · Two tools for one file: ask what it becomes (S)
 
@@ -144,6 +145,8 @@ Found in HK-28. The homes pass a file to the first tool that takes it, converter
 HK-09 (29 December 2026): HEIC, TIFF, BMP and PDF of one page went into `converter/pictures/`, as the approved page shows them, so each format still has one tool.
 
 HK-08 (29 December 2026): JPEG, PNG and WebP go to a second tool now, `pictures-to-pdf`, for many pictures in one PDF; the home opens `pictures`, which makes a PDF of one. A PDF goes to `pdf-to-pictures` in the converter; `join-pdf` takes it too. The others are found by the search, by the list in hikiteOS, in the editor ("Join and split") and as the next step after a result.
+
+State on 1 January 2027: the sheet that asks is there (`offer` in `src/main.ts`), and a file that can be packed too leads to it. What is left: `toolFor` in `kit/shown.ts` gives the first tool alone, so the second one for a PDF or a picture is not in the sheet.
 
 ### 103-speed-up-the-gate-page · Speed up the gate: page (S · needs Pedro)
 
@@ -182,7 +185,7 @@ python3 node_modules/toolkit/guard/install.py .
 python3 node_modules/toolkit/guard/install.py . --check
 ```
 
-The second command writes the two files; the third must say OK. The seconds are from run 52790765320 on GitHub, where the gate took 14 min 36 s in all on one machine. Tried in a copy in HK-64, with older seconds: five machines, and `--check` was OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
+The second command writes the two files; the third must say OK. The seconds are from run 52790765320 on GitHub, where the gate took 14 min 36 s in all on one machine. Tried in a copy in HK-64, with older seconds: five machines, and `--check` was OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. The repo is public since 30 December 2026, so its minutes cost nothing.
 
 #### For Pedro
 Device: computer.
@@ -195,10 +198,6 @@ Minutes: 5
 ### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
 
 HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced. The drawing is `wave` in kit/scenes/five.js; escape shows it too.
-
-### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S)
-
-With the processor slowed four times and no graphics card one picture of the wave takes 42 to 44 ms at 390 px (it was 101 to 106), the whirl 30 to 35 (it was 82 to 84), all other scenes 12 to 27; 30 pictures a second allow 33. All eleven have one drawer of lines since HK-49; the table: design/tries/scenes/README.md. No real phone is measured. If the wave is slow there: fewer dots while it is slow, as the player of design/tries/living-pictures/ does, or the drawing in a second thread (item 112).
 
 ### 212-one-zip-reader-in-kit-for-zip-and-tables · One ZIP reader in kit for zip and tables (S)
 
@@ -219,10 +218,6 @@ Minutes: 2
 ### 314-toolkit-a-part-that-the-clock-stops-leaves-its-p · Toolkit: a part that the clock stops leaves its processes (S)
 
 Found in HK-64 by the review, from reading `.agent/gate.py` (about line 398), not tried. When the clock stops a part, only `release.py` is stopped, not npm, Playwright and Chromium under it. They can still work while the next part builds `dist/` again, so later parts can be red with no fault of their own. The gate is red already then, so nothing false gets in. The file comes from apcanario/toolkit: the repair is there.
-
-### 330-the-case-study-of-hikiteos-the-portfolio-takes-it · The case study of hikiteOS: the portfolio takes it (S)
-
-Pedro said yes to all texts on 30 December 2026, 15:16 UTC. They stand in `portfolio/case.toml` and `portfolio/case.md`, and no word of them changes. How the case gets to the site: `portfolio/proposed/proof.md`, the last part.
 
 ### 362-fnt-a-theme-says-where-privacy-stands · fnt: a theme says where privacy stands (S)
 
@@ -276,11 +271,7 @@ Found on 29 December 2026, when the look became a theme (item 31). Each has a ru
 - **take.py:** a look from outside armory cannot be taken, and a token with the name of an inner value (--on, --ground, --ink, --rule) changes that value too.
 - **AR-22:** twelve parts are still drawn by hand (front/components.css). When armory draws them from names, they go out.
 
-### 51-each-tool-takes-the-file-of-the-home-and-writes · Each tool takes the file of the home and writes to the last list (S)
-
-Found in HK-28. The homes give the chosen file to the tool (`kit/pass.ts`) and show what a tool writes (`kit/last.ts`). A tool that takes nothing works, but the person chooses the file two times; a file that is opened in the tool itself is then not in the list. The page about privacy says today "this is a list of tools, and it opens no file": that sentence is his, and it changes with the first tool. The create apps can write to the same list from their own repos.
-
-29 December 2026: `converter/pictures/` does both (item 06). Open: the next tools, and the words on privacy (item 43).
+State on 1 January 2027: open. Row MV-10 of armory does what is left in toolkit, and row MV-11 brings it here. There already: a name for the slide of a door, `--doors-slide`, and the base draws all components from names, the twelve of `front/components.css` too.
 
 ### 52-armory-doors-that-are-all-open-and-upright-names · Armory: doors that are all open, and upright names in the rule pack (S)
 
@@ -322,7 +313,7 @@ Found in HK-08. converter/pictures/file.ts and converter/pictures-to-pdf/picture
 
 ### 92-from-the-result-back-to-the-pages · From the result back to the pages (S)
 
-Found in HK-08. The pages are still there under the result, but no line leads back. HK-23 builds such a line in kit/result.ts (back); the three PDF tools can use it.
+Found in HK-08. The pages are still there under the result, but no line leads back. `kit/result.ts` has such a line since HK-23 (`back`), and fill-pdf uses it; `kit/pages.ts` does not yet (1 January 2027).
 
 ### 93-a-crafted-heic-can-leave-the-page-at-opening-the · A crafted HEIC can leave the page at 'Opening the file' with no answer (S)
 
@@ -377,6 +368,8 @@ Minutes: 2
 
 Found in HK-24. "while a new file is read nothing can be done with the old one, and Stop does not bring it back" was red one time while four parts of the suite ran beside each other: the state "working" was over before the test looked. Alone it passes 6 of 6. One more time on 30 December, with HK-08 in main, again beside three other parts.
 
+State on 1 January 2027: the test has the tag `@alone` now and runs with one worker, after the others. That it stays green was not shown: no 20 runs were made.
+
 ### 123-a-home-changed-on-the-screen-one-time-under-redu · A home changed on the screen one time under reduced motion (S)
 
 Found in HK-24. In one run of the check gate (29 December 2026, commit d548863) the rule pack said for /create.html, light: "the screen changed between two screenshots 600 ms apart under reduced motion". HK-24 changes nothing in that page. Here it did not come again: 12 of 12 runs of the test, and 27 of 27 pairs of pictures, also with the processor 15 times slower. The page draws itself from `tools.js` since HK-09. Keep the two pictures when it is red, for without them nobody sees what moved.
@@ -402,6 +395,8 @@ Found in HK-48, and red by chance before it too (103 says so). `motion` sets the
 ### 153-the-test-of-a-typed-signature-was-red-one-time · The test of a typed signature was red one time (S)
 
 Found in HK-48. "a typed name is a signature too, all by key" (editor/fill-pdf/fill-pdf.page.mjs) was red one time on GitHub, run 52653483988: after Sign and Enter on "Put it on the page" no box came in 5 s. Then green 30 of 30 on GitHub and 130 of 130 in a session, also with ten workers on two cores. The cause is not known. Look first if the press is lost, or if `putInk` ends with no word because the picture was not made: a person would see a press that does nothing.
+
+State on 1 January 2027: HK-62 repaired a press that was lost while the picture of the signature was made (`editor/fill-pdf/ink.ts`). That this was the cause here is likely, not proved.
 
 ### 161-the-words-of-a-pair-page-are-those-of-its-pair · The words of a pair page are those of its pair (S)
 
@@ -449,10 +444,6 @@ HK-10: the tool gives PNG only, so the converter home shows the other five as la
 ### 191-psd-a-layer-as-it-looks-with-its-mask-strength-a · PSD: a layer as it looks, with its mask, strength and effects (M)
 
 HK-10: each layer comes out as its own dots, and the page says what is not applied. Also not done: where a layer lies in the whole picture. A flat picture packed with ZIP is not read (no program that was tried writes one). No file of Photoshop itself was tried: the samples are of GIMP and ImageMagick.
-
-### 192-the-test-of-the-home-with-no-network-failed-one · The test of the home with no network failed one time in a full run (S)
-
-HK-10, 30 December 2026: tests/page.spec.mjs, 'desk, dark: each file is in the build, and a reload with no network gives the same page' failed at 'with no network' in one full run of 243. It passed in 32 runs alone and in the next full run. The cause is not known: the list of the requests was not kept.
 
 ### 194-psd-a-colour-profile-after-a-resource-of-another · PSD: a colour profile after a resource of another signature is lost with no word (S)
 
@@ -556,6 +547,8 @@ HK-16 mended this for books only (kit/html-read.ts, when a file holds its pictur
 
 Found in HK-52. The newer armory ships types made from its contracts. For `stage`, `stage.js` exports `show(el, one)` and the types do not name it; `lays(work, view)` is typed with two `DOMRect`, and the library gives the two elements. hikite has its own declaration in `editor/fill-pdf/stage.d.ts` and two casts in `editor/fill-pdf/main.ts`.
 
+State on 1 January 2027: open. Row MV-1 of armory repairs the types in toolkit, and row MV-11 brings them here; then `editor/fill-pdf/stage.d.ts` and the two casts go.
+
 ### 280-the-test-of-the-converter-door-grows-with-each-tool · The test of the converter door searches for each tool, so it grows with each one (S)
 
 Seen in HK-53: `tests/page.spec.mjs`, "the door of the converter in hikiteOS", types each tool of the converter into the search, and picks each format, in one test: 9.7 s of 30 on a machine of four cores with 11 converters. The tests of all tools run in groups of four since HK-53 (`inGroups`); this one does not yet.
@@ -589,18 +582,25 @@ The same for rstr since HK-42.1: node tools/apps.mjs --take rstr. The build take
 The same for rdr since HK-42.4: node tools/apps.mjs --take rdr. It waits for nothing else.
 And for vdo since HK-42.2: node tools/apps.mjs --take vdo.
 And for fnt since HK-42.3: node tools/apps.mjs --take fnt.
+And for groovebox since HK-40: node tools/apps.mjs --take groovebox.
 
 ### 292-what-escape-costs-on-a-real-phone · What escape costs on a real phone (S)
 
 From item 111. On a phone the scene is drawn for the whole window behind the handpan while it plays. With the processor slowed four times nine of the eleven hold 33 ms, the whirl is at the limit, the wave misses it (design/tries/scenes/README.md). Also not seen: Safari, Firefox and a screen reader.
 
+From item 142, closed on 1 January 2027: with the processor slowed four times and no graphics card one picture of the wave takes 42 to 44 ms at 390 px, the whirl 30 to 35, all others 12 to 27; 30 pictures a second allow 33. If the wave is slow on a real phone: fewer dots while it is slow, as the player of `design/tries/living-pictures/` does, or the drawing in a second thread (112).
+
 ### 293-take-the-armory-of-toolkit-237-into-hikite · Take the armory of toolkit 237 into hikite (S)
 
 Tried in HK-42.5 on 30 December 2026, at 7b402bd: lib/ comes in, the types hold, and the sheet of each of the 14 tools is written again (about 6,200 lines, each sheet larger; that of the home 114 kB). escape takes nothing from lib/ of hikite, so it is not in that row. The page tests were not run with it.
 
+State on 1 January 2027: open. Row MV-11 of armory does it, with the main of toolkit of that day. `lib/` stands at cfc5a88 today.
+
 ### 302-toolkit-the-picture-of-a-signature-comes-with-th · Toolkit: the picture of a signature comes with the press (S)
 
 Found in HK-62. `picture()` asks for the PNG with `canvas.toBlob`. Chromium writes that only when the page rests: on a busy page the answer took 1.0 s or almost 7 s, measured with the processor slowed 6 and 8 times. An app that waits for it loses what a person presses in that time. hikite draws the same picture itself in `editor/fill-pdf/ink.ts` and reads it with `toDataURL` (0 to 3 ms, the same dots). The signature is small, so the page does not feel it.
+
+State on 1 January 2027: open. Row MV-1 of armory repairs it in toolkit, and row MV-11 brings it here; then `editor/fill-pdf/ink.ts` goes.
 
 ### 303-toblob-in-the-converters-waits-for-a-page-that-r · toBlob in three other places waits for a page that rests (S)
 
@@ -610,11 +610,13 @@ Found in HK-62. Chromium writes a PNG or a JPEG of `canvas.toBlob` on the page o
 
 Found by WP-3. The web has the logo Half in all sizes. An app for Play needs more: the front and the ground as two pictures, one in a single colour, and 512 px for the store. hikite has no Android project today, and `npm run icons` (from the template) makes only 192, 512 and 1024 px from `public/icon.svg`, with no room for a round mask. The web picture with room is `public/icon-maskable-512.png`.
 
-### 311-two-tests-that-are-red-by-chance-on-a-busy-machi · Two tests that are red by chance on a busy machine (S)
+### 311-two-tests-that-are-red-by-chance-on-a-busy-machi · A test that is red by chance on a busy machine: each file, and a reload with no network (S)
 
 Found by WP-3, on a machine with three jobs on four processors. (1) `tests/page.spec.mjs`, "each file is in the build, and a reload with no network": red one time with "/icon.svg: does not load". The likely cause: the test goes to the next home while the browser still loads the icon of the last one, and the browser stops that request (`net::ERR_ABORTED`). The build from before WP-3 does it as often: 30 of 69 requests, against 29 of 53, when the next page comes within 60 ms. The test itself was then green 24 of 24 times on each build. A request that the next page stopped is no lost file. (2) `converter/books/books.test.ts`, "a broken file, an empty one, ...": over its limit of 5 s two times in the full `npm test`; alone it is green, and needs 4 s. It reads books with 600,000 tags, one after the other: split into tests of their own, each has room.
 
 HK-42.4, a cloud session with four processors: the second one alone takes 5.0 to 5.5 s, so it is red each time there, on the commit before that row too.
+
+**State on 1 January 2027:** (2) is done in HK-73, item 383: that test is seven tests now. (1) is open: `tests/page.spec.mjs` still counts a request that the next page stopped. From item 192, closed as the same test: in HK-10 "desk, dark" was red one time at "with no network" in a full run of 243, and green 32 times alone. That its cause is the same is likely, not proved.
 
 ### 315-the-search-finds-sign-in-design · The search finds sign in design (S)
 
@@ -653,6 +655,44 @@ Found by the review of HK-67. fonts keeps the text that one writes in the memory
 ### 386-the-page-info-leads-to-the-licences · The page info leads to the licences (S)
 
 Found by the review of HK-40. The MP3 writer of groove (lamejs) and the HEIC reader (libheif) are LGPL. Their texts are on the site, but no page links to them. One line in the page info would do it; its words are for Pedro, with item 60.
+
+State on 1 January 2027: the HEIC reader is in the list of the page info already (`tools/licences.mjs` reads `converter/`, `editor/` and `kit/`). `create/` is not read, so the MP3 writer of groove is missing.
+
+### 390-a-change-in-one-app-tests-only-that-app · A change in one app tests only that app
+
+Found on 1 January 2027, when each open item was read. `parts` in `.agent/gate.toml` has all parts, so each change runs the page tests of all tools and all apps. More machines are item 103; this is the other half. The file is guarded: the label guard-change.
+
+### 391-the-date-and-the-stop-rule-of-the-first-version · The date and the stop rule of the first version (S · needs Pedro)
+
+Found on 1 January 2027, when each open item was read. `docs/idea.md`, 6 and 8, says "Proposed, not answered" since 28 December 2026. Proposed now: 28 February 2027, and it is done when one other person has signed a form with no help (25), each tool was used one time on Android, Safari and Firefox (22), and no file hangs or gets lost (105, 93, 289).
+
+#### For Pedro
+Device: phone or computer.
+App: Claude, a new conversation on hikite.
+Button: none, it is a message.
+Paste: "Yes to the date and the stop rule of item 391", or your own.
+You see: the two headings of docs/idea.md with your answer.
+Minutes: 2
+
+### 392-work-goes-from-one-app-of-create-to-the-next-fon · Work goes from one app of create to the next: font, poster, film
+
+Found on 1 January 2027, when each open item was read. A font made in fonts is on a poster, and the poster moves in video, with no file saved by hand. The old suite can do it; here one saves a file and opens it in the next app. All six apps stand at https://hikite.org/ now, so the storage of the browser can pass the work (`kit/pass.ts`). First font to poster, then poster to video, then the live sound. Near to it: 20, a converted picture to poster.
+
+### 393-converters-for-sound-and-video · Converters for sound and video
+
+Found on 1 January 2027, when each open item was read. For example MP4 to MP3. `docs/idea.md`, 5, puts sound and video at the end, and no item had it.
+
+### 394-the-pdf-editor-highlight-cover-and-comments · The PDF editor: highlight, cover and comments (blocked by 25-one-person-who-is-not-pedro-signs-a-form)
+
+Found on 1 January 2027, when each open item was read. For later, after one person has signed a form with no help (25).
+
+### 395-the-next-editors-text-sheets-slides-pictures-vec · The next editors: text, sheets, slides, pictures, vectors (blocked by 36-hikite-text-what-does-a-word-file-lose)
+
+Found on 1 January 2027, when each open item was read. `kit/planned.ts` shows text, sheets and slides as later, and `docs/idea.md`, 5, names pictures and vectors too. Not before the PDF tool is used. What a Word file loses is tried first (36).
+
+### 396-pdf-to-eps · PDF to EPS (blocked by 12-eps-and-ai-a-program-of-its-own)
+
+Found on 1 January 2027, when each open item was read. `docs/idea.md`, 4, and `kit/planned.ts` name it, and item 12 has only SVG to EPS. It needs the same program under AGPL, so it comes after 12, or it goes off the list.
 
 ## Done
 
@@ -721,6 +761,12 @@ Button: none.
 Paste: "Yes: It also keeps your posters, and the photos, logos and fonts that you put on them.", or your own words.
 You see: the sentence in the part "What stays on your device".
 Minutes: 1
+
+### 330-the-case-study-of-hikiteos-the-portfolio-takes-it · The case study of hikiteOS: the portfolio takes it (S · closed 2027-01-01)
+
+Pedro said yes to all texts on 30 December 2026, 15:16 UTC. They stand in `portfolio/case.toml` and `portfolio/case.md`, and no word of them changes. How the case gets to the site: `portfolio/proposed/proof.md`, the last part.
+
+Done, looked at on 1 January 2027: the case is at https://pedrocanario.info/work/hikite/, `content/hikite/case.md` of the portfolio is the same file as `portfolio/case.md` here, and `docs/NARRATIVE.md` there has the opening (portfolio, c6ce907).
 
 ### 312-a-test-says-when-the-parts-of-page-are-not-the-l · A test says when the parts of page are not the list of page (S · closed 2026-12-30)
 
@@ -857,6 +903,14 @@ Proposed: "Your files. The work is done on your device, and no file is sent anyw
 Found in HK-43. A tool page has its own bar (converter/pictures/): on a phone a button Menu with All tools and Privacy, and no recent files and no Info. The pages privacy and info have a bar with the name only.
 
 HK-09 (29 December 2026): one bar in `kit/`, with the search, used by the homes and by each tool. The pages privacy and info keep their bar with the name only.
+
+### 51-each-tool-takes-the-file-of-the-home-and-writes · Each tool takes the file of the home and writes to the last list (S · closed 2027-01-01)
+
+Found in HK-28. The homes give the chosen file to the tool (`kit/pass.ts`) and show what a tool writes (`kit/last.ts`). A tool that takes nothing works, but the person chooses the file two times; a file that is opened in the tool itself is then not in the list. The page about privacy says today "this is a list of tools, and it opens no file": that sentence is his, and it changes with the first tool. The create apps can write to the same list from their own repos.
+
+29 December 2026: `converter/pictures/` does both (item 06). Open: the next tools, and the words on privacy (item 43).
+
+Done, looked at on 1 January 2027: each of the 14 tools calls `passed()` and `remember()`, the three on `kit/pages.ts` and `pdf-to-text` by way of it. Pedro said yes to the words on privacy for that list on 29 December 2026 (item 100), and they stand in `src/privacy.html`.
 
 ### 43-the-page-about-privacy-says-that-hikite-opens-no · The page about privacy says that hikite opens no file (S · closed 2026-12-29)
 
@@ -1079,3 +1133,15 @@ Done before this repo was made: the stage `idea.md` of the vault. The 12 heading
 HK-10: the PSD tool fills the sixth line, and Word to PDF later is not seen any more in hikiteOS. kit/shown.ts, front(): what is off shows only while there is room. Say if it should stay.
 
 Dropped: the same matter as 181, which has what is true now.
+
+### 192-the-test-of-the-home-with-no-network-failed-one · The test of the home with no network failed one time in a full run (S · closed 2027-01-01)
+
+HK-10, 30 December 2026: tests/page.spec.mjs, 'desk, dark: each file is in the build, and a reload with no network gives the same page' failed at 'with no network' in one full run of 243. It passed in 32 runs alone and in the next full run. The cause is not known: the list of the requests was not kept.
+
+Dropped: the same test as the first one of 311, which has the likely cause and now this run too.
+
+### 142-what-a-living-picture-costs-on-a-real-phone · What a living picture costs on a real phone (S · closed 2027-01-01)
+
+With the processor slowed four times and no graphics card one picture of the wave takes 42 to 44 ms at 390 px (it was 101 to 106), the whirl 30 to 35 (it was 82 to 84), all other scenes 12 to 27; 30 pictures a second allow 33. All eleven have one drawer of lines since HK-49; the table: design/tries/scenes/README.md. No real phone is measured. If the wave is slow there: fewer dots while it is slow, as the player of design/tries/living-pictures/ does, or the drawing in a second thread (item 112).
+
+Dropped: the same matter as 292. The five are among the eleven scenes of escape, and 292 has what this item says about the wave.

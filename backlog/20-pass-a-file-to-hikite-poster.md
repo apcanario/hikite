@@ -14,4 +14,4 @@ claim:
 
 # Pass a file to hikite poster
 
-The form is in kit/README.md. Since hikite stands at https://hikite.org/ and poster at https://apcanario.github.io/rstr/ (DM-2), the storage of the browser cannot pass the file: it belongs to one address. First choose another way, for example a window that is opened and gets the file by `postMessage`, with a check of the sender. `kit/steps.ts` shows no app at another address until then, and its test says so. It needs a change in the repo rstr as well. This is the picture of the case study: convert, make, and back again.
+The form is in kit/README.md. Since HK-42.1 poster stands at https://hikite.org/poster/ too, so the storage of the browser can pass the file as it does between the tools; no other way is needed. What is missing: `create/poster/tool.json` has no `takes`, and poster does not ask `passed()` (kit/pass.ts). It may need a change in the repo rstr as well. This is the picture of the case study: convert, make, and back again.
