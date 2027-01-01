@@ -113,7 +113,7 @@ def main() -> int:
     if not (TOOLKIT / "ui/take.py").exists():
         print("look: node_modules/toolkit is not there: npm ci")
         return 2
-    pin, lock = re.search(r"apcanario/toolkit#([0-9a-f]{40})", (ROOT / "package.json").read_text("utf-8"))[1], json.loads((ROOT / "lib/lock.json").read_text("utf-8"))["commit"]
+    pin, lock = re.search(r"apcanario/toolkit/tar.gz/([0-9a-f]{40})", (ROOT / "package.json").read_text("utf-8"))[1], json.loads((ROOT / "lib/lock.json").read_text("utf-8"))["commit"]
     if pin != lock:
         print(f"look: package.json has armory at {pin[:7]} and lib/ is of {lock[:7]}: the drawing and the code are of one commit. Take lib/ again")
         return 1

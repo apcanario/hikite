@@ -64,7 +64,7 @@ function take(repo, commit) {
   if (!themed().some(a => a.repo === repo)) throw new Error(`${repo}: no app of create/ has a theme and this repo`);
   const to = commit ?? execFileSync('git', ['ls-remote', `https://github.com/apcanario/${repo}`, 'refs/heads/main'], { encoding: 'utf8' }).split('\t')[0];
   if (!/^[0-9a-f]{40}$/.test(to)) throw new Error(`${repo}: no commit found`);
-  const file = join(here, 'package.json'), text = readFileSync(file, 'utf8'), next = text.replace(new RegExp(`("${repo}": "github:apcanario/${repo}#)[0-9a-f]{40}`), `$1${to}`);
+  const file = join(here, 'package.json'), text = readFileSync(file, 'utf8'), next = text.replace(new RegExp(`("${repo}": "https://codeload.github.com/apcanario/${repo}/tar.gz/)[0-9a-f]{40}`), `$1${to}`);
   if (next === text) return console.log(`${repo}: already at ${to.slice(0, 7)}`);
   writeFileSync(file, next); execFileSync('npm', ['install', '--no-audit', '--no-fund'], { cwd: here, stdio: 'inherit' });
   console.log(`${repo}: now at ${to.slice(0, 7)}. Then: npm run apps, npm run page-create`);
