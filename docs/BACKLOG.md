@@ -138,16 +138,6 @@ Minutes: 2
 
 Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. A tool with the result page (item 07) has compare from `kit/result.ts`, so no comment is needed there any more; a page with buttons alone still has the fault. Armory has a drawing of the button from names since AR-22 (`ui/lib/draw/button.css`), but `lib/` here is older: try this again when row MV-11 has brought the newer library (1 January 2027).
 
-### 50-two-tools-for-one-file-ask-what-it-becomes · Two tools for one file: ask what it becomes (S)
-
-Found in HK-28. The homes pass a file to the first tool that takes it, converters before editors. With one tool for a format that is right. With two (JPEG to PNG, JPEG to PDF), or a PDF that one can convert or sign, the second is found only by the search. The approved answer is the screen "can become" of `design/tries/file-first/`. Together with item 07, before the second tool for one format.
-
-HK-09 (29 December 2026): HEIC, TIFF, BMP and PDF of one page went into `converter/pictures/`, as the approved page shows them, so each format still has one tool.
-
-HK-08 (29 December 2026): JPEG, PNG and WebP go to a second tool now, `pictures-to-pdf`, for many pictures in one PDF; the home opens `pictures`, which makes a PDF of one. A PDF goes to `pdf-to-pictures` in the converter; `join-pdf` takes it too. The others are found by the search, by the list in hikiteOS, in the editor ("Join and split") and as the next step after a result.
-
-State on 1 January 2027: the sheet that asks is there (`offer` in `src/main.ts`), and a file that can be packed too leads to it. What is left: `toolFor` in `kit/shown.ts` gives the first tool alone, so the second one for a PDF or a picture is not in the sheet.
-
 ### 103-speed-up-the-gate-page · Speed up the gate: page (S · needs Pedro)
 
 Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
@@ -911,6 +901,16 @@ Found in HK-28. The homes give the chosen file to the tool (`kit/pass.ts`) and s
 29 December 2026: `converter/pictures/` does both (item 06). Open: the next tools, and the words on privacy (item 43).
 
 Done, looked at on 1 January 2027: each of the 14 tools calls `passed()` and `remember()`, the three on `kit/pages.ts` and `pdf-to-text` by way of it. Pedro said yes to the words on privacy for that list on 29 December 2026 (item 100), and they stand in `src/privacy.html`.
+
+### 50-two-tools-for-one-file-ask-what-it-becomes · Two tools for one file: ask what it becomes (S · closed 2027-01-01)
+
+Found in HK-28. The homes pass a file to the first tool that takes it, converters before editors. With one tool for a format that is right. With two (JPEG to PNG, JPEG to PDF), or a PDF that one can convert or sign, the second is found only by the search. The approved answer is the screen "can become" of `design/tries/file-first/`. Together with item 07, before the second tool for one format.
+
+HK-09 (29 December 2026): HEIC, TIFF, BMP and PDF of one page went into `converter/pictures/`, as the approved page shows them, so each format still has one tool.
+
+HK-08 (29 December 2026): JPEG, PNG and WebP go to a second tool now, `pictures-to-pdf`, for many pictures in one PDF; the home opens `pictures`, which makes a PDF of one. A PDF goes to `pdf-to-pictures` in the converter; `join-pdf` takes it too. The others are found by the search, by the list in hikiteOS, in the editor ("Join and split") and as the next step after a result.
+
+State on 1 January 2027: the sheet that asks is there (`offer` in `src/main.ts`), and a file that can be packed too leads to it. What is left: `toolFor` in `kit/shown.ts` gives the first tool alone, so the second one for a PDF or a picture is not in the sheet.
 
 ### 43-the-page-about-privacy-says-that-hikite-opens-no · The page about privacy says that hikite opens no file (S · closed 2026-12-29)
 

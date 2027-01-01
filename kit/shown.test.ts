@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LINES } from './planned.ts';
-import { accept, front, others, packer, search, shown, toolFor, typeByEnd, ways, type Tool } from './shown.ts';
+import { accept, front, others, packer, search, shown, toolFor, toolsFor, typeByEnd, ways, type Tool } from './shown.ts';
 
 const tool = (part: string, id: string, more: Partial<Tool> = {}): Tool => ({ part, id, name: id, does: `does ${id}`, words: [id], address: `${id}/`, ...more });
 const pictures = tool('converter', 'pictures', { takes: ['image/jpeg', 'image/png'], gives: ['image/jpeg', 'image/png'] });
@@ -69,6 +69,18 @@ test('a file finds its tool by its type, and by the end of its name when it has 
   expect(toolFor({ name: 'a.zip', type: 'application/zip' }, [pictures, any])).toBeUndefined();
   expect(toolFor({ name: 'a.png', type: 'image/png' }, [tool('converter', 'smaller', { takes: ['image/png'], gives: ['image/png'] }), pictures])?.id, 'the same format does not count').toBe('pictures');
   expect(accept([pictures])).toBe('image/jpeg,image/png,.jpg,.jpeg,.png');
+});
+
+test('each tool that takes a file is found, also one that keeps the format', () => {
+  const pages = tool('converter', 'pictures-to-pdf', { takes: ['image/jpeg', 'image/png'], gives: ['application/pdf'] });
+  const join = tool('converter', 'join-pdf', { takes: ['application/pdf'], gives: ['application/pdf'] });
+  const fill = tool('editor', 'fill-pdf', { takes: ['application/pdf'], gives: ['application/pdf'] });
+  expect(toolsFor({ name: 'a.jpg', type: 'image/jpeg' }, [pictures, pages]).map(t => t.id)).toEqual(['pictures', 'pictures-to-pdf']);
+  expect(toolsFor({ name: 'a.pdf', type: 'application/pdf' }, [join, fill, pictures]).map(t => t.id)).toEqual(['join-pdf', 'fill-pdf']);
+  expect(toolsFor({ name: 'a.JPG', type: '' }, [pictures, pages]).map(t => t.id)).toEqual(['pictures', 'pictures-to-pdf']);
+  expect(toolsFor({ name: 'a.jpg', type: 'image/jpeg' }, [pictures, pages], 'JPEG').map(t => t.id)).toEqual(['pictures', 'pictures-to-pdf']);
+  expect(toolsFor({ name: 'a.heic', type: 'image/heic' }, [tool('converter', 'pictures', { takes: ['image/heic', 'image/jpeg'], gives: ['image/jpeg'] }), pages], 'HEIC').map(t => t.id)).toEqual(['pictures']);
+  expect(toolFor({ name: 'a.pdf', type: 'application/pdf' }, [join, fill])?.id, 'toolFor still skips a converter that keeps the format').toBe('fill-pdf');
 });
 
 test('a question finds by name, line and words, and each word counts; what is on comes first', () => {

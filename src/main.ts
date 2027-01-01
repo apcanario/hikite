@@ -10,7 +10,7 @@ import { mount } from '../lib/core.js';
 import { toast } from '../lib/toast.js';
 import { DOORS, PARTS, type Door } from '../kit/planned.ts';
 import { steps } from '../kit/steps.ts';
-import { accept, front, others, packer, shown, toolFor, typeByEnd, ways, type Shown, type Tool, type Way } from '../kit/shown.ts';
+import { accept, front, others, packer, shown, toolsFor, typeByEnd, ways, type Shown, type Tool, type Way } from '../kit/shown.ts';
 
 const home = document.documentElement.dataset.home!, at = (id: string) => document.getElementById(id)!;
 
@@ -137,7 +137,7 @@ function files(tools: Tool[]): (only?: Way) => void {
   const choose = (only?: Way) => { asked = only; input!.accept = only?.any || !only && pack ? '' : accept(takers, only?.name); input!.value = ''; input!.click(); };
   if (on) main.addEventListener('click', () => choose());
   input?.addEventListener('change', async () => {
-    const file = input.files?.[0], tool = file && (toolFor(file, asked?.tool ? [asked.tool] : []) ?? toolFor(file, takers));
+    const file = input.files?.[0];
     if (!file) return;
     const go = async (to: Tool, into = '') => {
       const address = await pass(file, 'home', to.address);
@@ -145,16 +145,21 @@ function files(tools: Tool[]): (only?: Way) => void {
       location.href = into ? `${address}${address.includes('#') ? '&' : '#from=&'}to=${into}` : address;
     };
     if (pack && asked?.any) return go(pack.tool, pack.into[0]);
-    // any file can be packed: with no format asked for, a person says what it becomes
-    if (pack && !asked) return offer(file.name, [...tool ? [{ words: wordsFor(tool, file), go: () => go(tool) }] : [], ...pack.into.map(to => ({ words: `Pack it into a ${to}`, go: () => go(pack.tool, to) }))]);
-    if (!tool) return say(`hikite cannot read this file yet: ${file.name}`);
-    await go(tool);
+    const ofFormat = toolsFor(file, takers, asked && !asked.any ? asked.name : undefined);
+    // a format was pressed, and the file is not of that format: every tool that takes the file
+    const found = ofFormat.length || !asked || asked.any ? ofFormat : toolsFor(file, takers);
+    const lines = found.map(to => ({ words: wordsFor(to, file), go: () => go(to) }));
+    const named = lines.map((w, i) => lines.filter(o => o.words === w.words).length > 1 ? { ...w, words: `${w.words} · ${found[i]!.name}` } : w);
+    // a file or a format that two tools take, or any file that can be packed: a person says what it becomes
+    if (named.length > 1 || pack && !asked) return offer(file.name, [...named, ...pack && !asked ? pack.into.map(to => ({ words: `Pack it into a ${to}`, go: () => go(pack.tool, to) })) : []]);
+    if (!found[0]) return say(`hikite cannot read this file yet: ${file.name}`);
+    await go(found[0]);
   });
   return choose;
 }
 
 /** What a tool does with this file, in the words of a next step: "Turn it into JPEG, PNG or another". */
-const wordsFor = (tool: Tool, file: File): string => steps([tool], { type: tool.takes?.includes(file.type) ? file.type : typeByEnd(file.name), was: '', from: '' })[0]?.words ?? `Open it in ${tool.name}`;
+const wordsFor = (tool: Tool, file: File): string => tool.next ?? steps([tool], { type: tool.takes?.includes(file.type) ? file.type : typeByEnd(file.name), was: '', from: '' })[0]?.words ?? `Open it in ${tool.name}`;
 /** What a file can become: a sheet from the foot, with one line for each way. */
 function offer(name: string, all: { words: string; go(): void }[]): void {
   const title = make('h2', { class: 'name', text: name }), shut = make('button', { class: 'close' }, drawing('sign', 'off')), body = make('div'), sheet = make('dialog', { class: 'leaf offer' }, title, shut, body), cell = make('div', {}, sheet);

@@ -364,8 +364,25 @@ test('a new tool is found in the converter, by a line or by a format that opens 
       await visit(page, `${more.origin}/converter.html`);
       const [window] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: `${name}: choose a file` }).click()]);
       await window.setFiles({ name: 'a', mimeType: FORMATS[name]?.type ?? '', buffer: Buffer.from('x') });
-      await expect(page.getByText('the tool')).toBeVisible();
-      found.push(new URL(page.url()).pathname.slice(1));
+      const sheet = page.getByRole('dialog'), tool = page.getByText('the tool');
+      await expect(tool.or(sheet)).toBeVisible();
+      if (await sheet.isVisible()) {
+        const many = await sheet.locator('button.row').count();
+        for (let i = 0; i < many; i++) {
+          if (i) {
+            await visit(page, `${more.origin}/converter.html`);
+            const [again] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: `${name}: choose a file` }).click()]);
+            await again.setFiles({ name: 'a', mimeType: FORMATS[name]?.type ?? '', buffer: Buffer.from('x') });
+            await expect(sheet).toBeVisible();
+          }
+          await sheet.locator('button.row').nth(i).click();
+          await expect(tool).toBeVisible();
+          found.push(new URL(page.url()).pathname.slice(1));
+        }
+      } else {
+        await expect(tool).toBeVisible();
+        found.push(new URL(page.url()).pathname.slice(1));
+      }
       await page.close();
     } }));
     expect([...new Set(found)].sort(), 'each tool is found in the converter').toEqual(own.map(t => t.address).sort());
@@ -462,6 +479,55 @@ test('a tool.json alone turns a tool on: its formats, its pair in hikiteOS, the 
     await page.getByRole('option').first().click();
     await page.waitForURL(`${site.origin}/planted/heic-to-jpg/`);
   } finally { await context.close(); site.end(); }
+});
+
+test('a file or a format that two tools take asks what it becomes, and each choice opens its own tool', async ({ browser }) => {
+  const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 390, height: 844 } }));
+  const jpeg = readFileSync('converter/pictures/samples/photo.jpg'), pdf = readFileSync('converter/pdf-to-pictures/samples/pages.pdf');
+  const give = async (button, name, type, buffer) => { const [c] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: button }).click()]); await c.setFiles({ name, mimeType: type, buffer }); };
+  const sheet = page.getByRole('dialog');
+  try {
+    await page.goto(site.origin);
+    await give('Open a file', 'photo.jpg', 'image/jpeg', jpeg);
+    await expect(sheet.getByRole('heading')).toHaveText('photo.jpg');
+    await expect(sheet.locator('.row')).toHaveText(['Turn it into PNG, WebP or another', 'Turn it into a PDF', 'Pack it into a ZIP', 'Pack it into a 7Z']);
+    await sheet.getByRole('button', { name: 'Turn it into a PDF' }).click();
+    await page.waitForURL(`${site.origin}/pictures-to-pdf/`);
+
+    await page.goto(site.origin);
+    await give('Open a file', 'photo.jpg', 'image/jpeg', jpeg);
+    await sheet.getByRole('button', { name: 'Turn it into PNG, WebP or another' }).click();
+    await page.waitForURL(`${site.origin}/pictures/`);
+
+    await page.goto(`${site.origin}/converter.html`);
+    await give(/^JPEG: choose a file/, 'photo.jpg', 'image/jpeg', jpeg);
+    await expect(sheet.locator('.row')).toHaveText(['Turn it into PNG, WebP or another', 'Turn it into a PDF']);
+    await page.keyboard.press('Escape');
+
+    await page.goto(site.origin);
+    await give('Open a file', 'pages.pdf', 'application/pdf', pdf);
+    await expect(sheet.locator('.row')).toHaveText(['Join, split or turn its pages', 'Turn it into JPEG, PNG or another', 'Turn it into DOCX, TXT or another', 'Fill it in', 'Pack it into a ZIP', 'Pack it into a 7Z']);
+    await sheet.getByRole('button', { name: 'Fill it in' }).click();
+    await page.waitForURL(`${site.origin}/fill-pdf/`);
+
+    await page.goto(`${site.origin}/converter.html`);
+    await give(/^HEIC: choose a file/, 'photo.heic', 'image/heic', readFileSync('converter/pictures/samples/strong.heic'));
+    await page.waitForURL(`${site.origin}/pictures/`);
+  } finally { await page.close(); site.close(); }
+});
+
+test('a format that is pressed, with a file that no tool of that format takes, falls back to every tool that takes the file', async ({ browser }) => {
+  const site = await serve('dist'), page = await known(await browser.newPage({ viewport: { width: 390, height: 844 } }));
+  const pdf = readFileSync('converter/pdf-to-pictures/samples/pages.pdf');
+  const sheet = page.getByRole('dialog');
+  try {
+    await page.goto(`${site.origin}/converter.html`);
+    const [c] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: /^HEIC: choose a file/ }).click()]);
+    await c.setFiles({ name: 'pages.pdf', mimeType: 'application/pdf', buffer: pdf });
+    await expect(sheet.locator('.row')).toHaveText(['Join, split or turn its pages', 'Turn it into JPEG, PNG or another', 'Turn it into DOCX, TXT or another']);
+    await sheet.getByRole('button', { name: 'Turn it into JPEG, PNG or another' }).click();
+    await page.waitForURL(`${site.origin}/pdf-to-pictures/`);
+  } finally { await page.close(); site.close(); }
 });
 
 test('a tool of the editor turns on its line, its door in hikiteOS and "Open a document"', async ({ browser }) => {

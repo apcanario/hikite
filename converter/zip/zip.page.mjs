@@ -273,7 +273,7 @@ export default ({ test, expect, serve, room, longer, shorter }) => test.describe
     await page.goto(site.origin);
     await give('Open a file', 'photo.jpg', 'image/jpeg');
     await expect(sheet.getByRole('heading')).toHaveText('photo.jpg');
-    await expect(sheet.locator('.row')).toHaveText(['Turn it into PNG, WebP or another', 'Pack it into a ZIP', 'Pack it into a 7Z']);
+    await expect(sheet.locator('.row')).toHaveText(['Turn it into PNG, WebP or another', 'Turn it into a PDF', 'Pack it into a ZIP', 'Pack it into a 7Z']);
     expect(await room(page)).toEqual([]);
     await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0);
     await give('Open a file', 'a.fig', '');
