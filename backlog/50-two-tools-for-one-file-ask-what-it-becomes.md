@@ -2,14 +2,14 @@
 id: 50-two-tools-for-one-file-ask-what-it-becomes
 type: code
 size: S
-state: ready
+state: doing
 blocked_by: []
 touches:
 needs_pedro:
 place: C-cloud
 model:
 done_when: a file or a format that two tools take leads to a choice of what it becomes, and each choice opens its own tool
-claim:
+claim: grok/50 2027-01-01T13:16:50Z
 ---
 
 # Two tools for one file: ask what it becomes
