@@ -23,3 +23,5 @@ Found on 29 December 2026, when the look became a theme (item 31). Each has a ru
 - **--a-unit:** form-steps, history, list-to-select, own-columns, person, small-question and two-lists count heights or widths in px beside it. With 1.125 px they leave their place. The smaller letters of some of them in front/theme.css go with it: their tile has no more room. The days of a calendar as fields are a choice of the look and stay.
 - **take.py:** a look from outside armory cannot be taken, and a token with the name of an inner value (--on, --ground, --ink, --rule) changes that value too.
 - **AR-22:** twelve parts are still drawn by hand (front/components.css). When armory draws them from names, they go out.
+
+State on 1 January 2027: open. Row MV-10 of armory does what is left in toolkit, and row MV-11 brings it here. There already: a name for the slide of a door, `--doors-slide`, and the base draws all components from names, the twelve of `front/components.css` too.

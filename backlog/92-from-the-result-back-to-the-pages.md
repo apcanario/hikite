@@ -14,4 +14,4 @@ claim:
 
 # From the result back to the pages
 
-Found in HK-08. The pages are still there under the result, but no line leads back. HK-23 builds such a line in kit/result.ts (back); the three PDF tools can use it.
+Found in HK-08. The pages are still there under the result, but no line leads back. `kit/result.ts` has such a line since HK-23 (`back`), and fill-pdf uses it; `kit/pages.ts` does not yet (1 January 2027).

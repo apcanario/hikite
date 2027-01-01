@@ -49,7 +49,7 @@ python3 node_modules/toolkit/guard/install.py .
 python3 node_modules/toolkit/guard/install.py . --check
 ```
 
-The second command writes the two files; the third must say OK. The seconds are from run 52790765320 on GitHub, where the gate took 14 min 36 s in all on one machine. Tried in a copy in HK-64, with older seconds: five machines, and `--check` was OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. A public repo has larger machines for nothing (item 26).
+The second command writes the two files; the third must say OK. The seconds are from run 52790765320 on GitHub, where the gate took 14 min 36 s in all on one machine. Tried in a copy in HK-64, with older seconds: five machines, and `--check` was OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. The repo is public since 30 December 2026, so its minutes cost nothing.
 
 ## For Pedro
 Device: computer.

@@ -15,3 +15,5 @@ claim:
 # Take the armory of toolkit 237 into hikite
 
 Tried in HK-42.5 on 30 December 2026, at 7b402bd: lib/ comes in, the types hold, and the sheet of each of the 14 tools is written again (about 6,200 lines, each sheet larger; that of the home 114 kB). escape takes nothing from lib/ of hikite, so it is not in that row. The page tests were not run with it.
+
+State on 1 January 2027: open. Row MV-11 of armory does it, with the main of toolkit of that day. `lib/` stands at cfc5a88 today.

@@ -60,7 +60,7 @@ In the same pull request as the change, each time:
 - **An idea,** of Pedro or of an agent: an item with `--state inbox`. It is never lost, and nobody builds it before it is `ready`.
 - **Next:** `docs/NEXT.md` names one next step.
 - **README** of each folder that changed what it does.
-- **Worth telling:** one dated line in `portfolio/notes.md`. The whole story is private, in the vault. This repo becomes public with its history: no raw chat, no employer, no contract.
+- **Worth telling:** one dated line in `portfolio/notes.md`. The whole story is private, in the vault. This repo is public with its history: no raw chat, no employer, no contract.
 - A decision that is costly to undo: a page in `docs/decisions/`.
 
 ## Product rules

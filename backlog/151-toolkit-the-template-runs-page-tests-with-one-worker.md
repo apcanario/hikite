@@ -4,7 +4,7 @@ type: code
 size: S
 state: inbox
 blocked_by: []
-touches: toolkit template/package.json
+touches: toolkit template/files/package.json.jinja
 needs_pedro:
 place: C-cloud
 model:
