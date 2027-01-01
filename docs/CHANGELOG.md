@@ -5,7 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
-- The six apps and armory are taken at their newest commits, which leave their records out of the archive: `node_modules` falls from 771 to 327 MB. The apps are built to the same bytes. With armory come its repairs since 30 December; 103 pages in 412 pictures, phone and desk, light and dark, are the same before and after, but for groove, poster and video, whose picture is another one at each start.
+- The six apps and armory are taken at their newest commits, which leave their records out of the archive: `node_modules` falls from 771 to 327 MB. The apps are built to the same bytes. With armory come its repairs since 30 December; 103 pages in 412 pictures, phone and desk, light and dark, are the same before and after; only groove, poster and video have other pictures, and their built files are identical.
 - The six apps and toolkit come as an archive of GitHub at their commit, and not with `github:`. npm no longer clones and builds them: `npm ci` took 39 s before and 14 s now, measured side by side. Each file that came before is there with the same bytes. `npm run apps -- --take` and the check of the pin read the new address.
 - The records say what is true on 1 January 2027: items 51 and 330 are done, 142 and 192 stand in 292 and 311; the text of 17 open items is right again; 390 to 396 are new. `docs/NEXT.md` has the order of work, and `main` is protected (26).
 
