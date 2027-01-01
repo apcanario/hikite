@@ -469,6 +469,7 @@ export default ({ test, expect, serve, room, longer, shorter, visit }) => test.d
     for (const name of ['HEIC', 'JPEG', 'PNG', 'WebP', 'TIFF', 'BMP']) await expect(page.getByRole('button', { name: new RegExp(`^${name}`) })).toBeEnabled();
     const [window] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: /^PNG/ }).click()]);
     await window.setFiles({ name: 'boat.png', mimeType: 'image/png', buffer: sample('see-through.png') });
+    await page.getByRole('dialog').getByRole('button', { name: 'Turn it into JPEG, WebP or another' }).click();
     await t.at('ready');
     await expect(page).toHaveURL(/\/pictures\/$/);
     await expect(page.locator('#name')).toHaveText('boat.png');

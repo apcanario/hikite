@@ -2,7 +2,7 @@
 import { DOORS, FORMATS, LINES, PARTS, type Line } from './planned.ts';
 
 /** One line of tools.json: kit/README.md. */
-export interface Tool { part: string; id: string; name: string; does: string; words: string[]; address: string; takes?: string[]; gives?: string[]; lines?: string[]; packs?: string[] }
+export interface Tool { part: string; id: string; name: string; does: string; words: string[]; address: string; takes?: string[]; gives?: string[]; lines?: string[]; packs?: string[]; next?: string }
 /** One thing that a home shows. With no address it is off. */
 export interface Shown { id: string; name: string; does: string; icon?: string; door?: string; address?: string }
 /** One format that goes in: what it becomes now, what it becomes later, and the tool that does it. With no tool it is off. `any`: a file of any type, for a tool that packs. */
@@ -100,11 +100,18 @@ export function accept(tools: Tool[], only?: string): string {
 }
 /** The type that the end of a name asks for, for a device that says none. */
 export const typeByEnd = (name: string) => Object.values(FORMATS).find(f => f.ends.includes(name.split('.').pop()!.toLowerCase()))?.type ?? '';
+/** Each tool that takes this file, in the order of the list. Its type first; a file with none is known by the end of its name. A converter that keeps the format counts too: join-pdf takes a PDF. With `only`, only the tools that take that format. */
+export function toolsFor(file: { name: string; type: string }, tools: Tool[], only?: string): Tool[] {
+  const end = file.name.split('.').pop()!.toLowerCase(), byEnd = Object.keys(FORMATS).find(n => FORMATS[n].ends.includes(end));
+  const byType = tools.filter(t => t.takes?.some(p => fits(p, file.type)));
+  const found = byType.length ? byType : byEnd ? tools.filter(t => has(t.takes, byEnd)) : [];
+  return only ? found.filter(t => has(t.takes, only)) : found;
+}
 /** The tool that takes this file. Its type first; a file with none is known by the end of its name. A converter counts when it makes another format of it. */
 export function toolFor(file: { name: string; type: string }, tools: Tool[]): Tool | undefined {
-  const end = file.name.split('.').pop()!.toLowerCase(), byEnd = Object.keys(FORMATS).find(n => FORMATS[n].ends.includes(end)), byType = file.type ? namesOf([file.type])[0] : undefined;
+  const byType = file.type ? namesOf([file.type])[0] : undefined, byEnd = Object.keys(FORMATS).find(n => FORMATS[n].ends.includes(file.name.split('.').pop()!.toLowerCase()));
   const makes = (t: Tool, name?: string) => t.part !== 'converter' || namesOf(t.gives).some(to => to !== name);
-  return tools.find(t => t.takes?.some(p => fits(p, file.type)) && makes(t, byType)) ?? (byEnd ? tools.find(t => has(t.takes, byEnd) && makes(t, byEnd)) : undefined);
+  return toolsFor(file, tools).find(t => makes(t, byType ?? byEnd));
 }
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();

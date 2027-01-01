@@ -126,6 +126,7 @@ export default ({ test, expect, serve, room, longer }) => test.describe('convert
     await t.page.goto(`${site.origin}/converter.html`);
     const [window] = await Promise.all([t.page.waitForEvent('filechooser'), t.page.getByRole('button', { name: /^PDF: choose a file. It can become JPEG, PNG, WebP/ }).click()]);
     await window.setFiles({ name: 'boat.pdf', mimeType: 'application/pdf', buffer: sample('pdf-to-pictures', 'pages.pdf') });
+    await t.page.getByRole('dialog').getByRole('button', { name: 'Turn it into JPEG, PNG or another' }).click();
     await expect(t.page).toHaveURL(/\/pdf-to-pictures\//);
     await t.at('ready'); await expect(t.note).toContainText('boat.pdf');
     expect(await t.page.evaluate(() => JSON.parse(localStorage.getItem('hikite.last')).map(l => `${l.tool} ${l.name}`))).toEqual(['pdf-to-pictures boat.pdf']);
