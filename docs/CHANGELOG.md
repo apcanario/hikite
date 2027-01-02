@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- TEST-H: work in this repo runs with no leader since January 2027: one chat does one task, and a script gives it.
 - 50: a file or a format that two tools take asks what it becomes. A format that is pressed, with a file that no tool of that format takes, falls back to every tool that takes the file. "Open a file" and a pressed format show one line for each tool, and each choice opens its own tool. A JPEG can go to pictures or to pictures-to-pdf; a PDF can go to join-pdf, pdf-to-pictures, pdf-to-text or fill-pdf. A HEIC still goes to pictures with no sheet. The lines that `others()` puts under the formats stay. <!-- 50 · 2027-01-01 · 13:16 to 13:59 UTC · 43 min -->
 - The six apps and armory are taken at their newest commits, which leave their records out of the archive: `node_modules` falls from 771 to 327 MB. The apps are built to the same bytes. With armory come its repairs since 30 December; 103 pages in 412 pictures, phone and desk, light and dark, are the same before and after; only groove, poster and video have other pictures, and their built files are identical.
 - The six apps and toolkit come as an archive of GitHub at their commit, and not with `github:`. npm no longer clones and builds them: `npm ci` took 39 s before and 14 s now, measured side by side. Each file that came before is there with the same bytes. `npm run apps -- --take` and the check of the pin read the new address.
