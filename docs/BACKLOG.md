@@ -227,6 +227,14 @@ Today `parts` and `force` in `.agent/gate.toml` start the tests of all tools and
 
 **The price, said to Pedro on 2 January 2027:** a rare fault of shared code can show up the next morning and not before the merge. More machines (103) come after this, and only if a change still takes over 5 minutes.
 
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of this item.
+Button: Labels, then guard-change. No edit and no merge.
+Paste: nothing.
+You see: the check guard turns green.
+Minutes: 1
+
 ## Inbox
 
 ### 30-polish-the-look-icons-and-interactions · Polish the look: icons and interactions (M)

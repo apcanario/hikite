@@ -23,3 +23,11 @@ Today `parts` and `force` in `.agent/gate.toml` start the tests of all tools and
 **Show it, do not say it:** for the last 30 merges, the tests and seconds before and after. For each fault that a page test found since 26 December 2026: does the new choice find it at the change, or only at night? One that it finds only at night is named.
 
 **The price, said to Pedro on 2 January 2027:** a rare fault of shared code can show up the next morning and not before the merge. More machines (103) come after this, and only if a change still takes over 5 minutes.
+
+## For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of this item.
+Button: Labels, then guard-change. No edit and no merge.
+Paste: nothing.
+You see: the check guard turns green.
+Minutes: 1
