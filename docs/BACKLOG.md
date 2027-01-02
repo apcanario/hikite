@@ -158,27 +158,6 @@ Paste: nothing
 You see: a signed form, or the place where the person stops
 Minutes: about 5
 
-### 26-go-public · Go public (S · needs Pedro)
-
-The repo is public since 30 December 2026. Since 1 January 2027 `main` is protected, by the hand of Pedro and read back from GitHub: a pull request, no force push, no deletion, and the check `gate` is green. What is left is below.
-
-Two things from 29 December 2026, when Pedro took his address off the page about privacy "for now":
-- [x] The page has a way to write to him again: a law on privacy asks for a contact. Since HK-73 it leads to the issues on GitHub.
-- [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too. Proposed: leave it, for to take it out writes all commits new.
-
-From HK-44, when the site got its address before this item:
-- [x] The site is open to search machines since WP-6, on Pedro's word of 30 December 2026: no `noindex`, and `robots.txt` and `sitemap.xml` are on.
-- [x] Pages is on, the repo is public, and the ruleset is on.
-- [ ] The check `guard` is not in the ruleset yet: a change of the rules can be merged with no label.
-
-#### For Pedro
-Device: phone or computer.
-App: GitHub, this repo: Settings, Rules, Rulesets, guard-main.
-Button: under "Require status checks to pass": Add checks, then Save changes.
-Paste: guard
-You see: two checks in the list, gate and guard.
-Minutes: 2
-
 ### 41-the-drawing-of-a-button-comes-only-with-a-part-t · The drawing of a button comes only with a part that holds one (S)
 
 Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. A tool with the result page (item 07) has compare from `kit/result.ts`, so no comment is needed there any more; a page with buttons alone still has the fault. Armory has a drawing of the button from names since AR-22 (`ui/lib/draw/button.css`), but `lib/` here is older: try this again when row MV-11 has brought the newer library (1 January 2027).
@@ -1025,6 +1004,29 @@ Found while the three looks were drawn on armory: compare, a progress that gives
 **The whole list (28 December 2026):** 14 missing parts in the order of the build. Before the first converter: doors, compare, file preview; and a change to upload and progress. Before the PDF tool: stage, box with handles, page strip, signature, undo. Before text and sheets: find and replace, sheet. At the end: layers, sound wave, timeline, player bar. The stage and the box are built once, for PDF, slides, pictures and poster. Saving and the result screen stay in kit/.
 
 Done as a list: it became the items 32 to 35.
+
+### 26-go-public · Go public (S)
+
+The repo is public since 30 December 2026. Since 1 January 2027 `main` is protected, by the hand of Pedro and read back from GitHub: a pull request, no force push, no deletion, and the check `gate` is green. What is left is below.
+
+Two things from 29 December 2026, when Pedro took his address off the page about privacy "for now":
+- [x] The page has a way to write to him again: a law on privacy asks for a contact. Since HK-73 it leads to the issues on GitHub.
+- [ ] The history of the repo still shows his address: in the first commit, and as the author of some commits. Public means the history too. Proposed: leave it, for to take it out writes all commits new.
+
+From HK-44, when the site got its address before this item:
+- [x] The site is open to search machines since WP-6, on Pedro's word of 30 December 2026: no `noindex`, and `robots.txt` and `sitemap.xml` are on.
+- [x] Pages is on, the repo is public, and the ruleset is on.
+- [ ] The check `guard` is not in the ruleset yet: a change of the rules can be merged with no label.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, this repo: Settings, Rules, Rulesets, guard-main.
+Button: under "Require status checks to pass": Add checks, then Save changes.
+Paste: guard
+You see: two checks in the list, gate and guard.
+Minutes: 2
+
+**2 January 2027:** closed. Pedro added the check `guard` to the ruleset and set the policy `allow-guard`, which lets it start in a public repo.
 
 ### 24-hikite-editor-date-and-sign-a-pdf · hikite editor: date and sign a PDF (S · blocked by 23-hikite-editor-fill-in-a-pdf-form · closed 2026-12-29)
 
