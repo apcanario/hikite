@@ -1,14 +1,14 @@
 50: DONE_WITH_CONCERNS
-Ran in: X-cloud, Grok 4.7
+Ran in: a cloud agent that is no longer used
 Did: a file or a format that two tools take asks what it becomes; each choice opens its own tool
 Evidence: npm test -> 378 passed; npx playwright test --grep 'a file or a format that two tools take' -> 1 passed; npm run check -> 603 page tests passed, 1 failed (zip unzip names on this machine)
 Not verified: the local gate was not finished; Pedro stopped it. The pull request runs the gate
-Rulings: Taking 50 — first ready item in NEXT order that Grok may take; 02, 101 and 313 need Pedro or a guarded file
-For Pedro: merge the pull request of 50; look at the sheet for a JPEG and for a PDF
+Rulings: Taking 50 — first ready item in NEXT order; 02, 101 and 313 need Pedro or a guarded file
+For Pedro: the pull request of 50 (84) is merged; look at the sheet for a JPEG and for a PDF
 NEXT: the nightly run, a change of only icons publishes, a change of the gate runs the tests (02, 101, 313). One label guard-change of Pedro
-Where: C-cloud | Model: any | Other place: X-cloud, Grok 4.7
+Where: C-cloud | Model: any | Other place: none
 Paste:
-  Pick up the next task for hikite.
+  Clone apcanario/hikite. Read AGENTS.md and docs/NEXT.md, and work the next item.
 Notes:
 
 The order of work, 1 January 2027, with his yes: safe base, the way of working, checks that one can trust, less bloat, the MVP of armory, then hikite. Of hikite the base comes first: the check `guard` in the ruleset (26, his hand), then NEXT, then 103 and 390; features wait.
