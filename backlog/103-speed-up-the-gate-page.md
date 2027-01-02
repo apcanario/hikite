@@ -2,8 +2,8 @@
 id: 103-speed-up-the-gate-page
 type: code
 size: S
-state: ready
-blocked_by: []
+state: waiting
+blocked_by: [390-a-change-in-one-app-tests-only-that-app]
 touches:
 needs_pedro: yes
 place:
@@ -13,6 +13,8 @@ claim:
 ---
 
 # Speed up the gate: page
+
+**2 January 2027:** after 390, which runs fewer tests. This one runs the same tests on more machines: only if a change still takes over 5 minutes.
 
 Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
 

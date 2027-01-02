@@ -2,7 +2,7 @@
 id: 02-nightly
 type: code
 size: S
-state: ready
+state: dropped
 blocked_by: [01-idea]
 touches: .github/workflows/full-nightly.yml, .agent/profile.toml
 needs_pedro:
@@ -14,3 +14,5 @@ claim:
 
 # Add the nightly full run
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
+
+**2 January 2027:** it is part 3 of item 390, so that the whole repair of the checks stands in one place.

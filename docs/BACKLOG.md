@@ -17,6 +17,55 @@ Paste: "Change pages.yml as item 101 says. I put the label guard-change on it."
 You see: a pull request that changes that one line.
 Minutes: 3
 
+### 103-speed-up-the-gate-page · Speed up the gate: page (S · needs Pedro · blocked by 390-a-change-in-one-app-tests-only-that-app)
+
+**2 January 2027:** after 390, which runs fewer tests. This one runs the same tests on more machines: only if a change still takes over 5 minutes.
+
+Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
+
+**Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 50 s to 6 min 52 s with 239, by the machine, and nothing is stopped at 10 minutes any more.
+
+**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s. HK-56 too, at 16:39 UTC: 365 unit and 370 page tests green in 14 min 23 s, and red for the limit alone. Pedro let it go in like that and leaves the repair for later: #70 (HK-64) makes the step shorter.
+
+**Done in HK-64 (30 December 2026):** three workers and not two. With 362 tests the two cores wait for 13 to 34 percent of the time with two workers, and for 4 to 9 percent with three; four are slower than three. The whole list took 464 s and not 524 s, side by side on two processors of one machine, 11 percent less, and no test ran into its limit in three whole runs. On GitHub the gain is not shown: the machines differ by more than that. In HK-48 three workers were too many: the rule `rhythm` was slow then (150), and it is quick now.
+
+**In the gate since HK-64:** the parts stand in `[smoke]` of `.agent/gate.toml`, one after the other on one machine. `timeout_minutes` stays 10, but it counts for each part and no longer for all page tests together, so no pull request is red by time alone. `tests/parts.test.mjs` and `tests/parts.page.mjs` are red when a part is not in the gate, or when a test is in no part or in two. A new tool falls into its part by its folder.
+
+**What is left:** more machines, so that the gate is under 5 minutes. Two files stand on the deny list of `.claude/settings.json`, so an agent does not write them: `.github/workflows/gate.yml` and `.agent/guard.lock`. Pedro does it by his own hand. At the end of `.agent/gate.toml`:
+
+```toml
+[split]
+on = true
+
+[split.seconds]
+page-rules = 134
+page-site = 195
+page-address = 100
+page-converter = 190
+page-editor = 87
+page-create = 41
+unit = 49
+typecheck = 1
+```
+
+Then, in the folder of hikite:
+
+```sh
+npm ci
+python3 node_modules/toolkit/guard/install.py .
+python3 node_modules/toolkit/guard/install.py . --check
+```
+
+The second command writes the two files; the third must say OK. The seconds are from run 52790765320 on GitHub, where the gate took 14 min 36 s in all on one machine. Tried in a copy in HK-64, with older seconds: five machines, and `--check` was OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. The repo is public since 30 December 2026, so its minutes cost nothing.
+
+#### For Pedro
+Device: computer.
+App: the terminal, in the folder of hikite, on a new branch.
+Button: none; then the label guard-change on the pull request.
+Paste: the lines above into `.agent/gate.toml`, then the three commands.
+You see: "OK" from the last command, and later a check in under 5 minutes.
+Minutes: 5
+
 ### 210-7z-and-rar-open-them · 7z and RAR: open them (M · waits for Pedro: the licence (LGPL and the unRAR rule))
 
 Split from 19 (HK-19). The engine that was tried is 7z-wasm: LGPL with the unRAR rule, and only MIT, BSD or Apache may come in now. RAR to ZIP was right in 40 of 40 samples. The converter shows both as later. Never make a RAR.
@@ -85,10 +134,6 @@ Minutes: 3
 
 ## Ready
 
-### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
-
-A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
-
 ### 12-eps-and-ai-a-program-of-its-own · EPS and AI: a program of its own (M · blocked by 11-svg-to-pictures-and-pdf-pdf-to-svg)
 
 Ghostscript and MuPDF are AGPL, so they never come into this repo. Known: a gradient becomes a picture; SVG to EPS crashes when a picture is inside; AI works only when it was saved with the PDF option. Open: its own page, or behind the same page as the others. Pedro makes the empty repo when this item starts; ask him then.
@@ -138,53 +183,6 @@ Minutes: 2
 
 Found with the first converter (item 06). take.py of armory gives the drawing of a button by names only with a part that has a button in its own markup, as compare. A page with buttons alone has those of the browser: Arial on grey. A tool with the result page (item 07) has compare from `kit/result.ts`, so no comment is needed there any more; a page with buttons alone still has the fault. Armory has a drawing of the button from names since AR-22 (`ui/lib/draw/button.css`), but `lib/` here is older: try this again when row MV-11 has brought the newer library (1 January 2027).
 
-### 103-speed-up-the-gate-page · Speed up the gate: page (S · needs Pedro)
-
-Found in HK-09: 9 min 06 s with the converter of pictures (62 tests) and the PDF tool (33) in it; the limit is 5. The slowest step is page, 466 s. No test goes for it: docs/plans/gate-5/apps.md of apcanario/toolkit. A slow machine also makes the rule motion of the pack red by chance: a home was still empty when it was looked at. HK-09 lets the homes ask for tools.json first.
-
-**Done in HK-48:** the page tests run on two workers and wait for a sign and not for half a second of rest. The step page went from 8 min 41 s with 216 tests to 4 min 50 s to 6 min 52 s with 239, by the machine, and nothing is stopped at 10 minutes any more.
-
-**Now it stops merges (HK-62, 30 December 2026):** three branches in a row were red with every test green, for the step page was stopped at 600 s: HK-62 (357 tests in 10.9 min), PF-33 (356 in 11.2), MP-1 (356 in 11.8). Green ones of the same day took 492 to 598 s. HK-56 too, at 16:39 UTC: 365 unit and 370 page tests green in 14 min 23 s, and red for the limit alone. Pedro let it go in like that and leaves the repair for later: #70 (HK-64) makes the step shorter.
-
-**Done in HK-64 (30 December 2026):** three workers and not two. With 362 tests the two cores wait for 13 to 34 percent of the time with two workers, and for 4 to 9 percent with three; four are slower than three. The whole list took 464 s and not 524 s, side by side on two processors of one machine, 11 percent less, and no test ran into its limit in three whole runs. On GitHub the gain is not shown: the machines differ by more than that. In HK-48 three workers were too many: the rule `rhythm` was slow then (150), and it is quick now.
-
-**In the gate since HK-64:** the parts stand in `[smoke]` of `.agent/gate.toml`, one after the other on one machine. `timeout_minutes` stays 10, but it counts for each part and no longer for all page tests together, so no pull request is red by time alone. `tests/parts.test.mjs` and `tests/parts.page.mjs` are red when a part is not in the gate, or when a test is in no part or in two. A new tool falls into its part by its folder.
-
-**What is left:** more machines, so that the gate is under 5 minutes. Two files stand on the deny list of `.claude/settings.json`, so an agent does not write them: `.github/workflows/gate.yml` and `.agent/guard.lock`. Pedro does it by his own hand. At the end of `.agent/gate.toml`:
-
-```toml
-[split]
-on = true
-
-[split.seconds]
-page-rules = 134
-page-site = 195
-page-address = 100
-page-converter = 190
-page-editor = 87
-page-create = 41
-unit = 49
-typecheck = 1
-```
-
-Then, in the folder of hikite:
-
-```sh
-npm ci
-python3 node_modules/toolkit/guard/install.py .
-python3 node_modules/toolkit/guard/install.py . --check
-```
-
-The second command writes the two files; the third must say OK. The seconds are from run 52790765320 on GitHub, where the gate took 14 min 36 s in all on one machine. Tried in a copy in HK-64, with older seconds: five machines, and `--check` was OK. It costs the set-up of four more machines, about 70 s each, and two short jobs, from the minutes of a private repo. The repo is public since 30 December 2026, so its minutes cost nothing.
-
-#### For Pedro
-Device: computer.
-App: the terminal, in the folder of hikite, on a new branch.
-Button: none; then the label guard-change on the pull request.
-Paste: the lines above into `.agent/gate.toml`, then the three commands.
-You see: "OK" from the last command, and later a check in under 5 minutes.
-Minutes: 5
-
 ### 141-the-wave-beside-the-real-print · The wave beside the real print (S)
 
 HK-47 could not open them: the museums are closed to the cloud machine. A session with www.metmuseum.org and images.metmuseum.org allowed, or a computer, can. Nothing is traced. The drawing is `wave` in kit/scenes/five.js; escape shows it too.
@@ -216,6 +214,26 @@ The build of fonts changes the address of the page about privacy in the built ap
 ### 363-fnt-an-old-link-stays-over-the-words-and-the-ord · fnt: an old link stays over the words, and the order of the keys (S)
 
 Found by the review of HK-42.3, in the app itself. (1) When the browser refuses the copy, fnt shows the link to hold it (#address). It stays when a slider moves the same font on, so one can copy the link of an older setting; in hikite it lies over the foot of the words. (2) On a large screen the groups stand at the left and what they hold at the right, but in the page the groups come after it, so the Tab key goes there last (src/ui/rows.ts of fnt).
+
+### 390-a-change-in-one-app-tests-only-that-app · The checks fit the change: one app, shared code, and the whole set each night (M · needs Pedro)
+
+Today `parts` and `force` in `.agent/gate.toml` start the tests of all tools and all apps at each change. Three parts, one pull request:
+
+1. **A change in one tool or app** (`converter/<id>/`, `editor/<id>/`, `create/<id>/`) runs the tests of that one, and the basic ones of the site.
+2. **A change of shared code** (`kit/`, `lib/`, `front/`, `src/`) runs a short check of each tool and app: it opens, does its one main thing, and passes the rules of the page. Not all tests of each.
+3. **The whole set runs each night,** and a red night opens an issue or is seen in the morning. `python3 node_modules/toolkit/template/tasks.py nightly` writes the file (before: item 02).
+
+**Show it, do not say it:** for the last 30 merges, the tests and seconds before and after. For each fault that a page test found since 26 December 2026: does the new choice find it at the change, or only at night? One that it finds only at night is named.
+
+**The price, said to Pedro on 2 January 2027:** a rare fault of shared code can show up the next morning and not before the merge. More machines (103) come after this, and only if a change still takes over 5 minutes.
+
+#### For Pedro
+Device: phone or computer.
+App: GitHub, the pull request of this item.
+Button: Labels, then guard-change. No edit and no merge.
+Paste: nothing.
+You see: the check guard turns green.
+Minutes: 1
 
 ## Inbox
 
@@ -647,10 +665,6 @@ Found by the review of HK-67. fonts keeps the text that one writes in the memory
 Found by the review of HK-40. The MP3 writer of groove (lamejs) and the HEIC reader (libheif) are LGPL. Their texts are on the site, but no page links to them. One line in the page info would do it; its words are for Pedro, with item 60.
 
 State on 1 January 2027: the HEIC reader is in the list of the page info already (`tools/licences.mjs` reads `converter/`, `editor/` and `kit/`). `create/` is not read, so the MP3 writer of groove is missing.
-
-### 390-a-change-in-one-app-tests-only-that-app · A change in one app tests only that app
-
-Found on 1 January 2027, when each open item was read. `parts` in `.agent/gate.toml` has all parts, so each change runs the page tests of all tools and all apps. More machines are item 103; this is the other half. The file is guarded: the label guard-change.
 
 ### 391-the-date-and-the-stop-rule-of-the-first-version · The date and the stop rule of the first version (S · needs Pedro)
 
@@ -1145,3 +1159,9 @@ Dropped: the same test as the first one of 311, which has the likely cause and n
 With the processor slowed four times and no graphics card one picture of the wave takes 42 to 44 ms at 390 px (it was 101 to 106), the whirl 30 to 35 (it was 82 to 84), all other scenes 12 to 27; 30 pictures a second allow 33. All eleven have one drawer of lines since HK-49; the table: design/tries/scenes/README.md. No real phone is measured. If the wave is slow there: fewer dots while it is slow, as the player of design/tries/living-pictures/ does, or the drawing in a second thread (item 112).
 
 Dropped: the same matter as 292. The five are among the eleven scenes of escape, and 292 has what this item says about the wave.
+
+### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
+
+A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
+
+**2 January 2027:** it is part 3 of item 390, so that the whole repair of the checks stands in one place.
