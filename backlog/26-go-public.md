@@ -2,10 +2,10 @@
 id: 26-go-public
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
-needs_pedro: Add the check guard to the ruleset. The action is below.
+needs_pedro:
 place: C-cloud
 model:
 done_when: the page is online, the ruleset asks for gate and guard, and Pedro has said what happens with his address in the history
@@ -32,3 +32,5 @@ Button: under "Require status checks to pass": Add checks, then Save changes.
 Paste: guard
 You see: two checks in the list, gate and guard.
 Minutes: 2
+
+**2 January 2027:** closed. Pedro added the check `guard` to the ruleset and set the policy `allow-guard`, which lets it start in a public repo.
